@@ -1,0 +1,183 @@
+# Перевод интерфейса Runix: английский<TAB>чешский (UTF-8). Сборка кладёт файл в /sys/cs.txt.
+Runix Setup	Instalace Runix
+Enter - continue    Esc - cancel	Enter - dál    Esc - zrušit
+Step 1 of 7: Welcome	Krok 1 ze 7: Vítejte
+This program will install Runix on your computer.	Tento program nainstaluje Runix do vašeho počítače.
+It will ask for your name and a password, look for network	Zeptá se na vaše jméno a heslo, vyhledá síťová
+devices, create a partition for Runix on the hard disk and	zařízení, vytvoří oddíl pro Runix na pevném disku a
+copy the system there. Nothing is written before you confirm.	zkopíruje tam systém. Bez vašeho souhlasu se nic nezapíše.
+Press Enter to continue, Esc to cancel.	Enter - pokračovat, Esc - zrušit.
+Step 2 of 7: User	Krok 2 ze 7: Uživatel
+Choose a user name and a password (empty = no password).	Zvolte jméno a heslo (prázdné = bez hesla).
+The password is stored as a 16-bit hash: it is NOT real protection.	Heslo se ukládá jako 16bitový hash: NENÍ to skutečná ochrana.
+Passwords do not match, try again.	Hesla se neshodují, zkuste to znovu.
+Step 3 of 7: Where are you?	Krok 3 ze 7: Kde jste?
+time	čas
+Arrows or mouse - move, Enter or click - choose, L - list, Esc - back	Šipky nebo myš - pohyb, Enter nebo klik - výběr, L - seznam, Esc - zpět
+Type the first letter of your country (Esc - back to the map).	Napište první písmeno své země (Esc - zpět na mapu).
+Arrows - choose, Enter - OK, Esc - cancel	Šipky - výběr, Enter - OK, Esc - zrušit
+City:	Město:
+Summer time: the clock moves by itself in spring and autumn.	Letní čas: hodiny se samy posunou na jaře a na podzim.
+No summer time here.	Zde není letní čas.
+Enter - continue, Esc - choose again.	Enter - dál, Esc - vybrat znovu.
+Interface language	Jazyk rozhraní
+Use this language for Runix? (Y/N)	Použít tento jazyk v Runix? (Y/N)
+Step 4 of 7: Network	Krok 4 ze 7: Síť
+The wired network is not connected.	Kabelová síť není připojena.
+Step 5 of 7: Install or try?	Krok 5 ze 7: Nainstalovat, nebo vyzkoušet?
+You can install Runix on the hard disk now, or just try it:	Runix můžete nainstalovat na pevný disk hned, nebo jen vyzkoušet:
+Runix keeps working from this floppy and nothing is written	Runix poběží dál z této diskety a na pevný disk se
+to the hard disk. You can run install again at any time.	nic nezapíše. Instalaci lze spustit kdykoli později.
+Left/Right - choose, Enter - OK, Esc - cancel	Vlevo/Vpravo - výběr, Enter - OK, Esc - zrušit
+Step 6 of 7: Disk partitioning	Krok 6 ze 7: Rozdělení disku
+No hard disk found.	Pevný disk nebyl nalezen.
+In VirtualBox: Settings > Storage > add a hard disk.	Ve VirtualBoxu: Nastavení > Úložiště > přidejte pevný disk.
+A - automatic: the whole disk for Runix	A - automaticky: celý disk pro Runix
+M - manual: Runix + swap + Data (FAT, for Windows and Mac)	M - ručně: Runix + swap + Data (FAT, pro Windows a Mac)
+New partition table (MBR):	Nová tabulka oddílů (MBR):
+WARNING: everything on this hard disk will be erased!	POZOR: vše na tomto pevném disku bude smazáno!
+Install Runix now? (Y/N)	Nainstalovat Runix nyní? (Y/N)
+Step 7 of 7: Installing	Krok 7 ze 7: Instalace
+Writing partition table (MBR)...	Zápis tabulky oddílů (MBR)...
+Copying Runix and your files...	Kopírování Runix a vašich souborů...
+Writing the UEFI boot partition...	Zápis spouštěcího oddílu UEFI...
+Disk error! Installation failed. Press any key.	Chyba disku! Instalace selhala. Stiskněte klávesu.
+Runix is installed!	Runix je nainstalován!
+Remove the CD, flash drive or floppy you started from,	Vyjměte CD, flash disk nebo disketu, ze které jste spustili,
+then reboot: Runix starts from the hard disk (BIOS or UEFI).	a restartujte: Runix se spustí z pevného disku (BIOS nebo UEFI).
+Press R to reboot now, Esc to go back.	R - restartovat nyní, Esc - zpět.
+Runix is already running from the hard disk.	Runix už běží z pevného disku.
+Your name and password are saved.	Vaše jméno a heslo jsou uloženy.
+Your name and password are saved on this floppy.	Vaše jméno a heslo jsou uloženy na této disketě.
+In the console: lang CODE (lang - the list)	V konzoli: lang KÓD (lang - seznam)
+Files	Soubory
+Console	Konzole
+Trash	Koš
+Terminal	Terminál
+Settings	Nastavení
+Calculator	Kalkulačka
+Paint	Malování
+Calendar	Kalendář
+Clock	Hodiny
+Browser	Prohlížeč
+Store	Obchod
+Viewer	Prohlížeč obrázků
+Music	Hudba
+System	Systém
+Monitor	Monitor
+Tasks	Úlohy
+Chess	Šachy
+Console (terminal)	Konzole (terminál)
+Runix Web - browser	Runix Web - prohlížeč
+Store - programs for Runix	Obchod - programy pro Runix
+Picture viewer	Prohlížeč obrázků
+Task manager	Správce úloh
+System monitor	Monitor systému
+Utilities	Nástroje
+Programs  >	Programy   >
+Games     >	Hry        >
+System    >	Systém     >
+Utilities >	Nástroje   >
+Lock screen	Zamknout obrazovku
+Full-screen console	Konzole přes celou obrazovku
+Reboot	Restartovat
+Shut down	Vypnout
+New folder	Nová složka
+New text file	Nový textový soubor
+Paste file	Vložit soubor
+Next wallpaper	Další tapeta
+Open	Otevřít
+Rename	Přejmenovat
+Copy	Kopírovat
+Paste	Vložit
+Delete (to trash)	Smazat (do koše)
+Set as wallpaper	Nastavit jako tapetu
+Empty trash	Vysypat koš
+Are you sure?	Jste si jisti?
+Yes	Ano
+No	Ne
+Moved to the trash	Přesunuto do koše
+Display	Obrazovka
+Sound	Zvuk
+Language	Jazyk
+About	O systému
+Theme	Motiv
+Wallpaper	Tapeta
+Welcome	Vítejte
+On	Zap.
+Off	Vyp.
+Interface language:	Jazyk rozhraní:
+Version	Verze
+Memory	Paměť
+Disk	Disk
+Processor	Procesor
+Screen	Obrazovka
+Network	Síť
+Mouse	Myš
+Weather	Počasí
+City	Město
+Update	Obnovit
+Loading...	Načítání...
+Search...	Hledat...
+Search: programs and files	Hledat: programy a soubory
+Search... (or just type)	Hledat... (nebo pište)
+Nothing found	Nic nenalezeno
+Widgets	Widgety
+Note	Poznámka
+January	leden
+February	únor
+March	březen
+April	duben
+May	květen
+June	červen
+July	červenec
+August	srpen
+September	září
+October	říjen
+November	listopad
+December	prosinec
+Monday	pondělí
+Tuesday	úterý
+Wednesday	středa
+Thursday	čtvrtek
+Friday	pátek
+Saturday	sobota
+Sunday	neděle
+Mo	Po
+Tu	Út
+We	St
+Th	Čt
+Fr	Pá
+Sa	So
+Su	Ne
+Save	Uložit
+Cut	Vyjmout
+Edit	Upravit
+New	Nový
+Refresh	Obnovit
+Remove	Odebrat
+Run	Spustit
+Start	Start
+Stop	Stop
+Undo	Zpět
+Pause	Pauza
+Find	Najít
+Notepad	Poznámkový blok
+Mail	Pošta
+Taskbar	Hlavní panel
+Runix login	Přihlášení do Runix
+User:	Uživatel:
+Password:	Heslo:
+Log in	Přihlásit
+Wrong password.	Špatné heslo.
+Timer	Časovač
+Stopwatch	Stopky
+Alarm	Budík
+Saved	Uloženo
+Not found	Nenalezeno
+Close without saving?	Zavřít bez uložení?
+Add	Přidat
+Records	Rekordy
+Downloads folder	Složka Stažené
+Screenshot saved	Snímek obrazovky uložen
+Keyboard: Ctrl+Space switches EN/RU	Klávesnice: Ctrl+Mezerník přepíná EN/RU

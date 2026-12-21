@@ -1,0 +1,127 @@
+Russian
+ID  Name             CPU
+[..] up
+this list
+about this kernel
+clear the screen
+save all files and settings to /backups
+get files back from a backup: restore NAME
+read a big text in the Reader window (search: Ctrl+F)
+desktop screen size: res auto | res 1280x720
+USB flash drive: usbdisk | ls DIR | get FILE | put FILE
+USB controllers and devices (OHCI)
+processors: smp | smp test (speed test)
+Runix logo and system info
+desktop language: lang ru|uk|de|fr|es|en
+show a pop-up on the desktop: notify TEXT
+erase the user name and password (asks first)
+print text
+text color (1..15)
+time and date
+how long Runix is running
+memory size
+count interrupts
+calculator: calc 2+3*4
+list files and folders
+go to a folder: cd docs, cd .., cd /
+show the current folder
+create a folder
+show a file: cat NAME
+edit (or create) a file: edit NAME
+delete (to the trash); rm -f - forever
+the trash: trash | trash restore NAME | trash empty
+copy a file: cp FROM TO
+rename or move: mv OLD NEW
+make an archive: pack NAME.pak FILES...
+extract an archive: unpack NAME.pak
+to the clipboard: copy TEXT, or ls | copy
+print the clipboard (also Ctrl+V)
+disk usage
+RuniDesk, the graphical desktop
+calendar of this month
+make a sound
+play a melody (any key stops)
+sound on | sound off
+game: guess the number
+game: snake
+game: falling blocks
+game: paddle and ball
+game: noughts and crosses
+play the piano
+change the password
+install Runix on the hard disk
+in RuniDesk: run a program in its own window
+run a program: run /bin/hello
+package manager: ruinst update|install NAME
+who am I
+list users
+add a user: useradd NAME (administrator)
+remove a user: userdel NAME
+work as another user: su NAME
+give a file to a user: chown NAME PATH
+log out and log in as someone else
+list running tasks
+background task: bg clock|music|counter
+stop a task: kill ID
+show what the counter task counted
+network address (DHCP)
+Wi-Fi networks (via the host computer)
+system monitor: CPU, memory, storage
+test the memory
+check the file system: fsck | fsck repair
+disks and partitions
+date and time; clock sync - exact time from the internet
+alarm clock: alarm 7:30 | alarm off | alarm stop
+lock the screen (asks your password)
+screen saver now: saver, saver matrix, saver saturn
+HTTPS certificate check: tlscheck on | off
+web server: httpd start | httpd stop
+download a file: get ADDRESS [FILE]
+text web browser: web example.com
+ping a computer: ping example.com
+the same as desk
+from RuniDesk Terminal to the console
+restart
+switch off
+Commands (arrows up/down - previous commands):
+Unknown command. Type help.
+-- more (any key) --
+system log: log | log save | log clear
+System log (time, time since start, event):
+(older events were dropped)
+log save - to /var/log.txt, log clear - empty it
+play a WAV sound file: wav FILE.wav
+new Runix from your Mac: update | update check
+the text of a PDF file: pdf FILE.pdf
+run a program on the second processor: cpu2 primes
+ID  Name             CPU          Memory  Where
+Install
+installed
+All
+Installed
+Updates
+Update all
+is available - click to update the system
+Search:
+Type to search. Tab - next list. Enter - install, Del - remove.
+Brightness
+Document: only the text is shown
+Could not read this document
+Could not read this file
+Imported. Ctrl+S saves .sheet and .csv
+VirtualBox: what screen size the window wants
+Intel HD Audio sound card: test
+Runix on a flash drive: save changes to it now
+console in the framebuffer (a step to UEFI): fbcon | fbcon off
+internet radio: radio | radio 1 | radio stop
+open YouTube on the Mac: youtube WORDS | youtube LINK
+open a file in its program: open picture.png
+play an MP4 video: video film.mp4 or video https://.../film.mp4
+battery charge (in VirtualBox: the battery of your Mac)
+swap partition: programs moved to disk when memory is full
+run a script: sh FILE (variables, if, while, for)
+date and time in one line (for scripts)
+hardware report: what Runix has drivers for (hwinfo save)
+screen brightness: brightness 20..100
+guest login without a password: guest on / guest off
+No network.

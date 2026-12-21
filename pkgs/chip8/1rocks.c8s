@@ -1,0 +1,146 @@
+; name: Rocks | Dodge the rocks: Left, Right
+define PX v4
+define SCORE v5
+define K v6
+define T v7
+define HIT v8
+define D v9
+start:
+  cls
+  ld i, rocks_init        ; камни: x, y (y больше 31 — ещё не упал)
+  ld v7, [i]
+  ld i, rocks
+  ld [i], v7
+  ld PX, 28
+  ld SCORE, 0
+  ld HIT, 0
+  ld D, 4
+  call draw_player
+loop:
+  ld T, dt
+  se T, 0
+  jp loop
+  ld dt, D
+  ld T, 7
+  sknp T
+  call left
+  ld T, 9
+  sknp T
+  call right
+  ld K, 0
+rl:
+  ld i, rocks
+  add i, K
+  add i, K
+  ld v1, [i]
+  call rock_step
+  add K, 1
+  se K, 4
+  jp rl
+  se HIT, 0
+  jp over
+  jp loop
+
+rock_step:
+  ld T, 0xE0
+  and T, v1
+  se T, 0
+  jp rs_move
+  ld i, rock_spr          ; стереть на старом месте
+  drw v0, v1, 4
+rs_move:
+  add v1, 1
+  se v1, 32
+  jp rs_draw
+  ld v1, 0                ; упал до низа — новый сверху, очко
+  rnd v0, 0x38
+  add SCORE, 1
+  ld T, 2
+  ld st, T
+  ld T, 7
+  and T, SCORE
+  se T, 0
+  jp rs_draw
+  se D, 1
+  add D, 255              ; каждые 8 очков — быстрее
+rs_draw:
+  ld T, 0xE0
+  and T, v1
+  se T, 0
+  jp rs_store
+  ld i, rock_spr
+  drw v0, v1, 4
+  se vf, 0
+  call maybe_hit
+rs_store:
+  ld i, rocks
+  add i, K
+  add i, K
+  ld [i], v1
+  ret
+maybe_hit:
+  ld T, 25
+  subn T, v1
+  se vf, 0
+  ld HIT, 1
+  ret
+
+left:
+  se PX, 0
+  jp l2
+  ret
+l2:
+  call draw_player
+  add PX, 254
+  call draw_player
+  se vf, 0
+  ld HIT, 1
+  ret
+right:
+  se PX, 56
+  jp r2
+  ret
+r2:
+  call draw_player
+  add PX, 2
+  call draw_player
+  se vf, 0
+  ld HIT, 1
+  ret
+draw_player:
+  ld i, ship
+  ld T, 28
+  drw PX, T, 4
+  ret
+
+over:
+  ld T, 30
+  ld st, T
+  ld T, 45
+  ld dt, T
+ow:
+  ld T, dt
+  se T, 0
+  jp ow
+  cls
+  ld i, bcd
+  ld b, SCORE
+  ld v2, [i]
+  ld v3, 24
+  ld K, 13
+  ld f, v0
+  drw v3, K, 5
+  add v3, 6
+  ld f, v1
+  drw v3, K, 5
+  add v3, 6
+  ld f, v2
+  drw v3, K, 5
+  ld T, k
+  jp start
+
+ship: db 0x18, 0x3C, 0x7E, 0xFF
+rock_spr: db 0x3C, 0x7E, 0x7E, 0x3C
+rocks_init: db 8, 0, 24, 244, 40, 232, 0, 220
+rocks: db 0, 0, 0, 0, 0, 0, 0, 0
+bcd: db 0, 0, 0

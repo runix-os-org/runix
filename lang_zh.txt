@@ -1,0 +1,183 @@
+# Перевод интерфейса Runix: английский<TAB>китайский (UTF-8). Сборка кладёт файл в /sys/zh.txt.
+Runix Setup	安装 Runix
+Enter - continue    Esc - cancel	Enter - 继续    Esc - 取消
+Step 1 of 7: Welcome	第 1 步，共 7 步：欢迎
+This program will install Runix on your computer.	本程序将把 Runix 安装到您的电脑上。
+It will ask for your name and a password, look for network	它会询问您的名字和密码，查找网络设备，
+devices, create a partition for Runix on the hard disk and	在硬盘上为 Runix 创建分区，
+copy the system there. Nothing is written before you confirm.	并把系统复制过去。在您确认之前不会写入任何内容。
+Press Enter to continue, Esc to cancel.	按 Enter 继续，按 Esc 取消。
+Step 2 of 7: User	第 2 步，共 7 步：用户
+Choose a user name and a password (empty = no password).	请选择用户名和密码（空 = 无密码）。
+The password is stored as a 16-bit hash: it is NOT real protection.	密码以 16 位哈希保存：这不是真正的保护。
+Passwords do not match, try again.	两次密码不一致，请重试。
+Step 3 of 7: Where are you?	第 3 步，共 7 步：您在哪里？
+time	时间
+Arrows or mouse - move, Enter or click - choose, L - list, Esc - back	方向键或鼠标 - 移动，Enter - 选择，L - 列表，Esc - 返回
+Type the first letter of your country (Esc - back to the map).	输入您所在国家的首字母（Esc - 回到地图）。
+Arrows - choose, Enter - OK, Esc - cancel	方向键 - 选择，Enter - 确定，Esc - 取消
+City:	城市：
+Summer time: the clock moves by itself in spring and autumn.	夏令时：时钟会在春季和秋季自动调整。
+No summer time here.	这里没有夏令时。
+Enter - continue, Esc - choose again.	Enter - 继续，Esc - 重新选择。
+Interface language	界面语言
+Use this language for Runix? (Y/N)	在 Runix 中使用这种语言吗？(Y/N)
+Step 4 of 7: Network	第 4 步，共 7 步：网络
+The wired network is not connected.	有线网络未连接。
+Step 5 of 7: Install or try?	第 5 步，共 7 步：安装还是试用？
+You can install Runix on the hard disk now, or just try it:	您可以现在把 Runix 安装到硬盘，也可以只是试用：
+Runix keeps working from this floppy and nothing is written	Runix 会继续从这张软盘运行，
+to the hard disk. You can run install again at any time.	不会向硬盘写入任何内容。以后随时可以安装。
+Left/Right - choose, Enter - OK, Esc - cancel	左/右 - 选择，Enter - 确定，Esc - 取消
+Step 6 of 7: Disk partitioning	第 6 步，共 7 步：磁盘分区
+No hard disk found.	未找到硬盘。
+In VirtualBox: Settings > Storage > add a hard disk.	在 VirtualBox 中：设置 > 存储 > 添加硬盘。
+A - automatic: the whole disk for Runix	A - 自动：整个磁盘给 Runix
+M - manual: Runix + swap + Data (FAT, for Windows and Mac)	M - 手动：Runix + 交换 + Data（FAT，用于 Windows 和 Mac）
+New partition table (MBR):	新分区表（MBR）：
+WARNING: everything on this hard disk will be erased!	警告：此硬盘上的所有内容都将被清除！
+Install Runix now? (Y/N)	现在安装 Runix 吗？(Y/N)
+Step 7 of 7: Installing	第 7 步，共 7 步：正在安装
+Writing partition table (MBR)...	正在写入分区表（MBR）...
+Copying Runix and your files...	正在复制 Runix 和您的文件...
+Writing the UEFI boot partition...	正在写入 UEFI 启动分区...
+Disk error! Installation failed. Press any key.	磁盘错误！安装失败。请按任意键。
+Runix is installed!	Runix 已安装！
+Remove the CD, flash drive or floppy you started from,	请取出启动用的光盘、U 盘或软盘，
+then reboot: Runix starts from the hard disk (BIOS or UEFI).	然后重新启动：Runix 将从硬盘启动（BIOS 或 UEFI）。
+Press R to reboot now, Esc to go back.	R - 立即重启，Esc - 返回。
+Runix is already running from the hard disk.	Runix 已经在从硬盘运行。
+Your name and password are saved.	您的名字和密码已保存。
+Your name and password are saved on this floppy.	您的名字和密码已保存在这张软盘上。
+In the console: lang CODE (lang - the list)	在控制台中：lang 代码（lang - 列表）
+Files	文件
+Console	控制台
+Trash	回收站
+Terminal	终端
+Settings	设置
+Calculator	计算器
+Paint	画图
+Calendar	日历
+Clock	时钟
+Browser	浏览器
+Store	商店
+Viewer	查看器
+Music	音乐
+System	系统
+Monitor	监视器
+Tasks	任务
+Chess	国际象棋
+Console (terminal)	控制台（终端）
+Runix Web - browser	Runix Web - 浏览器
+Store - programs for Runix	商店 - Runix 程序
+Picture viewer	图片查看器
+Task manager	任务管理器
+System monitor	系统监视器
+Utilities	实用工具
+Programs  >	程序       >
+Games     >	游戏       >
+System    >	系统       >
+Utilities >	工具       >
+Lock screen	锁定屏幕
+Full-screen console	全屏控制台
+Reboot	重新启动
+Shut down	关机
+New folder	新建文件夹
+New text file	新建文本文件
+Paste file	粘贴文件
+Next wallpaper	下一张壁纸
+Open	打开
+Rename	重命名
+Copy	复制
+Paste	粘贴
+Delete (to trash)	删除（到回收站）
+Set as wallpaper	设为壁纸
+Empty trash	清空回收站
+Are you sure?	确定吗？
+Yes	是
+No	否
+Moved to the trash	已移到回收站
+Display	显示
+Sound	声音
+Language	语言
+About	关于
+Theme	主题
+Wallpaper	壁纸
+Welcome	欢迎
+On	开
+Off	关
+Interface language:	界面语言：
+Version	版本
+Memory	内存
+Disk	磁盘
+Processor	处理器
+Screen	屏幕
+Network	网络
+Mouse	鼠标
+Weather	天气
+City	城市
+Update	更新
+Loading...	正在加载...
+Search...	搜索...
+Search: programs and files	搜索：程序和文件
+Search... (or just type)	搜索...（或直接输入）
+Nothing found	未找到
+Widgets	小部件
+Note	便笺
+January	一月
+February	二月
+March	三月
+April	四月
+May	五月
+June	六月
+July	七月
+August	八月
+September	九月
+October	十月
+November	十一月
+December	十二月
+Monday	星期一
+Tuesday	星期二
+Wednesday	星期三
+Thursday	星期四
+Friday	星期五
+Saturday	星期六
+Sunday	星期日
+Mo	一
+Tu	二
+We	三
+Th	四
+Fr	五
+Sa	六
+Su	日
+Save	保存
+Cut	剪切
+Edit	编辑
+New	新建
+Refresh	刷新
+Remove	删除
+Run	运行
+Start	开始
+Stop	停止
+Undo	撤销
+Pause	暂停
+Find	查找
+Notepad	记事本
+Mail	邮件
+Taskbar	任务栏
+Runix login	登录 Runix
+User:	用户：
+Password:	密码：
+Log in	登录
+Wrong password.	密码错误。
+Timer	计时器
+Stopwatch	秒表
+Alarm	闹钟
+Saved	已保存
+Not found	未找到
+Close without saving?	不保存就关闭？
+Add	添加
+Records	记录
+Downloads folder	下载文件夹
+Screenshot saved	截图已保存
+Keyboard: Ctrl+Space switches EN/RU	键盘：Ctrl+空格 切换 EN/RU

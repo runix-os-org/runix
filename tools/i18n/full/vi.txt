@@ -1,0 +1,524 @@
+Máy tính
+Wi-Fi
+Bảo vệ màn hình
+Tiện ích
+Cờ đam
+Solitaire
+Tetris
+Pong
+Mê cung
+Dò mìn
+Rắn
+Rắn 2
+Khối
+Vợt
+Cờ ca-rô
+Piano
+Thông tin hệ thống
+Bảo vệ màn hình
+Xóa mọi thứ trong thùng rác?
+Tên mới
+Thư mục mới: tên
+Tệp văn bản mới: tên
+Enter - OK    Esc - hủy
+Đã đặt hình nền mới
+Đã chuyển vào thư mục
+Không dùng được hình này
+Đã thêm vào dấu trang
+Tắt màn hình
+Cửa sổ tối
+không bao giờ
+Đã lưu vào đĩa.
+Chuột: PS/2, sẵn sàng
+Chuột: không tìm thấy
+Thời gian chạy
+Nhân
+Mô-đun
+Chữ lớn
+Tiếng Nga
+Thử âm thanh
+Loa: PC beeper
+Trong bảng điều khiển: lang ru, uk, de, fr, es, en
+Hệ điều hành của riêng chúng tôi
+Nhân: C, 32-bit, x86
+Không phải Linux, không phải Windows
+Làm năm 2026
+Lệnh bảng điều khiển: logo
+Sao lưu ngay
+Đã lưu bản sao
+Đang sao lưu...
+Hiệu ứng
+Cỡ màn hình
+Cần 64 MB bộ nhớ
+Vòng
+Phút
+Giây
+Dấu cách - chạy/dừng, L - vòng
+Vẫn reo khi đã đóng.
+Hẹn giờ: hết giờ!
+Reader - xem văn bản
+Reader
+Đọc văn bản
+Reader: văn bản lớn có tìm kiếm.
+Tệp: nhấp phải vào tệp > Đọc văn bản
+hoặc trong terminal: read TỆP
+(tự động)
+Cảm giác
+Độ ẩm
+Gió
+Áp suất
+đã cập nhật
+phút trước
+wttr.in không trả lời
+Thành phố lạ?
+Thành phố (trống = tự động)
+Chụp màn hình thất bại
+Sửa ghi chú
+Tiện ích con đã tắt
+Nhấp phải: viết ghi chú
+Đã chuyển ra màn hình chính
+Arkanoid
+Bắn tàu
+Sokoban
+(đổi trong Cài đặt)
+2 nhấp: mở ^C ^V Del
+Máy tính thật (không phải hộp cát)
+Không lưu được
+Không lưu được dấu trang
+Chọn một kiểm tra ở trên.
+Nhấp vào tác vụ, rồi Kết thúc (Del).
+Đĩa không dùng được
+Trống
+Enter=cài đặt
+Enter=ok
+Đi
+Đây
+Máy chủ chạy trên:
+ID  Tên              CPU
+Trong hộp cát (ảo)
+Không có gì để lưu
+Nhấn Làm mới
+Đặt lại
+Reo mỗi ngày.
+Báo thức đang tắt.
+Một màu
+Máy chủ không có Wi-Fi
+Danh sách trống.
+Mạng có dây hoạt động.
+Không thể đánh dấu trang này
+Quá nhiều thẻ (6)
+Tìm thấy card Wi-Fi trên PCI,
+[..] lên
+và các mặt trăng của nó
+phím bất kỳ để dừng
+nhưng Runix chưa có trình điều khiển.
+cập nhật!
+qua máy chủ
+Kiểm tra
+Sửa
+BÁO THỨC!  Nhấp vào đây để dừng
+HẸN GIỜ!  Nhấp vào đây để dừng
+Ma trận
+Sao Thổ
+CPU
+Tác vụ:
+Bộ nhớ trống
+Cửa sổ (Alt+Tab)
+Kết thúc tác vụ
+Đồng bộ giờ
+Runix đang khóa
+Gõ vào rồi nhấn Enter.
+Xem trước
+Bắt đầu sau
+danh sách này
+về nhân này
+xóa màn hình
+lưu mọi tệp và cài đặt vào /backups
+lấy lại tệp từ bản sao: restore TÊN
+đọc văn bản lớn trong Reader (tìm: Ctrl+F)
+cỡ màn hình nền: res auto | res 1280x720
+USB: usbdisk | ls THƯMỤC | get TỆP | put TỆP
+bộ điều khiển và thiết bị USB (OHCI)
+bộ xử lý: smp | smp test (thử tốc độ)
+logo Runix và thông tin hệ thống
+ngôn ngữ màn hình nền: lang ru|uk|de|fr|es|en
+hiện thông báo trên màn hình nền: notify CHỮ
+xóa tên người dùng và mật khẩu (hỏi trước)
+in chữ
+màu chữ (1..15)
+giờ và ngày
+Runix đã chạy bao lâu
+dung lượng bộ nhớ
+đếm ngắt
+máy tính: calc 2+3*4
+liệt kê tệp và thư mục
+vào thư mục: cd docs, cd .., cd /
+hiện thư mục hiện tại
+tạo thư mục
+xem tệp: cat TÊN
+sửa (hoặc tạo) tệp: edit TÊN
+xóa (vào thùng rác); rm -f - vĩnh viễn
+thùng rác: trash | trash restore TÊN | trash empty
+chép tệp: cp TỪ ĐẾN
+đổi tên hoặc di chuyển: mv CŨ MỚI
+tạo tệp nén: pack TÊN.pak TỆP...
+giải nén: unpack TÊN.pak
+vào bộ nhớ tạm: copy CHỮ, hoặc ls | copy
+in bộ nhớ tạm (cũng Ctrl+V)
+dung lượng đĩa đã dùng
+RuniDesk, màn hình nền đồ họa
+lịch tháng này
+phát âm thanh
+chơi giai điệu (phím bất kỳ để dừng)
+sound on | sound off
+trò chơi: đoán số
+trò chơi: rắn
+trò chơi: khối rơi
+trò chơi: vợt và bóng
+trò chơi: cờ ca-rô
+chơi piano
+đổi mật khẩu
+cài Runix vào ổ cứng
+trong RuniDesk: chạy chương trình trong cửa sổ riêng
+chạy chương trình: run /bin/hello
+trình quản lý gói: ruinst update|install TÊN
+tôi là ai
+liệt kê người dùng
+thêm người dùng: useradd TÊN (quản trị)
+xóa người dùng: userdel TÊN
+làm việc với tư cách người khác: su TÊN
+giao tệp cho người dùng: chown TÊN ĐƯỜNGDẪN
+đăng xuất và đăng nhập là người khác
+liệt kê tác vụ đang chạy
+tác vụ nền: bg clock|music|counter
+dừng tác vụ: kill ID
+xem tác vụ counter đếm được gì
+địa chỉ mạng (DHCP)
+mạng Wi-Fi (qua máy chủ)
+theo dõi hệ thống: CPU, bộ nhớ, lưu trữ
+kiểm tra bộ nhớ
+kiểm tra hệ thống tệp: fsck | fsck repair
+đĩa và phân vùng
+ngày giờ; clock sync - giờ chính xác từ internet
+đồng hồ báo thức: alarm 7:30 | alarm off | alarm stop
+khóa màn hình (hỏi mật khẩu)
+bảo vệ màn hình ngay: saver, saver matrix, saver saturn
+kiểm tra chứng chỉ HTTPS: tlscheck on | off
+máy chủ web: httpd start | httpd stop
+tải tệp: get ĐỊACHỈ [TỆP]
+trình duyệt văn bản: web example.com
+ping máy tính: ping example.com
+giống desk
+từ Terminal của RuniDesk sang bảng điều khiển
+khởi động lại
+tắt máy
+Lệnh (mũi tên lên/xuống - lệnh trước):
+Lệnh không rõ. Gõ help.
+-- tiếp (phím bất kỳ) --
+nhật ký hệ thống: log | log save | log clear
+Nhật ký hệ thống (giờ, thời gian từ lúc khởi động, sự kiện):
+(sự kiện cũ hơn đã bị bỏ)
+log save - vào /var/log.txt, log clear - xóa sạch
+phát tệp WAV: wav TỆP.wav
+Trình phát - âm thanh WAV
+Trình phát
+Mở tệp .wav từ Tệp
+hoặc trong terminal: wav TỆP
+Phát
+(văn bản mới)
+dòng
+Lưu thành (tên tệp)
+Văn bản quá lớn (64 KB)
+Trò chuyện
+Lối tắt mới
+Đã tạo lối tắt
+Lối tắt trên màn hình nền
+Cổ điển
+Rừng
+Đêm
+Hoàng hôn
+USB
+Runix mới từ máy Mac của bạn: update | update check
+Mở lại cửa sổ khi khởi động
+Bảng
+(bảng mới)
+Đã lưu (và .csv cho Excel)
+văn bản của tệp PDF: pdf TỆP.pdf
+Ghi âm
+Dừng ghi
+Đang ghi...
+Đã ghi
+Soạn nhạc
+nốt
+độ dài
+Lưu thành WAV (tên)
+Lưu giai điệu (tên)
+Hộp thư
+Kiểm tra
+Chưa có thư. A - hộp thư, C - kiểm tra
+Hãy thiết lập hộp thư trước (A)
+Đang kết nối tới
+Sai tên hoặc mật khẩu
+thư
+Đã lưu. C - kiểm tra thư
+Máy chủ POP3 (vd. pop.gmail.com)
+Cổng: 995 (TLS) hoặc 110
+Tên người dùng (e-mail)
+Mật khẩu (lưu dạng văn bản thường!)
+chạy chương trình trên bộ xử lý thứ hai: cpu2 primes
+Thanh
+Dưới cùng
+Trên cùng
+Tiện ích con trên màn hình nền:
+Máy tính
+Thời gian chạy
+tác vụ:
+Đĩa trống
+Ẩn ghi chú
+Tiện ích con cần màn hình lớn hơn
+Tìm hoặc địa chỉ
+Khởi động vào màn hình nền
+Lên/Xuống - người dùng khác
+Gõ mật khẩu, nhấn Enter
+Không có mật khẩu: chỉ cần nhấn Enter
+Chuột chũi
+Kỷ lục - kết quả tốt nhất
+Kết quả tốt nhất của mọi trò chơi
+Chưa có kỷ lục - chơi Rắn, Tetris, Dò mìn, Chuột chũi nhé!
+Lên/Xuống - cuộn
+Không có thông báo
+Xóa tất cả
+Màn hình đăng nhập
+như màn hình nền
+đơn giản
+Ảnh đại diện
+Không có nhắc nhở
+Del
+Nhắc nhở: giờ và nội dung
+Viết giờ trước, như 14:30 Nha sĩ
+Đã lưu nhắc nhở
+Quá nhiều nhắc nhở
+Nhắc nhở
+Giải nén tại đây
+Nén thành .pak
+tệp đã nén
+tệp đã giải nén vào thư mục
+Viết
+Chưa có thư. A - hộp thư, C - kiểm tra, W - viết
+Máy chủ SMTP để gửi (vd. smtp.gmail.com)
+Cổng SMTP: 465 (TLS), 587 (STARTTLS) hoặc 25
+Không có máy chủ SMTP: nhấn A
+Đang gửi qua
+Đăng nhập bị từ chối
+Chưa gửi
+Đã gửi tới
+Đến (địa chỉ e-mail)
+Tiêu đề
+Nội dung thư
+Trang này không có hình
+Đang tải hình...
+Hình quá lớn (hơn 4 MB)
+Không hiện được hình này
+<- -> hình  S lưu  W hình nền  Esc quay lại
+Cắt:
+mũi tên, Shift+mũi tên, Enter
+Lưu hình thành (tên)
+ID  Tên              CPU          Bộ nhớ  Ở đâu
+CPU 1 bận:
+Tác vụ:
+Chương trình:
+Nhấp vào tác vụ (hoặc Lên/Xuống), rồi Kết thúc (Del).
+Xếp biểu tượng
+Bên trái
+Bên phải
+Pin yếu:
+Hãy cắm sạc!
+Không có pin: dùng điện lưới
+Pin:
+, đang sạc
+Tìm thấy bộ chuyển Bluetooth (USB)
+Bluetooth: không có bộ chuyển (cắm một cái vào USB)
+Mạng: đã kết nối, địa chỉ
+Mạng: chưa kết nối
+Chữ mượt
+Đã tự động lưu
+Đã lưu bản nháp
+Đã khôi phục văn bản chưa lưu
+Chế độ ban đêm: bật (K - tắt)
+Chế độ ban đêm: tắt
+Thư mục dấu trang (trống - không có)
+trong văn bản
+Đại dương
+Kẹo
+Than chì
+Thời tiết và tỷ giá
+Không có mạng?
+Nhấp để tải
+Sẵn sàng
+F8 - menu bắt đầu
+Đính kèm tệp (đường dẫn; trống - không)
+Đã lưu tệp đính kèm
+Đang gửi
+Không có tệp này
+Mở tệp này từ Tệp
+Dấu cách - tạm dừng
+Dấu cách - phát
+Kẻ xâm lăng
+Trình dịch không trả lời
+Trình dịch đã không trả lời
+Hết hạn mức hằng ngày của trình dịch miễn phí
+Đã dịch phần đầu (hạn mức miễn phí: 5000 chữ mỗi ngày)
+Đang tải nền
+Một lần tải khác đang chạy
+Không thể bắt đầu tải
+Đang tải
+Trang sẽ mở khi tải xong
+Đang giải mã MP3...
+Đã lưu. Runix phát âm thanh WAV và MP3
+Mở tệp .wav hoặc .mp3 từ Tệp
+Trình phát - WAV và MP3
+Tự động
+Tỷ lệ
+Cần thêm bộ nhớ (hoặc bộ nhớ video)
+Ban đêm (20-7)
+Nút nguồn: đang tắt máy...
+Đua xe
+Đua xe - né các xe khác!
+Tốc độ chuột
+Sai mật khẩu. Hãy thử lại.
+Tiếng nhấp
+Card âm thanh:
+Loa PC
+Internet:
+hoạt động
+không có mạng
+Runix dùng Wi-Fi của máy Mac
+Mạng Wi-Fi của Mac: chưa biết
+Để xem, hãy chạy trình trợ giúp trên Mac:
+rồi nhấn Làm mới.
+Hình nền động
+Đang quay màn hình... F9 - dừng
+Đang lưu bản quay...
+Đã lưu bản quay
+Quay thất bại
+Quay màn hình: không làm được ở đây
+Nhảy
+Nhảy - chạy và nhảy!
+Mật khẩu Wi-Fi
+Đang nối Mac với
+Đã kết nối
+Trình trợ giúp trên Mac không chạy (./repo.sh)
+Đang lưu thay đổi vào USB...
+Tìm
+Gõ để tìm trong cài đặt
+Cắt
+Mũi tên
+Khung
+Bút
+Chữ
+Hủy
+Chữ trên ảnh chụp màn hình
+Đã chép bản sao lưu sang Mac
+Tin tức
+Bitcoin
+Commander
+Commander - hai bảng
+Tab Enter Bksp  C chép  M chuyển  N thư mục  R đổi tên  D xóa
+Đã chép
+Không chép được
+Đã chuyển
+Không chuyển được
+Không xóa được
+Đã đổi tên
+Không đổi tên được
+Đã tạo thư mục
+Không tạo được thư mục
+Video
+Video cần 96 MB bộ nhớ.
+Chờ: đang tải về.
+Không đọc được tệp.
+Runix chỉ phát video MP4 H.264 (avc1).
+MP4: không có khung hình.
+Mở video MP4 trong Tệp.
+Không tải được video:
+Không tìm thấy máy chủ.
+Máy chủ không gửi được từng phần tệp.
+MP4: thiếu moov (không phát trực tuyến được).
+Video quá dài.
+Lỗi mạng, đang thử lại...
+Định dạng video này chưa được hỗ trợ.
+Đang tìm...
+Tìm kiếm không trả lời (sepiasearch.org).
+Mũi tên - chọn, Enter - xem
+Không tìm thấy gì.
+Đang mở video...
+Không có trả lời từ
+Video này không có tệp nào Runix phát được.
+Gõ từ khóa rồi nhấn Enter để tìm trên mọi máy chủ PeerTube.
+Không đủ bộ nhớ
+Video cần 96 MB bộ nhớ, máy này có
+Trong VirtualBox: Cài đặt - Hệ thống - Bộ nhớ cơ bản: 128 MB trở lên.
+Không đủ bộ nhớ cho video này.
+Không đủ bộ nhớ cho video này
+Runix phát video tới 480p: chọn cỡ nhỏ hơn.
+Không đủ bộ nhớ: video quá dài
+phút
+Runix phát được video dài khoảng 25 phút.
+Bộ nhớ của trình duyệt đang được video dùng.
+Nhấn phím hoặc nhấp vào đây để lấy lại trang.
+Video đã dừng: trình duyệt cần bộ nhớ của nó.
+Runix phát video tới 720p: chọn cỡ nhỏ hơn.
+Tiếp tục từ
+từ đầu
+Mũi tên - chọn, Enter - xem, Tab - mục, Ctrl+O kênh, Ctrl+S đăng ký, Ctrl+D tải về
+Kênh đăng ký
+Lịch sử
+(đã đăng ký)
+Ctrl+S - đăng ký
+Đã đăng ký:
+Đã hủy đăng ký:
+Chưa xem gì.
+Kênh này không có video.
+Chưa đăng ký kênh nào: chọn video và nhấn Ctrl+S.
+Không có gì mới.
+Đã tải:
+Tải thất bại:
+Đang có một lần tải.
+Tệp tải về được lưu vào thư mục chia sẻ của Mac (/mac): chưa kết nối.
+Đang tải:
+Đang giải mã M4A...
+Xe tăng
+Xe tăng - bảo vệ căn cứ!
+Nhân: C, 64-bit, x86-64
+Phát hành
+tác giả
+Cài đặt
+đã cài
+Tất cả
+Đã cài
+Bản cập nhật
+Cập nhật tất cả
+đã có - nhấp để cập nhật hệ thống
+Tìm:
+Gõ để tìm. Tab - danh sách khác. Enter - cài, Del - gỡ.
+Độ sáng
+Tài liệu: chỉ hiện phần chữ
+Không đọc được tài liệu này
+Không đọc được tệp này
+Đã nhập. Ctrl+S lưu .sheet và .csv
+VirtualBox: cỡ màn hình mà cửa sổ muốn
+card âm thanh Intel HD Audio: thử
+Runix trên USB: lưu thay đổi vào đó ngay
+bảng điều khiển trong framebuffer (một bước tới UEFI): fbcon | fbcon off
+radio internet: radio | radio 1 | radio stop
+mở YouTube trên Mac: youtube TỪ | youtube LIÊN KẾT
+mở tệp bằng chương trình của nó: open picture.png
+xem video MP4: video film.mp4 hoặc video https://.../film.mp4
+mức pin (trong VirtualBox: pin của máy Mac)
+phân vùng hoán đổi: chương trình chuyển ra đĩa khi thiếu bộ nhớ
+chạy kịch bản: sh TỆP (biến, if, while, for)
+ngày giờ trên một dòng (cho kịch bản)
+báo cáo phần cứng: Runix có trình điều khiển cho gì (hwinfo save)
+độ sáng màn hình: brightness 20..100
+đăng nhập khách không mật khẩu: guest on / guest off
+Không có mạng.

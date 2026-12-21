@@ -1,0 +1,524 @@
+Kikokotoo
+Wi-Fi
+Kiokoa skrini
+Zana
+Drafti
+Solitaire
+Tetris
+Pong
+Maze
+Mabomu
+Nyoka
+Nyoka 2
+Vitalu
+Kigongo
+X na O
+Piano
+Taarifa za mfumo
+Kiokoa skrini
+Futa kila kitu kwenye pipa la taka?
+Jina jipya
+Folda mpya: jina
+Faili mpya ya maandishi: jina
+Enter - Sawa    Esc - ghairi
+Mandhari mpya imewekwa
+Imehamishiwa kwenye folda
+Picha hii haiwezi kutumika
+Imeongezwa kwenye alamisho
+Zima skrini
+Madirisha meusi
+kamwe
+Imehifadhiwa kwenye diski.
+Kipanya: PS/2, tayari
+Kipanya: hakijapatikana
+Muda wa kufanya kazi
+Kiini
+Moduli
+Herufi kubwa
+Kirusi
+Jaribu sauti
+Spika: PC beeper
+Kwenye konsoli: lang ru, uk, de, fr, es, en
+Mfumo wetu wenyewe wa uendeshaji
+Kiini: C, biti 32, x86
+Si Linux, si Windows
+Imetengenezwa 2026
+Amri ya konsoli: logo
+Hifadhi nakala sasa
+Nakala imehifadhiwa
+Inahifadhi nakala...
+Mihuisho
+Ukubwa wa skrini
+Inahitaji kumbukumbu ya MB 64
+Mzunguko
+Dakika
+Sekunde
+Nafasi - anza/simama, L - mzunguko
+Inalia hata ikiwa imefungwa.
+Kipima muda: muda umekwisha!
+Reader - kitazamaji maandishi
+Reader
+Soma maandishi
+Reader: maandishi makubwa yenye utafutaji.
+Faili: bofya kulia faili > Soma maandishi
+au kwenye terminali: read FAILI
+(kiotomatiki)
+Inavyohisi
+Unyevu
+Upepo
+Shinikizo
+imesasishwa
+dak zilizopita
+Hakuna jibu kutoka wttr.in
+Mji usiojulikana?
+Mji (tupu = kiotomatiki)
+Picha ya skrini imeshindikana
+Hariri dokezo
+Wijeti zimezimwa
+Bofya kulia: andika dokezo
+Imehamishiwa kwenye eneo-kazi
+Arkanoid
+Vita vya meli
+Sokoban
+(badilisha kwenye Mipangilio)
+Mibofyo 2: fungua ^C ^V Del
+Kompyuta halisi (si sandbox)
+Haiwezi kuhifadhi
+Haiwezi kuhifadhi alamisho
+Chagua ukaguzi hapo juu.
+Bofya kazi, kisha Maliza kazi (Del).
+Diski haipatikani
+Tupu
+Enter=sakinisha
+Enter=sawa
+Nenda
+Hapa
+Mwenyeji yuko kwenye:
+ID  Jina             CPU
+Ndani ya sandbox (pepe)
+Hakuna cha kuhifadhi
+Bonyeza Onyesha upya
+Weka upya
+Inalia kila siku.
+Kengele imezimwa.
+Rangi moja
+Mwenyeji hana Wi-Fi
+Orodha ni tupu.
+Mtandao wa waya unafanya kazi.
+Ukurasa huu hauwezi kuwekewa alamisho
+Vichupo vingi mno (6)
+Kadi ya Wi-Fi imepatikana kwenye PCI,
+[..] juu
+na miezi yake
+kitufe chochote kinasimamisha
+lakini Runix haina kiendeshi bado.
+sasisha!
+kupitia mwenyeji
+Kagua
+Rekebisha
+KENGELE!  Bofya hapa kusimamisha
+KIPIMA MUDA!  Bofya hapa kusimamisha
+Matrix
+Zohali
+CPU
+Kazi:
+Kumbukumbu huru
+Madirisha (Alt+Tab)
+Maliza kazi
+Sawazisha saa
+Runix imefungwa
+Iandike na ubonyeze Enter.
+Hakiki
+Anza baada ya
+orodha hii
+kuhusu kiini hiki
+safisha skrini
+hifadhi faili na mipangilio yote kwenye /backups
+rejesha faili kutoka nakala: restore JINA
+soma maandishi makubwa kwenye Reader (tafuta: Ctrl+F)
+ukubwa wa skrini ya eneo-kazi: res auto | res 1280x720
+diski ya USB: usbdisk | ls FOLDA | get FAILI | put FAILI
+vidhibiti na vifaa vya USB (OHCI)
+prosesa: smp | smp test (jaribio la kasi)
+nembo ya Runix na taarifa za mfumo
+lugha ya eneo-kazi: lang ru|uk|de|fr|es|en
+onyesha arifa kwenye eneo-kazi: notify MAANDISHI
+futa jina la mtumiaji na nenosiri (huuliza kwanza)
+chapisha maandishi
+rangi ya maandishi (1..15)
+saa na tarehe
+Runix imefanya kazi kwa muda gani
+ukubwa wa kumbukumbu
+hesabu ukatizaji
+kikokotoo: calc 2+3*4
+orodha ya faili na folda
+nenda kwenye folda: cd docs, cd .., cd /
+onyesha folda ya sasa
+tengeneza folda
+onyesha faili: cat JINA
+hariri (au tengeneza) faili: edit JINA
+futa (kwenye pipa); rm -f - milele
+pipa la taka: trash | trash restore JINA | trash empty
+nakili faili: cp KUTOKA KWENDA
+badilisha jina au hamisha: mv LA_ZAMANI JIPYA
+tengeneza kumbukumbu: pack JINA.pak FAILI...
+fungua kumbukumbu: unpack JINA.pak
+kwenye ubao klipu: copy MAANDISHI, au ls | copy
+chapisha ubao klipu (pia Ctrl+V)
+matumizi ya diski
+RuniDesk, eneo-kazi la picha
+kalenda ya mwezi huu
+toa sauti
+cheza wimbo (kitufe chochote kinasimamisha)
+sound on | sound off
+mchezo: kisia namba
+mchezo: nyoka
+mchezo: vitalu vinavyoanguka
+mchezo: kigongo na mpira
+mchezo: X na O
+cheza piano
+badilisha nenosiri
+sakinisha Runix kwenye diski kuu
+kwenye RuniDesk: endesha programu katika dirisha lake
+endesha programu: run /bin/hello
+kidhibiti vifurushi: ruinst update|install JINA
+mimi ni nani
+orodha ya watumiaji
+ongeza mtumiaji: useradd JINA (msimamizi)
+ondoa mtumiaji: userdel JINA
+fanya kazi kama mtumiaji mwingine: su JINA
+mpe mtumiaji faili: chown JINA NJIA
+toka na uingie kama mtu mwingine
+orodha ya kazi zinazoendelea
+kazi ya nyuma: bg clock|music|counter
+simamisha kazi: kill ID
+onyesha kazi counter ilihesabu nini
+anwani ya mtandao (DHCP)
+mitandao ya Wi-Fi (kupitia kompyuta mwenyeji)
+kifuatiliaji mfumo: CPU, kumbukumbu, hifadhi
+jaribu kumbukumbu
+kagua mfumo wa faili: fsck | fsck repair
+diski na sehemu
+tarehe na saa; clock sync - saa sahihi kutoka mtandaoni
+saa ya kengele: alarm 7:30 | alarm off | alarm stop
+funga skrini (huuliza nenosiri)
+kiokoa skrini sasa: saver, saver matrix, saver saturn
+ukaguzi wa vyeti vya HTTPS: tlscheck on | off
+seva ya wavuti: httpd start | httpd stop
+pakua faili: get ANWANI [FAILI]
+kivinjari cha maandishi: web example.com
+ping kompyuta: ping example.com
+sawa na desk
+kutoka Terminali ya RuniDesk hadi konsoli
+anzisha upya
+zima
+Amri (mishale juu/chini - amri zilizopita):
+Amri haijulikani. Andika help.
+-- zaidi (kitufe chochote) --
+kumbukumbu ya mfumo: log | log save | log clear
+Kumbukumbu ya mfumo (saa, muda tangu kuanza, tukio):
+(matukio ya zamani yameondolewa)
+log save - kwenda /var/log.txt, log clear - ifute
+cheza faili ya sauti ya WAV: wav FAILI.wav
+Kicheza - sauti za WAV
+Kicheza
+Fungua faili .wav kutoka Faili
+au kwenye terminali: wav FAILI
+Cheza
+(maandishi mapya)
+mstari
+Hifadhi kama (jina la faili)
+Maandishi ni makubwa mno (KB 64)
+Gumzo
+Njia mkato mpya
+Njia mkato imetengenezwa
+Njia mkato kwenye eneo-kazi
+Kawaida
+Msitu
+Usiku
+Machweo
+Diski ya USB
+Runix mpya kutoka Mac yako: update | update check
+Fungua madirisha tena wakati wa kuanza
+Jedwali
+(jedwali jipya)
+Imehifadhiwa (na .csv kwa Excel)
+maandishi ya faili ya PDF: pdf FAILI.pdf
+Rekodi
+Simamisha rek.
+Inarekodi...
+Imerekodiwa
+Mtunzi
+noti
+urefu
+Hifadhi kama WAV (jina)
+Hifadhi wimbo (jina)
+Sanduku la barua
+Kagua
+Bado hakuna barua. A - sanduku, C - kagua
+Weka sanduku la barua kwanza (A)
+Inaunganisha na
+Jina au nenosiri si sahihi
+barua
+Imehifadhiwa. C - kagua barua
+Seva ya POP3 (k.m. pop.gmail.com)
+Mlango: 995 (TLS) au 110
+Jina la mtumiaji (barua pepe)
+Nenosiri (huhifadhiwa kama maandishi wazi!)
+endesha programu kwenye prosesa ya pili: cpu2 primes
+Paneli
+Chini
+Juu
+Wijeti kwenye eneo-kazi:
+Kompyuta
+Muda wa kufanya kazi
+kazi:
+Nafasi ya diski
+Ficha dokezo
+Wijeti zinahitaji skrini kubwa zaidi
+Tafuta au anwani
+Anza na eneo-kazi
+Juu/Chini - mtumiaji mwingine
+Andika nenosiri, bonyeza Enter
+Hakuna nenosiri: bonyeza Enter tu
+Fuko
+Rekodi - matokeo bora
+Matokeo bora ya michezo yote
+Bado hakuna rekodi - cheza Nyoka, Tetris, Mabomu, Fuko!
+Juu/Chini - sogeza
+Hakuna arifa
+Futa zote
+Skrini ya kuingia
+kama eneo-kazi
+rahisi
+Avatar
+Hakuna vikumbusho
+Del
+Kikumbusho: saa na maandishi
+Andika saa kwanza, kama 14:30 Daktari wa meno
+Kikumbusho kimehifadhiwa
+Vikumbusho vingi mno
+Kikumbusho
+Fungua hapa
+Funga kwenye .pak
+faili zimefungwa
+faili zimefunguliwa kwenye folda
+Andika
+Bado hakuna barua. A - sanduku, C - kagua, W - andika
+Seva ya SMTP ya kutuma (k.m. smtp.gmail.com)
+Mlango wa SMTP: 465 (TLS), 587 (STARTTLS) au 25
+Hakuna seva ya SMTP: bonyeza A
+Inatuma kupitia
+Kuingia kumekataliwa
+Haijatumwa
+Imetumwa kwa
+Kwa (anwani ya barua pepe)
+Mada
+Maandishi ya barua
+Hakuna picha kwenye ukurasa huu
+Inapakia picha...
+Picha ni kubwa mno (zaidi ya MB 4)
+Haiwezi kuonyesha picha hii
+<- -> picha  S hifadhi  W mandhari  Esc rudi
+Punguza:
+mishale, Shift+mishale, Enter
+Hifadhi picha kama (jina)
+ID  Jina             CPU          Kumbuk. Wapi
+CPU 1 ina shughuli:
+Kazi:
+Programu:
+Bofya kazi (au Juu/Chini), kisha Maliza kazi (Del).
+Panga ikoni
+Kushoto
+Kulia
+Betri iko chini:
+Unganisha chaja!
+Hakuna betri: umeme wa ukutani
+Betri:
+, inachaji
+Adapta ya Bluetooth imepatikana (USB)
+Bluetooth: hakuna adapta (chomeka moja kwenye USB)
+Mtandao: umeunganishwa, anwani
+Mtandao: haujaunganishwa
+Herufi laini
+Imehifadhiwa kiotomatiki
+Rasimu imehifadhiwa
+Maandishi yasiyohifadhiwa yamerejeshwa
+Hali ya usiku: imewashwa (K - zima)
+Hali ya usiku: imezimwa
+Folda ya alamisho (tupu - hakuna folda)
+kwenye maandishi
+Bahari
+Peremende
+Grafiti
+Hali ya hewa na fedha
+Hakuna mtandao?
+Bofya kupakia
+Tayari
+F8 - menyu ya kuanza
+Ambatisha faili (njia; tupu - hakuna)
+Kiambatisho kimehifadhiwa
+Inatuma
+Hakuna faili kama hiyo
+Fungua faili hii kutoka Faili
+Nafasi - sitisha
+Nafasi - cheza
+Wavamizi
+Hakuna jibu kutoka kwa mtafsiri
+Mtafsiri hakujibu
+Kikomo cha kila siku cha mtafsiri wa bure kimekwisha
+Mwanzo umetafsiriwa (kikomo cha bure: herufi 5000 kwa siku)
+Inapakua chinichini
+Upakuaji mwingine unaendelea
+Haiwezi kuanza upakuaji
+Inapakua
+Ukurasa utafunguka upakuaji ukimalizika
+Inasimbua MP3...
+Imehifadhiwa. Runix hucheza sauti za WAV na MP3
+Fungua faili .wav au .mp3 kutoka Faili
+Kicheza - WAV na MP3
+Otomatiki
+Kipimo
+Inahitaji kumbukumbu zaidi (au kumbukumbu ya video)
+Usiku (20-7)
+Kitufe cha nguvu: inazima...
+Mbio
+Mbio - epuka magari!
+Kasi ya kipanya
+Nenosiri si sahihi. Jaribu tena.
+Sauti ya kubofya
+Kadi ya sauti:
+Spika ya PC
+Intaneti:
+inafanya kazi
+hakuna mtandao
+Runix inatumia Wi-Fi ya Mac
+Mitandao ya Wi-Fi ya Mac: haijulikani
+Ili kuiona, anzisha msaidizi kwenye Mac:
+kisha bonyeza Onyesha upya.
+Mandhari hai
+Inarekodi skrini... F9 - simama
+Inahifadhi rekodi...
+Rekodi imehifadhiwa
+Kurekodi kumeshindikana
+Kurekodi skrini: haiwezekani hapa
+Ruka
+Ruka - kimbia na uruke!
+Nenosiri la Wi-Fi
+Inaunganisha Mac na
+Imeunganishwa
+Msaidizi kwenye Mac hafanyi kazi (./repo.sh)
+Inahifadhi mabadiliko kwenye diski ya USB...
+Tafuta
+Andika kutafuta kwenye mipangilio
+Punguza
+Mshale
+Kisanduku
+Kalamu
+Maandishi
+Ghairi
+Maandishi kwenye picha ya skrini
+Nakala imenakiliwa kwenye Mac
+Habari
+Bitcoin
+Commander
+Commander - paneli mbili
+Tab Enter Bksp  C nakili  M hamisha  N folda  R badili jina  D futa
+Imenakiliwa
+Haiwezi kunakili
+Imehamishwa
+Haiwezi kuhamisha
+Haiwezi kufuta
+Jina limebadilishwa
+Haiwezi kubadilisha jina
+Folda imetengenezwa
+Haiwezi kutengeneza folda
+Video
+Video inahitaji kumbukumbu ya MB 96.
+Subiri: upakuaji unaendelea.
+Haiwezi kusoma faili.
+Runix hucheza video za MP4 H.264 (avc1) tu.
+MP4: hakuna fremu za video.
+Fungua video ya MP4 kwenye Faili.
+Haiwezi kupakua video:
+Haiwezi kupata seva.
+Seva haiwezi kutuma sehemu za faili.
+MP4: hakuna moov (video isiyotiririshwa).
+Video ni ndefu mno.
+Hitilafu ya mtandao, inajaribu tena...
+Muundo huu wa video bado hautumiki.
+Inatafuta...
+Hakuna jibu kutoka utafutaji (sepiasearch.org).
+Mishale - chagua, Enter - tazama
+Hakuna kilichopatikana.
+Inafungua video...
+Hakuna jibu kutoka
+Video hii haina faili ambayo Runix inaweza kucheza.
+Andika maneno na ubonyeze Enter kutafuta kwenye seva zote za PeerTube.
+Kumbukumbu haitoshi
+Video inahitaji MB 96, kompyuta hii ina
+Kwenye VirtualBox: Mipangilio - Mfumo - Kumbukumbu ya msingi: MB 128 au zaidi.
+Kumbukumbu haitoshi kwa video hii.
+Kumbukumbu haitoshi kwa video hii
+Runix hucheza video hadi 480p: chagua ukubwa mdogo.
+Kumbukumbu haitoshi: video ni ndefu mno
+dak
+Runix inaweza kucheza video hadi takriban dakika 25.
+Kumbukumbu ya kivinjari inatumiwa na video.
+Bonyeza kitufe au bofya hapa kurudisha ukurasa.
+Video imesimamishwa: kivinjari kinahitaji kumbukumbu yake.
+Runix hucheza video hadi 720p: chagua ukubwa mdogo.
+Inaendelea kutoka
+tangu mwanzo
+Mishale - chagua, Enter - tazama, Tab - sehemu, Ctrl+O chaneli, Ctrl+S jiunge, Ctrl+D pakua
+Usajili
+Historia
+(umejiunga)
+Ctrl+S - jiunge
+Umejiunga:
+Umejiondoa:
+Bado hujatazama chochote.
+Hakuna video kwenye chaneli hii.
+Bado hakuna usajili: chagua video na ubonyeze Ctrl+S.
+Hakuna jipya.
+Imepakuliwa:
+Upakuaji umeshindikana:
+Upakuaji tayari unaendelea.
+Vipakuliwa huenda kwenye folda shirikishi ya Mac (/mac): haijaunganishwa.
+Inapakua:
+Inasimbua M4A...
+Vifaru
+Vifaru - linda kambi yako!
+Kiini: C, biti 64, x86-64
+Imetolewa
+mwandishi
+Sakinisha
+imesakinishwa
+Zote
+Zilizosakinishwa
+Masasisho
+Sasisha zote
+inapatikana - bofya kusasisha mfumo
+Tafuta:
+Andika kutafuta. Tab - orodha nyingine. Enter - sakinisha, Del - ondoa.
+Mwangaza
+Hati: maandishi tu yanaonyeshwa
+Haiwezi kusoma hati hii
+Haiwezi kusoma faili hii
+Imeingizwa. Ctrl+S huhifadhi .sheet na .csv
+VirtualBox: ukubwa wa skrini ambao dirisha linataka
+kadi ya sauti Intel HD Audio: jaribio
+Runix kwenye diski ya USB: hifadhi mabadiliko humo sasa
+konsoli kwenye framebuffer (hatua kuelekea UEFI): fbcon | fbcon off
+redio ya intaneti: radio | radio 1 | radio stop
+fungua YouTube kwenye Mac: youtube MANENO | youtube KIUNGO
+fungua faili katika programu yake: open picture.png
+cheza video ya MP4: video film.mp4 au video https://.../film.mp4
+chaji ya betri (kwenye VirtualBox: betri ya Mac yako)
+sehemu ya swap: programu huhamia diskini kumbukumbu ikijaa
+endesha hati: sh FAILI (vigeu, if, while, for)
+tarehe na saa kwa mstari mmoja (kwa hati)
+ripoti ya vifaa: Runix ina viendeshi vya nini (hwinfo save)
+mwangaza wa skrini: brightness 20..100
+kuingia kwa mgeni bila nenosiri: guest on / guest off
+Hakuna mtandao.

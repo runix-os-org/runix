@@ -1,0 +1,127 @@
+Russisch
+ID  Name             CPU
+[..] nach oben
+diese Liste
+über diesen Kernel
+Bildschirm leeren
+alle Dateien und Einstellungen in /backups sichern
+Dateien aus einer Sicherung holen: restore NAME
+großen Text im Reader lesen (Suche: Strg+F)
+Bildschirmgröße des Desktops: res auto | res 1280x720
+USB-Stick: usbdisk | ls ORDNER | get DATEI | put DATEI
+USB-Controller und -Geräte (OHCI)
+Prozessoren: smp | smp test (Geschwindigkeitstest)
+Runix-Logo und Systeminfo
+Sprache des Desktops: lang ru|uk|de|fr|es|en
+Hinweis auf dem Desktop zeigen: notify TEXT
+Benutzername und Passwort löschen (fragt vorher)
+Text ausgeben
+Textfarbe (1..15)
+Uhrzeit und Datum
+wie lange Runix schon läuft
+Speichergröße
+Interrupts zählen
+Rechner: calc 2+3*4
+Dateien und Ordner auflisten
+in einen Ordner wechseln: cd docs, cd .., cd /
+aktuellen Ordner zeigen
+Ordner anlegen
+Datei zeigen: cat NAME
+Datei bearbeiten (oder anlegen): edit NAME
+löschen (in den Papierkorb); rm -f - für immer
+Papierkorb: trash | trash restore NAME | trash empty
+Datei kopieren: cp VON NACH
+umbenennen oder verschieben: mv ALT NEU
+Archiv erstellen: pack NAME.pak DATEIEN...
+Archiv entpacken: unpack NAME.pak
+in die Zwischenablage: copy TEXT oder ls | copy
+Zwischenablage ausgeben (auch Strg+V)
+Belegung der Festplatte
+RuniDesk, der grafische Desktop
+Kalender dieses Monats
+einen Ton ausgeben
+eine Melodie spielen (beliebige Taste stoppt)
+sound on | sound off
+Spiel: Zahl raten
+Spiel: Schlange
+Spiel: fallende Blöcke
+Spiel: Schläger und Ball
+Spiel: Tic-Tac-Toe
+Klavier spielen
+Passwort ändern
+Runix auf die Festplatte installieren
+in RuniDesk: Programm im eigenen Fenster starten
+Programm starten: run /bin/hello
+Paketverwaltung: ruinst update|install NAME
+wer bin ich
+Benutzer auflisten
+Benutzer hinzufügen: useradd NAME (Administrator)
+Benutzer entfernen: userdel NAME
+als anderer Benutzer arbeiten: su NAME
+Datei einem Benutzer geben: chown NAME PFAD
+abmelden und als jemand anderes anmelden
+laufende Aufgaben auflisten
+Hintergrundaufgabe: bg clock|music|counter
+Aufgabe beenden: kill ID
+zeigen, was die Aufgabe counter gezählt hat
+Netzwerkadresse (DHCP)
+WLAN-Netze (über den Host-Computer)
+Systemmonitor: CPU, Speicher, Laufwerke
+Speicher testen
+Dateisystem prüfen: fsck | fsck repair
+Festplatten und Partitionen
+Datum und Uhrzeit; clock sync - genaue Zeit aus dem Internet
+Wecker: alarm 7:30 | alarm off | alarm stop
+Bildschirm sperren (fragt nach dem Passwort)
+Bildschirmschoner jetzt: saver, saver matrix, saver saturn
+HTTPS-Zertifikatsprüfung: tlscheck on | off
+Webserver: httpd start | httpd stop
+Datei herunterladen: get ADRESSE [DATEI]
+Text-Webbrowser: web example.com
+Computer anpingen: ping example.com
+dasselbe wie desk
+vom RuniDesk-Terminal zur Konsole
+neu starten
+ausschalten
+Befehle (Pfeile hoch/runter - frühere Befehle):
+Unbekannter Befehl. Gib help ein.
+-- weiter (beliebige Taste) --
+Systemprotokoll: log | log save | log clear
+Systemprotokoll (Uhrzeit, Zeit seit Start, Ereignis):
+(ältere Ereignisse wurden verworfen)
+log save - nach /var/log.txt, log clear - leeren
+WAV-Datei abspielen: wav DATEI.wav
+neues Runix von deinem Mac: update | update check
+Text einer PDF-Datei: pdf DATEI.pdf
+Programm auf dem zweiten Prozessor starten: cpu2 primes
+ID  Name             CPU          Speicher Wo
+Installieren
+installiert
+Alle
+Installiert
+Updates
+Alle aktualisieren
+ist da - klicken, um das System zu aktualisieren
+Suche:
+Tippen zum Suchen. Tab - andere Liste. Enter - installieren, Entf - entfernen.
+Helligkeit
+Dokument: nur der Text wird gezeigt
+Dieses Dokument kann nicht gelesen werden
+Diese Datei kann nicht gelesen werden
+Importiert. Strg+S speichert .sheet und .csv
+VirtualBox: welche Bildschirmgröße das Fenster möchte
+Soundkarte Intel HD Audio: Test
+Runix auf einem USB-Stick: Änderungen jetzt darauf speichern
+Konsole im Framebuffer (ein Schritt zu UEFI): fbcon | fbcon off
+Internetradio: radio | radio 1 | radio stop
+YouTube auf dem Mac öffnen: youtube WÖRTER | youtube LINK
+Datei in ihrem Programm öffnen: open picture.png
+MP4-Video abspielen: video film.mp4 oder video https://.../film.mp4
+Akkustand (in VirtualBox: der Akku deines Macs)
+Swap-Partition: Programme wandern auf die Platte, wenn Speicher fehlt
+Skript ausführen: sh DATEI (Variablen, if, while, for)
+Datum und Uhrzeit in einer Zeile (für Skripte)
+Hardware-Bericht: wofür Runix Treiber hat (hwinfo save)
+Bildschirmhelligkeit: brightness 20..100
+Gast-Anmeldung ohne Passwort: guest on / guest off
+Kein Netzwerk.

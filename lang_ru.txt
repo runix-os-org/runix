@@ -1,0 +1,1207 @@
+# Перевод интерфейса Runix на русский: английский<TAB>русский (UTF-8).
+# Сборка кладёт этот файл в /sys/ru.txt; ядро читает его, когда включён русский.
+Files	Файлы
+Console	Консоль
+Trash	Корзина
+Terminal	Терминал
+Settings	Настройки
+Calc	Калькулятор
+Calculator	Калькулятор
+Paint	Рисование
+Calendar	Календарь
+Clock	Часы
+Browser	Браузер
+Store	Магазин
+Viewer	Просмотр
+Music	Музыка
+System	Система
+Monitor	Монитор
+Tasks	Задачи
+Wi-Fi	Wi-Fi
+Saver	Заставка
+Utility	Утилиты
+Chess	Шахматы
+Checkers	Шашки
+Solitaire	Пасьянс
+Tetris	Тетрис
+Pong	Понг
+Maze	Лабиринт
+Mines	Сапёр
+Snake	Змейка
+Snake 2	Змейка на двоих
+Blocks	Блоки
+Paddle	Ракетка
+XO	Крестики
+Piano	Пианино
+Console (terminal)	Консоль (терминал)
+Runix Web - browser	Браузер Runix Web
+Store - programs for Runix	Магазин программ Runix
+Picture viewer	Просмотр картинок
+Task manager	Диспетчер задач
+System monitor	Монитор системы
+System information	О системе
+Screen saver	Заставка
+Utilities	Утилиты
+Programs  >	Программы >
+Games     >	Игры      >
+System    >	Система   >
+Utilities >	Утилиты   >
+Lock screen	Заблокировать
+Full-screen console	Консоль на весь экран
+Reboot	Перезагрузка
+Shut down	Выключить
+New folder	Новая папка
+New text file	Новый текстовый файл
+Paste file	Вставить файл
+Next wallpaper	Следующие обои
+Open	Открыть
+Rename	Переименовать
+Copy	Копировать
+Paste	Вставить
+Delete (to trash)	Удалить (в корзину)
+Set as wallpaper	Сделать обоями
+Empty trash	Очистить корзину
+Are you sure?	Вы уверены?
+Yes	Да
+No	Нет
+Delete everything in the trash?	Удалить всё из корзины?
+New name	Новое имя
+New folder: name	Новая папка: имя
+New text file: name	Новый файл: имя
+Enter - OK    Esc - cancel	Enter - ОК    Esc - отмена
+New wallpaper set	Обои заменены
+Moved to the trash	Перемещено в корзину
+Moved into the folder	Перемещено в папку
+Can not use this picture	Эта картинка не подходит
+Added to bookmarks	Добавлено в закладки
+Display	Экран
+Sound	Звук
+Language	Язык
+About	О Runix
+Theme	Тема
+Wallpaper	Обои
+Display off	Гасить экран
+Dark windows	Тёмные окна
+Welcome	Приветствие
+On	Вкл
+Off	Выкл
+never	никогда
+Interface language:	Язык интерфейса:
+Keyboard: Ctrl+Space switches EN/RU	Клавиатура: Ctrl+Пробел - EN/RU
+Saved on the disk.	Сохраняется на диске.
+Mouse: PS/2, ready	Мышь: PS/2, работает
+Mouse: not found	Мышь не найдена
+Version	Версия
+Memory	Память
+Disk	Диск
+Processor	Процессор
+Screen	Экран
+Network	Сеть
+Uptime	Работает
+Kernel	Ядро
+Module	Модуль
+Big font	Крупный шрифт
+Russian	Русский
+Test sound	Проверить звук
+Speaker: PC beeper	Динамик: PC speaker
+In the console: lang ru, uk, de, fr, es, en	В консоли: lang ru, uk, de, fr, es, en
+Our own operating system	Наша собственная ОС
+Kernel: C, 32-bit, x86	Ядро: Си, 32 бита, x86
+Not Linux, not Windows	Не Linux и не Windows
+Made in 2026	Сделано в 2026 году
+Console command: logo	Команда в консоли: logo
+Mouse	Мышь
+Backup now	Сделать копию
+Backup saved	Копия сохранена
+Making a backup...	Делаю копию...
+Animations	Анимация
+Screen size	Размер экрана
+Needs 64 MB of memory	Нужно 64 МБ памяти
+Stopwatch	Секундомер
+Timer	Таймер
+Lap	Круг
+Minutes	Минуты
+Seconds	Секунды
+Space - start/stop, L - lap	Пробел - пуск/стоп, L - круг
+Rings even if closed.	Зазвонит и при закрытом.
+Timer: time is up!	Таймер: время вышло!
+Reader - text viewer	Reader - просмотр текста
+Reader	Чтение
+Find	Найти
+Read text	Читать текст
+Reader: big texts with search.	Чтение больших текстов с поиском.
+Files: right click a file > Read text	Файлы: правая кнопка > Читать текст
+or in the terminal: read FILE	или в терминале: read ФАЙЛ
+Weather	Погода
+City	Город
+(automatic)	(автоматически)
+Update	Обновить
+Feels like	Ощущается
+Humidity	Влажность
+Wind	Ветер
+Pressure	Давление
+updated	обновлено
+min ago	мин назад
+Loading...	Загрузка...
+No answer from wttr.in	wttr.in не отвечает
+Unknown city?	Неизвестный город?
+City (empty = automatic)	Город (пусто - сам)
+Screenshot saved	Снимок сохранён
+Screenshot failed	Снимок не сохранён
+Search...	Поиск...
+Search: programs and files	Поиск: программы и файлы
+Nothing found	Ничего не найдено
+Widgets	Виджеты
+Edit note	Изменить заметку
+Widgets off	Убрать виджеты
+Note	Заметка
+Right click: write a note	Правая кнопка - написать заметку
+January	Январь
+February	Февраль
+March	Март
+April	Апрель
+May	Май
+June	Июнь
+July	Июль
+August	Август
+September	Сентябрь
+October	Октябрь
+November	Ноябрь
+December	Декабрь
+Moved to the desktop	Перемещено на стол
+Arkanoid	Арканоид
+Battleship	Морской бой
+Sokoban	Сокобан
+(change it in Settings)	(меняется в Настройках)
+2 clicks:open ^C ^V Del	2 щелч.-открыть ^C^V Del
+A real computer (not a sandbox)	Настоящий компьютер
+Can not save	Не сохранить
+Can not save the bookmark	Закладку не сохранить
+Choose a check above.	Выберите проверку вверху.
+Click a task, then End task (Del).	Выберите задачу, потом Снять (Del).
+Cut	Вырезать
+Disk is not available	Диск недоступен
+Edit	Изменить
+Empty	Пусто
+Enter=install	Enter-установить
+Enter=ok	Enter-ОК
+Go	Иди
+Here	Здесь
+Host is on:	Хозяин в сети:
+ID  Name             CPU	ID  Имя              ЦП
+In a sandbox (virtual)	В песочнице (VirtualBox)
+New	Новое
+Nothing to save	Нечего сохранять
+Pause	Пауза
+Press Refresh	Нажмите Обновить
+Refresh	Обновить
+Remove	Удалить
+Reset	Сброс
+Rings every day.	Звонит каждый день.
+The alarm is off.	Будильник выключен.
+Run	Пуск
+Save	Сохранить
+Solid	Заливка
+Start	Пуск
+Stop	Стоп
+The host has no Wi-Fi	У хозяина нет Wi-Fi
+The list is empty.	Список пуст.
+The wired network works.	Проводная сеть работает.
+This page can not be bookmarked	Эту страницу нельзя в закладки
+Too many tabs (6)	Слишком много вкладок (6)
+Undo	Отменить
+Wi-Fi card found on PCI,	Wi-Fi карта найдена на PCI,
+[..] up	[..] вверх
+and its moons	и её спутники
+any key stops	любая клавиша - стоп
+but Runix has no driver yet.	но драйвера пока нет.
+update!	обновить!
+via the host	через хозяина
+Mo	Пн
+Tu	Вт
+We	Ср
+Th	Чт
+Fr	Пт
+Sa	Сб
+Su	Вс
+Check	Проверка
+Repair	Ремонт
+ALARM!  Click here to stop	БУДИЛЬНИК! Щёлкни - стоп
+TIMER!  Click here to stop	ТАЙМЕР! Щёлкни - стоп
+Matrix	Матрица
+Saturn	Сатурн
+CPU	Процессор
+Tasks:	Задачи:
+Free memory	Свободно памяти
+Windows (Alt+Tab)	Окна (Alt+Tab)
+End task	Завершить
+Sync time	Сверить время
+Alarm	Будильник
+Runix is locked	Runix заблокирован
+Password:	Пароль:
+Wrong password.	Неверный пароль.
+Type it, press Enter.	Введите и нажмите Enter.
+Preview	Показать
+Start after	Включать через
+Monday	Понедельник
+Tuesday	Вторник
+Wednesday	Среда
+Thursday	Четверг
+Friday	Пятница
+Saturday	Суббота
+Sunday	Воскресенье
+this list	этот список
+about this kernel	об этом ядре
+clear the screen	очистить экран
+save all files and settings to /backups	сохранить все файлы и настройки в /backups
+get files back from a backup: restore NAME	вернуть файлы из копии: restore ИМЯ
+read a big text in the Reader window (search: Ctrl+F)	читать большой текст в окне Reader (поиск: Ctrl+F)
+desktop screen size: res auto | res 1280x720	размер экрана стола: res auto | res 1280x720
+USB flash drive: usbdisk | ls DIR | get FILE | put FILE	USB-флешка: usbdisk | ls ПАПКА | get ФАЙЛ | put ФАЙЛ
+USB controllers and devices (OHCI)	USB-контроллеры и устройства
+processors: smp | smp test (speed test)	процессоры: smp | smp test (проверка скорости)
+Runix logo and system info	логотип Runix и сведения о системе
+desktop language: lang ru|uk|de|fr|es|en	язык стола: lang ru|uk|de|fr|es|en
+show a pop-up on the desktop: notify TEXT	всплывающее сообщение на столе: notify ТЕКСТ
+erase the user name and password (asks first)	стереть имя и пароль (сначала спросит)
+print text	напечатать текст
+text color (1..15)	цвет текста (1..15)
+time and date	время и дата
+how long Runix is running	сколько Runix уже работает
+memory size	сколько памяти
+count interrupts	посчитать прерывания
+calculator: calc 2+3*4	калькулятор: calc 2+3*4
+list files and folders	список файлов и папок
+go to a folder: cd docs, cd .., cd /	перейти в папку: cd docs, cd .., cd /
+show the current folder	показать текущую папку
+create a folder	создать папку
+show a file: cat NAME	показать файл: cat ИМЯ
+edit (or create) a file: edit NAME	изменить (или создать) файл: edit ИМЯ
+delete (to the trash); rm -f - forever	удалить (в корзину); rm -f - навсегда
+the trash: trash | trash restore NAME | trash empty	корзина: trash | trash restore ИМЯ | trash empty
+copy a file: cp FROM TO	копировать файл: cp ОТКУДА КУДА
+rename or move: mv OLD NEW	переименовать или переместить: mv СТАРОЕ НОВОЕ
+make an archive: pack NAME.pak FILES...	сделать архив: pack ИМЯ.pak ФАЙЛЫ...
+extract an archive: unpack NAME.pak	распаковать архив: unpack ИМЯ.pak
+to the clipboard: copy TEXT, or ls | copy	в буфер обмена: copy ТЕКСТ или ls | copy
+print the clipboard (also Ctrl+V)	показать буфер обмена (и Ctrl+V)
+disk usage	занятость диска
+RuniDesk, the graphical desktop	RuniDesk - графический рабочий стол
+calendar of this month	календарь на этот месяц
+make a sound	издать звук
+play a melody (any key stops)	сыграть мелодию (любая клавиша - стоп)
+sound on | sound off	звук: sound on | sound off
+game: guess the number	игра: угадай число
+game: snake	игра: змейка
+game: falling blocks	игра: падающие блоки
+game: paddle and ball	игра: ракетка и мяч
+game: noughts and crosses	игра: крестики-нолики
+play the piano	играть на пианино
+change the password	сменить пароль
+install Runix on the hard disk	установить Runix на жёсткий диск
+in RuniDesk: run a program in its own window	на столе: запустить программу в своём окне
+run a program: run /bin/hello	запустить программу: run /bin/hello
+package manager: ruinst update|install NAME	менеджер пакетов: ruinst update | install ИМЯ
+who am I	кто я
+list users	список пользователей
+add a user: useradd NAME (administrator)	добавить пользователя: useradd ИМЯ (администратор)
+remove a user: userdel NAME	удалить пользователя: userdel ИМЯ
+work as another user: su NAME	работать другим пользователем: su ИМЯ
+give a file to a user: chown NAME PATH	отдать файл пользователю: chown ИМЯ ПУТЬ
+log out and log in as someone else	выйти и войти другим пользователем
+list running tasks	запущенные задачи
+background task: bg clock|music|counter	фоновая задача: bg clock | music | counter
+stop a task: kill ID	остановить задачу: kill НОМЕР
+show what the counter task counted	что насчитала задача counter
+network address (DHCP)	сетевой адрес (DHCP)
+Wi-Fi networks (via the host computer)	сети Wi-Fi (через компьютер-хозяин)
+system monitor: CPU, memory, storage	монитор системы: процессор, память, диск
+test the memory	проверить память
+check the file system: fsck | fsck repair	проверить файловую систему: fsck | fsck repair
+disks and partitions	диски и разделы
+date and time; clock sync - exact time from the internet	дата и время; clock sync - точное время из интернета
+alarm clock: alarm 7:30 | alarm off | alarm stop	будильник: alarm 7:30 | alarm off | alarm stop
+lock the screen (asks your password)	заблокировать экран (спросит пароль)
+screen saver now: saver, saver matrix, saver saturn	заставка сейчас: saver, saver matrix, saver saturn
+HTTPS certificate check: tlscheck on | off	проверка сертификатов HTTPS: tlscheck on | off
+web server: httpd start | httpd stop	веб-сервер: httpd start | httpd stop
+download a file: get ADDRESS [FILE]	скачать файл: get АДРЕС [ФАЙЛ]
+text web browser: web example.com	текстовый браузер: web example.com
+ping a computer: ping example.com	проверить связь: ping example.com
+the same as desk	то же, что desk
+from RuniDesk Terminal to the console	из терминала стола - в консоль
+restart	перезагрузить
+switch off	выключить
+Commands (arrows up/down - previous commands):	Команды (стрелки вверх/вниз - прошлые команды):
+Unknown command. Type help.	Нет такой команды. Наберите help.
+-- more (any key) --	-- дальше (любая клавиша) --
+system log: log | log save | log clear	журнал системы: log | log save | log clear
+System log (time, time since start, event):	Журнал системы (время, с момента включения, событие):
+(older events were dropped)	(старые события уже удалены)
+log save - to /var/log.txt, log clear - empty it	log save - в /var/log.txt, log clear - очистить
+play a WAV sound file: wav FILE.wav	проиграть звук WAV: wav ФАЙЛ.wav
+Player - WAV sound	Проигрыватель WAV
+Player	Плеер
+Open a .wav file from Files	Откройте файл .wav в Файлах
+or in the terminal: wav FILE	или в терминале: wav ФАЙЛ
+Play	Играть
+Notepad	Блокнот
+(new text)	(новый текст)
+line	строка
+Saved	Сохранено
+Not found	Не найдено
+Save as (file name)	Сохранить как (имя файла)
+Close without saving?	Закрыть без сохранения?
+The text is too big (64 KB)	Текст слишком большой (64 КБ)
+Chat	Чат
+Search... (or just type)	Поиск... (или просто печатайте)
+New shortcut	Новый ярлык
+Shortcut created	Ярлык создан
+Shortcut on desktop	Ярлык на стол
+Classic	Классика
+Forest	Лес
+Night	Ночь
+Sunset	Закат
+Downloads folder	Папка Загрузки
+USB flash drive	USB-флешка
+new Runix from your Mac: update | update check	новая версия Runix с вашего Mac: update | update check
+Reopen windows at start	Открывать окна прошлого сеанса
+Table	Таблица
+(new table)	(новая таблица)
+Saved (and .csv for Excel)	Сохранено (и .csv для Excel)
+the text of a PDF file: pdf FILE.pdf	текст из файла PDF: pdf ФАЙЛ.pdf
+Record	Запись
+Stop rec	Стоп
+Recording...	Идёт запись...
+Recorded	Записано
+Composer	Композитор
+note	нота
+length	длительность
+Save as WAV (name)	Сохранить в WAV (имя)
+Save melody (name)	Сохранить мелодию (имя)
+Mail	Почта
+Mailbox	Ящик
+No letters yet. A - mailbox, C - check	Писем пока нет. A - ящик, C - проверить
+Set up your mailbox first (A)	Сначала настройте ящик (A)
+Connecting to	Подключаюсь к
+Wrong name or password	Неверное имя или пароль
+letters	писем
+Saved. C - check mail	Сохранено. C - проверить почту
+POP3 server (e.g. pop.gmail.com)	Сервер POP3 (например pop.gmail.com)
+Port: 995 (TLS) or 110	Порт: 995 (TLS) или 110
+User name (e-mail)	Имя (адрес почты)
+Password (stored as plain text!)	Пароль (хранится открытым текстом!)
+run a program on the second processor: cpu2 primes	запустить программу на втором процессоре: cpu2 primes
+Panel	Панель
+Taskbar	Панель
+At bottom	Снизу
+On top	Сверху
+Widgets on the desktop:	Виджеты на столе:
+Computer	Компьютер
+tasks:	задач:
+Disk free	Свободно
+Hide note	Убрать заметку
+Widgets need a bigger screen	Виджетам нужен экран побольше
+Search or address	Поиск или адрес
+Start with the desktop	Сразу рабочий стол
+Runix login	Вход в Runix
+User:	Пользователь:
+Up/Down - other user	Вверх/вниз - другой пользователь
+Type the password, press Enter	Наберите пароль и нажмите Enter
+No password: just press Enter	Пароля нет: просто нажмите Enter
+Log in	Войти
+Moles	Кроты
+Records	Рекорды
+Records - best results	Рекорды
+Best results of all games	Лучшие результаты всех игр
+No records yet - play Snake, Tetris, Mines, Moles!	Рекордов пока нет - сыграйте в Snake, Tetris, Mines, Moles!
+Up/Down - scroll	Вверх/вниз - листать
+No notifications	Уведомлений нет
+Clear all	Очистить всё
+Login screen	Экран входа
+as desktop	как у стола
+plain	простой
+Avatar	Аватар
+No reminders	Напоминаний нет
+Add	Добавить
+Del	Удалить
+Reminder: time and text	Напоминание: время и текст
+Write the time first, like 14:30 Dentist	Сначала время, например: 14:30 Зубной врач
+Reminder saved	Напоминание сохранено
+Too many reminders	Слишком много напоминаний
+Reminder	Напоминание
+Unpack here	Распаковать здесь
+Pack into .pak	Упаковать в .pak
+files packed	файлов упаковано
+files unpacked into a folder	файлов распаковано в папку
+Write	Написать
+No letters yet. A - mailbox, C - check, W - write	Писем нет. A - ящик, C - проверить, W - написать
+SMTP server for sending (e.g. smtp.gmail.com)	Сервер SMTP для отправки (например smtp.gmail.com)
+SMTP port: 465 (TLS), 587 (STARTTLS) or 25	Порт SMTP: 465 (TLS), 587 (STARTTLS) или 25
+No SMTP server: press A	Нет сервера SMTP: нажмите A
+Sending via	Отправляю через
+Login refused	Вход не принят
+Not sent	Не отправлено
+Sent to	Отправлено:
+To (e-mail address)	Кому (адрес почты)
+Subject	Тема
+Text of the letter	Текст письма
+No pictures on this page	На этой странице нет картинок
+Loading the picture...	Загружаю картинку...
+The picture is too big (more than 4 MB)	Картинка слишком большая (больше 4 МБ)
+Can not show this picture	Не могу показать эту картинку
+<- -> pictures  S save  W wallpaper  Esc back	<- -> картинки  S сохранить  W обои  Esc назад
+Crop:	Обрезка:
+arrows, Shift+arrows, Enter	стрелки, Shift+стрелки, Enter
+Save the picture as (name)	Сохранить картинку как (имя)
+ID  Name             CPU          Memory  Where	ID  Имя              Процессор    Память  Где
+CPU 1 busy:	Занят:
+Programs:	Программ:
+Click a task (or Up/Down), then End task (Del).	Выберите задачу (или вверх/вниз), потом Завершить (Del).
+Line up icons	Выстроить значки
+At left	Слева
+At right	Справа
+Low battery:	Мало заряда:
+Connect the charger!	Подключите зарядку!
+No battery: power from the wall	Батареи нет: питание от сети
+Battery:	Батарея:
+, charging	, заряжается
+Bluetooth adapter found (USB)	Найден адаптер Bluetooth (USB)
+Bluetooth: no adapter (plug one into USB)	Bluetooth: адаптера нет (вставьте его в USB)
+Network: connected, address	Сеть: подключено, адрес
+Network: not connected	Сеть: не подключено
+Smooth letters	Сглаженные буквы
+Saved automatically	Сохранено автоматически
+Draft saved	Черновик сохранён
+Unsaved text restored	Несохранённый текст восстановлен
+Night mode: on (K - off)	Ночной режим: включён (K - выключить)
+Night mode: off	Ночной режим: выключен
+Bookmark folder (empty - no folder)	Папка для закладки (пусто - без папки)
+in the text	в тексте
+Ocean	Океан
+Candy	Конфета
+Graphite	Графит
+Weather and money	Погода и курс
+No network?	Нет сети?
+Click to load	Щёлкните, чтобы загрузить
+Ready	Готово
+F8 - start menu	F8 - меню запуска
+Attach a file (path; empty - no file)	Приложить файл (путь; пусто - без файла)
+Attachment saved	Вложение сохранено
+Sending	Отправка
+No such file	Нет такого файла
+Open this file from Files	Откройте этот файл из Файлов
+Space - pause	Пробел - пауза
+Space - play	Пробел - играть
+Invaders	Захватчики
+No answer from the translator	Переводчик не ответил
+The translator did not answer	Переводчик не ответил
+The free translator's daily limit is over	Дневной лимит бесплатного переводчика кончился
+Translated the beginning (free limit: 5000 letters a day)	Переведено начало (бесплатно - 5000 букв в день)
+Downloading in the background	Скачивается в фоне
+Another download is running	Уже идёт другая загрузка
+Can not start the download	Не удалось начать загрузку
+Downloading	Скачивается
+The page will open when the download finishes	Страница откроется, когда файл докачается
+Decoding MP3...	Распаковка MP3...
+Saved. Runix plays WAV and MP3 sounds	Сохранено. Runix играет звуки WAV и MP3
+Open a .wav or .mp3 file from Files	Откройте файл .wav или .mp3 в Файлах
+Player - WAV and MP3	Проигрыватель WAV и MP3
+Auto	Авто
+Scale	Масштаб
+Needs more memory (or video memory)	Нужно больше памяти (или видеопамяти)
+At night (20-7)	Ночью (20-7)
+Power button: shutting down...	Кнопка питания: выключаюсь...
+Race	Гонки
+Race - avoid the cars!	Гонки - не врежься!
+Mouse speed	Скорость мыши
+Wrong password. Try again.	Неверный пароль, попробуйте снова
+Click sound	Звук щелчков
+Sound card:	Звуковая карта:
+PC speaker	Динамик ПК
+Internet:	Интернет:
+works	работает
+no network	нет сети
+Runix uses the Wi-Fi of the Mac	Runix идёт через Wi-Fi Mac
+Wi-Fi networks of the Mac: unknown	Сети Wi-Fi у Mac: пока не знаю
+To see them, start the helper on the Mac:	Чтобы увидеть, запустите на Mac:
+then press Refresh.	и нажмите Обновить.
+Live wallpaper	Живые обои
+Recording the screen... F9 - stop	Запись экрана... F9 - стоп
+Saving the recording...	Сохраняю запись...
+Recording saved	Запись сохранена
+Recording failed	Запись не удалась
+Screen recording: not possible here	Запись экрана здесь невозможна
+Jump	Прыгун
+Jump - run and jump!	Прыгун - беги и прыгай!
+Wi-Fi password	Пароль Wi-Fi
+Connecting the Mac to	Подключаю Mac к
+Connected	Подключено
+The helper on the Mac is not running (./repo.sh)	Помощник на Mac не запущен (./repo.sh)
+Saving changes to the flash drive...	Сохраняю изменения на флешку...
+Search	Поиск
+Type to search the settings	Начните печатать, чтобы найти настройку
+Crop	Обрезать
+Arrow	Стрелка
+Box	Рамка
+Pen	Карандаш
+Text	Текст
+Cancel	Отмена
+Text on the screenshot	Текст на снимке
+Backup copied to the Mac	Резервная копия — на Mac
+News	Новости
+Bitcoin	Биткоин
+Commander	Коммандер
+Commander - two panels	Коммандер - две панели
+Tab Enter Bksp  C copy  M move  N folder  R rename  D delete	Tab Enter Bksp C копия M перенос N папка R имя D удалить
+Copied	Скопировано
+Can not copy	Не удалось скопировать
+Moved	Перенесено
+Can not move	Не удалось перенести
+Can not delete	Не удалось удалить
+Renamed	Переименовано
+Can not rename	Не удалось переименовать
+Folder created	Папка создана
+Can not create the folder	Не удалось создать папку
+Video	Видео
+Video needs 96 MB of memory.	Для видео нужно 96 МБ памяти.
+Wait: a download is running.	Подожди: идёт загрузка.
+Can not read the file.	Не удалось прочитать файл.
+Runix plays only H.264 (avc1) MP4 videos.	Runix играет только видео MP4 с H.264 (avc1).
+MP4: no video frames.	MP4: нет кадров видео.
+Open an MP4 video in Files.	Открой видео MP4 в «Файлах».
+Can not download the video:	Не удалось загрузить видео:
+Can not find the server.	Не удалось найти сервер.
+The server can not send parts of the file.	Сервер не умеет отдавать файл по частям.
+MP4: no moov (not a streamable video).	MP4: нет moov (видео не для просмотра по сети).
+The video is too long.	Видео слишком длинное.
+Network error, trying again...	Ошибка сети, пробую снова...
+This video format is not supported yet.	Такой формат видео пока не поддерживается.
+Searching...	Поиск...
+No answer from the search (sepiasearch.org).	Поиск не отвечает (sepiasearch.org).
+Arrows - choose, Enter - watch	Стрелки — выбрать, Enter — смотреть
+Nothing found.	Ничего не найдено.
+Opening the video...	Открываю видео...
+No answer from	Нет ответа от
+This video has no file Runix can play.	У этого видео нет файла, который Runix может показать.
+Type words and press Enter to search all PeerTube servers.	Напиши слова и нажми Enter — поиск по всем серверам PeerTube.
+Not enough memory	Не хватает памяти
+Video needs 96 MB of memory, this computer has	Для видео нужно 96 МБ памяти, а в этом компьютере
+In VirtualBox: Settings - System - Base Memory: 128 MB or more.	В VirtualBox: Настроить - Система - Основная память: 128 МБ или больше.
+Not enough memory for this video.	Не хватает памяти для этого видео.
+Not enough memory for this video	Не хватает памяти для этого видео
+Runix plays videos up to 480p: choose a smaller size.	Runix показывает видео до 480p: выбери размер поменьше.
+Not enough memory: the video is too long	Не хватает памяти: видео слишком длинное
+min	мин
+Runix can play videos up to about 25 minutes.	Runix может показать видео примерно до 25 минут.
+The memory of the browser is used by a video.	Память браузера сейчас занята видео.
+Press any key or click here to get the page back.	Нажми любую клавишу или щёлкни — страница вернётся.
+The video was stopped: the browser needs its memory.	Видео остановлено: браузеру нужна его память.
+Runix plays videos up to 720p: choose a smaller size.	Runix показывает видео до 720p: выбери размер поменьше.
+Continuing from	Продолжаю с
+from the start	с начала
+Arrows - choose, Enter - watch, Tab - section, Ctrl+O channel, Ctrl+S subscribe, Ctrl+D download	Стрелки, Enter — смотреть; Tab — раздел; Ctrl+O канал, Ctrl+S подписка, Ctrl+D скачать
+Subscriptions	Подписки
+History	История
+(subscribed)	(ты подписан)
+Ctrl+S - subscribe	Ctrl+S — подписаться
+Subscribed:	Подписка:
+Unsubscribed:	Отписка:
+Nothing watched yet.	Ты ещё ничего не смотрел.
+No videos in this channel.	На этом канале нет видео.
+No subscriptions yet: choose a video and press Ctrl+S.	Подписок пока нет: выбери ролик и нажми Ctrl+S.
+Nothing new.	Ничего нового.
+Downloaded:	Скачано:
+Download failed:	Не удалось скачать:
+A download is already running.	Уже идёт скачивание.
+Downloads go to the Mac shared folder (/mac): it is not connected.	Скачанное кладётся в общую папку Mac (/mac), а она не подключена.
+Downloading:	Скачиваю:
+Decoding M4A...	Распаковываю M4A...
+Tanks	Танки
+Tanks - defend your base!	Танки - защити свой штаб!
+Kernel: C, 64-bit, x86-64	Ядро: C, 64 бита, x86-64
+Released	Выпущено
+author	автор
+Runix Setup	Установка Runix
+Enter - continue    Esc - cancel	Enter - дальше    Esc - отмена
+Step 1 of 7: Welcome	Шаг 1 из 7: Добро пожаловать
+This program will install Runix on your computer.	Эта программа установит Runix на ваш компьютер.
+It will ask for your name and a password, look for network	Она спросит ваше имя и пароль, найдёт сетевые
+devices, create a partition for Runix on the hard disk and	устройства, создаст раздел для Runix на жёстком диске и
+copy the system there. Nothing is written before you confirm.	скопирует туда систему. До вашего согласия ничего не пишется.
+Press Enter to continue, Esc to cancel.	Enter - продолжить, Esc - отмена.
+Step 2 of 7: User	Шаг 2 из 7: Пользователь
+Choose a user name and a password (empty = no password).	Придумайте имя и пароль (пустой пароль - без пароля).
+The password is stored as a 16-bit hash: it is NOT real protection.	Пароль хранится как 16-битный хеш: это НЕ настоящая защита.
+Passwords do not match, try again.	Пароли не совпадают, попробуйте ещё раз.
+Step 3 of 7: Where are you?	Шаг 3 из 7: Где вы находитесь?
+time	время
+Arrows or mouse - move, Enter or click - choose, L - list, Esc - back	Стрелки или мышь - двигать, Enter - выбрать, L - список, Esc - назад
+Type the first letter of your country (Esc - back to the map).	Наберите первую букву страны (Esc - назад к карте).
+Arrows - choose, Enter - OK, Esc - cancel	Стрелки - выбор, Enter - OK, Esc - отмена
+City:	Город:
+Summer time: the clock moves by itself in spring and autumn.	Летнее время: часы сами переводятся весной и осенью.
+No summer time here.	Здесь нет летнего времени.
+Enter - continue, Esc - choose again.	Enter - дальше, Esc - выбрать заново.
+Interface language	Язык интерфейса
+Use this language for Runix? (Y/N)	Включить этот язык в Runix? (Y/N)
+Step 4 of 7: Network	Шаг 4 из 7: Сеть
+The wired network is not connected.	Проводная сеть не подключена.
+Step 5 of 7: Install or try?	Шаг 5 из 7: Установить или попробовать?
+You can install Runix on the hard disk now, or just try it:	Можно установить Runix на жёсткий диск сейчас или просто попробовать:
+Runix keeps working from this floppy and nothing is written	Runix продолжит работать с этой дискеты, на жёсткий диск
+to the hard disk. You can run install again at any time.	ничего не запишется. Установку можно запустить в любой момент.
+Left/Right - choose, Enter - OK, Esc - cancel	Влево/вправо - выбор, Enter - OK, Esc - отмена
+Step 6 of 7: Disk partitioning	Шаг 6 из 7: Разметка диска
+No hard disk found.	Жёсткий диск не найден.
+In VirtualBox: Settings > Storage > add a hard disk.	В VirtualBox: Настройки > Носители > добавьте жёсткий диск.
+A - automatic: the whole disk for Runix	A - автоматически: весь диск для Runix
+M - manual: Runix + swap + Data (FAT, for Windows and Mac)	M - вручную: Runix + подкачка + Data (FAT, для Windows и Mac)
+New partition table (MBR):	Новая таблица разделов (MBR):
+WARNING: everything on this hard disk will be erased!	ВНИМАНИЕ: всё на этом жёстком диске будет стёрто!
+Install Runix now? (Y/N)	Установить Runix сейчас? (Y/N)
+Step 7 of 7: Installing	Шаг 7 из 7: Установка
+Writing partition table (MBR)...	Запись таблицы разделов (MBR)...
+Copying Runix and your files...	Копирование Runix и ваших файлов...
+Writing the UEFI boot partition...	Запись загрузочного раздела UEFI...
+Disk error! Installation failed. Press any key.	Ошибка диска! Установка не удалась. Нажмите любую клавишу.
+Runix is installed!	Runix установлен!
+Remove the CD, flash drive or floppy you started from,	Выньте CD, флешку или дискету, с которой загрузились,
+then reboot: Runix starts from the hard disk (BIOS or UEFI).	и перезагрузитесь: Runix запустится с жёсткого диска (BIOS или UEFI).
+Press R to reboot now, Esc to go back.	R - перезагрузить сейчас, Esc - назад.
+Runix is already running from the hard disk.	Runix уже работает с жёсткого диска.
+Your name and password are saved.	Ваше имя и пароль сохранены.
+Your name and password are saved on this floppy.	Ваше имя и пароль сохранены на этой дискете.
+In the console: lang CODE (lang - the list)	В консоли: lang КОД (lang - список)
+Install	Установить
+installed	установлен
+All	Все
+Installed	Установленные
+Updates	Обновления
+Update all	Обновить всё
+is available - click to update the system	вышла - нажмите, чтобы обновить систему
+Search:	Поиск:
+Type to search. Tab - next list. Enter - install, Del - remove.	Пишите для поиска. Tab - другой список. Enter - установить, Del - удалить.
+Brightness	Яркость
+Document: only the text is shown	Документ: показан только текст
+Could not read this document	Не удалось прочитать документ
+Could not read this file	Не удалось прочитать файл
+Imported. Ctrl+S saves .sheet and .csv	Загружено. Ctrl+S сохранит .sheet и .csv
+Runix 3.0	Runix 3.0
+VirtualBox: what screen size the window wants	VirtualBox: какой размер экрана хочет окно
+Intel HD Audio sound card: test	звуковая карта Intel HD Audio: проверка
+Runix on a flash drive: save changes to it now	Runix на флешке: сохранить изменения на неё сейчас
+console in the framebuffer (a step to UEFI): fbcon | fbcon off	консоль в кадровом буфере (шаг к UEFI): fbcon | fbcon off
+internet radio: radio | radio 1 | radio stop	интернет-радио: radio | radio 1 | radio stop
+open YouTube on the Mac: youtube WORDS | youtube LINK	открыть YouTube на Mac: youtube СЛОВА | youtube ССЫЛКА
+open a file in its program: open picture.png	открыть файл в его программе: open picture.png
+play an MP4 video: video film.mp4 or video https://.../film.mp4	смотреть видео MP4: video film.mp4 или video https://.../film.mp4
+battery charge (in VirtualBox: the battery of your Mac)	заряд батареи (в VirtualBox: батарея вашего Mac)
+swap partition: programs moved to disk when memory is full	раздел подкачки: программы уходят на диск, когда не хватает памяти
+run a script: sh FILE (variables, if, while, for)	выполнить скрипт: sh ФАЙЛ (переменные, if, while, for)
+date and time in one line (for scripts)	дата и время одной строкой (для скриптов)
+hardware report: what Runix has drivers for (hwinfo save)	отчёт о железе: для чего у Runix есть драйверы (hwinfo save)
+screen brightness: brightness 20..100	яркость экрана: brightness 20..100
+guest login without a password: guest on / guest off	вход гостя без пароля: guest on / guest off
+No network.	Нет сети.
+Sleep	Сон
+what the power button does: powerbutton sleep | powerbutton off	что делает кнопка питания: powerbutton sleep | powerbutton off
+sleep: screen off until a key, the mouse or the power button	сон: экран гаснет до нажатия клавиши, мыши или кнопки питания
+get a repository: git clone https://github.com/NAME/REPO | git pull	скачать репозиторий: git clone https://github.com/ИМЯ/РЕПО | git pull
+print on a network printer: print setup ADDRESS | print FILE | print pdf FILE OUT.pdf	печать на сетевой принтер: print setup АДРЕС | print ФАЙЛ | print pdf ФАЙЛ ВЫХОД.pdf
+Printing...	Печатаю...
+Sent to the printer	Отправлено на принтер
+Not printed	Не напечатано
+Printer: type in the Terminal: print setup ADDRESS	Принтер: наберите в Терминале print setup АДРЕС
+check the hardware: selftest | selftest save (report to the flash drive)	проверить железо: selftest | selftest save (отчёт на флешку)
+weak	слабый
+medium	средний
+strong	надёжный
+E: Not enough disk space for %s: needs %u KB, free %u KB.	Ошибка: не хватает места на диске для %s: нужно %u КБ, свободно %u КБ.
+   Free some space (ruinst remove NAME, trash empty) or install Runix on a hard disk.	   Освободите место (ruinst remove ИМЯ, trash empty) или установите Runix на жёсткий диск.
+E: Not enough memory for %s: needs %u MB, this computer has %u MB.	Ошибка: не хватает памяти для %s: нужно %u МБ, а у компьютера %u МБ.
+E: Only the administrator can install Runi.	Ошибка: Руни может установить только администратор.
+E: Can not write the file (the disk is full?).	Ошибка: не получилось записать файл (диск полон?).
+E: This program is too big for the memory of Runix (more than 11 MB).	Ошибка: программа слишком большая для памяти Runix (больше 11 МБ).
+Runi	Руни
+Runi - assistant	Руни - помощник
+Bluetooth: bt scan, bt pair N - gamepads, keyboards, mice	Bluetooth: bt scan, bt pair N - джойстики, клавиатуры, мыши
+Only the administrator can change system files.	Изменять системные файлы может только администратор.
+%s is a system file: changing it can break Runix.	%s - системный файл: если его изменить, Runix может сломаться.
+Are you sure? (yes/no): 	Вы уверены? (yes/да - да): 
+Administrator password: 	Пароль администратора: 
+E: Only the administrator can install programs.	Ошибка: устанавливать программы может только администратор.
+E: The signed list of this source is damaged or forged - not installing.	Ошибка: подписанный список этого источника испорчен или подделан - не устанавливаю.
+%s is NOT signed by Runix: nobody checked it. Install anyway?	%s НЕ подписан Runix: его никто не проверял. Всё равно установить?
+Signature: OK (signed by Runix).	Подпись: в порядке (подписано Runix).
+E: The file does not match the signed list of Runix - someone may have changed it. Not installing.	Ошибка: файл не совпадает с подписанным списком Runix - возможно, его подменили. Не устанавливаю.
+E: The list of this source is not signed correctly (forged or damaged) - skipping it.	Ошибка: список этого источника подписан неверно (подделан или испорчен) - пропускаю его.
+signed by Runix: OK	подписано Runix: в порядке
+not signed: installing will ask first	без подписи: перед установкой спрошу
+E: This file is not in the signed list of Runix - not installing.	Ошибка: этого файла нет в подписанном списке Runix - не устанавливаю.
+Password: 	Пароль: 
+Second password: 	Второй пароль: 
+Wrong second password.	Неверный второй пароль.
+Second password:	Второй пароль:
+Now the second password, press Enter	Теперь второй пароль и Enter
+The guest can not have passwords.	У гостя не бывает паролей.
+First set the first password: passwd	Сначала задайте первый пароль: passwd
+First password: 	Первый пароль: 
+Current second password: 	Текущий второй пароль: 
+New second password (empty = remove it): 	Новый второй пароль (пусто - убрать): 
+New second password: 	Новый второй пароль: 
+Nothing changed.	Ничего не изменилось.
+Can not write /etc/shadow2.	Не получилось записать /etc/shadow2.
+The second password is removed: now only the first one.	Второй пароль убран: теперь только первый.
+The second password must be different from the first.	Второй пароль должен отличаться от первого.
+Repeat the second password: 	Повторите второй пароль: 
+Passwords do not match.	Пароли не совпадают.
+Second password saved. Now Runix asks for both passwords.	Второй пароль сохранён. Теперь Runix спрашивает оба пароля.
+The second password is removed too.	Второй пароль тоже убран.
+second password (optional): add, change or remove it	второй пароль (по желанию): добавить, поменять или убрать
+Then, if you want, a second password: Runix will ask for both.	Потом, если хотите, - второй пароль: Runix будет спрашивать оба.
+Second password (Enter = skip): 	Второй пароль (Enter - пропустить): 
+It must be different from the first one.	Он должен отличаться от первого.
+Repeat second password: 	Повторите второй пароль: 
+Birthday	День рождения
+Birthday (every year)	День рождения (каждый год)
+Whose birthday?	Чей день рождения?
+Birthday saved: every year	День рождения сохранён: каждый год
+Gallery	Галерея
+Gallery - all pictures	Галерея - все картинки
+pictures	картинок
+Slide show	Слайд-шоу
+No pictures yet. Put .png or .jpg files into your home folder,	Картинок пока нет. Положите файлы .png или .jpg в домашнюю папку,
+on a USB stick (/usb) or into the Mac folder (/mac).	на флешку (/usb) или в папку Mac (/mac).
+Parents allow the computer only at other hours.	Родители разрешают компьютер только в другие часы.
+Today's computer time is over. See you tomorrow!	Время за компьютером на сегодня закончилось. До завтра!
+5 minutes of computer time left	Осталось 5 минут за компьютером
+Time is up	Время вышло
+No limits are set. Example: parent kid time 60	Ограничений нет. Пример: parent kid time 60
+%d min a day (today used %d), 	%d мин в день (сегодня потрачено %d), 
+no daily limit	без предела в день
+from %d:00 to %d:00, 	с %d:00 до %d:00, 
+any hour	в любое время
+blocked:	запрещено:
+Only the administrator (a parent) can change this.	Менять это может только администратор (родитель).
+The administrator has no limits.	У администратора нет ограничений.
+Saved.	Сохранено.
+Your parents have blocked this program.	Родители запретили эту программу.
+parental control: parent kid time 60 | hours 8-21 | block doom	родительский контроль: parent kid time 60 | hours 8-21 | block doom
+Alarm:	Будильник:
+Arsenic	Мышьяк
+Each version is named after a chemical element: 3.3 = element 33, Arsenic (As).	Каждая версия названа химическим элементом: 3.3 = элемент 33, мышьяк (As).
+Speak now!	Говорите!
+First teach me your voice: in Terminal - voice learn	Сначала научите меня своему голосу: в Терминале — voice learn
+No sound card or microphone.	Нет звуковой карты или микрофона.
+I heard nothing. Press F6 and speak.	Я ничего не услышал. Нажмите F6 и говорите.
+Did not understand. Press F6 and say it again.	Не понял. Нажмите F6 и скажите ещё раз.
+Voice is in /sys/ext.bin	Голос — в модуле /sys/ext.bin
+Speak now! (Esc - cancel)	Говорите! (Esc — отмена)
+Selenium	Селен
+Each version is named after a chemical element: 3.4 = element 34, Selenium (Se).	Каждая версия названа химическим элементом: 3.4 = элемент 34, селен (Se).
+Niobium	Ниобий
+Molybdenum	Молибден
+Rhodium	Родий
+Each version is named after a chemical element: 4.5 = element 45, Rhodium (Rh).	Каждая версия названа химическим элементом: 4.5 = элемент 45, родий (Rh).
+Light	Светлая
+To USB flash	На флешку
+From USB flash	С флешки
+Copying everything to the USB flash drive...	Копирую всё на флешку...
+Backup saved on the USB flash drive	Копия сохранена на флешке
+Click again to restore files from the USB flash drive	Нажмите ещё раз, чтобы вернуть файлы с флешки
+Restoring from the USB flash drive...	Возвращаю файлы с флешки...
+Restored files	Восстановлено файлов
+Reboot to finish	Перезагрузите компьютер
+no USB flash drive	нет флешки
+no backups on the USB flash drive	на флешке нет копий
+the backup on the USB flash drive is broken	копия на флешке повреждена
+Magnifier: 2x (F8 - 3x)	Лупа: 2x (F8 — 3x)
+Magnifier: 3x (F8 - off)	Лупа: 3x (F8 — выключить)
+Magnifier: off	Лупа выключена
+Copy some text (Ctrl+C), then press F7 - Runi reads it aloud	Скопируйте текст (Ctrl+C) и нажмите F7 — Руни прочитает вслух
+This needs the Runix 3.6 module /sys/ext2.bin (160 MB of memory)	Нужен модуль Runix 3.6 /sys/ext2.bin (160 МБ памяти)
+Send files	Передача файлов
+Send files - to another Runix	Передача файлов — на другой Runix
+This computer	Этот компьютер
+Ready to receive files while this window is open	Пока окно открыто, сюда можно присылать файлы
+File to send	Файл для отправки
+Copy a file in Files (Ctrl+C) to send it	Чтобы отправить файл, скопируйте его в «Файлах» (Ctrl+C)
+Runix computers nearby - click one to send:	Компьютеры Runix рядом — щёлкните, чтобы отправить:
+(nobody yet: open Send files on the other computer)	(пока никого: откройте «Передачу файлов» на другом компьютере)
+Send to address...	По адресу...
+IP address of the other Runix	IP-адрес другого Runix
+Sending...	Отправляю...
+Copy a file in Files first (Ctrl+C)	Сначала скопируйте файл в «Файлах» (Ctrl+C)
+That computer does not answer (is its Send files window open?)	Тот компьютер не отвечает (открыта ли у него «Передача файлов»?)
+No network	Нет сети
+Learn	Учёба
+Learn - count with Runi	Учёба — считаем с Руни
+Count	Счёт
+How many?	Сколько?
+Well done!	Молодец!
+Try again	Попробуй ещё раз
+Not in Runix Retro: this needs 160 MB of memory	В Runix Retro этого нет: нужно 160 МБ памяти
+Needs the 3.6 module ext2.bin and 160 MB of memory	Нужен модуль 3.6 ext2.bin и 160 МБ памяти
+seconds left	секунд осталось
+done	готово
+bytes	байт
+hwtest: put in a FAT flash drive first (the Runix flash drive works too).	hwtest: сначала вставь флешку (подойдёт и флешка с Runix).
+Hardware test: collecting information about this computer...	Проверка железа: собираю сведения о компьютере...
+STEP 1 of 3: press Fn + brightness keys (several times), Fn + volume, and other Fn keys.	ШАГ 1 из 3: нажимай Fn + яркость (несколько раз), Fn + громкость и другие клавиши с Fn.
+STEP 2 of 3: close the lid for 3 seconds, then open it again.	ШАГ 2 из 3: закрой крышку на 3 секунды, потом открой.
+STEP 3 of 3: pull out the charger, wait 5 seconds, plug it back in.	ШАГ 3 из 3: выдерни зарядку, подожди 5 секунд, вставь обратно.
+Saving to the flash drive:	Записываю на флешку:
+Done. Bring the flash drive to the Mac and show the files to Claude.	Готово. Вставь флешку в Mac и покажи файлы Claude.
+S - next to another system (Windows, Linux): Runix in free space + boot menu	S - рядом с другой системой (Windows, Linux): Runix в свободное место + меню загрузки
+The disk already has other partitions (another system?). A erases them!	На диске уже есть другие разделы (другая система?). A их сотрёт!
+Step 6 of 7: Next to another system	Шаг 6 из 7: Рядом с другой системой
+Partitions on the disk now:	Разделы на диске сейчас:
+  (starts the computer)	  (запускает компьютер)
+NTFS (Windows)	NTFS (Windows)
+extended	расширенный
+recovery / service	восстановление / служебный
+Free space: %u MB - Runix will take it.	Свободное место: %u МБ - его займёт Runix.
+The other partitions stay as they are.	Остальные разделы останутся как есть.
+When the computer starts, a menu asks: 1 - Runix, 2 - the other system.	При включении компьютера меню спросит: 1 - Runix, 2 - другая система.
+Make a backup of important files first (just in case)!	Сначала сделай копию важных файлов (на всякий случай)!
+Put Runix next to the other system now? (Y/N)	Поставить Runix рядом с другой системой? (Y/N)
+Saving the old start sector...	Сохраняю старый загрузочный сектор...
+Copying Runix and your files...	Копирую Runix и твои файлы...
+Writing the boot menu...	Записываю меню загрузки...
+Runix is installed next to the other system!	Runix установлен рядом с другой системой!
+Remove the CD or flash drive and reboot. A menu appears:	Вытащи диск или флешку и перезагрузи. Появится меню:
+  1 - Runix (after 5 seconds by itself),  2 - the other system.	  1 - Runix (сам через 5 секунд),  2 - другая система.
+To remove the menu later: install restoreboot	Убрать меню потом: install restoreboot
+To remove it: install restoreboot	Убрать его: install restoreboot
+The Runix boot menu is already on this disk.	Меню загрузки Runix уже есть на этом диске.
+Runix can be put next to another system only on MBR disks yet.	Рядом с другой системой Runix пока ставится только на диски MBR.
+This disk uses GPT (new computers with UEFI).	Этот диск размечен GPT (новые компьютеры с UEFI).
+All 4 places in the partition table are taken - no room for Runix.	Все 4 места в таблице разделов заняты - Runix некуда встать.
+There is no free space on the disk (Runix needs 32 MB or more).	На диске нет свободного места (Runix нужно 32 МБ или больше).
+In Windows: Disk Management -> right click the disk C: -> Shrink Volume,	В Windows: Управление дисками -> правый щелчок по диску C: -> Сжать том,
+then start Runix again and choose S.	потом снова запусти Runix и выбери S.
+This disk has no partition table - use A (the whole disk).	На этом диске нет таблицы разделов - выбери A (весь диск).
+  (none) - the disk is empty: use A (the whole disk).	  (нет) - диск пустой: выбери A (весь диск).
+Disk error. Nothing was changed.	Ошибка диска. Ничего не изменено.
+Error writing the boot menu!	Ошибка записи меню загрузки!
+Press R to reboot now, Esc to go back.	R - перезагрузить сейчас, Esc - назад.
+Put back the old start code (the other system starts as before, without the menu)? (Y/N) 	Вернуть старый код загрузки (другая система запускается как раньше, без меню)? (Y/N) 
+Also delete the Runix partition from the table (Runix files will be lost)? (Y/N) 	Удалить и раздел Runix из таблицы (файлы Runix пропадут)? (Y/N) 
+Done. Reboot - the other system starts as before.	Готово. Перезагрузи - другая система запустится как раньше.
+The Runix boot menu is not on this disk - nothing to do.	Меню загрузки Runix на этом диске нет - делать нечего.
+The saved start sector is broken - can not restore.	Сохранённый загрузочный сектор испорчен - вернуть нельзя.
+Read error. The start sector was not changed.	Ошибка чтения. Загрузочный сектор не изменён.
+Write error. The start sector was not changed.	Ошибка записи. Загрузочный сектор не изменён.
+Volume	Громкость
+Sound off	Звук выключен
+laptop touchpad: touchpad on (edge scrolling, tap to click) | off	тачпад ноутбука: touchpad on (прокрутка краем, щелчок касанием) | off
+No Synaptics touchpad found (id %02x %02x %02x). The touchpad works as a plain mouse.	Тачпад Synaptics не найден (id %02x %02x %02x). Тачпад работает как обычная мышь.
+Usage: touchpad on | touchpad off	Как: touchpad on | touchpad off
+Synaptics touchpad (version %d.%d): %s	Тачпад Synaptics (версия %d.%d): %s
+If the pointer goes wrong: touchpad off	Если указатель ведёт себя странно: touchpad off
+ON - right edge scrolls, a short tap clicks	ВКЛ - правый край прокручивает, короткое касание щёлкает
+plain mouse mode (touchpad on - scrolling and tap)	как обычная мышь (touchpad on - прокрутка и касание)
+Usage: volume 0..100 | up | down | mute	Как: volume 0..100 | up | down | mute
+sound volume: volume 0..100 | up | down | mute (laptop keys Vol+/Vol-/Mute work too)	громкость звука: volume 0..100 | up | down | mute (клавиши ноутбука Vol+/Vol-/Mute тоже работают)
+Slides	Слайды
+Slides - presentations	Слайды - презентации
+Code	Код
+Code - write programs	Код - пиши программы
+Fonts	Шрифты
+Fonts - draw your letters	Шрифты - нарисуй свои буквы
+Show (F5)	Показ (F5)
++ Slide	+ Слайд
+Slide	Слайд
+File not found	Файл не найден
+Open file (name or /path)	Открыть файл (имя или /путь)
+Run (F5)	Запуск (F5)
+new program	новая программа
+Output:	Вывод:
+Save as (name.js or name.sh)	Сохранить как (имя.js или имя.sh)
+Close the browser first: programs run in its JavaScript engine.	Сначала закрой браузер: программы работают на его движке JavaScript.
+(the program printed nothing)	(программа ничего не напечатала)
+Use in Runix	Включить в Runix
+Use: ON	Включён
+Normal font	Обычный шрифт
+Clear letter	Стереть букву
+Undo letter	Вернуть букву
+Letter	Буква
+Saved:	Сохранено:
+Your font is on in all of Runix	Твой шрифт включён во всём Runix
+set graphics to proc | videocard: who draws the screen (asks the password)	set graphics to proc | videocard: кто рисует экран (спросит пароль)
+Usage: set graphics to proc | set graphics to videocard	Как: set graphics to proc | set graphics to videocard
+Graphics now:	Графика сейчас:
+processor only (no video card driver)	только процессор (без драйвера видеокарты)
+video card driver	драйвер видеокарты
+Only the administrator can change this.	Это может менять только администратор.
+Graphics: only the processor will draw the screen (simple mode, no video card driver).	Графика: экран будет рисовать только процессор (простой режим, без драйвера видеокарты).
+Graphics: the video card driver will draw the screen.	Графика: экран будет рисовать драйвер видеокарты.
+Are you sure? (Y/N) 	Ты уверен? (Y/N) 
+Cancelled.	Отменено.
+It is already so.	Так уже и есть.
+Done. Reboot Runix (reboot) to switch.	Готово. Перезагрузи Runix (reboot), чтобы переключилось.
+Your own font needs 128 MB of memory	Своему шрифту нужно 128 МБ памяти
+encrypt your home folder with your password: homelock on | off	зашифровать домашнюю папку паролем: homelock on | off
+homelock: the home folder key is not open - the old password still opens it.	homelock: ключ папки не открыт - её по-прежнему открывает старый пароль.
+homelock: without a password the home folder can not stay encrypted - the old password still opens it.	homelock: без пароля папка не может оставаться зашифрованной - её по-прежнему открывает старый пароль.
+homelock: could not save the new key.	homelock: не получилось сохранить новый ключ.
+too big, skipped	слишком большой, пропущен
+error	ошибка
+homelock: log in as a user with a home folder first.	homelock: сначала войди как пользователь с домашней папкой.
+not encrypted (homelock on - encrypt)	не зашифрована (homelock on - зашифровать)
+encrypted, open (your password opened it)	зашифрована, открыта (её открыл твой пароль)
+encrypted, CLOSED	зашифрована, ЗАКРЫТА
+The home folder is already encrypted.	Домашняя папка уже зашифрована.
+Set a password first (passwd): the password opens the folder.	Сначала поставь пароль (passwd): пароль открывает папку.
+All files in your home folder will be encrypted. Without your password nobody can read them - not even you, if you forget it!	Все файлы в домашней папке будут зашифрованы. Без пароля их никто не прочитает - даже ты, если его забудешь!
+Do not turn off the computer until it is done.	Не выключай компьютер, пока не закончится.
+homelock: could not save the key.	homelock: не получилось сохранить ключ.
+Done: %d files encrypted.	Готово: зашифровано файлов - %d.
+The home folder is not encrypted.	Домашняя папка не зашифрована.
+The key is closed: log in again with your password.	Ключ закрыт: войди снова со своим паролем.
+Decrypt the home folder? (Y/N) 	Расшифровать домашнюю папку? (Y/N) 
+Some files failed - the folder stays encrypted.	Некоторые файлы не получились - папка остаётся зашифрованной.
+Done: %d files decrypted.	Готово: расшифровано файлов - %d.
+Usage: homelock | homelock on | homelock off	Как: homelock | homelock on | homelock off
+folders can not be moved into or out of an encrypted home folder (move the files)	папки нельзя переносить в зашифрованную домашнюю папку и из неё (переноси файлы)
+Switch user	Сменить пользователя
+Mine	Своя
+My theme: click < > to change the colors	Своя тема: меняй цвета кнопками < >
+Title	Заголовок
+Buttons	Кнопки
+Background top	Фон сверху
+Background bottom	Фон снизу
+Dark panel	Тёмная панель
+Back	Назад
+Every day	Каждый день
+Every week	Каждую неделю
+Backup to USB flash	Копия на флешку
+Inbox	Входящие
+Sent	Отправленные
+Saved letters	Сохранённые
+The folder is empty	Папка пуста
+S - save, Del - trash, Tab - folder	S - сохранить, Del - в корзину, Tab - папка
+Saved in the folder Saved	Сохранено в папку "Сохранённые"
+Delete forever? Press Del again	Удалить навсегда? Нажми Del ещё раз
+To the trash? Press Del again	В корзину? Нажми Del ещё раз
+Could not delete	Не получилось удалить
+Moved to the trash	Перенесено в корзину
+Deleted	Удалено
+Attachment	Вложение
+Save the password for	Сохранить пароль для
+Password saved	Пароль сохранён
+Saved password filled in	Сохранённый пароль подставлен
+Maps	Карты
+Maps - OpenStreetMap	Карты - OpenStreetMap
+Europe	Европа
+No map: no network or the server did not answer	Нет карты: нет сети или сервер не ответил
+Arrows - move, + - zoom, S - find	Стрелки - двигать, + - масштаб, S - найти
+(c) OpenStreetMap contributors	(c) участники OpenStreetMap
+No answer from the search	Поиск не ответил
+Find a place (city, street, address)	Найти место (город, улица, адрес)
+Translator	Переводчик
+Translator - Russian and English	Переводчик - русский и английский
+Russian -> English (the language is detected by itself)	Русский -> английский (язык определяется сам)
+English -> Russian (the language is detected by itself)	Английский -> русский (язык определяется сам)
+Type text here (or Ctrl+V)...	Пишите текст здесь (или Ctrl+V)...
+Swap	Наоборот
+No dictionary. Install it: Store -> Dictionary (dict), or the command: ruinst install dict	Нет словаря. Установите: Магазин -> Словарь (dict) или команда: ruinst install dict
+Also:	Ещё:
+The translation is copied	Перевод скопирован
+Usage: translate TEXT  (Russian -> English or English -> Russian)	Так: translate ТЕКСТ  (русский -> английский или английский -> русский)
+Clear	Очистить
+Dictionary: FreeDict / Wiktionary (CC BY-SA 3.0)	Словарь: FreeDict / Викисловарь (CC BY-SA 3.0)
++ Video	+ Видео
+, fade	, появление
+, no sound	, без звука
+Add a video first.	Сначала добавь видео.
+Black and white	Чёрно-белое
+Brighter	Ярче
+Choose a video (MP4):	Выбери видео (MP4):
+Click a file. Esc - back.	Нажми на файл. Esc — назад.
+Delete	Удалить
+Effect	Эффект
+End here ]	Конец тут ]
+Fade	Появление
+H.264: can not decode	H.264: не получается раскодировать
+Move the slider inside the piece first.	Сначала поставь бегунок внутрь куска.
+Mute	Без звука
+Negative	Негатив
+No MP4 files in Home, Videos, Pictures, Downloads, /data, /usb, /mac.	Нет файлов MP4 в домашней папке, Videos, Pictures, Downloads, /data, /usb, /mac.
+Normal	Обычный
+Out of memory.	Не хватает памяти.
+Press "+ Video" to add an MP4 video.	Нажми «+ Видео», чтобы добавить ролик MP4.
+Put the slider on the selected piece.	Поставь бегунок на выбранный кусок.
+Save MP4	Сохранить
+Saving the video...	Сохраняю видео...
+Sepia	Сепия
+Split	Разрезать
+Stop the screen recording first.	Сначала останови запись экрана.
+Text:	Надпись:
+The video is too big for the editor (up to 7.5 MB).	Видео слишком большое для редактора (до 7,5 МБ).
+The video is too big for the memory.	Видео не помещается в память.
+The video is too big: it must fit into 7.5 MB. Make it shorter.	Видео получилось больше 7,5 МБ. Сделай его короче.
+This video is big: the memory is used by a program (Doom...).	Видео большое, а память занята программой (Doom...).
+Too many pieces.	Слишком много кусков.
+Video editor	Видеоредактор
+[ Start here	[ Начало тут
+cancel	отмена
+video editor: cut, join, titles, effects: vedit film.mp4	видеоредактор: нарезать, склеить, надписи, эффекты: vedit film.mp4
+Opening the video...	Открываю видео...
+Duel	Дуэль
+Duel - tanks over the network	Дуэль — танки по сети
+Duel - tank battle for two	Дуэль — танковый бой вдвоём
+Arrows or WASD - drive, Space - shoot. First to 5 hits wins.	Стрелки или WASD — ехать, пробел — стрелять. Кто первый попадёт 5 раз — победил.
+Players in your network (click to invite):	Игроки в твоей сети (нажми, чтобы позвать):
+Nobody yet. Open Duel on another Runix computer in the same network.	Пока никого. Открой «Дуэль» на другом компьютере с Runix в той же сети.
+ - playing	 — играет
+invites you to a duel! Enter - yes, Esc - no	зовёт тебя на дуэль! Enter — да, Esc — нет
+Waiting for	Жду ответа:
+does not want to play now	сейчас не хочет играть
+left the game	вышел из игры
+Lost the connection with	Пропала связь с
+Play with Runi (computer)	Играть с Руни (компьютер)
+My address:	Мой адрес:
+You	Ты
+Esc - leave	Esc — выйти
+You won!	Ты победил!
+You lost...	Ты проиграл...
+Enter - play again	Enter — ещё раз
+Crystals 3D	Кристаллы 3D
+Crystals 3D - walk in 3D, collect crystals	Кристаллы 3D — ходи в 3D, собирай кристаллы
+Collect all 10 crystals as fast as you can!	Собери все 10 кристаллов как можно быстрее!
+W / Up - forward, S / Down - back	W / вверх — вперёд, S / вниз — назад
+Left / Right - turn, A / D - step aside	Влево / вправо — поворот, A / D — шаг вбок
+Space - jump, PageUp / PageDown - look up / down	Пробел — прыжок, PageUp / PageDown — смотреть вверх / вниз
+Enter - start	Enter — начать
+Runix 3D engine: triangles, z-buffer, light and fog - all on the processor.	3D-движок Runix: треугольники, z-буфер, свет и туман — всё на процессоре.
+Crystals:	Кристаллы:
+All crystals! Time:	Все кристаллы! Время:
+best	лучшее
+Enter - play again	Enter — ещё раз
+Printing - see the Printer window	Печать — смотри окно «Принтер»
+To print, install Printer: Store -> Printer (ruinst install printer)	Чтобы печатать, поставь «Принтер»: Магазин → Printer (ruinst install printer)
+Can not write /var/print-job.txt	Не удаётся записать /var/print-job.txt
+another city nearby	другой город рядом
+No rules: everyone may connect to every port.	Правил нет: подключаться можно всем и к любому порту.
+Connections refused:	Не пустил подключений:
+firewall allow PORT FROM | deny PORT FROM | remove N | clear   (PORT: 8100 or all; FROM: 192.168.1.0/24, 10.0.0.5 or all)	firewall allow ПОРТ ОТКУДА | deny ПОРТ ОТКУДА | remove N | clear   (ПОРТ: 8100 или all; ОТКУДА: 192.168.1.0/24, 10.0.0.5 или all)
+Only the administrator can change the firewall.	Менять брандмауэр может только администратор.
+Can not read this rule. Example: firewall allow 8100 192.168.1.0/24	Не понял правило. Пример: firewall allow 8100 192.168.1.0/24
+firewall allow PORT FROM | deny PORT FROM | remove N | clear	firewall allow ПОРТ ОТКУДА | deny ПОРТ ОТКУДА | remove N | clear
+who may connect to which port: firewall allow 8100 192.168.1.0/24	кому можно подключаться к какому порту: firewall allow 8100 192.168.1.0/24
+Ads and trackers blocked	Заблокировано рекламы и слежки
+Clipboard history is empty (copy something with Ctrl+C)	История буфера обмена пуста (скопируйте что-нибудь Ctrl+C)
+Recording the screen and sound... F9 - stop	Запись экрана и звука... F9 - стоп
+Warning	Предупреждение
+OK	ОК
+This file came from an unsafe http site. Open it?	Этот файл скачан с ненадёжного http-сайта. Открыть?
+from an http site	с http-сайта
+limit	предел
+hot!	горячо!
+warm	тёплый
+cool	прохладный
+This processor does not show its temperature. Maybe you are in a virtual machine.	Этот процессор не показывает температуру. Возможно, вы используете виртуальную машину.
+processor temperature: temp | temp watch	температура процессора: temp | temp watch
+Popular	Популярное
+Gaming	Игры
+Cartoons	Мультфильмы
+Sports	Спорт
+Science	Наука
+Type words and press Enter, or pick a topic above.	Напишите слова и нажмите Enter или выберите рубрику.
+popular videos today	популярные видео сегодня
+Enter - find this video on PeerTube and watch, Ctrl+Y - open on YouTube (Mac)	Щёлкните ролик - найдём его копию на PeerTube; Ctrl+Y - открыть на Mac
+Looking for this video on PeerTube...	Ищем этот ролик на PeerTube...
+No answer from YouTube.	YouTube не отвечает.
+Nothing found (or YouTube changed its page).	Ничего не нашлось (или YouTube поменял страницу).
+Opened on the Mac (if the Runix helper is running there).	Открыто на Mac (если там запущен помощник Runix).
+Searching YouTube...	Ищем на YouTube...
+This video is not on PeerTube. Ctrl+Y - open it on YouTube in the Mac browser.	Этого ролика нет на PeerTube. Ctrl+Y - открыть его на YouTube в браузере Mac.
+Starting...	Запуск...
+Click or press Space to play	Щёлкните или нажмите пробел
+Enter - watch, Ctrl+Y - open on the Mac	Enter - смотреть, Ctrl+Y - открыть на Mac
+The YouTube player needs 512 MB of memory. Ctrl+Y - open on the Mac	Плееру YouTube нужно 512 МБ памяти. Ctrl+Y - открыть на Mac
+views	просмотров
+History is empty: watched videos appear here.	История пуста: здесь будут просмотренные ролики.
+History. Enter - watch, Tab - back to search	История. Enter - смотреть, Tab - назад к поиску
+Tab - description / comments / up next, A - autoplay, Backspace - back	Tab - описание / комментарии / дальше, A - автовоспроизведение, Backspace - назад
+< Back	< Назад
+Description	Описание
+Comments	Комментарии
+Up next	Следующее
+Autoplay	Автовоспроизведение
+on	вкл
+off	выкл
+Nothing here.	Здесь пусто.
+No description.	Нет описания.
+Loading comments...	Загрузка комментариев...
+No comments (or they are turned off).	Комментариев нет (или они отключены).
+The YouTube player needs 256 MB of memory. Ctrl+Y - open on the Mac	Плееру YouTube нужно 256 МБ памяти. Ctrl+Y - открыть на Mac
+Next video	Следующий ролик
+Subtitles on	Субтитры включены
+Subtitles off	Субтитры выключены
+Quality: auto	Качество: авто
+Quality: 360p	Качество: 360p
+Quality: 480p (Video window)	Качество: 480p (в окне Видео)
+Quality: 720p (Video window)	Качество: 720p (в окне Видео)
+Dawn	Рассвет
+Sea	Море
+Hills	Холмы
+Dunes	Дюны
+Sage	Шалфей
+Sand	Песок
+Slate	Сланец
+Lid closed - sleep	Закрыли крышку — сон
+Touchpad: scroll, tap	Тачпад: прокрутка, касание
+Hardware report	Отчёт о железе
+Last time Runix stopped with an error. The report is open.	В прошлый раз Runix остановился с ошибкой. Отчёт открыт.
+Alarms	Будильники
+Snooze 5 min	Отложить 5 мин
+Bell	Звонок
+Birds	Птички
+Calm	Спокойная
+once	один раз
+The alarm will ring again in 5 minutes.	Будильник зазвонит снова через 5 минут.
+Unpacking...	Распаковка...
+Pack into .zip	Упаковать в .zip
+Parade	Марш
+No mouse: hold right Alt + arrows, Enter = click	Нет мыши: держи правый Alt + стрелки, Enter - щелчок
+Kolobok	Колобок
+Kolobok - run from the Fox!	Колобок - убеги от Лисы!
+Looking for networks...	Ищу сети...
+Starting the Wi-Fi card...	Включаю карту Wi-Fi...
+The card did not start. Terminal: wifi debug	Карта не включилась. Терминал: wifi debug
+No Wi-Fi card found.	Карта Wi-Fi не найдена.
+Runix cannot use this card yet. A cable works.	Runix пока не умеет эту карту. Кабель работает.
+Wi-Fi card	Карта Wi-Fi
+connected	подключено
+no password	без пароля
+saved	запомнена
+No networks found.	Сети не найдены.
+The card hears nothing at all: its radio is off.	Карта не слышит совсем ничего: радио выключено.
+Press the Wi-Fi button on the laptop, then Refresh.	Нажми кнопку Wi-Fi на ноутбуке, потом Обновить.
+The radio works. Is the router on 2.4 GHz?	Радио работает. Включён ли роутер на 2,4 ГГц?
+Still nothing? Terminal: wifi debug - and send a photo.	Всё равно пусто? Терминал: wifi debug - и пришли фото.
+Find networks	Найти сети
+Forget the network	Забыть сеть
+Connecting...	Подключаюсь...
+Connecting	Подключаюсь
+Not connected	Не подключено
+Disconnect	Отключить
+the router does not let us in	роутер не пускает
+this network is WPA3 only: turn on WPA2 in the router	сеть только WPA3: включи в роутере WPA2
+mixed WPA/WPA2 mode: choose WPA2 (AES) in the router	смешанный режим: выбери в роутере WPA2 (AES)
+connected, but the router gave no address (DHCP)	подключено, но роутер не дал адрес (DHCP)
+no such network nearby	такой сети рядом нет
+the Wi-Fi password is 8 characters or longer	пароль Wi-Fi - от 8 букв и цифр
+the router disconnected us	роутер отключил нас
+the router does not answer	роутер не отвечает
+the router refused (authentication)	роутер отказал (проверка)
+the router refused to let us in	роутер отказал в подключении
+this network uses old WEP/WPA1 security (unsafe, not supported)	старая защита WEP/WPA1: небезопасно, не поддерживается
+wrong Wi-Fi password?	неверный пароль Wi-Fi?
+the server answered without encryption (a filter or proxy in this network blocks the site?)	сайт ответил без шифрования (его блокирует фильтр или прокси в этой сети?)
+Too many mistakes. Wait	Много ошибок. Подожди
+Code from the phone:	Код с телефона:
+Leave for the text console?	Выйти в текстовую консоль?

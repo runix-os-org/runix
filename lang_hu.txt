@@ -1,0 +1,183 @@
+# Перевод интерфейса Runix: английский<TAB>венгерский (UTF-8). Сборка кладёт файл в /sys/hu.txt.
+Runix Setup	A Runix telepítése
+Enter - continue    Esc - cancel	Enter - tovább    Esc - mégse
+Step 1 of 7: Welcome	1. lépés (7-ből): Üdvözöljük
+This program will install Runix on your computer.	Ez a program telepíti a Runixot a számítógépére.
+It will ask for your name and a password, look for network	Megkérdezi a nevét és egy jelszót, megkeresi a hálózati
+devices, create a partition for Runix on the hard disk and	eszközöket, partíciót hoz létre a Runixnak a merevlemezen és
+copy the system there. Nothing is written before you confirm.	oda másolja a rendszert. Az Ön jóváhagyása nélkül semmi sem íródik ki.
+Press Enter to continue, Esc to cancel.	Enter - folytatás, Esc - mégse.
+Step 2 of 7: User	2. lépés (7-ből): Felhasználó
+Choose a user name and a password (empty = no password).	Válasszon nevet és jelszót (üres = nincs jelszó).
+The password is stored as a 16-bit hash: it is NOT real protection.	A jelszó 16 bites hash-ként tárolódik: ez NEM valódi védelem.
+Passwords do not match, try again.	A jelszavak nem egyeznek, próbálja újra.
+Step 3 of 7: Where are you?	3. lépés (7-ből): Hol van?
+time	idő
+Arrows or mouse - move, Enter or click - choose, L - list, Esc - back	Nyilak vagy egér - mozgatás, Enter - választás, L - lista, Esc - vissza
+Type the first letter of your country (Esc - back to the map).	Írja be az országa első betűjét (Esc - vissza a térképhez).
+Arrows - choose, Enter - OK, Esc - cancel	Nyilak - választás, Enter - OK, Esc - mégse
+City:	Város:
+Summer time: the clock moves by itself in spring and autumn.	Nyári időszámítás: az óra tavasszal és ősszel magától átáll.
+No summer time here.	Itt nincs nyári időszámítás.
+Enter - continue, Esc - choose again.	Enter - tovább, Esc - új választás.
+Interface language	A felület nyelve
+Use this language for Runix? (Y/N)	Ezt a nyelvet használja a Runix? (Y/N)
+Step 4 of 7: Network	4. lépés (7-ből): Hálózat
+The wired network is not connected.	A vezetékes hálózat nincs csatlakoztatva.
+Step 5 of 7: Install or try?	5. lépés (7-ből): Telepítés vagy kipróbálás?
+You can install Runix on the hard disk now, or just try it:	Most telepítheti a Runixot a merevlemezre, vagy csak kipróbálhatja:
+Runix keeps working from this floppy and nothing is written	a Runix tovább fut erről a hajlékonylemezről, és a merevlemezre
+to the hard disk. You can run install again at any time.	semmi sem íródik. A telepítést bármikor később elindíthatja.
+Left/Right - choose, Enter - OK, Esc - cancel	Balra/Jobbra - választás, Enter - OK, Esc - mégse
+Step 6 of 7: Disk partitioning	6. lépés (7-ből): Lemez particionálása
+No hard disk found.	Nem található merevlemez.
+In VirtualBox: Settings > Storage > add a hard disk.	VirtualBoxban: Beállítások > Háttértárak > adjon hozzá merevlemezt.
+A - automatic: the whole disk for Runix	A - automatikus: az egész lemez a Runixé
+M - manual: Runix + swap + Data (FAT, for Windows and Mac)	M - kézi: Runix + swap + Data (FAT, Windowshoz és Machez)
+New partition table (MBR):	Új partíciós tábla (MBR):
+WARNING: everything on this hard disk will be erased!	FIGYELEM: a merevlemezen minden törlődik!
+Install Runix now? (Y/N)	Telepíti most a Runixot? (Y/N)
+Step 7 of 7: Installing	7. lépés (7-ből): Telepítés
+Writing partition table (MBR)...	Partíciós tábla (MBR) írása...
+Copying Runix and your files...	A Runix és a fájljai másolása...
+Writing the UEFI boot partition...	UEFI rendszerindító partíció írása...
+Disk error! Installation failed. Press any key.	Lemezhiba! A telepítés nem sikerült. Nyomjon meg egy billentyűt.
+Runix is installed!	A Runix telepítve!
+Remove the CD, flash drive or floppy you started from,	Vegye ki a CD-t, a pendrive-ot vagy a lemezt, amelyről indított,
+then reboot: Runix starts from the hard disk (BIOS or UEFI).	és indítsa újra: a Runix a merevlemezről indul (BIOS vagy UEFI).
+Press R to reboot now, Esc to go back.	R - újraindítás most, Esc - vissza.
+Runix is already running from the hard disk.	A Runix már a merevlemezről fut.
+Your name and password are saved.	A neve és jelszava el van mentve.
+Your name and password are saved on this floppy.	A neve és jelszava erre a lemezre el van mentve.
+In the console: lang CODE (lang - the list)	A konzolban: lang KÓD (lang - a lista)
+Files	Fájlok
+Console	Konzol
+Trash	Lomtár
+Terminal	Terminál
+Settings	Beállítások
+Calculator	Számológép
+Paint	Rajzoló
+Calendar	Naptár
+Clock	Óra
+Browser	Böngésző
+Store	Áruház
+Viewer	Megjelenítő
+Music	Zene
+System	Rendszer
+Monitor	Figyelő
+Tasks	Feladatok
+Chess	Sakk
+Console (terminal)	Konzol (terminál)
+Runix Web - browser	Runix Web - böngésző
+Store - programs for Runix	Áruház - programok a Runixhoz
+Picture viewer	Képnézegető
+Task manager	Feladatkezelő
+System monitor	Rendszerfigyelő
+Utilities	Segédeszközök
+Programs  >	Programok  >
+Games     >	Játékok    >
+System    >	Rendszer   >
+Utilities >	Eszközök   >
+Lock screen	Képernyő zárolása
+Full-screen console	Teljes képernyős konzol
+Reboot	Újraindítás
+Shut down	Leállítás
+New folder	Új mappa
+New text file	Új szövegfájl
+Paste file	Fájl beillesztése
+Next wallpaper	Következő háttérkép
+Open	Megnyitás
+Rename	Átnevezés
+Copy	Másolás
+Paste	Beillesztés
+Delete (to trash)	Törlés (a lomtárba)
+Set as wallpaper	Beállítás háttérképként
+Empty trash	Lomtár ürítése
+Are you sure?	Biztos vagy benne?
+Yes	Igen
+No	Nem
+Moved to the trash	Áthelyezve a lomtárba
+Display	Kijelző
+Sound	Hang
+Language	Nyelv
+About	Névjegy
+Theme	Téma
+Wallpaper	Háttérkép
+Welcome	Üdvözöljük
+On	Be
+Off	Ki
+Interface language:	A felület nyelve:
+Version	Verzió
+Memory	Memória
+Disk	Lemez
+Processor	Processzor
+Screen	Képernyő
+Network	Hálózat
+Mouse	Egér
+Weather	Időjárás
+City	Város
+Update	Frissítés
+Loading...	Betöltés...
+Search...	Keresés...
+Search: programs and files	Keresés: programok és fájlok
+Search... (or just type)	Keresés... (vagy csak írj)
+Nothing found	Nincs találat
+Widgets	Kisalkalmazások
+Note	Jegyzet
+January	január
+February	február
+March	március
+April	április
+May	május
+June	június
+July	július
+August	augusztus
+September	szeptember
+October	október
+November	november
+December	december
+Monday	hétfő
+Tuesday	kedd
+Wednesday	szerda
+Thursday	csütörtök
+Friday	péntek
+Saturday	szombat
+Sunday	vasárnap
+Mo	H
+Tu	K
+We	Sze
+Th	Cs
+Fr	P
+Sa	Szo
+Su	V
+Save	Mentés
+Cut	Kivágás
+Edit	Szerkesztés
+New	Új
+Refresh	Frissítés
+Remove	Eltávolítás
+Run	Futtatás
+Start	Indítás
+Stop	Leállítás
+Undo	Visszavonás
+Pause	Szünet
+Find	Keresés
+Notepad	Jegyzettömb
+Mail	Levelezés
+Taskbar	Tálca
+Runix login	Bejelentkezés a Runixba
+User:	Felhasználó:
+Password:	Jelszó:
+Log in	Belépés
+Wrong password.	Hibás jelszó.
+Timer	Időzítő
+Stopwatch	Stopper
+Alarm	Ébresztő
+Saved	Mentve
+Not found	Nem található
+Close without saving?	Bezárás mentés nélkül?
+Add	Hozzáadás
+Records	Rekordok
+Downloads folder	Letöltések mappa
+Screenshot saved	Képernyőkép mentve
+Keyboard: Ctrl+Space switches EN/RU	Billentyűzet: a Ctrl+Szóköz vált EN/RU

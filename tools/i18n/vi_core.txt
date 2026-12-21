@@ -1,0 +1,131 @@
+Tệp
+Bảng điều khiển
+Thùng rác
+Dòng lệnh
+Cài đặt
+Máy tính
+Vẽ
+Lịch
+Đồng hồ
+Trình duyệt
+Cửa hàng
+Trình xem
+Âm nhạc
+Hệ thống
+Giám sát
+Tác vụ
+Cờ vua
+Bảng điều khiển (dòng lệnh)
+Runix Web - trình duyệt
+Cửa hàng - chương trình cho Runix
+Xem ảnh
+Quản lý tác vụ
+Giám sát hệ thống
+Tiện ích
+Chương trình>
+Trò chơi   >
+Hệ thống   >
+Tiện ích   >
+Khóa màn hình
+Dòng lệnh toàn màn hình
+Khởi động lại
+Tắt máy
+Thư mục mới
+Tệp văn bản mới
+Dán tệp
+Hình nền tiếp theo
+Mở
+Đổi tên
+Sao chép
+Dán
+Xóa (vào thùng rác)
+Đặt làm hình nền
+Dọn thùng rác
+Bạn chắc chứ?
+Có
+Không
+Đã chuyển vào thùng rác
+Màn hình
+Âm thanh
+Ngôn ngữ
+Giới thiệu
+Giao diện
+Hình nền
+Chào mừng
+Bật
+Tắt
+Ngôn ngữ giao diện:
+Phiên bản
+Bộ nhớ
+Ổ đĩa
+Bộ xử lý
+Màn hình
+Mạng
+Chuột
+Thời tiết
+Thành phố
+Cập nhật
+Đang tải...
+Tìm kiếm...
+Tìm kiếm: chương trình và tệp
+Tìm kiếm... (hoặc cứ gõ)
+Không tìm thấy gì
+Tiện ích nhỏ
+Ghi chú
+Tháng Một
+Tháng Hai
+Tháng Ba
+Tháng Tư
+Tháng Năm
+Tháng Sáu
+Tháng Bảy
+Tháng Tám
+Tháng Chín
+Tháng Mười
+Tháng Mười Một
+Tháng Mười Hai
+Thứ Hai
+Thứ Ba
+Thứ Tư
+Thứ Năm
+Thứ Sáu
+Thứ Bảy
+Chủ Nhật
+T2
+T3
+T4
+T5
+T6
+T7
+CN
+Lưu
+Cắt
+Sửa
+Mới
+Làm mới
+Gỡ bỏ
+Chạy
+Bắt đầu
+Dừng
+Hoàn tác
+Tạm dừng
+Tìm
+Sổ ghi chép
+Thư
+Thanh tác vụ
+Đăng nhập Runix
+Người dùng:
+Mật khẩu:
+Đăng nhập
+Sai mật khẩu.
+Hẹn giờ
+Bấm giờ
+Báo thức
+Đã lưu
+Không tìm thấy
+Đóng mà không lưu?
+Thêm
+Kỷ lục
+Thư mục Tải về
+Đã lưu ảnh chụp màn hình
+Bàn phím: Ctrl+Space đổi EN/RU

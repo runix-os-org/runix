@@ -1,0 +1,524 @@
+Rekenmachine
+Wi-Fi
+Schermbeveiliging
+Hulpmiddelen
+Dammen
+Patience
+Tetris
+Pong
+Doolhof
+Mijnen
+Slang
+Slang 2
+Blokken
+Batje
+Boter-kaas-en-eieren
+Piano
+Systeeminformatie
+Schermbeveiliging
+Alles in de prullenbak verwijderen?
+Nieuwe naam
+Nieuwe map: naam
+Nieuw tekstbestand: naam
+Enter - OK    Esc - annuleren
+Nieuwe achtergrond ingesteld
+Naar de map verplaatst
+Deze afbeelding kan niet worden gebruikt
+Toegevoegd aan bladwijzers
+Scherm uit
+Donkere vensters
+nooit
+Op de schijf opgeslagen.
+Muis: PS/2, klaar
+Muis: niet gevonden
+Looptijd
+Kernel
+Module
+Grote letters
+Russisch
+Geluid testen
+Luidspreker: PC-pieper
+In de console: lang ru, uk, de, fr, es, en
+Ons eigen besturingssysteem
+Kernel: C, 32-bit, x86
+Geen Linux, geen Windows
+Gemaakt in 2026
+Consoleopdracht: logo
+Nu back-up maken
+Back-up opgeslagen
+Back-up maken...
+Animaties
+Schermgrootte
+Heeft 64 MB geheugen nodig
+Ronde
+Minuten
+Seconden
+Spatie - start/stop, L - ronde
+Gaat ook af als het dicht is.
+Timer: de tijd is om!
+Reader - tekstviewer
+Reader
+Tekst lezen
+Reader: grote teksten met zoeken.
+Bestanden: rechtsklik op een bestand > Tekst lezen
+of in de terminal: read BESTAND
+(automatisch)
+Gevoel
+Vochtigheid
+Wind
+Luchtdruk
+bijgewerkt
+min geleden
+Geen antwoord van wttr.in
+Onbekende stad?
+Stad (leeg = automatisch)
+Schermafbeelding mislukt
+Notitie bewerken
+Widgets uit
+Rechtsklik: schrijf een notitie
+Naar het bureaublad verplaatst
+Arkanoid
+Zeeslag
+Sokoban
+(wijzig het in Instellingen)
+2 klikken: openen ^C ^V Del
+Een echte computer (geen sandbox)
+Kan niet opslaan
+Kan de bladwijzer niet opslaan
+Kies hierboven een controle.
+Klik op een taak, dan Taak beëindigen (Del).
+Schijf niet beschikbaar
+Leeg
+Enter=installeren
+Enter=ok
+Ga
+Hier
+Host draait op:
+ID  Naam             CPU
+In een sandbox (virtueel)
+Niets op te slaan
+Druk op Vernieuwen
+Herstellen
+Gaat elke dag af.
+De wekker staat uit.
+Effen
+De host heeft geen Wi-Fi
+De lijst is leeg.
+Het bekabelde netwerk werkt.
+Deze pagina kan geen bladwijzer worden
+Te veel tabbladen (6)
+Wi-Fi-kaart gevonden op PCI,
+[..] omhoog
+en zijn manen
+elke toets stopt
+maar Runix heeft nog geen stuurprogramma.
+bijwerken!
+via de host
+Controleren
+Repareren
+WEKKER!  Klik hier om te stoppen
+TIMER!  Klik hier om te stoppen
+Matrix
+Saturnus
+CPU
+Taken:
+Vrij geheugen
+Vensters (Alt+Tab)
+Taak beëindigen
+Tijd synchroniseren
+Runix is vergrendeld
+Typ het en druk op Enter.
+Voorbeeld
+Start na
+deze lijst
+over deze kernel
+scherm wissen
+alle bestanden en instellingen opslaan in /backups
+bestanden terughalen uit een back-up: restore NAAM
+een grote tekst lezen in de Reader (zoeken: Ctrl+F)
+schermgrootte bureaublad: res auto | res 1280x720
+USB-stick: usbdisk | ls MAP | get BESTAND | put BESTAND
+USB-controllers en -apparaten (OHCI)
+processors: smp | smp test (snelheidstest)
+Runix-logo en systeeminfo
+taal van het bureaublad: lang ru|uk|de|fr|es|en
+melding tonen op het bureaublad: notify TEKST
+gebruikersnaam en wachtwoord wissen (vraagt eerst)
+tekst afdrukken
+tekstkleur (1..15)
+tijd en datum
+hoe lang Runix al draait
+geheugengrootte
+interrupts tellen
+rekenmachine: calc 2+3*4
+bestanden en mappen tonen
+naar een map gaan: cd docs, cd .., cd /
+huidige map tonen
+map maken
+bestand tonen: cat NAAM
+bestand bewerken (of maken): edit NAAM
+verwijderen (naar prullenbak); rm -f - voorgoed
+prullenbak: trash | trash restore NAAM | trash empty
+bestand kopiëren: cp VAN NAAR
+hernoemen of verplaatsen: mv OUD NIEUW
+archief maken: pack NAAM.pak BESTANDEN...
+archief uitpakken: unpack NAAM.pak
+naar het klembord: copy TEKST, of ls | copy
+klembord tonen (ook Ctrl+V)
+schijfgebruik
+RuniDesk, het grafische bureaublad
+kalender van deze maand
+een geluid maken
+een melodie spelen (elke toets stopt)
+sound on | sound off
+spel: raad het getal
+spel: slang
+spel: vallende blokken
+spel: batje en bal
+spel: boter-kaas-en-eieren
+piano spelen
+wachtwoord wijzigen
+Runix op de harde schijf installeren
+in RuniDesk: een programma in een eigen venster starten
+een programma starten: run /bin/hello
+pakketbeheer: ruinst update|install NAAM
+wie ben ik
+gebruikers tonen
+gebruiker toevoegen: useradd NAAM (beheerder)
+gebruiker verwijderen: userdel NAAM
+werken als andere gebruiker: su NAAM
+bestand aan een gebruiker geven: chown NAAM PAD
+afmelden en aanmelden als iemand anders
+lopende taken tonen
+achtergrondtaak: bg clock|music|counter
+taak stoppen: kill ID
+tonen wat de taak counter telde
+netwerkadres (DHCP)
+Wi-Fi-netwerken (via de hostcomputer)
+systeemmonitor: CPU, geheugen, opslag
+geheugen testen
+bestandssysteem controleren: fsck | fsck repair
+schijven en partities
+datum en tijd; clock sync - exacte tijd van internet
+wekker: alarm 7:30 | alarm off | alarm stop
+scherm vergrendelen (vraagt je wachtwoord)
+schermbeveiliging nu: saver, saver matrix, saver saturn
+HTTPS-certificaatcontrole: tlscheck on | off
+webserver: httpd start | httpd stop
+bestand downloaden: get ADRES [BESTAND]
+tekstwebbrowser: web example.com
+een computer pingen: ping example.com
+hetzelfde als desk
+van de RuniDesk-terminal naar de console
+herstarten
+uitschakelen
+Opdrachten (pijlen omhoog/omlaag - vorige opdrachten):
+Onbekende opdracht. Typ help.
+-- meer (elke toets) --
+systeemlogboek: log | log save | log clear
+Systeemlogboek (tijd, tijd sinds start, gebeurtenis):
+(oudere gebeurtenissen zijn weggegooid)
+log save - naar /var/log.txt, log clear - leegmaken
+WAV-bestand afspelen: wav BESTAND.wav
+Speler - WAV-geluid
+Speler
+Open een .wav-bestand vanuit Bestanden
+of in de terminal: wav BESTAND
+Afspelen
+(nieuwe tekst)
+regel
+Opslaan als (bestandsnaam)
+De tekst is te groot (64 KB)
+Chat
+Nieuwe snelkoppeling
+Snelkoppeling gemaakt
+Snelkoppeling op bureaublad
+Klassiek
+Bos
+Nacht
+Zonsondergang
+USB-stick
+nieuwe Runix van je Mac: update | update check
+Vensters heropenen bij start
+Tabel
+(nieuwe tabel)
+Opgeslagen (en .csv voor Excel)
+de tekst van een PDF: pdf BESTAND.pdf
+Opnemen
+Opname stop
+Opnemen...
+Opgenomen
+Componist
+noot
+lengte
+Opslaan als WAV (naam)
+Melodie opslaan (naam)
+Postvak
+Controleren
+Nog geen brieven. A - postvak, C - controleren
+Stel eerst je postvak in (A)
+Verbinden met
+Verkeerde naam of wachtwoord
+brieven
+Opgeslagen. C - post controleren
+POP3-server (bv. pop.gmail.com)
+Poort: 995 (TLS) of 110
+Gebruikersnaam (e-mail)
+Wachtwoord (opgeslagen als gewone tekst!)
+een programma op de tweede processor starten: cpu2 primes
+Paneel
+Onderaan
+Bovenaan
+Widgets op het bureaublad:
+Computer
+Looptijd
+taken:
+Schijf vrij
+Notitie verbergen
+Widgets hebben een groter scherm nodig
+Zoeken of adres
+Starten met het bureaublad
+Omhoog/Omlaag - andere gebruiker
+Typ het wachtwoord, druk op Enter
+Geen wachtwoord: druk gewoon op Enter
+Mollen
+Records - beste resultaten
+Beste resultaten van alle spellen
+Nog geen records - speel Slang, Tetris, Mijnen, Mollen!
+Omhoog/Omlaag - scrollen
+Geen meldingen
+Alles wissen
+Aanmeldscherm
+zoals bureaublad
+eenvoudig
+Avatar
+Geen herinneringen
+Del
+Herinnering: tijd en tekst
+Schrijf eerst de tijd, zoals 14:30 Tandarts
+Herinnering opgeslagen
+Te veel herinneringen
+Herinnering
+Hier uitpakken
+Inpakken als .pak
+bestanden ingepakt
+bestanden uitgepakt in een map
+Schrijven
+Nog geen brieven. A - postvak, C - controleren, W - schrijven
+SMTP-server voor verzenden (bv. smtp.gmail.com)
+SMTP-poort: 465 (TLS), 587 (STARTTLS) of 25
+Geen SMTP-server: druk op A
+Verzenden via
+Aanmelding geweigerd
+Niet verzonden
+Verzonden naar
+Aan (e-mailadres)
+Onderwerp
+Tekst van de brief
+Geen afbeeldingen op deze pagina
+Afbeelding laden...
+De afbeelding is te groot (meer dan 4 MB)
+Kan deze afbeelding niet tonen
+<- -> afbeeldingen  S opslaan  W achtergrond  Esc terug
+Bijsnijden:
+pijlen, Shift+pijlen, Enter
+Afbeelding opslaan als (naam)
+ID  Naam             CPU          Geheugen Waar
+CPU 1 bezig:
+Taken:
+Programma's:
+Klik op een taak (of Omhoog/Omlaag), dan Taak beëindigen (Del).
+Pictogrammen uitlijnen
+Links
+Rechts
+Batterij bijna leeg:
+Sluit de lader aan!
+Geen batterij: stroom uit het stopcontact
+Batterij:
+, laadt op
+Bluetooth-adapter gevonden (USB)
+Bluetooth: geen adapter (steek er een in USB)
+Netwerk: verbonden, adres
+Netwerk: niet verbonden
+Gladde letters
+Automatisch opgeslagen
+Concept opgeslagen
+Niet-opgeslagen tekst teruggezet
+Nachtmodus: aan (K - uit)
+Nachtmodus: uit
+Bladwijzermap (leeg - geen map)
+in de tekst
+Oceaan
+Snoep
+Grafiet
+Weer en valuta
+Geen netwerk?
+Klik om te laden
+Klaar
+F8 - startmenu
+Bestand bijvoegen (pad; leeg - geen)
+Bijlage opgeslagen
+Verzenden
+Bestand bestaat niet
+Open dit bestand vanuit Bestanden
+Spatie - pauze
+Spatie - afspelen
+Indringers
+Geen antwoord van de vertaler
+De vertaler antwoordde niet
+De daglimiet van de gratis vertaler is op
+Begin vertaald (gratis limiet: 5000 letters per dag)
+Downloaden op de achtergrond
+Er loopt al een andere download
+Kan de download niet starten
+Downloaden
+De pagina opent als de download klaar is
+MP3 decoderen...
+Opgeslagen. Runix speelt WAV- en MP3-geluid
+Open een .wav- of .mp3-bestand vanuit Bestanden
+Speler - WAV en MP3
+Auto
+Schaal
+Meer geheugen (of videogeheugen) nodig
+'S nachts (20-7)
+Aan/uit-knop: afsluiten...
+Race
+Race - ontwijk de auto's!
+Muissnelheid
+Verkeerd wachtwoord. Probeer opnieuw.
+Klikgeluid
+Geluidskaart:
+PC-luidspreker
+Internet:
+werkt
+geen netwerk
+Runix gebruikt de Wi-Fi van de Mac
+Wi-Fi-netwerken van de Mac: onbekend
+Start de helper op de Mac om ze te zien:
+druk daarna op Vernieuwen.
+Levende achtergrond
+Scherm opnemen... F9 - stop
+Opname opslaan...
+Opname opgeslagen
+Opname mislukt
+Schermopname: hier niet mogelijk
+Spring
+Spring - ren en spring!
+Wi-Fi-wachtwoord
+De Mac verbinden met
+Verbonden
+De helper op de Mac draait niet (./repo.sh)
+Wijzigingen opslaan op de USB-stick...
+Zoeken
+Typ om in de instellingen te zoeken
+Bijsnijden
+Pijl
+Kader
+Pen
+Tekst
+Annuleren
+Tekst op de schermafbeelding
+Back-up naar de Mac gekopieerd
+Nieuws
+Bitcoin
+Commander
+Commander - twee panelen
+Tab Enter Bksp  C kopiëren  M verplaatsen  N map  R hernoemen  D verwijderen
+Gekopieerd
+Kan niet kopiëren
+Verplaatst
+Kan niet verplaatsen
+Kan niet verwijderen
+Hernoemd
+Kan niet hernoemen
+Map gemaakt
+Kan de map niet maken
+Video
+Video heeft 96 MB geheugen nodig.
+Wacht: er loopt een download.
+Kan het bestand niet lezen.
+Runix speelt alleen H.264 (avc1) MP4-video's.
+MP4: geen videobeelden.
+Open een MP4-video in Bestanden.
+Kan de video niet downloaden:
+Kan de server niet vinden.
+De server kan geen delen van het bestand sturen.
+MP4: geen moov (geen streambare video).
+De video is te lang.
+Netwerkfout, opnieuw proberen...
+Dit videoformaat wordt nog niet ondersteund.
+Zoeken...
+Geen antwoord van de zoekmachine (sepiasearch.org).
+Pijlen - kiezen, Enter - kijken
+Niets gevonden.
+Video openen...
+Geen antwoord van
+Deze video heeft geen bestand dat Runix kan afspelen.
+Typ woorden en druk op Enter om alle PeerTube-servers te doorzoeken.
+Niet genoeg geheugen
+Video heeft 96 MB geheugen nodig, deze computer heeft
+In VirtualBox: Instellingen - Systeem - Basisgeheugen: 128 MB of meer.
+Niet genoeg geheugen voor deze video.
+Niet genoeg geheugen voor deze video
+Runix speelt video's tot 480p: kies een kleiner formaat.
+Niet genoeg geheugen: de video is te lang
+min
+Runix kan video's tot ongeveer 25 minuten afspelen.
+Het geheugen van de browser wordt door een video gebruikt.
+Druk op een toets of klik hier om de pagina terug te krijgen.
+De video is gestopt: de browser heeft zijn geheugen nodig.
+Runix speelt video's tot 720p: kies een kleiner formaat.
+Verder vanaf
+vanaf het begin
+Pijlen - kiezen, Enter - kijken, Tab - sectie, Ctrl+O kanaal, Ctrl+S abonneren, Ctrl+D downloaden
+Abonnementen
+Geschiedenis
+(geabonneerd)
+Ctrl+S - abonneren
+Geabonneerd:
+Abonnement opgezegd:
+Nog niets bekeken.
+Geen video's in dit kanaal.
+Nog geen abonnementen: kies een video en druk op Ctrl+S.
+Niets nieuws.
+Gedownload:
+Download mislukt:
+Er loopt al een download.
+Downloads gaan naar de gedeelde map van de Mac (/mac): die is niet verbonden.
+Downloaden:
+M4A decoderen...
+Tanks
+Tanks - verdedig je basis!
+Kernel: C, 64-bit, x86-64
+Uitgebracht
+auteur
+Installeren
+geïnstalleerd
+Alle
+Geïnstalleerd
+Updates
+Alles bijwerken
+is beschikbaar - klik om het systeem bij te werken
+Zoeken:
+Typ om te zoeken. Tab - andere lijst. Enter - installeren, Del - verwijderen.
+Helderheid
+Document: alleen de tekst wordt getoond
+Kan dit document niet lezen
+Kan dit bestand niet lezen
+Geïmporteerd. Ctrl+S slaat .sheet en .csv op
+VirtualBox: welke schermgrootte het venster wil
+geluidskaart Intel HD Audio: test
+Runix op een USB-stick: wijzigingen er nu op opslaan
+console in de framebuffer (een stap naar UEFI): fbcon | fbcon off
+internetradio: radio | radio 1 | radio stop
+YouTube openen op de Mac: youtube WOORDEN | youtube LINK
+een bestand in zijn programma openen: open picture.png
+een MP4-video bekijken: video film.mp4 of video https://.../film.mp4
+batterijlading (in VirtualBox: de batterij van je Mac)
+swappartitie: programma's gaan naar schijf als het geheugen vol is
+een script uitvoeren: sh BESTAND (variabelen, if, while, for)
+datum en tijd op één regel (voor scripts)
+hardwarerapport: waarvoor Runix stuurprogramma's heeft (hwinfo save)
+schermhelderheid: brightness 20..100
+gastaanmelding zonder wachtwoord: guest on / guest off
+Geen netwerk.

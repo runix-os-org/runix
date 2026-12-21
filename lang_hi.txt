@@ -1,0 +1,183 @@
+# Перевод интерфейса Runix: английский<TAB>хинди (UTF-8). Сборка кладёт файл в /sys/hi.txt.
+Runix Setup	Runix स्थापना
+Enter - continue    Esc - cancel	Enter - आगे    Esc - रद्द करें
+Step 1 of 7: Welcome	चरण 1 / 7: स्वागत है
+This program will install Runix on your computer.	यह प्रोग्राम आपके कंप्यूटर पर Runix स्थापित करेगा।
+It will ask for your name and a password, look for network	यह आपका नाम और पासवर्ड पूछेगा, नेटवर्क उपकरण खोजेगा,
+devices, create a partition for Runix on the hard disk and	हार्ड डिस्क पर Runix के लिए विभाजन बनाएगा और
+copy the system there. Nothing is written before you confirm.	सिस्टम वहाँ कॉपी करेगा। आपकी सहमति के बिना कुछ नहीं लिखा जाता।
+Press Enter to continue, Esc to cancel.	Enter - जारी रखें, Esc - रद्द करें।
+Step 2 of 7: User	चरण 2 / 7: उपयोगकर्ता
+Choose a user name and a password (empty = no password).	नाम और पासवर्ड चुनें (खाली = बिना पासवर्ड)।
+The password is stored as a 16-bit hash: it is NOT real protection.	पासवर्ड 16-बिट हैश के रूप में रखा जाता है: यह असली सुरक्षा नहीं है।
+Passwords do not match, try again.	पासवर्ड मेल नहीं खाते, फिर से कोशिश करें।
+Step 3 of 7: Where are you?	चरण 3 / 7: आप कहाँ हैं?
+time	समय
+Arrows or mouse - move, Enter or click - choose, L - list, Esc - back	तीर या माउस - हिलाएँ, Enter - चुनें, L - सूची, Esc - वापस
+Type the first letter of your country (Esc - back to the map).	अपने देश का पहला अक्षर लिखें (Esc - नक्शे पर वापस)।
+Arrows - choose, Enter - OK, Esc - cancel	तीर - चुनें, Enter - ठीक, Esc - रद्द करें
+City:	शहर:
+Summer time: the clock moves by itself in spring and autumn.	ग्रीष्मकालीन समय: घड़ी वसंत और पतझड़ में खुद बदल जाती है।
+No summer time here.	यहाँ ग्रीष्मकालीन समय नहीं है।
+Enter - continue, Esc - choose again.	Enter - आगे, Esc - फिर से चुनें।
+Interface language	इंटरफ़ेस भाषा
+Use this language for Runix? (Y/N)	Runix में यह भाषा इस्तेमाल करें? (Y/N)
+Step 4 of 7: Network	चरण 4 / 7: नेटवर्क
+The wired network is not connected.	तार वाला नेटवर्क जुड़ा नहीं है।
+Step 5 of 7: Install or try?	चरण 5 / 7: स्थापित करें या आज़माएँ?
+You can install Runix on the hard disk now, or just try it:	आप अभी Runix को हार्ड डिस्क पर स्थापित कर सकते हैं या बस आज़मा सकते हैं:
+Runix keeps working from this floppy and nothing is written	Runix इसी फ़्लॉपी से चलता रहेगा और हार्ड डिस्क पर
+to the hard disk. You can run install again at any time.	कुछ नहीं लिखा जाएगा। स्थापना कभी भी कर सकते हैं।
+Left/Right - choose, Enter - OK, Esc - cancel	बाएँ/दाएँ - चुनें, Enter - ठीक, Esc - रद्द करें
+Step 6 of 7: Disk partitioning	चरण 6 / 7: डिस्क विभाजन
+No hard disk found.	हार्ड डिस्क नहीं मिली।
+In VirtualBox: Settings > Storage > add a hard disk.	VirtualBox में: सेटिंग्स > भंडारण > हार्ड डिस्क जोड़ें।
+A - automatic: the whole disk for Runix	A - स्वचालित: पूरी डिस्क Runix के लिए
+M - manual: Runix + swap + Data (FAT, for Windows and Mac)	M - हाथ से: Runix + स्वैप + Data (FAT, Windows और Mac के लिए)
+New partition table (MBR):	नई विभाजन तालिका (MBR):
+WARNING: everything on this hard disk will be erased!	चेतावनी: इस हार्ड डिस्क पर सब कुछ मिट जाएगा!
+Install Runix now? (Y/N)	अभी Runix स्थापित करें? (Y/N)
+Step 7 of 7: Installing	चरण 7 / 7: स्थापना हो रही है
+Writing partition table (MBR)...	विभाजन तालिका (MBR) लिखी जा रही है...
+Copying Runix and your files...	Runix और आपकी फ़ाइलें कॉपी हो रही हैं...
+Writing the UEFI boot partition...	UEFI बूट विभाजन लिखा जा रहा है...
+Disk error! Installation failed. Press any key.	डिस्क त्रुटि! स्थापना विफल। कोई कुंजी दबाएँ।
+Runix is installed!	Runix स्थापित हो गया!
+Remove the CD, flash drive or floppy you started from,	जिस CD, फ़्लैश ड्राइव या फ़्लॉपी से शुरू किया था उसे निकालें
+then reboot: Runix starts from the hard disk (BIOS or UEFI).	और फिर से शुरू करें: Runix हार्ड डिस्क से चलेगा (BIOS या UEFI)।
+Press R to reboot now, Esc to go back.	R - अभी फिर से शुरू करें, Esc - वापस।
+Runix is already running from the hard disk.	Runix पहले से हार्ड डिस्क से चल रहा है।
+Your name and password are saved.	आपका नाम और पासवर्ड सहेज लिए गए।
+Your name and password are saved on this floppy.	आपका नाम और पासवर्ड इस फ़्लॉपी पर सहेज लिए गए।
+In the console: lang CODE (lang - the list)	कंसोल में: lang कोड (lang - सूची)
+Files	फ़ाइलें
+Console	कंसोल
+Trash	रद्दी
+Terminal	टर्मिनल
+Settings	सेटिंग्स
+Calculator	कैलकुलेटर
+Paint	पेंट
+Calendar	कैलेंडर
+Clock	घड़ी
+Browser	ब्राउज़र
+Store	स्टोर
+Viewer	दर्शक
+Music	संगीत
+System	सिस्टम
+Monitor	मॉनिटर
+Tasks	कार्य
+Chess	शतरंज
+Console (terminal)	कंसोल (टर्मिनल)
+Runix Web - browser	Runix Web - ब्राउज़र
+Store - programs for Runix	स्टोर - Runix के प्रोग्राम
+Picture viewer	चित्र दर्शक
+Task manager	कार्य प्रबंधक
+System monitor	सिस्टम मॉनिटर
+Utilities	उपकरण
+Programs  >	प्रोग्राम  >
+Games     >	खेल       >
+System    >	सिस्टम    >
+Utilities >	उपकरण     >
+Lock screen	स्क्रीन लॉक करें
+Full-screen console	पूर्ण स्क्रीन कंसोल
+Reboot	फिर से शुरू करें
+Shut down	बंद करें
+New folder	नया फ़ोल्डर
+New text file	नई टेक्स्ट फ़ाइल
+Paste file	फ़ाइल चिपकाएँ
+Next wallpaper	अगला वॉलपेपर
+Open	खोलें
+Rename	नाम बदलें
+Copy	कॉपी करें
+Paste	चिपकाएँ
+Delete (to trash)	हटाएँ (रद्दी में)
+Set as wallpaper	वॉलपेपर बनाएँ
+Empty trash	रद्दी खाली करें
+Are you sure?	क्या आप निश्चित हैं?
+Yes	हाँ
+No	नहीं
+Moved to the trash	रद्दी में भेजा गया
+Display	डिस्प्ले
+Sound	ध्वनि
+Language	भाषा
+About	परिचय
+Theme	थीम
+Wallpaper	वॉलपेपर
+Welcome	स्वागत है
+On	चालू
+Off	बंद
+Interface language:	इंटरफ़ेस भाषा:
+Version	संस्करण
+Memory	मेमोरी
+Disk	डिस्क
+Processor	प्रोसेसर
+Screen	स्क्रीन
+Network	नेटवर्क
+Mouse	माउस
+Weather	मौसम
+City	शहर
+Update	अपडेट करें
+Loading...	लोड हो रहा है...
+Search...	खोजें...
+Search: programs and files	खोजें: प्रोग्राम और फ़ाइलें
+Search... (or just type)	खोजें... (या बस टाइप करें)
+Nothing found	कुछ नहीं मिला
+Widgets	विजेट
+Note	नोट
+January	जनवरी
+February	फ़रवरी
+March	मार्च
+April	अप्रैल
+May	मई
+June	जून
+July	जुलाई
+August	अगस्त
+September	सितंबर
+October	अक्टूबर
+November	नवंबर
+December	दिसंबर
+Monday	सोमवार
+Tuesday	मंगलवार
+Wednesday	बुधवार
+Thursday	गुरुवार
+Friday	शुक्रवार
+Saturday	शनिवार
+Sunday	रविवार
+Mo	सो
+Tu	मं
+We	बु
+Th	गु
+Fr	शु
+Sa	श
+Su	र
+Save	सहेजें
+Cut	काटें
+Edit	संपादित करें
+New	नया
+Refresh	ताज़ा करें
+Remove	हटाएँ
+Run	चलाएँ
+Start	शुरू करें
+Stop	रोकें
+Undo	पूर्ववत करें
+Pause	विराम
+Find	खोजें
+Notepad	नोटपैड
+Mail	मेल
+Taskbar	टास्कबार
+Runix login	Runix में लॉग इन
+User:	उपयोगकर्ता:
+Password:	पासवर्ड:
+Log in	लॉग इन
+Wrong password.	गलत पासवर्ड।
+Timer	टाइमर
+Stopwatch	स्टॉपवॉच
+Alarm	अलार्म
+Saved	सहेजा गया
+Not found	नहीं मिला
+Close without saving?	बिना सहेजे बंद करें?
+Add	जोड़ें
+Records	रिकॉर्ड
+Downloads folder	डाउनलोड फ़ोल्डर
+Screenshot saved	स्क्रीनशॉट सहेजा गया
+Keyboard: Ctrl+Space switches EN/RU	कीबोर्ड: Ctrl+Space से EN/RU बदलें

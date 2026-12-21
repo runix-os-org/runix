@@ -1,0 +1,183 @@
+# Перевод интерфейса Runix: английский<TAB>арабский (UTF-8). Сборка кладёт файл в /sys/ar.txt.
+Runix Setup	تثبيت Runix
+Enter - continue    Esc - cancel	Enter - التالي    Esc - إلغاء
+Step 1 of 7: Welcome	الخطوة 1 من 7: مرحبًا
+This program will install Runix on your computer.	سيثبت هذا البرنامج Runix على حاسوبك.
+It will ask for your name and a password, look for network	سيسألك عن اسمك وكلمة مرور، ويبحث عن أجهزة الشبكة،
+devices, create a partition for Runix on the hard disk and	وينشئ قسمًا لـ Runix على القرص الصلب،
+copy the system there. Nothing is written before you confirm.	وينسخ النظام إليه. لا يُكتب شيء قبل موافقتك.
+Press Enter to continue, Esc to cancel.	Enter - متابعة، Esc - إلغاء.
+Step 2 of 7: User	الخطوة 2 من 7: المستخدم
+Choose a user name and a password (empty = no password).	اختر اسم مستخدم وكلمة مرور (فارغة = بدون كلمة مرور).
+The password is stored as a 16-bit hash: it is NOT real protection.	تُحفظ كلمة المرور كبصمة 16 بت: ليست حماية حقيقية.
+Passwords do not match, try again.	كلمتا المرور غير متطابقتين، حاول مجددًا.
+Step 3 of 7: Where are you?	الخطوة 3 من 7: أين أنت؟
+time	الوقت
+Arrows or mouse - move, Enter or click - choose, L - list, Esc - back	الأسهم أو الفأرة - تحريك، Enter - اختيار، L - قائمة، Esc - رجوع
+Type the first letter of your country (Esc - back to the map).	اكتب أول حرف من اسم بلدك (Esc - العودة إلى الخريطة).
+Arrows - choose, Enter - OK, Esc - cancel	الأسهم - اختيار، Enter - موافق، Esc - إلغاء
+City:	المدينة:
+Summer time: the clock moves by itself in spring and autumn.	التوقيت الصيفي: تتغير الساعة وحدها في الربيع والخريف.
+No summer time here.	لا يوجد توقيت صيفي هنا.
+Enter - continue, Esc - choose again.	Enter - التالي، Esc - اختيار من جديد.
+Interface language	لغة الواجهة
+Use this language for Runix? (Y/N)	استخدام هذه اللغة في Runix؟ (Y/N)
+Step 4 of 7: Network	الخطوة 4 من 7: الشبكة
+The wired network is not connected.	الشبكة السلكية غير متصلة.
+Step 5 of 7: Install or try?	الخطوة 5 من 7: تثبيت أم تجربة؟
+You can install Runix on the hard disk now, or just try it:	يمكنك تثبيت Runix على القرص الصلب الآن أو تجربته فقط:
+Runix keeps working from this floppy and nothing is written	سيبقى Runix يعمل من هذا القرص المرن ولن يُكتب
+to the hard disk. You can run install again at any time.	شيء على القرص الصلب. يمكنك التثبيت لاحقًا في أي وقت.
+Left/Right - choose, Enter - OK, Esc - cancel	يسار/يمين - اختيار، Enter - موافق، Esc - إلغاء
+Step 6 of 7: Disk partitioning	الخطوة 6 من 7: تقسيم القرص
+No hard disk found.	لم يُعثر على قرص صلب.
+In VirtualBox: Settings > Storage > add a hard disk.	في VirtualBox: الإعدادات > التخزين > أضف قرصًا صلبًا.
+A - automatic: the whole disk for Runix	A - تلقائي: القرص كله لـ Runix
+M - manual: Runix + swap + Data (FAT, for Windows and Mac)	M - يدوي: Runix + swap + Data (FAT لـ Windows و Mac)
+New partition table (MBR):	جدول أقسام جديد (MBR):
+WARNING: everything on this hard disk will be erased!	تحذير: سيُمحى كل ما على هذا القرص الصلب!
+Install Runix now? (Y/N)	تثبيت Runix الآن؟ (Y/N)
+Step 7 of 7: Installing	الخطوة 7 من 7: جارٍ التثبيت
+Writing partition table (MBR)...	كتابة جدول الأقسام (MBR)...
+Copying Runix and your files...	نسخ Runix وملفاتك...
+Writing the UEFI boot partition...	كتابة قسم إقلاع UEFI...
+Disk error! Installation failed. Press any key.	خطأ في القرص! فشل التثبيت. اضغط أي مفتاح.
+Runix is installed!	تم تثبيت Runix!
+Remove the CD, flash drive or floppy you started from,	أخرج القرص المضغوط أو ذاكرة USB أو القرص المرن الذي بدأت منه،
+then reboot: Runix starts from the hard disk (BIOS or UEFI).	ثم أعد التشغيل: سيبدأ Runix من القرص الصلب (BIOS أو UEFI).
+Press R to reboot now, Esc to go back.	R - إعادة التشغيل الآن، Esc - رجوع.
+Runix is already running from the hard disk.	Runix يعمل من القرص الصلب بالفعل.
+Your name and password are saved.	تم حفظ اسمك وكلمة المرور.
+Your name and password are saved on this floppy.	تم حفظ اسمك وكلمة المرور على هذا القرص المرن.
+In the console: lang CODE (lang - the list)	في وحدة التحكم: lang الرمز (lang - القائمة)
+Files	الملفات
+Console	وحدة التحكم
+Trash	سلة المحذوفات
+Terminal	الطرفية
+Settings	الإعدادات
+Calculator	الآلة الحاسبة
+Paint	الرسم
+Calendar	التقويم
+Clock	الساعة
+Browser	المتصفح
+Store	المتجر
+Viewer	العارض
+Music	الموسيقى
+System	النظام
+Monitor	المراقب
+Tasks	المهام
+Chess	الشطرنج
+Console (terminal)	وحدة التحكم (الطرفية)
+Runix Web - browser	Runix Web - المتصفح
+Store - programs for Runix	المتجر - برامج Runix
+Picture viewer	عارض الصور
+Task manager	مدير المهام
+System monitor	مراقب النظام
+Utilities	الأدوات
+Programs  >	البرامج    >
+Games     >	الألعاب    >
+System    >	النظام     >
+Utilities >	الأدوات    >
+Lock screen	قفل الشاشة
+Full-screen console	وحدة تحكم بملء الشاشة
+Reboot	إعادة التشغيل
+Shut down	إيقاف التشغيل
+New folder	مجلد جديد
+New text file	ملف نصي جديد
+Paste file	لصق الملف
+Next wallpaper	الخلفية التالية
+Open	فتح
+Rename	إعادة التسمية
+Copy	نسخ
+Paste	لصق
+Delete (to trash)	حذف (إلى السلة)
+Set as wallpaper	تعيين كخلفية
+Empty trash	إفراغ السلة
+Are you sure?	هل أنت متأكد؟
+Yes	نعم
+No	لا
+Moved to the trash	نُقل إلى السلة
+Display	العرض
+Sound	الصوت
+Language	اللغة
+About	حول
+Theme	السمة
+Wallpaper	الخلفية
+Welcome	مرحبًا
+On	تشغيل
+Off	إيقاف
+Interface language:	لغة الواجهة:
+Version	الإصدار
+Memory	الذاكرة
+Disk	القرص
+Processor	المعالج
+Screen	الشاشة
+Network	الشبكة
+Mouse	الفأرة
+Weather	الطقس
+City	المدينة
+Update	تحديث
+Loading...	جارٍ التحميل...
+Search...	بحث...
+Search: programs and files	بحث: البرامج والملفات
+Search... (or just type)	بحث... (أو اكتب مباشرة)
+Nothing found	لم يُعثر على شيء
+Widgets	الأدوات المصغرة
+Note	ملاحظة
+January	يناير
+February	فبراير
+March	مارس
+April	أبريل
+May	مايو
+June	يونيو
+July	يوليو
+August	أغسطس
+September	سبتمبر
+October	أكتوبر
+November	نوفمبر
+December	ديسمبر
+Monday	الاثنين
+Tuesday	الثلاثاء
+Wednesday	الأربعاء
+Thursday	الخميس
+Friday	الجمعة
+Saturday	السبت
+Sunday	الأحد
+Mo	ن
+Tu	ث
+We	ر
+Th	خ
+Fr	ج
+Sa	س
+Su	ح
+Save	حفظ
+Cut	قص
+Edit	تحرير
+New	جديد
+Refresh	تحديث
+Remove	إزالة
+Run	تشغيل
+Start	ابدأ
+Stop	إيقاف
+Undo	تراجع
+Pause	إيقاف مؤقت
+Find	بحث
+Notepad	المفكرة
+Mail	البريد
+Taskbar	شريط المهام
+Runix login	تسجيل الدخول إلى Runix
+User:	المستخدم:
+Password:	كلمة المرور:
+Log in	دخول
+Wrong password.	كلمة المرور خاطئة.
+Timer	المؤقت
+Stopwatch	ساعة الإيقاف
+Alarm	المنبه
+Saved	تم الحفظ
+Not found	غير موجود
+Close without saving?	إغلاق دون حفظ؟
+Add	إضافة
+Records	الأرقام القياسية
+Downloads folder	مجلد التنزيلات
+Screenshot saved	تم حفظ لقطة الشاشة
+Keyboard: Ctrl+Space switches EN/RU	لوحة المفاتيح: Ctrl+Space يبدّل EN/RU

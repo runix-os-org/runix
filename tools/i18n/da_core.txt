@@ -1,0 +1,131 @@
+Filer
+Konsol
+Papirkurv
+Terminal
+Indstillinger
+Lommeregner
+Tegning
+Kalender
+Ur
+Browser
+Butik
+Fremviser
+Musik
+System
+Overvågning
+Opgaver
+Skak
+Konsol (terminal)
+Runix Web - browser
+Butik - programmer til Runix
+Billedfremviser
+Jobliste
+Systemovervågning
+Værktøjer
+Programmer >
+Spil       >
+System     >
+Værktøjer  >
+Lås skærmen
+Konsol i fuld skærm
+Genstart
+Luk ned
+Ny mappe
+Ny tekstfil
+Indsæt fil
+Næste baggrund
+Åbn
+Omdøb
+Kopiér
+Indsæt
+Slet (til papirkurven)
+Brug som baggrund
+Tøm papirkurven
+Er du sikker?
+Ja
+Nej
+Flyttet til papirkurven
+Skærm
+Lyd
+Sprog
+Om
+Tema
+Baggrund
+Velkommen
+Til
+Fra
+Grænsefladens sprog:
+Version
+Hukommelse
+Disk
+Processor
+Skærm
+Netværk
+Mus
+Vejr
+By
+Opdater
+Indlæser...
+Søg...
+Søg: programmer og filer
+Søg... (eller bare skriv)
+Intet fundet
+Widgets
+Note
+januar
+februar
+marts
+april
+maj
+juni
+juli
+august
+september
+oktober
+november
+december
+mandag
+tirsdag
+onsdag
+torsdag
+fredag
+lørdag
+søndag
+Ma
+Ti
+On
+To
+Fr
+Lø
+Sø
+Gem
+Klip
+Rediger
+Ny
+Opdater
+Fjern
+Kør
+Start
+Stop
+Fortryd
+Pause
+Find
+Notesblok
+Post
+Proceslinje
+Log ind på Runix
+Bruger:
+Adgangskode:
+Log ind
+Forkert adgangskode.
+Timer
+Stopur
+Alarm
+Gemt
+Ikke fundet
+Luk uden at gemme?
+Tilføj
+Rekorder
+Mappen Overførsler
+Skærmbillede gemt
+Tastatur: Ctrl+Mellemrum skifter EN/RU

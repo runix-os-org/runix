@@ -1,0 +1,51 @@
+Runix Kurulumu
+Enter - devam    Esc - iptal
+Adım 1/7: Hoş geldiniz
+Bu program Runix'i bilgisayarınıza kuracak.
+Adınızı ve bir parola soracak, ağ aygıtlarını
+arayacak, sabit diskte Runix için bir bölüm oluşturacak ve
+sistemi oraya kopyalayacak. Onayınız olmadan hiçbir şey yazılmaz.
+Enter - devam, Esc - iptal.
+Adım 2/7: Kullanıcı
+Bir kullanıcı adı ve parola seçin (boş = parola yok).
+Parola 16 bitlik bir özet olarak saklanır: gerçek bir koruma DEĞİLDİR.
+Parolalar eşleşmiyor, tekrar deneyin.
+Adım 3/7: Neredesiniz?
+saat
+Oklar veya fare - taşı, Enter veya tık - seç, L - liste, Esc - geri
+Ülkenizin ilk harfini yazın (Esc - haritaya dön).
+Oklar - seç, Enter - Tamam, Esc - iptal
+Şehir:
+Yaz saati: saat ilkbaharda ve sonbaharda kendiliğinden değişir.
+Burada yaz saati yok.
+Enter - devam, Esc - yeniden seç.
+Arayüz dili
+Runix için bu dil kullanılsın mı? (Y/N)
+Adım 4/7: Ağ
+Kablolu ağ bağlı değil.
+Adım 5/7: Kurmak mı, denemek mi?
+Runix'i şimdi sabit diske kurabilir ya da sadece deneyebilirsiniz:
+Runix bu disketten çalışmaya devam eder ve sabit diske hiçbir
+şey yazılmaz. Kurulumu istediğiniz zaman yeniden başlatabilirsiniz.
+Sol/Sağ - seç, Enter - Tamam, Esc - iptal
+Adım 6/7: Disk bölümleme
+Sabit disk bulunamadı.
+VirtualBox'ta: Ayarlar > Depolama > bir sabit disk ekleyin.
+A - otomatik: tüm disk Runix için
+M - elle: Runix + takas + Data (FAT, Windows ve Mac için)
+Yeni bölüm tablosu (MBR):
+UYARI: bu sabit diskteki her şey silinecek!
+Runix şimdi kurulsun mu? (Y/N)
+Adım 7/7: Kuruluyor
+Bölüm tablosu (MBR) yazılıyor...
+Runix ve dosyalarınız kopyalanıyor...
+UEFI önyükleme bölümü yazılıyor...
+Disk hatası! Kurulum başarısız. Bir tuşa basın.
+Runix kuruldu!
+Başlattığınız CD'yi, USB belleği veya disketi çıkarın
+ve yeniden başlatın: Runix sabit diskten açılır (BIOS veya UEFI).
+R - şimdi yeniden başlat, Esc - geri.
+Runix zaten sabit diskten çalışıyor.
+Adınız ve parolanız kaydedildi.
+Adınız ve parolanız bu diskete kaydedildi.
+Konsolda: lang KOD (lang - liste)

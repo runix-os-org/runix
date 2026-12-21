@@ -1,0 +1,524 @@
+Számológép
+Wi-Fi
+Képernyővédő
+Segédeszközök
+Dáma
+Pasziánsz
+Tetris
+Pong
+Útvesztő
+Aknakereső
+Kígyó
+Kígyó 2
+Kockák
+Ütő
+Amőba
+Zongora
+Rendszerinformáció
+Képernyővédő
+Törli a lomtár teljes tartalmát?
+Új név
+Új mappa: név
+Új szövegfájl: név
+Enter - OK    Esc - mégse
+Új háttérkép beállítva
+Áthelyezve a mappába
+Ez a kép nem használható
+Hozzáadva a könyvjelzőkhöz
+Képernyő kikapcsolása
+Sötét ablakok
+soha
+Mentve a lemezre.
+Egér: PS/2, kész
+Egér: nem található
+Üzemidő
+Kernel
+Modul
+Nagy betűk
+Orosz
+Hang próbája
+Hangszóró: PC csipogó
+A konzolban: lang ru, uk, de, fr, es, en
+Saját operációs rendszerünk
+Kernel: C, 32 bites, x86
+Nem Linux, nem Windows
+Készült 2026-ban
+Konzolparancs: logo
+Biztonsági mentés most
+Biztonsági mentés kész
+Mentés folyamatban...
+Animációk
+Képernyőméret
+64 MB memória kell
+Kör
+Perc
+Másodperc
+Szóköz - indít/megállít, L - kör
+Bezárva is szól.
+Időzítő: lejárt az idő!
+Reader - szövegnéző
+Reader
+Szöveg olvasása
+Reader: nagy szövegek kereséssel.
+Fájlok: jobb klikk egy fájlra > Szöveg olvasása
+vagy a terminálban: read FÁJL
+(automatikus)
+Hőérzet
+Páratartalom
+Szél
+Légnyomás
+frissítve
+perce
+Nincs válasz a wttr.in-től
+Ismeretlen város?
+Város (üres = automatikus)
+A képernyőkép nem sikerült
+Jegyzet szerkesztése
+Widgetek kikapcsolva
+Jobb klikk: írjon jegyzetet
+Az asztalra helyezve
+Arkanoid
+Torpedó
+Sokoban
+(a Beállításokban módosítható)
+2 kattintás: megnyitás ^C ^V Del
+Valódi számítógép (nem homokozó)
+Nem menthető
+A könyvjelző nem menthető
+Válasszon egy ellenőrzést fent.
+Kattintson egy feladatra, majd Feladat vége (Del).
+A lemez nem érhető el
+Üres
+Enter=telepítés
+Enter=ok
+Ugrás
+Itt
+A gazdagép fut:
+ID  Név              CPU
+Homokozóban (virtuális)
+Nincs mit menteni
+Nyomja meg a Frissítést
+Visszaállítás
+Minden nap szól.
+Az ébresztő ki van kapcsolva.
+Egyszínű
+A gazdagépen nincs Wi-Fi
+A lista üres.
+A vezetékes hálózat működik.
+Ez az oldal nem tehető könyvjelzők közé
+Túl sok lap (6)
+Wi-Fi kártya található a PCI-n,
+[..] fel
+és holdjai
+bármely billentyű leállítja
+de a Runixnak még nincs hozzá meghajtója.
+frissítés!
+a gazdagépen át
+Ellenőrzés
+Javítás
+ÉBRESZTŐ!  Kattintson ide a leállításhoz
+IDŐZÍTŐ!  Kattintson ide a leállításhoz
+Mátrix
+Szaturnusz
+CPU
+Feladatok:
+Szabad memória
+Ablakok (Alt+Tab)
+Feladat vége
+Idő szinkronizálása
+A Runix zárolva van
+Írja be, és nyomjon Entert.
+Előnézet
+Indítás után
+ez a lista
+erről a kernelről
+képernyő törlése
+minden fájl és beállítás mentése a /backups mappába
+fájlok visszaállítása mentésből: restore NÉV
+nagy szöveg olvasása a Readerben (keresés: Ctrl+F)
+az asztal képernyőmérete: res auto | res 1280x720
+USB-kulcs: usbdisk | ls MAPPA | get FÁJL | put FÁJL
+USB vezérlők és eszközök (OHCI)
+processzorok: smp | smp test (sebességteszt)
+Runix logó és rendszerinfó
+az asztal nyelve: lang ru|uk|de|fr|es|en
+értesítés az asztalon: notify SZÖVEG
+felhasználónév és jelszó törlése (előbb rákérdez)
+szöveg kiírása
+szöveg színe (1..15)
+idő és dátum
+mióta fut a Runix
+memória mérete
+megszakítások számlálása
+számológép: calc 2+3*4
+fájlok és mappák listája
+mappába lépés: cd docs, cd .., cd /
+aktuális mappa mutatása
+mappa létrehozása
+fájl mutatása: cat NÉV
+fájl szerkesztése (vagy létrehozása): edit NÉV
+törlés (a lomtárba); rm -f - végleg
+lomtár: trash | trash restore NÉV | trash empty
+fájl másolása: cp HONNAN HOVA
+átnevezés vagy áthelyezés: mv RÉGI ÚJ
+archívum készítése: pack NÉV.pak FÁJLOK...
+archívum kibontása: unpack NÉV.pak
+vágólapra: copy SZÖVEG, vagy ls | copy
+vágólap kiírása (Ctrl+V is)
+lemezhasználat
+RuniDesk, a grafikus asztal
+e havi naptár
+hang kiadása
+dallam lejátszása (bármely billentyű leállítja)
+sound on | sound off
+játék: találd ki a számot
+játék: kígyó
+játék: hulló kockák
+játék: ütő és labda
+játék: amőba
+zongorázás
+jelszó módosítása
+a Runix telepítése a merevlemezre
+RuniDeskben: program futtatása saját ablakban
+program futtatása: run /bin/hello
+csomagkezelő: ruinst update|install NÉV
+ki vagyok
+felhasználók listája
+felhasználó hozzáadása: useradd NÉV (rendszergazda)
+felhasználó törlése: userdel NÉV
+munka másik felhasználóként: su NÉV
+fájl átadása felhasználónak: chown NÉV ÚTVONAL
+kijelentkezés és belépés másként
+futó feladatok listája
+háttérfeladat: bg clock|music|counter
+feladat leállítása: kill ID
+mit számolt a counter feladat
+hálózati cím (DHCP)
+Wi-Fi hálózatok (a gazdagépen át)
+rendszerfigyelő: CPU, memória, tárhely
+memória tesztelése
+fájlrendszer ellenőrzése: fsck | fsck repair
+lemezek és partíciók
+dátum és idő; clock sync - pontos idő az internetről
+ébresztőóra: alarm 7:30 | alarm off | alarm stop
+képernyő zárolása (jelszót kér)
+képernyővédő most: saver, saver matrix, saver saturn
+HTTPS tanúsítvány-ellenőrzés: tlscheck on | off
+webszerver: httpd start | httpd stop
+fájl letöltése: get CÍM [FÁJL]
+szöveges böngésző: web example.com
+gép pingelése: ping example.com
+ugyanaz, mint a desk
+a RuniDesk termináljából a konzolra
+újraindítás
+kikapcsolás
+Parancsok (fel/le nyíl - korábbi parancsok):
+Ismeretlen parancs. Írja be: help.
+-- tovább (bármely billentyű) --
+rendszernapló: log | log save | log clear
+Rendszernapló (idő, indulás óta eltelt idő, esemény):
+(a régebbi események elvesztek)
+log save - a /var/log.txt fájlba, log clear - ürítés
+WAV hangfájl lejátszása: wav FÁJL.wav
+Lejátszó - WAV hangok
+Lejátszó
+Nyisson meg egy .wav fájlt a Fájlokból
+vagy a terminálban: wav FÁJL
+Lejátszás
+(új szöveg)
+sor
+Mentés másként (fájlnév)
+A szöveg túl nagy (64 KB)
+Csevegés
+Új parancsikon
+Parancsikon létrehozva
+Parancsikon az asztalon
+Klasszikus
+Erdő
+Éjszaka
+Naplemente
+USB-kulcs
+új Runix a Mac-ről: update | update check
+Ablakok újranyitása induláskor
+Táblázat
+(új táblázat)
+Mentve (és .csv az Excelhez)
+PDF fájl szövege: pdf FÁJL.pdf
+Felvétel
+Felv. leállítása
+Felvétel...
+Felvéve
+Zeneszerző
+hang
+hossz
+Mentés WAV-ként (név)
+Dallam mentése (név)
+Postafiók
+Ellenőrzés
+Még nincs levél. A - postafiók, C - ellenőrzés
+Előbb állítsa be a postafiókot (A)
+Kapcsolódás:
+Rossz név vagy jelszó
+levél
+Mentve. C - posta ellenőrzése
+POP3 szerver (pl. pop.gmail.com)
+Port: 995 (TLS) vagy 110
+Felhasználónév (e-mail)
+Jelszó (sima szövegként tárolva!)
+program futtatása a második processzoron: cpu2 primes
+Panel
+Lent
+Fent
+Widgetek az asztalon:
+Számítógép
+Üzemidő
+feladatok:
+Szabad lemez
+Jegyzet elrejtése
+A widgetekhez nagyobb képernyő kell
+Keresés vagy cím
+Indítás az asztallal
+Fel/Le - másik felhasználó
+Írja be a jelszót, nyomjon Entert
+Nincs jelszó: csak nyomjon Entert
+Vakondok
+Rekordok - legjobb eredmények
+Minden játék legjobb eredményei
+Még nincs rekord - játsszon Kígyót, Tetrist, Aknakeresőt, Vakondokat!
+Fel/Le - görgetés
+Nincs értesítés
+Összes törlése
+Bejelentkező képernyő
+mint az asztal
+egyszerű
+Avatar
+Nincs emlékeztető
+Del
+Emlékeztető: idő és szöveg
+Előbb az időt írja, pl. 14:30 Fogorvos
+Emlékeztető mentve
+Túl sok emlékeztető
+Emlékeztető
+Kibontás ide
+Csomagolás .pak-ba
+fájl becsomagolva
+fájl kibontva egy mappába
+Írás
+Még nincs levél. A - postafiók, C - ellenőrzés, W - írás
+SMTP szerver küldéshez (pl. smtp.gmail.com)
+SMTP port: 465 (TLS), 587 (STARTTLS) vagy 25
+Nincs SMTP szerver: nyomja meg az A-t
+Küldés ezen át:
+Bejelentkezés elutasítva
+Nem ment el
+Elküldve neki:
+Címzett (e-mail cím)
+Tárgy
+A levél szövege
+Ezen az oldalon nincs kép
+Kép betöltése...
+A kép túl nagy (több mint 4 MB)
+Ez a kép nem jeleníthető meg
+<- -> képek  S mentés  W háttérkép  Esc vissza
+Kivágás:
+nyilak, Shift+nyilak, Enter
+Kép mentése másként (név)
+ID  Név              CPU          Memória Hol
+CPU 1 foglalt:
+Feladatok:
+Programok:
+Kattintson egy feladatra (vagy Fel/Le), majd Feladat vége (Del).
+Ikonok rendezése
+Balra
+Jobbra
+Gyenge akkumulátor:
+Csatlakoztassa a töltőt!
+Nincs akkumulátor: hálózati táp
+Akkumulátor:
+, töltődik
+Bluetooth adapter található (USB)
+Bluetooth: nincs adapter (dugjon egyet USB-be)
+Hálózat: csatlakozva, cím
+Hálózat: nincs csatlakozva
+Simított betűk
+Automatikusan mentve
+Piszkozat mentve
+Nem mentett szöveg visszaállítva
+Éjszakai mód: be (K - ki)
+Éjszakai mód: ki
+Könyvjelzőmappa (üres - nincs mappa)
+a szövegben
+Óceán
+Cukorka
+Grafit
+Időjárás és árfolyam
+Nincs hálózat?
+Kattintson a betöltéshez
+Kész
+F8 - Start menü
+Fájl csatolása (útvonal; üres - nincs)
+Melléklet mentve
+Küldés
+Nincs ilyen fájl
+Nyissa meg ezt a fájlt a Fájlokból
+Szóköz - szünet
+Szóköz - lejátszás
+Betolakodók
+Nincs válasz a fordítótól
+A fordító nem válaszolt
+Az ingyenes fordító napi kerete elfogyott
+Az eleje lefordítva (ingyenes keret: napi 5000 betű)
+Letöltés a háttérben
+Másik letöltés fut
+A letöltés nem indítható
+Letöltés
+Az oldal a letöltés végén nyílik meg
+MP3 dekódolása...
+Mentve. A Runix WAV és MP3 hangokat játszik le
+Nyisson meg egy .wav vagy .mp3 fájlt a Fájlokból
+Lejátszó - WAV és MP3
+Auto
+Méretezés
+Több memória (vagy videomemória) kell
+Éjjel (20-7)
+Bekapcsológomb: leállítás...
+Verseny
+Verseny - kerüld ki az autókat!
+Egér sebessége
+Rossz jelszó. Próbálja újra.
+Kattintás hangja
+Hangkártya:
+PC hangszóró
+Internet:
+működik
+nincs hálózat
+A Runix a Mac Wi-Fi-jét használja
+A Mac Wi-Fi hálózatai: ismeretlenek
+Megtekintésükhöz indítsa el a segédet a Mac-en:
+majd nyomja meg a Frissítést.
+Élő háttérkép
+Képernyő felvétele... F9 - leállítás
+Felvétel mentése...
+Felvétel mentve
+A felvétel nem sikerült
+Képernyőfelvétel: itt nem lehetséges
+Ugrás
+Ugrás - fuss és ugorj!
+Wi-Fi jelszó
+A Mac csatlakoztatása ehhez:
+Csatlakozva
+A Mac-en nem fut a segéd (./repo.sh)
+Változások mentése az USB-kulcsra...
+Keresés
+Írjon a beállítások kereséséhez
+Kivágás
+Nyíl
+Keret
+Toll
+Szöveg
+Mégse
+Szöveg a képernyőképen
+A mentés átmásolva a Mac-re
+Hírek
+Bitcoin
+Commander
+Commander - két panel
+Tab Enter Bksp  C másol  M áthelyez  N mappa  R átnevez  D töröl
+Másolva
+Nem másolható
+Áthelyezve
+Nem helyezhető át
+Nem törölhető
+Átnevezve
+Nem nevezhető át
+Mappa létrehozva
+A mappa nem hozható létre
+Videó
+A videóhoz 96 MB memória kell.
+Várjon: letöltés folyik.
+A fájl nem olvasható.
+A Runix csak H.264 (avc1) MP4 videót játszik le.
+MP4: nincsenek videókockák.
+Nyisson meg egy MP4 videót a Fájlokból.
+A videó nem tölthető le:
+A szerver nem található.
+A szerver nem tud fájlrészeket küldeni.
+MP4: nincs moov (nem streamelhető videó).
+A videó túl hosszú.
+Hálózati hiba, újrapróbálás...
+Ez a videóformátum még nem támogatott.
+Keresés...
+Nincs válasz a keresőtől (sepiasearch.org).
+Nyilak - választás, Enter - nézés
+Nincs találat.
+Videó megnyitása...
+Nincs válasz innen:
+Ennek a videónak nincs a Runix által lejátszható fájlja.
+Írjon szavakat és nyomjon Entert az összes PeerTube szerveren kereséshez.
+Nincs elég memória
+A videóhoz 96 MB memória kell, ebben a gépben van
+VirtualBoxban: Beállítások - Rendszer - Alapmemória: 128 MB vagy több.
+Nincs elég memória ehhez a videóhoz.
+Nincs elég memória ehhez a videóhoz
+A Runix 480p-ig játszik le videót: válasszon kisebb méretet.
+Nincs elég memória: a videó túl hosszú
+perc
+A Runix kb. 25 perces videóig tud lejátszani.
+A böngésző memóriáját egy videó használja.
+Nyomjon egy billentyűt vagy kattintson ide az oldal visszakapásához.
+A videó leállt: a böngészőnek szüksége van a memóriájára.
+A Runix 720p-ig játszik le videót: válasszon kisebb méretet.
+Folytatás innen:
+az elejétől
+Nyilak - választás, Enter - nézés, Tab - rész, Ctrl+O csatorna, Ctrl+S feliratkozás, Ctrl+D letöltés
+Feliratkozások
+Előzmények
+(feliratkozva)
+Ctrl+S - feliratkozás
+Feliratkozva:
+Leiratkozva:
+Még semmit sem nézett.
+Ezen a csatornán nincs videó.
+Még nincs feliratkozás: válasszon videót és nyomja meg a Ctrl+S-t.
+Nincs újdonság.
+Letöltve:
+A letöltés nem sikerült:
+Már fut egy letöltés.
+A letöltések a Mac megosztott mappájába (/mac) kerülnek: nincs csatlakoztatva.
+Letöltés:
+M4A dekódolása...
+Tankok
+Tankok - védd a bázisod!
+Kernel: C, 64 bites, x86-64
+Kiadva
+szerző
+Telepítés
+telepítve
+Mind
+Telepítettek
+Frissítések
+Összes frissítése
+elérhető - kattintson a rendszer frissítéséhez
+Keresés:
+Írjon a kereséshez. Tab - másik lista. Enter - telepítés, Del - eltávolítás.
+Fényerő
+Dokumentum: csak a szöveg látszik
+Ez a dokumentum nem olvasható
+Ez a fájl nem olvasható
+Importálva. Ctrl+S menti a .sheet és .csv fájlt
+VirtualBox: mekkora képernyőt szeretne az ablak
+Intel HD Audio hangkártya: teszt
+Runix pendrive-on: változások mentése rá most
+konzol a framebufferben (lépés az UEFI felé): fbcon | fbcon off
+internetrádió: radio | radio 1 | radio stop
+YouTube megnyitása a Mac-en: youtube SZAVAK | youtube LINK
+fájl megnyitása a programjában: open picture.png
+MP4 videó lejátszása: video film.mp4 vagy video https://.../film.mp4
+akkumulátor töltöttsége (VirtualBoxban: a Mac akkumulátora)
+lapozópartíció: a programok lemezre kerülnek, ha kevés a memória
+szkript futtatása: sh FÁJL (változók, if, while, for)
+dátum és idő egy sorban (szkriptekhez)
+hardverjelentés: mihez van a Runixnak meghajtója (hwinfo save)
+képernyő fényereje: brightness 20..100
+vendégbelépés jelszó nélkül: guest on / guest off
+Nincs hálózat.

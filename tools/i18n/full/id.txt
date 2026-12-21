@@ -1,0 +1,524 @@
+Kalkulator
+Wi-Fi
+Penghemat layar
+Utilitas
+Dam
+Solitaire
+Tetris
+Pong
+Labirin
+Ranjau
+Ular
+Ular 2
+Balok
+Pemukul
+Tic-tac-toe
+Piano
+Informasi sistem
+Penghemat layar
+Hapus semua isi tempat sampah?
+Nama baru
+Folder baru: nama
+File teks baru: nama
+Enter - OK    Esc - batal
+Wallpaper baru dipasang
+Dipindah ke folder
+Gambar ini tidak bisa dipakai
+Ditambahkan ke bookmark
+Matikan layar
+Jendela gelap
+tidak pernah
+Disimpan di disk.
+Mouse: PS/2, siap
+Mouse: tidak ditemukan
+Waktu menyala
+Kernel
+Modul
+Huruf besar
+Rusia
+Uji suara
+Speaker: PC beeper
+Di konsol: lang ru, uk, de, fr, es, en
+Sistem operasi kami sendiri
+Kernel: C, 32-bit, x86
+Bukan Linux, bukan Windows
+Dibuat tahun 2026
+Perintah konsol: logo
+Cadangkan sekarang
+Cadangan disimpan
+Mencadangkan...
+Animasi
+Ukuran layar
+Butuh memori 64 MB
+Putaran
+Menit
+Detik
+Spasi - mulai/berhenti, L - putaran
+Berbunyi walau ditutup.
+Timer: waktu habis!
+Reader - penampil teks
+Reader
+Baca teks
+Reader: teks besar dengan pencarian.
+File: klik kanan file > Baca teks
+atau di terminal: read FILE
+(otomatis)
+Terasa
+Kelembapan
+Angin
+Tekanan
+diperbarui
+mnt lalu
+Tidak ada jawaban dari wttr.in
+Kota tidak dikenal?
+Kota (kosong = otomatis)
+Tangkapan layar gagal
+Ubah catatan
+Widget mati
+Klik kanan: tulis catatan
+Dipindah ke desktop
+Arkanoid
+Kapal perang
+Sokoban
+(ubah di Pengaturan)
+2 klik: buka ^C ^V Del
+Komputer sungguhan (bukan sandbox)
+Tidak bisa menyimpan
+Tidak bisa menyimpan bookmark
+Pilih pemeriksaan di atas.
+Klik tugas, lalu Akhiri tugas (Del).
+Disk tidak tersedia
+Kosong
+Enter=pasang
+Enter=ok
+Buka
+Di sini
+Host berjalan di:
+ID  Nama             CPU
+Dalam sandbox (virtual)
+Tidak ada yang disimpan
+Tekan Segarkan
+Atur ulang
+Berbunyi setiap hari.
+Alarm mati.
+Polos
+Host tidak punya Wi-Fi
+Daftar kosong.
+Jaringan kabel berfungsi.
+Halaman ini tidak bisa di-bookmark
+Terlalu banyak tab (6)
+Kartu Wi-Fi ditemukan di PCI,
+[..] naik
+dan bulan-bulannya
+tombol apa saja menghentikan
+tapi Runix belum punya driver.
+perbarui!
+lewat host
+Periksa
+Perbaiki
+ALARM!  Klik di sini untuk berhenti
+TIMER!  Klik di sini untuk berhenti
+Matrix
+Saturnus
+CPU
+Tugas:
+Memori bebas
+Jendela (Alt+Tab)
+Akhiri tugas
+Sinkronkan waktu
+Runix terkunci
+Ketik lalu tekan Enter.
+Pratinjau
+Mulai setelah
+daftar ini
+tentang kernel ini
+bersihkan layar
+simpan semua file dan pengaturan ke /backups
+ambil file dari cadangan: restore NAMA
+baca teks besar di Reader (cari: Ctrl+F)
+ukuran layar desktop: res auto | res 1280x720
+flashdisk USB: usbdisk | ls DIR | get FILE | put FILE
+pengontrol dan perangkat USB (OHCI)
+prosesor: smp | smp test (uji kecepatan)
+logo Runix dan info sistem
+bahasa desktop: lang ru|uk|de|fr|es|en
+tampilkan pemberitahuan di desktop: notify TEKS
+hapus nama pengguna dan kata sandi (bertanya dulu)
+cetak teks
+warna teks (1..15)
+waktu dan tanggal
+sudah berapa lama Runix berjalan
+ukuran memori
+hitung interupsi
+kalkulator: calc 2+3*4
+daftar file dan folder
+pergi ke folder: cd docs, cd .., cd /
+tampilkan folder saat ini
+buat folder
+tampilkan file: cat NAMA
+ubah (atau buat) file: edit NAMA
+hapus (ke tempat sampah); rm -f - selamanya
+tempat sampah: trash | trash restore NAMA | trash empty
+salin file: cp DARI KE
+ganti nama atau pindah: mv LAMA BARU
+buat arsip: pack NAMA.pak FILE...
+ekstrak arsip: unpack NAMA.pak
+ke papan klip: copy TEKS, atau ls | copy
+cetak papan klip (juga Ctrl+V)
+penggunaan disk
+RuniDesk, desktop grafis
+kalender bulan ini
+bunyikan suara
+mainkan melodi (tombol apa saja menghentikan)
+sound on | sound off
+permainan: tebak angka
+permainan: ular
+permainan: balok jatuh
+permainan: pemukul dan bola
+permainan: tic-tac-toe
+main piano
+ganti kata sandi
+pasang Runix di hard disk
+di RuniDesk: jalankan program di jendelanya sendiri
+jalankan program: run /bin/hello
+pengelola paket: ruinst update|install NAMA
+siapa saya
+daftar pengguna
+tambah pengguna: useradd NAMA (administrator)
+hapus pengguna: userdel NAMA
+bekerja sebagai pengguna lain: su NAMA
+berikan file ke pengguna: chown NAMA JALUR
+keluar dan masuk sebagai orang lain
+daftar tugas yang berjalan
+tugas latar: bg clock|music|counter
+hentikan tugas: kill ID
+tampilkan hitungan tugas counter
+alamat jaringan (DHCP)
+jaringan Wi-Fi (lewat komputer host)
+monitor sistem: CPU, memori, penyimpanan
+uji memori
+periksa sistem file: fsck | fsck repair
+disk dan partisi
+tanggal dan waktu; clock sync - waktu tepat dari internet
+jam weker: alarm 7:30 | alarm off | alarm stop
+kunci layar (meminta kata sandi)
+penghemat layar sekarang: saver, saver matrix, saver saturn
+cek sertifikat HTTPS: tlscheck on | off
+server web: httpd start | httpd stop
+unduh file: get ALAMAT [FILE]
+peramban web teks: web example.com
+ping komputer: ping example.com
+sama dengan desk
+dari Terminal RuniDesk ke konsol
+mulai ulang
+matikan
+Perintah (panah atas/bawah - perintah sebelumnya):
+Perintah tidak dikenal. Ketik help.
+-- lagi (tombol apa saja) --
+log sistem: log | log save | log clear
+Log sistem (waktu, waktu sejak mulai, kejadian):
+(kejadian lama dibuang)
+log save - ke /var/log.txt, log clear - kosongkan
+putar file suara WAV: wav FILE.wav
+Pemutar - suara WAV
+Pemutar
+Buka file .wav dari File
+atau di terminal: wav FILE
+Putar
+(teks baru)
+baris
+Simpan sebagai (nama file)
+Teks terlalu besar (64 KB)
+Obrolan
+Pintasan baru
+Pintasan dibuat
+Pintasan di desktop
+Klasik
+Hutan
+Malam
+Senja
+Flashdisk USB
+Runix baru dari Mac Anda: update | update check
+Buka lagi jendela saat mulai
+Tabel
+(tabel baru)
+Disimpan (dan .csv untuk Excel)
+teks file PDF: pdf FILE.pdf
+Rekam
+Stop rekam
+Merekam...
+Terekam
+Komposer
+not
+panjang
+Simpan sebagai WAV (nama)
+Simpan melodi (nama)
+Kotak surat
+Periksa
+Belum ada surat. A - kotak surat, C - periksa
+Atur kotak surat dulu (A)
+Menghubungkan ke
+Nama atau kata sandi salah
+surat
+Disimpan. C - periksa surat
+Server POP3 (mis. pop.gmail.com)
+Port: 995 (TLS) atau 110
+Nama pengguna (e-mail)
+Kata sandi (disimpan sebagai teks biasa!)
+jalankan program di prosesor kedua: cpu2 primes
+Panel
+Di bawah
+Di atas
+Widget di desktop:
+Komputer
+Waktu menyala
+tugas:
+Disk bebas
+Sembunyikan catatan
+Widget butuh layar lebih besar
+Cari atau alamat
+Mulai dengan desktop
+Atas/Bawah - pengguna lain
+Ketik kata sandi, tekan Enter
+Tanpa kata sandi: cukup tekan Enter
+Tikus tanah
+Rekor - hasil terbaik
+Hasil terbaik semua permainan
+Belum ada rekor - mainkan Ular, Tetris, Ranjau, Tikus tanah!
+Atas/Bawah - gulir
+Tidak ada pemberitahuan
+Hapus semua
+Layar masuk
+seperti desktop
+polos
+Avatar
+Tidak ada pengingat
+Del
+Pengingat: waktu dan teks
+Tulis waktu dulu, misalnya 14:30 Dokter gigi
+Pengingat disimpan
+Terlalu banyak pengingat
+Pengingat
+Ekstrak di sini
+Kemas ke .pak
+file dikemas
+file diekstrak ke folder
+Tulis
+Belum ada surat. A - kotak surat, C - periksa, W - tulis
+Server SMTP untuk mengirim (mis. smtp.gmail.com)
+Port SMTP: 465 (TLS), 587 (STARTTLS) atau 25
+Tidak ada server SMTP: tekan A
+Mengirim lewat
+Masuk ditolak
+Tidak terkirim
+Terkirim ke
+Kepada (alamat e-mail)
+Subjek
+Isi surat
+Tidak ada gambar di halaman ini
+Memuat gambar...
+Gambar terlalu besar (lebih dari 4 MB)
+Tidak bisa menampilkan gambar ini
+<- -> gambar  S simpan  W wallpaper  Esc kembali
+Potong:
+panah, Shift+panah, Enter
+Simpan gambar sebagai (nama)
+ID  Nama             CPU          Memori  Di mana
+CPU 1 sibuk:
+Tugas:
+Program:
+Klik tugas (atau Atas/Bawah), lalu Akhiri tugas (Del).
+Rapikan ikon
+Di kiri
+Di kanan
+Baterai lemah:
+Pasang pengisi daya!
+Tanpa baterai: listrik dari stopkontak
+Baterai:
+, mengisi
+Adaptor Bluetooth ditemukan (USB)
+Bluetooth: tidak ada adaptor (colokkan ke USB)
+Jaringan: terhubung, alamat
+Jaringan: tidak terhubung
+Huruf halus
+Disimpan otomatis
+Draf disimpan
+Teks yang belum disimpan dipulihkan
+Mode malam: nyala (K - mati)
+Mode malam: mati
+Folder bookmark (kosong - tanpa folder)
+di teks
+Samudra
+Permen
+Grafit
+Cuaca dan kurs
+Tidak ada jaringan?
+Klik untuk memuat
+Siap
+F8 - menu mulai
+Lampirkan file (jalur; kosong - tidak ada)
+Lampiran disimpan
+Mengirim
+File tidak ada
+Buka file ini dari File
+Spasi - jeda
+Spasi - putar
+Penyerbu
+Tidak ada jawaban dari penerjemah
+Penerjemah tidak menjawab
+Batas harian penerjemah gratis habis
+Bagian awal diterjemahkan (batas gratis: 5000 huruf sehari)
+Mengunduh di latar
+Unduhan lain sedang berjalan
+Tidak bisa memulai unduhan
+Mengunduh
+Halaman akan terbuka setelah unduhan selesai
+Mendekode MP3...
+Disimpan. Runix memutar suara WAV dan MP3
+Buka file .wav atau .mp3 dari File
+Pemutar - WAV dan MP3
+Otomatis
+Skala
+Butuh memori lebih (atau memori video)
+Malam hari (20-7)
+Tombol daya: mematikan...
+Balap
+Balap - hindari mobil!
+Kecepatan mouse
+Kata sandi salah. Coba lagi.
+Suara klik
+Kartu suara:
+Speaker PC
+Internet:
+berfungsi
+tidak ada jaringan
+Runix memakai Wi-Fi Mac
+Jaringan Wi-Fi Mac: tidak diketahui
+Untuk melihatnya, jalankan pembantu di Mac:
+lalu tekan Segarkan.
+Wallpaper hidup
+Merekam layar... F9 - stop
+Menyimpan rekaman...
+Rekaman disimpan
+Perekaman gagal
+Perekaman layar: tidak bisa di sini
+Lompat
+Lompat - lari dan lompat!
+Kata sandi Wi-Fi
+Menghubungkan Mac ke
+Terhubung
+Pembantu di Mac tidak berjalan (./repo.sh)
+Menyimpan perubahan ke flashdisk...
+Cari
+Ketik untuk mencari di pengaturan
+Potong
+Panah
+Kotak
+Pena
+Teks
+Batal
+Teks pada tangkapan layar
+Cadangan disalin ke Mac
+Berita
+Bitcoin
+Commander
+Commander - dua panel
+Tab Enter Bksp  C salin  M pindah  N folder  R ganti nama  D hapus
+Disalin
+Tidak bisa menyalin
+Dipindah
+Tidak bisa memindah
+Tidak bisa menghapus
+Nama diganti
+Tidak bisa ganti nama
+Folder dibuat
+Tidak bisa membuat folder
+Video
+Video butuh memori 96 MB.
+Tunggu: unduhan sedang berjalan.
+Tidak bisa membaca file.
+Runix hanya memutar video MP4 H.264 (avc1).
+MP4: tidak ada bingkai video.
+Buka video MP4 di File.
+Tidak bisa mengunduh video:
+Server tidak ditemukan.
+Server tidak bisa mengirim bagian file.
+MP4: tidak ada moov (video tidak bisa di-stream).
+Video terlalu panjang.
+Galat jaringan, mencoba lagi...
+Format video ini belum didukung.
+Mencari...
+Tidak ada jawaban dari pencarian (sepiasearch.org).
+Panah - pilih, Enter - tonton
+Tidak ada yang ditemukan.
+Membuka video...
+Tidak ada jawaban dari
+Video ini tidak punya file yang bisa diputar Runix.
+Ketik kata dan tekan Enter untuk mencari di semua server PeerTube.
+Memori tidak cukup
+Video butuh memori 96 MB, komputer ini punya
+Di VirtualBox: Pengaturan - Sistem - Memori dasar: 128 MB atau lebih.
+Memori tidak cukup untuk video ini.
+Memori tidak cukup untuk video ini
+Runix memutar video hingga 480p: pilih ukuran lebih kecil.
+Memori tidak cukup: video terlalu panjang
+mnt
+Runix bisa memutar video hingga sekitar 25 menit.
+Memori peramban dipakai video.
+Tekan tombol atau klik di sini untuk kembali ke halaman.
+Video dihentikan: peramban butuh memorinya.
+Runix memutar video hingga 720p: pilih ukuran lebih kecil.
+Lanjut dari
+dari awal
+Panah - pilih, Enter - tonton, Tab - bagian, Ctrl+O kanal, Ctrl+S langganan, Ctrl+D unduh
+Langganan
+Riwayat
+(berlangganan)
+Ctrl+S - berlangganan
+Berlangganan:
+Berhenti langganan:
+Belum ada yang ditonton.
+Tidak ada video di kanal ini.
+Belum ada langganan: pilih video dan tekan Ctrl+S.
+Tidak ada yang baru.
+Diunduh:
+Unduhan gagal:
+Unduhan sudah berjalan.
+Unduhan masuk ke folder bersama Mac (/mac): tidak terhubung.
+Mengunduh:
+Mendekode M4A...
+Tank
+Tank - pertahankan markasmu!
+Kernel: C, 64-bit, x86-64
+Dirilis
+pembuat
+Pasang
+terpasang
+Semua
+Terpasang
+Pembaruan
+Perbarui semua
+tersedia - klik untuk memperbarui sistem
+Cari:
+Ketik untuk mencari. Tab - daftar lain. Enter - pasang, Del - hapus.
+Kecerahan
+Dokumen: hanya teksnya yang ditampilkan
+Tidak bisa membaca dokumen ini
+Tidak bisa membaca file ini
+Diimpor. Ctrl+S menyimpan .sheet dan .csv
+VirtualBox: ukuran layar yang diminta jendela
+kartu suara Intel HD Audio: uji
+Runix di flashdisk: simpan perubahan ke sana sekarang
+konsol di framebuffer (langkah ke UEFI): fbcon | fbcon off
+radio internet: radio | radio 1 | radio stop
+buka YouTube di Mac: youtube KATA | youtube TAUTAN
+buka file di programnya: open picture.png
+putar video MP4: video film.mp4 atau video https://.../film.mp4
+daya baterai (di VirtualBox: baterai Mac Anda)
+partisi swap: program dipindah ke disk saat memori penuh
+jalankan skrip: sh FILE (variabel, if, while, for)
+tanggal dan waktu dalam satu baris (untuk skrip)
+laporan perangkat keras: untuk apa Runix punya driver (hwinfo save)
+kecerahan layar: brightness 20..100
+masuk tamu tanpa kata sandi: guest on / guest off
+Tidak ada jaringan.

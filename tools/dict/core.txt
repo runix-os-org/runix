@@ -1,0 +1,404 @@
+# свои переводы самых частых слов и фраз (важнее словаря). слово<TAB>перевод
+# "-" — слово при переводе пропускается (артикли, "is" и т.п.)
+a	-
+an	-
+the	-
+is	-
+are	-
+am	-
+be	быть
+do	делать
+does	делать
+i	я
+you	ты
+he	он
+she	она
+it	это
+we	мы
+they	они
+me	меня
+him	его
+her	её
+us	нас
+them	их
+my	мой
+your	твой
+his	его
+its	его
+our	наш
+their	их
+this	этот
+that	тот
+these	эти
+those	те
+what	что
+who	кто
+where	где
+when	когда
+why	почему
+how	как
+which	который
+and	и
+or	или
+but	но
+not	не
+no	нет
+yes	да
+in	в
+on	на
+at	в
+to	в
+from	из
+with	с
+without	без
+for	для
+of	-
+about	о
+under	под
+over	над
+after	после
+before	до
+very	очень
+too	тоже
+also	также
+all	все
+here	здесь
+there	там
+now	сейчас
+today	сегодня
+tomorrow	завтра
+yesterday	вчера
+can	мочь
+could	мочь
+will	быть
+would	бы
+must	должен
+should	следует
+have	иметь
+has	иметь
+go	идти
+come	приходить
+see	видеть
+say	говорить
+tell	рассказывать
+know	знать
+think	думать
+make	делать
+take	брать
+give	давать
+get	получать
+want	хотеть
+like	любить
+love	любить
+need	нужно
+help	помогать
+play	играть
+eat	есть
+drink	пить
+read	читать
+write	писать
+run	бежать
+live	жить
+work	работать
+let's	давай
+don't	не
+doesn't	не
+didn't	не
+can't	не могу
+won't	не будет
+i'm	я
+you're	ты
+it's	это
+that's	это
+there's	есть
+hello	привет
+hi	привет
+bye	пока
+goodbye	до свидания
+please	пожалуйста
+thanks	спасибо
+thank you	спасибо
+how are you	как дела
+good morning	доброе утро
+good night	спокойной ночи
+good evening	добрый вечер
+see you	увидимся
+of course	конечно
+i love you	я тебя люблю
+cat	кошка
+dog	собака
+house	дом
+home	дом
+computer	компьютер
+mom	мама
+dad	папа
+friend	друг
+school	школа
+game	игра
+world	мир
+water	вода
+good	хороший
+bad	плохой
+big	большой
+small	маленький
+new	новый
+old	старый
+# русский -> английский
+я	I
+ты	you
+вы	you
+он	he
+она	she
+оно	it
+мы	we
+они	they
+меня	me
+мне	me
+тебя	you
+тебе	you
+его	him
+ему	him
+её	her
+ее	her
+ей	her
+нас	us
+нам	us
+их	them
+им	them
+мой	my
+моя	my
+моё	my
+мое	my
+мои	my
+твой	your
+твоя	your
+твоё	your
+твое	your
+твои	your
+наш	our
+ваш	your
+это	this
+этот	this
+эта	this
+тот	that
+что	what
+кто	who
+где	where
+когда	when
+почему	why
+зачем	why
+как	how
+и	and
+а	and
+или	or
+но	but
+не	not
+нет	no
+да	yes
+в	in
+во	in
+на	on
+с	with
+со	with
+из	from
+от	from
+к	to
+ко	to
+до	until
+для	for
+без	without
+о	about
+об	about
+про	about
+под	under
+над	above
+после	after
+перед	before
+у	at
+по	on
+за	behind
+очень	very
+тоже	too
+также	also
+все	all
+всё	everything
+здесь	here
+тут	here
+там	there
+сейчас	now
+сегодня	today
+завтра	tomorrow
+вчера	yesterday
+есть	is
+быть	be
+можно	may
+нужно	need
+надо	must
+привет	hello
+пока	bye
+спасибо	thank you
+пожалуйста	please
+здравствуйте	hello
+до свидания	goodbye
+как дела	how are you
+доброе утро	good morning
+добрый день	good afternoon
+добрый вечер	good evening
+спокойной ночи	good night
+конечно	of course
+я тебя люблю	I love you
+кошка	cat
+кот	cat
+собака	dog
+дом	house
+компьютер	computer
+мама	mom
+папа	dad
+друг	friend
+школа	school
+игра	game
+мир	world
+вода	water
+хороший	good
+плохой	bad
+большой	big
+маленький	small
+новый	new
+старый	old
+идти	go
+говорить	speak
+делать	do
+знать	know
+видеть	see
+думать	think
+жить	live
+работать	work
+играть	play
+читать	read
+писать	write
+children	дети
+child	ребёнок
+people	люди
+men	мужчины
+man	мужчина
+women	женщины
+woman	женщина
+feet	ноги
+teeth	зубы
+mice	мыши
+garden	сад
+дети	children
+люди	people
+свой	my
+своя	my
+своё	my
+свое	my
+свои	my
+name	имя
+my name is	меня зовут
+his name is	его зовут
+her name is	её зовут
+what is your name	как тебя зовут
+want to	хотеть
+wants to	хотеть
+need to	нужно
+needs to	нужно
+have to	должен
+has to	должен
+going to	собираться
+like to	любить
+love to	любить
+try to	пытаться
+how much	сколько
+how many	сколько
+a lot of	много
+lots of	много
+меня зовут	my name is
+как тебя зовут	what is your name
+тебя зовут	your name is
+likes to	любить
+
+look at	смотреть на
+looks at	смотреть на
+listen to	слушать
+wait for	ждать
+think about	думать о
+talk to	говорить с
+there is	есть
+there are	есть
+a lot	много
+open	открывать
+close	закрывать
+у меня есть	I have
+у тебя есть	you have
+у него есть	he has
+у неё есть	she has
+у нее есть	she has
+у нас есть	we have
+у вас есть	you have
+у них есть	they have
+у меня	I have
+у тебя	you have
+мне нужно	I need
+тебе нужно	you need
+мне нравится	I like
+тебе нравится	you like
+мне нравятся	I like
+хотеть	want
+любить	love
+мочь	can
+уметь	can
+star	звезда
+window	окно
+book	книга
+apple	яблоко
+park	парк
+morning	утро
+every	каждый
+day	день
+пойти	go
+прийти	come
+уйти	leave
+найти	find
+взять	take
+дать	give
+понять	understand
+сказать	say
+открыть	open
+закрыть	close
+сделать	do
+купить	buy
+написать	write
+спать	sleep
+ехать	go
+бежать	run
+плавать	swim
+стать	become
+операционный	operating
+операционная система	operating system
+система	system
+
+машина	car
+магазин	shop
+телефон	phone
+phone	телефон
+письмо	letter
+sofa	диван
+диван	sofa
+cinema	кино
+кино	cinema
+one	один
+two	два
+three	три
+four	четыре
+five	пять
+six	шесть
+seven	семь
+eight	восемь
+nine	девять
+ten	десять
+sleep	спать
+writes	писать
+letter	письмо
+happy	счастливый
+best	лучший

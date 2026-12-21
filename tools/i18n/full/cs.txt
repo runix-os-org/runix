@@ -1,0 +1,524 @@
+Kalkulačka
+Wi-Fi
+Spořič
+Nástroje
+Dáma
+Solitér
+Tetris
+Pong
+Bludiště
+Miny
+Had
+Had 2
+Kostky
+Pálka
+Piškvorky
+Klavír
+Informace o systému
+Spořič obrazovky
+Smazat vše v koši?
+Nový název
+Nová složka: název
+Nový textový soubor: název
+Enter - OK    Esc - zrušit
+Nastavena nová tapeta
+Přesunuto do složky
+Tento obrázek nelze použít
+Přidáno do záložek
+Vypnout obrazovku
+Tmavá okna
+nikdy
+Uloženo na disk.
+Myš: PS/2, připravena
+Myš: nenalezena
+Doba běhu
+Jádro
+Modul
+Velké písmo
+Ruština
+Vyzkoušet zvuk
+Reproduktor: PC pípák
+V konzoli: lang ru, uk, de, fr, es, en
+Náš vlastní operační systém
+Jádro: C, 32 bitů, x86
+Ne Linux, ne Windows
+Vytvořeno v roce 2026
+Příkaz konzole: logo
+Zálohovat teď
+Záloha uložena
+Zálohuji...
+Animace
+Velikost obrazovky
+Potřebuje 64 MB paměti
+Kolo
+Minuty
+Sekundy
+Mezerník - start/stop, L - kolo
+Zvoní i po zavření.
+Časovač: čas vypršel!
+Reader - prohlížeč textu
+Reader
+Číst text
+Reader: velké texty s hledáním.
+Soubory: pravé tlačítko na souboru > Číst text
+nebo v terminálu: read SOUBOR
+(automaticky)
+Pocitově
+Vlhkost
+Vítr
+Tlak
+aktualizováno
+min zpět
+Žádná odpověď od wttr.in
+Neznámé město?
+Město (prázdné = automaticky)
+Snímek obrazovky se nezdařil
+Upravit poznámku
+Widgety vypnuty
+Pravé tlačítko: napište poznámku
+Přesunuto na plochu
+Arkanoid
+Lodě
+Sokoban
+(změňte v Nastavení)
+2 kliknutí: otevřít ^C ^V Del
+Skutečný počítač (ne sandbox)
+Nelze uložit
+Nelze uložit záložku
+Vyberte kontrolu nahoře.
+Klikněte na úlohu, pak Ukončit úlohu (Del).
+Disk není dostupný
+Prázdné
+Enter=instalovat
+Enter=ok
+Jdi
+Zde
+Hostitel běží na:
+ID  Název            CPU
+V sandboxu (virtuální)
+Není co uložit
+Stiskněte Obnovit
+Obnovit výchozí
+Zvoní každý den.
+Budík je vypnutý.
+Jednobarevná
+Hostitel nemá Wi-Fi
+Seznam je prázdný.
+Kabelová síť funguje.
+Tuto stránku nelze přidat do záložek
+Příliš mnoho karet (6)
+Nalezena karta Wi-Fi na PCI,
+[..] nahoru
+a jeho měsíce
+libovolná klávesa zastaví
+ale Runix pro ni zatím nemá ovladač.
+aktualizovat!
+přes hostitele
+Zkontrolovat
+Opravit
+BUDÍK!  Klikněte sem pro zastavení
+ČASOVAČ!  Klikněte sem pro zastavení
+Matrix
+Saturn
+CPU
+Úlohy:
+Volná paměť
+Okna (Alt+Tab)
+Ukončit úlohu
+Synchronizovat čas
+Runix je zamčený
+Napište ho a stiskněte Enter.
+Náhled
+Spustit po
+tento seznam
+o tomto jádře
+vyčistit obrazovku
+uložit všechny soubory a nastavení do /backups
+obnovit soubory ze zálohy: restore NÁZEV
+číst velký text v okně Reader (hledání: Ctrl+F)
+velikost obrazovky plochy: res auto | res 1280x720
+USB disk: usbdisk | ls SLOŽKA | get SOUBOR | put SOUBOR
+USB řadiče a zařízení (OHCI)
+procesory: smp | smp test (test rychlosti)
+logo Runix a informace o systému
+jazyk plochy: lang ru|uk|de|fr|es|en
+ukázat oznámení na ploše: notify TEXT
+smazat jméno uživatele a heslo (nejdřív se zeptá)
+vypsat text
+barva textu (1..15)
+čas a datum
+jak dlouho Runix běží
+velikost paměti
+počítat přerušení
+kalkulačka: calc 2+3*4
+vypsat soubory a složky
+přejít do složky: cd docs, cd .., cd /
+ukázat aktuální složku
+vytvořit složku
+ukázat soubor: cat NÁZEV
+upravit (nebo vytvořit) soubor: edit NÁZEV
+smazat (do koše); rm -f - navždy
+koš: trash | trash restore NÁZEV | trash empty
+kopírovat soubor: cp ODKUD KAM
+přejmenovat nebo přesunout: mv STARÝ NOVÝ
+vytvořit archiv: pack NÁZEV.pak SOUBORY...
+rozbalit archiv: unpack NÁZEV.pak
+do schránky: copy TEXT, nebo ls | copy
+vypsat schránku (také Ctrl+V)
+využití disku
+RuniDesk, grafická plocha
+kalendář tohoto měsíce
+vydat zvuk
+zahrát melodii (libovolná klávesa zastaví)
+sound on | sound off
+hra: hádej číslo
+hra: had
+hra: padající kostky
+hra: pálka a míček
+hra: piškvorky
+hrát na klavír
+změnit heslo
+nainstalovat Runix na pevný disk
+v RuniDesk: spustit program ve vlastním okně
+spustit program: run /bin/hello
+správce balíčků: ruinst update|install NÁZEV
+kdo jsem
+vypsat uživatele
+přidat uživatele: useradd JMÉNO (správce)
+odebrat uživatele: userdel JMÉNO
+pracovat jako jiný uživatel: su JMÉNO
+dát soubor uživateli: chown JMÉNO CESTA
+odhlásit a přihlásit jako někdo jiný
+vypsat běžící úlohy
+úloha na pozadí: bg clock|music|counter
+zastavit úlohu: kill ID
+ukázat, co napočítala úloha counter
+síťová adresa (DHCP)
+sítě Wi-Fi (přes hostitelský počítač)
+monitor systému: CPU, paměť, úložiště
+otestovat paměť
+zkontrolovat souborový systém: fsck | fsck repair
+disky a oddíly
+datum a čas; clock sync - přesný čas z internetu
+budík: alarm 7:30 | alarm off | alarm stop
+zamknout obrazovku (zeptá se na heslo)
+spořič teď: saver, saver matrix, saver saturn
+kontrola certifikátů HTTPS: tlscheck on | off
+webový server: httpd start | httpd stop
+stáhnout soubor: get ADRESA [SOUBOR]
+textový prohlížeč: web example.com
+pingnout počítač: ping example.com
+totéž co desk
+z terminálu RuniDesk do konzole
+restartovat
+vypnout
+Příkazy (šipky nahoru/dolů - předchozí příkazy):
+Neznámý příkaz. Napište help.
+-- dále (libovolná klávesa) --
+systémový protokol: log | log save | log clear
+Systémový protokol (čas, čas od startu, událost):
+(starší události byly zahozeny)
+log save - do /var/log.txt, log clear - vyprázdnit
+přehrát soubor WAV: wav SOUBOR.wav
+Přehrávač - zvuky WAV
+Přehrávač
+Otevřete soubor .wav ze Souborů
+nebo v terminálu: wav SOUBOR
+Přehrát
+(nový text)
+řádek
+Uložit jako (název souboru)
+Text je příliš velký (64 KB)
+Chat
+Nový zástupce
+Zástupce vytvořen
+Zástupce na ploše
+Klasický
+Les
+Noc
+Západ slunce
+USB disk
+nový Runix z vašeho Macu: update | update check
+Znovu otevřít okna při startu
+Tabulka
+(nová tabulka)
+Uloženo (a .csv pro Excel)
+text souboru PDF: pdf SOUBOR.pdf
+Nahrávat
+Stop nahr.
+Nahrávám...
+Nahráno
+Skladatel
+nota
+délka
+Uložit jako WAV (název)
+Uložit melodii (název)
+Schránka pošty
+Zkontrolovat
+Zatím žádné dopisy. A - schránka, C - zkontrolovat
+Nejdřív nastavte schránku (A)
+Připojuji k
+Špatné jméno nebo heslo
+dopisů
+Uloženo. C - zkontrolovat poštu
+Server POP3 (např. pop.gmail.com)
+Port: 995 (TLS) nebo 110
+Uživatelské jméno (e-mail)
+Heslo (uloženo jako prostý text!)
+spustit program na druhém procesoru: cpu2 primes
+Panel
+Dole
+Nahoře
+Widgety na ploše:
+Počítač
+Doba běhu
+úlohy:
+Volno na disku
+Skrýt poznámku
+Widgety potřebují větší obrazovku
+Hledat nebo adresa
+Začít plochou
+Nahoru/Dolů - jiný uživatel
+Napište heslo, stiskněte Enter
+Bez hesla: jen stiskněte Enter
+Krtci
+Rekordy - nejlepší výsledky
+Nejlepší výsledky všech her
+Zatím žádné rekordy - hrajte Hada, Tetris, Miny, Krtky!
+Nahoru/Dolů - posun
+Žádná oznámení
+Smazat vše
+Přihlašovací obrazovka
+jako plocha
+jednoduchá
+Avatar
+Žádné připomínky
+Del
+Připomínka: čas a text
+Nejdřív napište čas, např. 14:30 Zubař
+Připomínka uložena
+Příliš mnoho připomínek
+Připomínka
+Rozbalit sem
+Zabalit do .pak
+souborů zabaleno
+souborů rozbaleno do složky
+Napsat
+Zatím žádné dopisy. A - schránka, C - zkontrolovat, W - napsat
+Server SMTP pro odesílání (např. smtp.gmail.com)
+Port SMTP: 465 (TLS), 587 (STARTTLS) nebo 25
+Žádný server SMTP: stiskněte A
+Odesílám přes
+Přihlášení odmítnuto
+Neodesláno
+Odesláno na
+Komu (e-mailová adresa)
+Předmět
+Text dopisu
+Na této stránce nejsou obrázky
+Načítám obrázek...
+Obrázek je příliš velký (přes 4 MB)
+Tento obrázek nelze zobrazit
+<- -> obrázky  S uložit  W tapeta  Esc zpět
+Oříznout:
+šipky, Shift+šipky, Enter
+Uložit obrázek jako (název)
+ID  Název            CPU          Paměť   Kde
+CPU 1 vytíženo:
+Úlohy:
+Programy:
+Klikněte na úlohu (nebo Nahoru/Dolů), pak Ukončit úlohu (Del).
+Zarovnat ikony
+Vlevo
+Vpravo
+Slabá baterie:
+Připojte nabíječku!
+Bez baterie: napájení ze sítě
+Baterie:
+, nabíjí se
+Nalezen adaptér Bluetooth (USB)
+Bluetooth: žádný adaptér (zapojte ho do USB)
+Síť: připojeno, adresa
+Síť: nepřipojeno
+Hladká písmena
+Uloženo automaticky
+Koncept uložen
+Neuložený text obnoven
+Noční režim: zapnut (K - vypnout)
+Noční režim: vypnut
+Složka záložek (prázdné - bez složky)
+v textu
+Oceán
+Bonbon
+Grafit
+Počasí a měny
+Žádná síť?
+Klikněte pro načtení
+Připraveno
+F8 - nabídka Start
+Připojit soubor (cesta; prázdné - bez souboru)
+Příloha uložena
+Odesílám
+Takový soubor neexistuje
+Otevřete tento soubor ze Souborů
+Mezerník - pauza
+Mezerník - přehrát
+Vetřelci
+Žádná odpověď od překladače
+Překladač neodpověděl
+Denní limit bezplatného překladače vypršel
+Přeložen začátek (bezplatný limit: 5000 písmen denně)
+Stahuji na pozadí
+Probíhá jiné stahování
+Stahování nelze spustit
+Stahuji
+Stránka se otevře po dokončení stahování
+Dekóduji MP3...
+Uloženo. Runix přehrává zvuky WAV a MP3
+Otevřete soubor .wav nebo .mp3 ze Souborů
+Přehrávač - WAV a MP3
+Auto
+Měřítko
+Potřebuje více paměti (nebo video paměti)
+V noci (20-7)
+Tlačítko napájení: vypínám...
+Závod
+Závod - vyhni se autům!
+Rychlost myši
+Špatné heslo. Zkuste znovu.
+Zvuk kliknutí
+Zvuková karta:
+PC reproduktor
+Internet:
+funguje
+bez sítě
+Runix používá Wi-Fi Macu
+Sítě Wi-Fi Macu: neznámé
+Abyste je viděli, spusťte pomocníka na Macu:
+pak stiskněte Obnovit.
+Živá tapeta
+Nahrávám obrazovku... F9 - stop
+Ukládám nahrávku...
+Nahrávka uložena
+Nahrávání selhalo
+Nahrávání obrazovky: zde nelze
+Skok
+Skok - běž a skákej!
+Heslo Wi-Fi
+Připojuji Mac k
+Připojeno
+Pomocník na Macu neběží (./repo.sh)
+Ukládám změny na USB disk...
+Hledat
+Pište pro hledání v nastavení
+Oříznout
+Šipka
+Rámeček
+Pero
+Text
+Zrušit
+Text na snímku obrazovky
+Záloha zkopírována na Mac
+Zprávy
+Bitcoin
+Commander
+Commander - dva panely
+Tab Enter Bksp  C kopírovat  M přesunout  N složka  R přejmenovat  D smazat
+Zkopírováno
+Nelze kopírovat
+Přesunuto
+Nelze přesunout
+Nelze smazat
+Přejmenováno
+Nelze přejmenovat
+Složka vytvořena
+Složku nelze vytvořit
+Video
+Video potřebuje 96 MB paměti.
+Počkejte: probíhá stahování.
+Soubor nelze přečíst.
+Runix přehrává jen videa MP4 H.264 (avc1).
+MP4: žádné snímky videa.
+Otevřete video MP4 v Souborech.
+Video nelze stáhnout:
+Server nelze najít.
+Server neumí posílat části souboru.
+MP4: chybí moov (video nelze streamovat).
+Video je příliš dlouhé.
+Chyba sítě, zkouším znovu...
+Tento formát videa zatím není podporován.
+Hledám...
+Žádná odpověď vyhledávání (sepiasearch.org).
+Šipky - vybrat, Enter - sledovat
+Nic nenalezeno.
+Otevírám video...
+Žádná odpověď od
+Toto video nemá soubor, který Runix umí přehrát.
+Napište slova a stiskněte Enter pro hledání na všech serverech PeerTube.
+Nedostatek paměti
+Video potřebuje 96 MB paměti, tento počítač má
+Ve VirtualBoxu: Nastavení - Systém - Základní paměť: 128 MB nebo více.
+Na toto video není dost paměti.
+Na toto video není dost paměti
+Runix přehrává videa do 480p: vyberte menší velikost.
+Nedostatek paměti: video je příliš dlouhé
+min
+Runix umí přehrát videa asi do 25 minut.
+Paměť prohlížeče používá video.
+Stiskněte klávesu nebo klikněte sem pro návrat stránky.
+Video bylo zastaveno: prohlížeč potřebuje svou paměť.
+Runix přehrává videa do 720p: vyberte menší velikost.
+Pokračovat od
+od začátku
+Šipky - vybrat, Enter - sledovat, Tab - sekce, Ctrl+O kanál, Ctrl+S odebírat, Ctrl+D stáhnout
+Odběry
+Historie
+(odebíráno)
+Ctrl+S - odebírat
+Odebíráno:
+Odběr zrušen:
+Zatím nic shlédnuto.
+V tomto kanálu nejsou videa.
+Zatím žádné odběry: vyberte video a stiskněte Ctrl+S.
+Nic nového.
+Staženo:
+Stahování selhalo:
+Stahování už probíhá.
+Stažené soubory jdou do sdílené složky Macu (/mac): není připojena.
+Stahuji:
+Dekóduji M4A...
+Tanky
+Tanky - braň svou základnu!
+Jádro: C, 64 bitů, x86-64
+Vydáno
+autor
+Instalovat
+nainstalováno
+Vše
+Nainstalované
+Aktualizace
+Aktualizovat vše
+je k dispozici - klikněte pro aktualizaci systému
+Hledat:
+Pište pro hledání. Tab - jiný seznam. Enter - instalovat, Del - odebrat.
+Jas
+Dokument: zobrazen je jen text
+Tento dokument nelze přečíst
+Tento soubor nelze přečíst
+Importováno. Ctrl+S uloží .sheet a .csv
+VirtualBox: jakou velikost obrazovky okno chce
+zvuková karta Intel HD Audio: test
+Runix na USB disku: uložit na něj změny teď
+konzole ve framebufferu (krok k UEFI): fbcon | fbcon off
+internetové rádio: radio | radio 1 | radio stop
+otevřít YouTube na Macu: youtube SLOVA | youtube ODKAZ
+otevřít soubor v jeho programu: open picture.png
+přehrát video MP4: video film.mp4 nebo video https://.../film.mp4
+nabití baterie (ve VirtualBoxu: baterie vašeho Macu)
+odkládací oddíl: programy jdou na disk, když chybí paměť
+spustit skript: sh SOUBOR (proměnné, if, while, for)
+datum a čas na jednom řádku (pro skripty)
+zpráva o hardwaru: pro co má Runix ovladače (hwinfo save)
+jas obrazovky: brightness 20..100
+přihlášení hosta bez hesla: guest on / guest off
+Žádná síť.

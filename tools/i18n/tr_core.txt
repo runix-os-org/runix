@@ -1,0 +1,131 @@
+Dosyalar
+Konsol
+Çöp kutusu
+Terminal
+Ayarlar
+Hesap makinesi
+Çizim
+Takvim
+Saat
+Tarayıcı
+Mağaza
+Görüntüleyici
+Müzik
+Sistem
+İzleyici
+Görevler
+Satranç
+Konsol (terminal)
+Runix Web - tarayıcı
+Mağaza - Runix programları
+Resim görüntüleyici
+Görev yöneticisi
+Sistem izleyici
+Araçlar
+Programlar >
+Oyunlar    >
+Sistem     >
+Araçlar    >
+Ekranı kilitle
+Tam ekran konsol
+Yeniden başlat
+Kapat
+Yeni klasör
+Yeni metin dosyası
+Dosyayı yapıştır
+Sonraki duvar kağıdı
+Aç
+Yeniden adlandır
+Kopyala
+Yapıştır
+Sil (çöp kutusuna)
+Duvar kağıdı yap
+Çöp kutusunu boşalt
+Emin misiniz?
+Evet
+Hayır
+Çöp kutusuna taşındı
+Ekran
+Ses
+Dil
+Hakkında
+Tema
+Duvar kağıdı
+Hoş geldiniz
+Açık
+Kapalı
+Arayüz dili:
+Sürüm
+Bellek
+Disk
+İşlemci
+Ekran
+Ağ
+Fare
+Hava durumu
+Şehir
+Güncelle
+Yükleniyor...
+Ara...
+Ara: programlar ve dosyalar
+Ara... (veya yazın)
+Hiçbir şey bulunamadı
+Araç takımları
+Not
+Ocak
+Şubat
+Mart
+Nisan
+Mayıs
+Haziran
+Temmuz
+Ağustos
+Eylül
+Ekim
+Kasım
+Aralık
+Pazartesi
+Salı
+Çarşamba
+Perşembe
+Cuma
+Cumartesi
+Pazar
+Pt
+Sa
+Ça
+Pe
+Cu
+Ct
+Pz
+Kaydet
+Kes
+Düzenle
+Yeni
+Yenile
+Kaldır
+Çalıştır
+Başlat
+Durdur
+Geri al
+Duraklat
+Bul
+Not defteri
+Posta
+Görev çubuğu
+Runix girişi
+Kullanıcı:
+Parola:
+Giriş yap
+Yanlış parola.
+Zamanlayıcı
+Kronometre
+Alarm
+Kaydedildi
+Bulunamadı
+Kaydetmeden kapatılsın mı?
+Ekle
+Rekorlar
+İndirilenler klasörü
+Ekran görüntüsü kaydedildi
+Klavye: Ctrl+Boşluk EN/RU değiştirir

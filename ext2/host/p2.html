@@ -1,0 +1,16 @@
+<html><body>
+<div id="app"></div>
+<form id="f"><input name="q" id="q"><button>Go</button></form>
+<table id="t"></table>
+<script>
+class Todo { constructor(root) { this.root = root; this.items = ['milk', 'bread']; this.render(); }
+  render() { this.root.innerHTML = `<ul>${this.items.map((x, i) => `<li data-i="${i}" class="item">${x} <a href="#" class="del">x</a></li>`).join('')}</ul>`; } }
+const app = new Todo(document.getElementById('app'));
+document.addEventListener('click', e => { const d = e.target.closest('.del'); if (d) { e.preventDefault(); const i = +d.parentElement.dataset.i; app.items.splice(i, 1); app.render(); } });
+document.getElementById('f').addEventListener('submit', e => { e.preventDefault(); app.items.push(document.getElementById('q').value || 'empty'); app.render(); });
+const t = document.getElementById('t');
+for (let r = 0; r < 3; r++) { const tr = t.insertRow ? t.insertRow() : t.appendChild(document.createElement('tr')); for (let c = 0; c < 3; c++) { const td = document.createElement('td'); td.textContent = '.'; td.onclick = () => { td.textContent = 'X'; }; tr.appendChild(td); } }
+fetch('data:,{"a":5}').then(r => r.json()).then(j => { document.getElementById('app').insertAdjacentHTML('beforeend', '<p id="j">json ' + j.a + '</p>'); });
+(async () => { const r = await fetch('data:,hello'); console.log('fetched', await r.text()); })();
+console.log(document.querySelectorAll('li.item').length, document.querySelector('ul > li:nth-child(2)').textContent, document.querySelector('#f input[name=q]').id);
+</script></body></html>

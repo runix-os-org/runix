@@ -1,0 +1,183 @@
+# Перевод интерфейса Runix: английский<TAB>финский (UTF-8). Сборка кладёт файл в /sys/fi.txt.
+Runix Setup	Runixin asennus
+Enter - continue    Esc - cancel	Enter - seuraava    Esc - peruuta
+Step 1 of 7: Welcome	Vaihe 1/7: Tervetuloa
+This program will install Runix on your computer.	Tämä ohjelma asentaa Runixin tietokoneellesi.
+It will ask for your name and a password, look for network	Se kysyy nimesi ja salasanan, etsii verkkolaitteet,
+devices, create a partition for Runix on the hard disk and	tekee Runixille osion kiintolevylle ja
+copy the system there. Nothing is written before you confirm.	kopioi järjestelmän sinne. Mitään ei kirjoiteta ennen hyväksyntääsi.
+Press Enter to continue, Esc to cancel.	Enter - jatka, Esc - peruuta.
+Step 2 of 7: User	Vaihe 2/7: Käyttäjä
+Choose a user name and a password (empty = no password).	Valitse käyttäjänimi ja salasana (tyhjä = ei salasanaa).
+The password is stored as a 16-bit hash: it is NOT real protection.	Salasana tallennetaan 16-bittisenä tiivisteenä: se EI ole oikea suojaus.
+Passwords do not match, try again.	Salasanat eivät täsmää, yritä uudelleen.
+Step 3 of 7: Where are you?	Vaihe 3/7: Missä olet?
+time	aika
+Arrows or mouse - move, Enter or click - choose, L - list, Esc - back	Nuolet tai hiiri - liikuta, Enter - valitse, L - lista, Esc - takaisin
+Type the first letter of your country (Esc - back to the map).	Kirjoita maasi ensimmäinen kirjain (Esc - takaisin karttaan).
+Arrows - choose, Enter - OK, Esc - cancel	Nuolet - valitse, Enter - OK, Esc - peruuta
+City:	Kaupunki:
+Summer time: the clock moves by itself in spring and autumn.	Kesäaika: kello siirtyy itsestään keväällä ja syksyllä.
+No summer time here.	Täällä ei ole kesäaikaa.
+Enter - continue, Esc - choose again.	Enter - seuraava, Esc - valitse uudelleen.
+Interface language	Käyttöliittymän kieli
+Use this language for Runix? (Y/N)	Käytetäänkö tätä kieltä Runixissa? (Y/N)
+Step 4 of 7: Network	Vaihe 4/7: Verkko
+The wired network is not connected.	Langallista verkkoa ei ole kytketty.
+Step 5 of 7: Install or try?	Vaihe 5/7: Asennetaanko vai kokeillaanko?
+You can install Runix on the hard disk now, or just try it:	Voit asentaa Runixin kiintolevylle nyt tai vain kokeilla sitä:
+Runix keeps working from this floppy and nothing is written	Runix toimii edelleen tältä levykkeeltä eikä kiintolevylle
+to the hard disk. You can run install again at any time.	kirjoiteta mitään. Voit asentaa myöhemmin milloin vain.
+Left/Right - choose, Enter - OK, Esc - cancel	Vasen/Oikea - valitse, Enter - OK, Esc - peruuta
+Step 6 of 7: Disk partitioning	Vaihe 6/7: Levyn osiointi
+No hard disk found.	Kiintolevyä ei löytynyt.
+In VirtualBox: Settings > Storage > add a hard disk.	VirtualBoxissa: Asetukset > Tallennus > lisää kiintolevy.
+A - automatic: the whole disk for Runix	A - automaattinen: koko levy Runixille
+M - manual: Runix + swap + Data (FAT, for Windows and Mac)	M - käsin: Runix + swap + Data (FAT, Windowsille ja Macille)
+New partition table (MBR):	Uusi osiotaulu (MBR):
+WARNING: everything on this hard disk will be erased!	VAROITUS: kaikki tämän kiintolevyn tiedot poistetaan!
+Install Runix now? (Y/N)	Asennetaanko Runix nyt? (Y/N)
+Step 7 of 7: Installing	Vaihe 7/7: Asennetaan
+Writing partition table (MBR)...	Kirjoitetaan osiotaulua (MBR)...
+Copying Runix and your files...	Kopioidaan Runix ja tiedostosi...
+Writing the UEFI boot partition...	Kirjoitetaan UEFI-käynnistysosiota...
+Disk error! Installation failed. Press any key.	Levyvirhe! Asennus epäonnistui. Paina jotain näppäintä.
+Runix is installed!	Runix on asennettu!
+Remove the CD, flash drive or floppy you started from,	Poista CD, muistitikku tai levyke, jolta käynnistit,
+then reboot: Runix starts from the hard disk (BIOS or UEFI).	ja käynnistä uudelleen: Runix käynnistyy kiintolevyltä (BIOS tai UEFI).
+Press R to reboot now, Esc to go back.	R - käynnistä uudelleen nyt, Esc - takaisin.
+Runix is already running from the hard disk.	Runix toimii jo kiintolevyltä.
+Your name and password are saved.	Nimesi ja salasanasi on tallennettu.
+Your name and password are saved on this floppy.	Nimesi ja salasanasi on tallennettu tälle levykkeelle.
+In the console: lang CODE (lang - the list)	Konsolissa: lang KOODI (lang - luettelo)
+Files	Tiedostot
+Console	Konsoli
+Trash	Roskakori
+Terminal	Pääte
+Settings	Asetukset
+Calculator	Laskin
+Paint	Piirto
+Calendar	Kalenteri
+Clock	Kello
+Browser	Selain
+Store	Kauppa
+Viewer	Katselin
+Music	Musiikki
+System	Järjestelmä
+Monitor	Valvonta
+Tasks	Tehtävät
+Chess	Shakki
+Console (terminal)	Konsoli (pääte)
+Runix Web - browser	Runix Web - selain
+Store - programs for Runix	Kauppa - ohjelmia Runixiin
+Picture viewer	Kuvien katselin
+Task manager	Tehtävienhallinta
+System monitor	Järjestelmän valvonta
+Utilities	Apuohjelmat
+Programs  >	Ohjelmat   >
+Games     >	Pelit      >
+System    >	Järjestelmä>
+Utilities >	Työkalut   >
+Lock screen	Lukitse näyttö
+Full-screen console	Koko näytön konsoli
+Reboot	Käynnistä uudelleen
+Shut down	Sammuta
+New folder	Uusi kansio
+New text file	Uusi tekstitiedosto
+Paste file	Liitä tiedosto
+Next wallpaper	Seuraava taustakuva
+Open	Avaa
+Rename	Nimeä uudelleen
+Copy	Kopioi
+Paste	Liitä
+Delete (to trash)	Poista (roskakoriin)
+Set as wallpaper	Aseta taustakuvaksi
+Empty trash	Tyhjennä roskakori
+Are you sure?	Oletko varma?
+Yes	Kyllä
+No	Ei
+Moved to the trash	Siirretty roskakoriin
+Display	Näyttö
+Sound	Ääni
+Language	Kieli
+About	Tietoja
+Theme	Teema
+Wallpaper	Taustakuva
+Welcome	Tervetuloa
+On	Päällä
+Off	Pois
+Interface language:	Käyttöliittymän kieli:
+Version	Versio
+Memory	Muisti
+Disk	Levy
+Processor	Suoritin
+Screen	Näyttö
+Network	Verkko
+Mouse	Hiiri
+Weather	Sää
+City	Kaupunki
+Update	Päivitä
+Loading...	Ladataan...
+Search...	Hae...
+Search: programs and files	Hae: ohjelmat ja tiedostot
+Search... (or just type)	Hae... (tai kirjoita)
+Nothing found	Mitään ei löytynyt
+Widgets	Pienoisohjelmat
+Note	Muistiinpano
+January	tammikuu
+February	helmikuu
+March	maaliskuu
+April	huhtikuu
+May	toukokuu
+June	kesäkuu
+July	heinäkuu
+August	elokuu
+September	syyskuu
+October	lokakuu
+November	marraskuu
+December	joulukuu
+Monday	maanantai
+Tuesday	tiistai
+Wednesday	keskiviikko
+Thursday	torstai
+Friday	perjantai
+Saturday	lauantai
+Sunday	sunnuntai
+Mo	Ma
+Tu	Ti
+We	Ke
+Th	To
+Fr	Pe
+Sa	La
+Su	Su
+Save	Tallenna
+Cut	Leikkaa
+Edit	Muokkaa
+New	Uusi
+Refresh	Päivitä
+Remove	Poista
+Run	Suorita
+Start	Käynnistä
+Stop	Pysäytä
+Undo	Kumoa
+Pause	Tauko
+Find	Etsi
+Notepad	Muistio
+Mail	Sähköposti
+Taskbar	Tehtäväpalkki
+Runix login	Kirjaudu Runixiin
+User:	Käyttäjä:
+Password:	Salasana:
+Log in	Kirjaudu
+Wrong password.	Väärä salasana.
+Timer	Ajastin
+Stopwatch	Sekuntikello
+Alarm	Herätys
+Saved	Tallennettu
+Not found	Ei löytynyt
+Close without saving?	Suljetaanko tallentamatta?
+Add	Lisää
+Records	Ennätykset
+Downloads folder	Lataukset-kansio
+Screenshot saved	Kuvakaappaus tallennettu
+Keyboard: Ctrl+Space switches EN/RU	Näppäimistö: Ctrl+Välilyönti vaihtaa EN/RU

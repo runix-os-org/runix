@@ -1,0 +1,524 @@
+Calcolatrice
+Wi-Fi
+Salvaschermo
+Utilità
+Dama
+Solitario
+Tetris
+Pong
+Labirinto
+Mine
+Serpente
+Serpente 2
+Blocchi
+Racchetta
+Tris
+Pianoforte
+Informazioni di sistema
+Salvaschermo
+Eliminare tutto nel cestino?
+Nuovo nome
+Nuova cartella: nome
+Nuovo file di testo: nome
+Invio - OK    Esc - annulla
+Nuovo sfondo impostato
+Spostato nella cartella
+Impossibile usare questa immagine
+Aggiunto ai segnalibri
+Spegni schermo
+Finestre scure
+mai
+Salvato sul disco.
+Mouse: PS/2, pronto
+Mouse: non trovato
+Tempo di attività
+Kernel
+Modulo
+Caratteri grandi
+Russo
+Prova suono
+Altoparlante: PC beeper
+Nella console: lang ru, uk, de, fr, es, en
+Il nostro sistema operativo
+Kernel: C, 32 bit, x86
+Non Linux, non Windows
+Creato nel 2026
+Comando console: logo
+Backup ora
+Backup salvato
+Backup in corso...
+Animazioni
+Dimensione schermo
+Servono 64 MB di memoria
+Giro
+Minuti
+Secondi
+Spazio - avvia/ferma, L - giro
+Suona anche se chiusa.
+Timer: tempo scaduto!
+Reader - visualizzatore di testo
+Reader
+Leggi testo
+Reader: testi lunghi con ricerca.
+File: clic destro su un file > Leggi testo
+oppure nel terminale: read FILE
+(automatico)
+Percepita
+Umidità
+Vento
+Pressione
+aggiornato
+min fa
+Nessuna risposta da wttr.in
+Città sconosciuta?
+Città (vuoto = automatico)
+Screenshot non riuscito
+Modifica nota
+Widget disattivati
+Clic destro: scrivi una nota
+Spostato sul desktop
+Arkanoid
+Battaglia navale
+Sokoban
+(cambialo nelle Impostazioni)
+2 clic: apri ^C ^V Canc
+Un computer vero (non una sandbox)
+Impossibile salvare
+Impossibile salvare il segnalibro
+Scegli un controllo sopra.
+Clicca un'attività, poi Termina (Canc).
+Disco non disponibile
+Vuoto
+Invio=installa
+Invio=ok
+Vai
+Qui
+L'host è su:
+ID  Nome             CPU
+In una sandbox (virtuale)
+Niente da salvare
+Premi Aggiorna
+Reimposta
+Suona ogni giorno.
+La sveglia è spenta.
+Tinta unita
+L'host non ha Wi-Fi
+La lista è vuota.
+La rete via cavo funziona.
+Questa pagina non può essere salvata nei segnalibri
+Troppe schede (6)
+Scheda Wi-Fi trovata su PCI,
+[..] su
+e le sue lune
+un tasto qualsiasi ferma
+ma Runix non ha ancora un driver.
+aggiorna!
+tramite l'host
+Controlla
+Ripara
+SVEGLIA!  Clicca qui per fermare
+TIMER!  Clicca qui per fermare
+Matrix
+Saturno
+CPU
+Attività:
+Memoria libera
+Finestre (Alt+Tab)
+Termina attività
+Sincronizza ora
+Runix è bloccato
+Scrivila e premi Invio.
+Anteprima
+Avvia dopo
+questa lista
+informazioni su questo kernel
+pulisci lo schermo
+salva tutti i file e le impostazioni in /backups
+recupera i file da un backup: restore NOME
+leggi un testo lungo nel Reader (cerca: Ctrl+F)
+dimensione schermo del desktop: res auto | res 1280x720
+chiavetta USB: usbdisk | ls DIR | get FILE | put FILE
+controller e dispositivi USB (OHCI)
+processori: smp | smp test (prova di velocità)
+logo di Runix e informazioni di sistema
+lingua del desktop: lang ru|uk|de|fr|es|en
+mostra un avviso sul desktop: notify TESTO
+cancella nome utente e password (chiede prima)
+stampa testo
+colore del testo (1..15)
+ora e data
+da quanto tempo Runix è acceso
+dimensione della memoria
+conta gli interrupt
+calcolatrice: calc 2+3*4
+elenca file e cartelle
+vai in una cartella: cd docs, cd .., cd /
+mostra la cartella attuale
+crea una cartella
+mostra un file: cat NOME
+modifica (o crea) un file: edit NOME
+elimina (nel cestino); rm -f - per sempre
+il cestino: trash | trash restore NOME | trash empty
+copia un file: cp DA A
+rinomina o sposta: mv VECCHIO NUOVO
+crea un archivio: pack NOME.pak FILE...
+estrai un archivio: unpack NOME.pak
+negli appunti: copy TESTO, oppure ls | copy
+stampa gli appunti (anche Ctrl+V)
+uso del disco
+RuniDesk, il desktop grafico
+calendario di questo mese
+emetti un suono
+suona una melodia (un tasto ferma)
+sound on | sound off
+gioco: indovina il numero
+gioco: serpente
+gioco: blocchi che cadono
+gioco: racchetta e palla
+gioco: tris
+suona il pianoforte
+cambia la password
+installa Runix sul disco rigido
+in RuniDesk: esegui un programma nella sua finestra
+esegui un programma: run /bin/hello
+gestore pacchetti: ruinst update|install NOME
+chi sono
+elenca gli utenti
+aggiungi un utente: useradd NOME (amministratore)
+rimuovi un utente: userdel NOME
+lavora come altro utente: su NOME
+dai un file a un utente: chown NOME PERCORSO
+esci ed entra come un altro
+elenca le attività in corso
+attività in background: bg clock|music|counter
+ferma un'attività: kill ID
+mostra cosa ha contato l'attività counter
+indirizzo di rete (DHCP)
+reti Wi-Fi (tramite il computer host)
+monitor di sistema: CPU, memoria, archiviazione
+prova la memoria
+controlla il file system: fsck | fsck repair
+dischi e partizioni
+data e ora; clock sync - ora esatta da internet
+sveglia: alarm 7:30 | alarm off | alarm stop
+blocca lo schermo (chiede la password)
+salvaschermo ora: saver, saver matrix, saver saturn
+controllo certificati HTTPS: tlscheck on | off
+server web: httpd start | httpd stop
+scarica un file: get INDIRIZZO [FILE]
+browser web testuale: web example.com
+ping a un computer: ping example.com
+come desk
+dal Terminale di RuniDesk alla console
+riavvia
+spegni
+Comandi (frecce su/giù - comandi precedenti):
+Comando sconosciuto. Scrivi help.
+-- altro (un tasto) --
+registro di sistema: log | log save | log clear
+Registro di sistema (ora, tempo dall'avvio, evento):
+(gli eventi più vecchi sono stati scartati)
+log save - in /var/log.txt, log clear - svuota
+riproduci un file WAV: wav FILE.wav
+Player - suoni WAV
+Player
+Apri un file .wav da File
+oppure nel terminale: wav FILE
+Riproduci
+(nuovo testo)
+riga
+Salva come (nome file)
+Il testo è troppo grande (64 KB)
+Chat
+Nuovo collegamento
+Collegamento creato
+Collegamento sul desktop
+Classico
+Foresta
+Notte
+Tramonto
+Chiavetta USB
+nuovo Runix dal tuo Mac: update | update check
+Riapri le finestre all'avvio
+Tabella
+(nuova tabella)
+Salvato (e .csv per Excel)
+il testo di un PDF: pdf FILE.pdf
+Registra
+Ferma reg.
+Registrazione...
+Registrato
+Compositore
+nota
+durata
+Salva come WAV (nome)
+Salva melodia (nome)
+Casella di posta
+Controlla
+Ancora nessuna lettera. A - casella, C - controlla
+Prima configura la casella (A)
+Connessione a
+Nome o password errati
+lettere
+Salvato. C - controlla la posta
+Server POP3 (es. pop.gmail.com)
+Porta: 995 (TLS) o 110
+Nome utente (e-mail)
+Password (salvata in chiaro!)
+esegui un programma sul secondo processore: cpu2 primes
+Pannello
+In basso
+In alto
+Widget sul desktop:
+Computer
+Tempo di attività
+attività:
+Disco libero
+Nascondi nota
+I widget richiedono uno schermo più grande
+Cerca o indirizzo
+Avvia con il desktop
+Su/Giù - altro utente
+Scrivi la password e premi Invio
+Senza password: premi solo Invio
+Talpe
+Record - migliori risultati
+Migliori risultati di tutti i giochi
+Ancora nessun record - gioca a Serpente, Tetris, Mine, Talpe!
+Su/Giù - scorri
+Nessuna notifica
+Cancella tutto
+Schermata di accesso
+come il desktop
+semplice
+Avatar
+Nessun promemoria
+Canc
+Promemoria: ora e testo
+Scrivi prima l'ora, come 14:30 Dentista
+Promemoria salvato
+Troppi promemoria
+Promemoria
+Estrai qui
+Comprimi in .pak
+file compressi
+file estratti in una cartella
+Scrivi
+Ancora nessuna lettera. A - casella, C - controlla, W - scrivi
+Server SMTP per l'invio (es. smtp.gmail.com)
+Porta SMTP: 465 (TLS), 587 (STARTTLS) o 25
+Nessun server SMTP: premi A
+Invio tramite
+Accesso rifiutato
+Non inviata
+Inviata a
+A (indirizzo e-mail)
+Oggetto
+Testo della lettera
+Nessuna immagine in questa pagina
+Caricamento immagine...
+L'immagine è troppo grande (più di 4 MB)
+Impossibile mostrare questa immagine
+<- -> immagini  S salva  W sfondo  Esc indietro
+Ritaglia:
+frecce, Maiusc+frecce, Invio
+Salva l'immagine come (nome)
+ID  Nome             CPU          Memoria Dove
+CPU 1 occupata:
+Attività:
+Programmi:
+Clicca un'attività (o Su/Giù), poi Termina (Canc).
+Allinea icone
+A sinistra
+A destra
+Batteria scarica:
+Collega il caricatore!
+Nessuna batteria: alimentazione dalla rete
+Batteria:
+, in carica
+Adattatore Bluetooth trovato (USB)
+Bluetooth: nessun adattatore (collegane uno USB)
+Rete: connessa, indirizzo
+Rete: non connessa
+Lettere smussate
+Salvato automaticamente
+Bozza salvata
+Testo non salvato ripristinato
+Modalità notte: attiva (K - spegni)
+Modalità notte: spenta
+Cartella segnalibri (vuoto - nessuna)
+nel testo
+Oceano
+Caramella
+Grafite
+Meteo e valute
+Nessuna rete?
+Clicca per caricare
+Pronto
+F8 - menu start
+Allega un file (percorso; vuoto - nessuno)
+Allegato salvato
+Invio in corso
+File inesistente
+Apri questo file da File
+Spazio - pausa
+Spazio - riproduci
+Invasori
+Nessuna risposta dal traduttore
+Il traduttore non ha risposto
+Il limite giornaliero del traduttore gratuito è finito
+Tradotto l'inizio (limite gratuito: 5000 lettere al giorno)
+Download in background
+Un altro download è in corso
+Impossibile avviare il download
+Download
+La pagina si aprirà alla fine del download
+Decodifica MP3...
+Salvato. Runix riproduce suoni WAV e MP3
+Apri un file .wav o .mp3 da File
+Player - WAV e MP3
+Auto
+Scala
+Serve più memoria (o memoria video)
+Di notte (20-7)
+Tasto di accensione: spegnimento...
+Corsa
+Corsa - evita le auto!
+Velocità mouse
+Password errata. Riprova.
+Suono del clic
+Scheda audio:
+Altoparlante PC
+Internet:
+funziona
+nessuna rete
+Runix usa il Wi-Fi del Mac
+Reti Wi-Fi del Mac: sconosciute
+Per vederle, avvia l'assistente sul Mac:
+poi premi Aggiorna.
+Sfondo animato
+Registrazione dello schermo... F9 - ferma
+Salvataggio della registrazione...
+Registrazione salvata
+Registrazione non riuscita
+Registrazione schermo: non possibile qui
+Salto
+Salto - corri e salta!
+Password Wi-Fi
+Connessione del Mac a
+Connesso
+L'assistente sul Mac non è avviato (./repo.sh)
+Salvataggio delle modifiche sulla chiavetta...
+Cerca
+Scrivi per cercare nelle impostazioni
+Ritaglia
+Freccia
+Riquadro
+Penna
+Testo
+Annulla
+Testo sullo screenshot
+Backup copiato sul Mac
+Notizie
+Bitcoin
+Commander
+Commander - due pannelli
+Tab Invio Bksp  C copia  M sposta  N cartella  R rinomina  D elimina
+Copiato
+Impossibile copiare
+Spostato
+Impossibile spostare
+Impossibile eliminare
+Rinominato
+Impossibile rinominare
+Cartella creata
+Impossibile creare la cartella
+Video
+Il video richiede 96 MB di memoria.
+Attendi: è in corso un download.
+Impossibile leggere il file.
+Runix riproduce solo video MP4 H.264 (avc1).
+MP4: nessun fotogramma video.
+Apri un video MP4 in File.
+Impossibile scaricare il video:
+Impossibile trovare il server.
+Il server non può inviare parti del file.
+MP4: manca moov (video non riproducibile in streaming).
+Il video è troppo lungo.
+Errore di rete, nuovo tentativo...
+Questo formato video non è ancora supportato.
+Ricerca...
+Nessuna risposta dalla ricerca (sepiasearch.org).
+Frecce - scegli, Invio - guarda
+Nessun risultato.
+Apertura del video...
+Nessuna risposta da
+Questo video non ha un file che Runix può riprodurre.
+Scrivi parole e premi Invio per cercare su tutti i server PeerTube.
+Memoria insufficiente
+Il video richiede 96 MB di memoria, questo computer ha
+In VirtualBox: Impostazioni - Sistema - Memoria di base: 128 MB o più.
+Memoria insufficiente per questo video.
+Memoria insufficiente per questo video
+Runix riproduce video fino a 480p: scegli una dimensione minore.
+Memoria insufficiente: il video è troppo lungo
+min
+Runix può riprodurre video fino a circa 25 minuti.
+La memoria del browser è usata da un video.
+Premi un tasto o clicca qui per riavere la pagina.
+Il video è stato fermato: il browser ha bisogno della sua memoria.
+Runix riproduce video fino a 720p: scegli una dimensione minore.
+Continua da
+dall'inizio
+Frecce - scegli, Invio - guarda, Tab - sezione, Ctrl+O canale, Ctrl+S iscriviti, Ctrl+D scarica
+Iscrizioni
+Cronologia
+(iscritto)
+Ctrl+S - iscriviti
+Iscritto:
+Iscrizione annullata:
+Ancora niente guardato.
+Nessun video in questo canale.
+Ancora nessuna iscrizione: scegli un video e premi Ctrl+S.
+Niente di nuovo.
+Scaricato:
+Download non riuscito:
+Un download è già in corso.
+I download vanno nella cartella condivisa del Mac (/mac): non è collegata.
+Download:
+Decodifica M4A...
+Carri armati
+Carri armati - difendi la tua base!
+Kernel: C, 64 bit, x86-64
+Rilasciato
+autore
+Installa
+installato
+Tutti
+Installati
+Aggiornamenti
+Aggiorna tutto
+è disponibile - clicca per aggiornare il sistema
+Cerca:
+Scrivi per cercare. Tab - altra lista. Invio - installa, Canc - rimuovi.
+Luminosità
+Documento: si vede solo il testo
+Impossibile leggere questo documento
+Impossibile leggere questo file
+Importato. Ctrl+S salva .sheet e .csv
+VirtualBox: quale dimensione dello schermo vuole la finestra
+scheda audio Intel HD Audio: prova
+Runix su una chiavetta: salva ora le modifiche su di essa
+console nel framebuffer (un passo verso UEFI): fbcon | fbcon off
+radio via internet: radio | radio 1 | radio stop
+apri YouTube sul Mac: youtube PAROLE | youtube LINK
+apri un file nel suo programma: open picture.png
+guarda un video MP4: video film.mp4 oppure video https://.../film.mp4
+carica della batteria (in VirtualBox: la batteria del tuo Mac)
+partizione di swap: i programmi vanno su disco quando manca memoria
+esegui uno script: sh FILE (variabili, if, while, for)
+data e ora in una riga (per gli script)
+rapporto hardware: per cosa Runix ha i driver (hwinfo save)
+luminosità dello schermo: brightness 20..100
+accesso ospite senza password: guest on / guest off
+Nessuna rete.

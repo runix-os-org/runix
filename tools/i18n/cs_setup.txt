@@ -1,0 +1,51 @@
+Instalace Runix
+Enter - dál    Esc - zrušit
+Krok 1 ze 7: Vítejte
+Tento program nainstaluje Runix do vašeho počítače.
+Zeptá se na vaše jméno a heslo, vyhledá síťová
+zařízení, vytvoří oddíl pro Runix na pevném disku a
+zkopíruje tam systém. Bez vašeho souhlasu se nic nezapíše.
+Enter - pokračovat, Esc - zrušit.
+Krok 2 ze 7: Uživatel
+Zvolte jméno a heslo (prázdné = bez hesla).
+Heslo se ukládá jako 16bitový hash: NENÍ to skutečná ochrana.
+Hesla se neshodují, zkuste to znovu.
+Krok 3 ze 7: Kde jste?
+čas
+Šipky nebo myš - pohyb, Enter nebo klik - výběr, L - seznam, Esc - zpět
+Napište první písmeno své země (Esc - zpět na mapu).
+Šipky - výběr, Enter - OK, Esc - zrušit
+Město:
+Letní čas: hodiny se samy posunou na jaře a na podzim.
+Zde není letní čas.
+Enter - dál, Esc - vybrat znovu.
+Jazyk rozhraní
+Použít tento jazyk v Runix? (Y/N)
+Krok 4 ze 7: Síť
+Kabelová síť není připojena.
+Krok 5 ze 7: Nainstalovat, nebo vyzkoušet?
+Runix můžete nainstalovat na pevný disk hned, nebo jen vyzkoušet:
+Runix poběží dál z této diskety a na pevný disk se
+nic nezapíše. Instalaci lze spustit kdykoli později.
+Vlevo/Vpravo - výběr, Enter - OK, Esc - zrušit
+Krok 6 ze 7: Rozdělení disku
+Pevný disk nebyl nalezen.
+Ve VirtualBoxu: Nastavení > Úložiště > přidejte pevný disk.
+A - automaticky: celý disk pro Runix
+M - ručně: Runix + swap + Data (FAT, pro Windows a Mac)
+Nová tabulka oddílů (MBR):
+POZOR: vše na tomto pevném disku bude smazáno!
+Nainstalovat Runix nyní? (Y/N)
+Krok 7 ze 7: Instalace
+Zápis tabulky oddílů (MBR)...
+Kopírování Runix a vašich souborů...
+Zápis spouštěcího oddílu UEFI...
+Chyba disku! Instalace selhala. Stiskněte klávesu.
+Runix je nainstalován!
+Vyjměte CD, flash disk nebo disketu, ze které jste spustili,
+a restartujte: Runix se spustí z pevného disku (BIOS nebo UEFI).
+R - restartovat nyní, Esc - zpět.
+Runix už běží z pevného disku.
+Vaše jméno a heslo jsou uloženy.
+Vaše jméno a heslo jsou uloženy na této disketě.
+V konzoli: lang KÓD (lang - seznam)

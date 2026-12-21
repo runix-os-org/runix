@@ -1,0 +1,51 @@
+Installering av Runix
+Enter - neste    Esc - avbryt
+Steg 1 av 7: Velkommen
+Dette programmet installerer Runix på datamaskinen din.
+Det spør om navnet ditt og et passord, finner nettverks-
+enheter, lager en partisjon for Runix på harddisken og
+kopierer systemet dit. Ingenting skrives før du har godkjent.
+Enter - fortsett, Esc - avbryt.
+Steg 2 av 7: Bruker
+Velg brukernavn og passord (tomt = uten passord).
+Passordet lagres som en 16-biters hash: det er IKKE ekte beskyttelse.
+Passordene er ikke like, prøv igjen.
+Steg 3 av 7: Hvor er du?
+tid
+Piler eller mus - flytt, Enter - velg, L - liste, Esc - tilbake
+Skriv første bokstav i landet ditt (Esc - tilbake til kartet).
+Piler - velg, Enter - OK, Esc - avbryt
+By:
+Sommertid: klokken stiller seg selv om våren og høsten.
+Her er det ingen sommertid.
+Enter - neste, Esc - velg på nytt.
+Grensesnittets språk
+Bruke dette språket i Runix? (Y/N)
+Steg 4 av 7: Nettverk
+Det kablede nettverket er ikke tilkoblet.
+Steg 5 av 7: Installere eller prøve?
+Du kan installere Runix på harddisken nå eller bare prøve det:
+Runix fortsetter fra denne disketten, og ingenting
+skrives til harddisken. Du kan installere senere når som helst.
+Venstre/Høyre - velg, Enter - OK, Esc - avbryt
+Steg 6 av 7: Partisjonering
+Fant ingen harddisk.
+I VirtualBox: Innstillinger > Lagring > legg til en harddisk.
+A - automatisk: hele disken til Runix
+M - manuelt: Runix + swap + Data (FAT, for Windows og Mac)
+Ny partisjonstabell (MBR):
+ADVARSEL: alt på denne harddisken blir slettet!
+Installere Runix nå? (Y/N)
+Steg 7 av 7: Installerer
+Skriver partisjonstabellen (MBR)...
+Kopierer Runix og filene dine...
+Skriver UEFI-oppstartspartisjonen...
+Diskfeil! Installasjonen mislyktes. Trykk en tast.
+Runix er installert!
+Ta ut CD-en, minnepinnen eller disketten du startet fra,
+og start på nytt: Runix starter fra harddisken (BIOS eller UEFI).
+R - start på nytt nå, Esc - tilbake.
+Runix kjører allerede fra harddisken.
+Navnet og passordet ditt er lagret.
+Navnet og passordet ditt er lagret på denne disketten.
+I konsollen: lang KODE (lang - listen)

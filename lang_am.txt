@@ -1,0 +1,183 @@
+# Перевод интерфейса Runix: английский<TAB>амхарский (UTF-8). Сборка кладёт файл в /sys/am.txt.
+Runix Setup	Runix መጫኛ
+Enter - continue    Esc - cancel	Enter - ቀጣይ    Esc - ሰርዝ
+Step 1 of 7: Welcome	ደረጃ 1 ከ 7፦ እንኳን ደህና መጡ
+This program will install Runix on your computer.	ይህ ፕሮግራም Runix በኮምፒውተርዎ ላይ ይጭናል።
+It will ask for your name and a password, look for network	ስምዎን እና የይለፍ ቃል ይጠይቃል፣ የአውታረ መረብ መሣሪያዎችን ይፈልጋል፣
+devices, create a partition for Runix on the hard disk and	በሃርድ ዲስክ ላይ ለRunix ክፍል ይፈጥራል እና
+copy the system there. Nothing is written before you confirm.	ሥርዓቱን ወደዚያ ይቀዳል። ያለ እርስዎ ፈቃድ ምንም አይጻፍም።
+Press Enter to continue, Esc to cancel.	Enter - ቀጥል፣ Esc - ሰርዝ።
+Step 2 of 7: User	ደረጃ 2 ከ 7፦ ተጠቃሚ
+Choose a user name and a password (empty = no password).	ስም እና የይለፍ ቃል ይምረጡ (ባዶ = ያለ የይለፍ ቃል)።
+The password is stored as a 16-bit hash: it is NOT real protection.	የይለፍ ቃሉ በ16-ቢት ሃሽ ይቀመጣል፦ እውነተኛ ጥበቃ አይደለም።
+Passwords do not match, try again.	የይለፍ ቃሎቹ አይመሳሰሉም፣ እንደገና ይሞክሩ።
+Step 3 of 7: Where are you?	ደረጃ 3 ከ 7፦ የት ነዎት?
+time	ሰዓት
+Arrows or mouse - move, Enter or click - choose, L - list, Esc - back	ቀስቶች ወይም አይጥ - አንቀሳቅስ፣ Enter - ምረጥ፣ L - ዝርዝር፣ Esc - ተመለስ
+Type the first letter of your country (Esc - back to the map).	የሀገርዎን የመጀመሪያ ፊደል ይጻፉ (Esc - ወደ ካርታ ይመለሱ)።
+Arrows - choose, Enter - OK, Esc - cancel	ቀስቶች - ምረጥ፣ Enter - እሺ፣ Esc - ሰርዝ
+City:	ከተማ፦
+Summer time: the clock moves by itself in spring and autumn.	የበጋ ሰዓት፦ ሰዓቱ በፀደይና በበልግ በራሱ ይቀየራል።
+No summer time here.	እዚህ የበጋ ሰዓት የለም።
+Enter - continue, Esc - choose again.	Enter - ቀጣይ፣ Esc - እንደገና ምረጥ።
+Interface language	የገጽታ ቋንቋ
+Use this language for Runix? (Y/N)	ይህን ቋንቋ በRunix ውስጥ ልጠቀም? (Y/N)
+Step 4 of 7: Network	ደረጃ 4 ከ 7፦ አውታረ መረብ
+The wired network is not connected.	የገመድ አውታረ መረብ አልተገናኘም።
+Step 5 of 7: Install or try?	ደረጃ 5 ከ 7፦ ልጫን ወይስ ልሞክር?
+You can install Runix on the hard disk now, or just try it:	Runix ን አሁን በሃርድ ዲስክ ላይ መጫን ወይም መሞከር ብቻ ይችላሉ፦
+Runix keeps working from this floppy and nothing is written	Runix ከዚህ ፍሎፒ መሥራቱን ይቀጥላል፣ በሃርድ ዲስኩ ላይ
+to the hard disk. You can run install again at any time.	ምንም አይጻፍም። በማንኛውም ጊዜ መጫን ይችላሉ።
+Left/Right - choose, Enter - OK, Esc - cancel	ግራ/ቀኝ - ምረጥ፣ Enter - እሺ፣ Esc - ሰርዝ
+Step 6 of 7: Disk partitioning	ደረጃ 6 ከ 7፦ የዲስክ ክፍፍል
+No hard disk found.	ሃርድ ዲስክ አልተገኘም።
+In VirtualBox: Settings > Storage > add a hard disk.	በVirtualBox፦ ቅንብሮች > ማከማቻ > ሃርድ ዲስክ ያክሉ።
+A - automatic: the whole disk for Runix	A - በራስ-ሰር፦ ሙሉው ዲስክ ለRunix
+M - manual: Runix + swap + Data (FAT, for Windows and Mac)	M - በእጅ፦ Runix + swap + Data (FAT ለWindows እና Mac)
+New partition table (MBR):	አዲስ የክፍፍል ሰንጠረዥ (MBR)፦
+WARNING: everything on this hard disk will be erased!	ማስጠንቀቂያ፦ በዚህ ሃርድ ዲስክ ላይ ያለው ሁሉ ይሰረዛል!
+Install Runix now? (Y/N)	Runix ን አሁን ልጫን? (Y/N)
+Step 7 of 7: Installing	ደረጃ 7 ከ 7፦ በመጫን ላይ
+Writing partition table (MBR)...	የክፍፍል ሰንጠረዥ (MBR) በመጻፍ ላይ...
+Copying Runix and your files...	Runix እና ፋይሎችዎ በመቅዳት ላይ...
+Writing the UEFI boot partition...	የUEFI ማስነሻ ክፍል በመጻፍ ላይ...
+Disk error! Installation failed. Press any key.	የዲስክ ስህተት! መጫኑ አልተሳካም። ማንኛውንም ቁልፍ ይጫኑ።
+Runix is installed!	Runix ተጭኗል!
+Remove the CD, flash drive or floppy you started from,	የጀመሩበትን CD፣ ፍላሽ ወይም ፍሎፒ ያውጡ
+then reboot: Runix starts from the hard disk (BIOS or UEFI).	እና እንደገና ያስጀምሩ፦ Runix ከሃርድ ዲስክ ይነሳል (BIOS ወይም UEFI)።
+Press R to reboot now, Esc to go back.	R - አሁን እንደገና አስጀምር፣ Esc - ተመለስ።
+Runix is already running from the hard disk.	Runix ቀድሞውኑ ከሃርድ ዲስክ እየሠራ ነው።
+Your name and password are saved.	ስምዎ እና የይለፍ ቃልዎ ተቀምጠዋል።
+Your name and password are saved on this floppy.	ስምዎ እና የይለፍ ቃልዎ በዚህ ፍሎፒ ላይ ተቀምጠዋል።
+In the console: lang CODE (lang - the list)	በኮንሶል ውስጥ፦ lang ኮድ (lang - ዝርዝር)
+Files	ፋይሎች
+Console	ኮንሶል
+Trash	ቆሻሻ መጣያ
+Terminal	ተርሚናል
+Settings	ቅንብሮች
+Calculator	ማስያ
+Paint	ስዕል
+Calendar	ቀን መቁጠሪያ
+Clock	ሰዓት
+Browser	አሳሽ
+Store	መደብር
+Viewer	መመልከቻ
+Music	ሙዚቃ
+System	ሥርዓት
+Monitor	መከታተያ
+Tasks	ተግባራት
+Chess	ቼዝ
+Console (terminal)	ኮንሶል (ተርሚናል)
+Runix Web - browser	Runix Web - አሳሽ
+Store - programs for Runix	መደብር - የRunix ፕሮግራሞች
+Picture viewer	የምስል መመልከቻ
+Task manager	የተግባር አስተዳዳሪ
+System monitor	የሥርዓት መከታተያ
+Utilities	መሣሪያዎች
+Programs  >	ፕሮግራሞች  >
+Games     >	ጨዋታዎች    >
+System    >	ሥርዓት     >
+Utilities >	መሣሪያዎች  >
+Lock screen	ማያ ገጽ ቆልፍ
+Full-screen console	ሙሉ ማያ ኮንሶል
+Reboot	እንደገና አስጀምር
+Shut down	አጥፋ
+New folder	አዲስ አቃፊ
+New text file	አዲስ የጽሑፍ ፋይል
+Paste file	ፋይል ለጥፍ
+Next wallpaper	ቀጣይ የጀርባ ምስል
+Open	ክፈት
+Rename	ዳግም ሰይም
+Copy	ቅዳ
+Paste	ለጥፍ
+Delete (to trash)	ሰርዝ (ወደ መጣያ)
+Set as wallpaper	የጀርባ ምስል አድርግ
+Empty trash	መጣያውን ባዶ አድርግ
+Are you sure?	እርግጠኛ ነዎት?
+Yes	አዎ
+No	አይ
+Moved to the trash	ወደ መጣያ ተወስዷል
+Display	ማሳያ
+Sound	ድምፅ
+Language	ቋንቋ
+About	ስለ
+Theme	ገጽታ
+Wallpaper	የጀርባ ምስል
+Welcome	እንኳን ደህና መጡ
+On	በርቷል
+Off	ጠፍቷል
+Interface language:	የገጽታ ቋንቋ፦
+Version	ስሪት
+Memory	ማህደረ ትውስታ
+Disk	ዲስክ
+Processor	ፕሮሰሰር
+Screen	ማያ ገጽ
+Network	አውታረ መረብ
+Mouse	አይጥ
+Weather	የአየር ሁኔታ
+City	ከተማ
+Update	አዘምን
+Loading...	በመጫን ላይ...
+Search...	ፈልግ...
+Search: programs and files	ፈልግ፦ ፕሮግራሞች እና ፋይሎች
+Search... (or just type)	ፈልግ... (ወይም ዝም ብለው ይጻፉ)
+Nothing found	ምንም አልተገኘም
+Widgets	ትንንሽ መተግበሪያዎች
+Note	ማስታወሻ
+January	ጃንዩወሪ
+February	ፌብሩወሪ
+March	ማርች
+April	ኤፕሪል
+May	ሜይ
+June	ጁን
+July	ጁላይ
+August	ኦገስት
+September	ሴፕቴምበር
+October	ኦክቶበር
+November	ኖቬምበር
+December	ዲሴምበር
+Monday	ሰኞ
+Tuesday	ማክሰኞ
+Wednesday	ረቡዕ
+Thursday	ሐሙስ
+Friday	ዓርብ
+Saturday	ቅዳሜ
+Sunday	እሑድ
+Mo	ሰ
+Tu	ማ
+We	ረ
+Th	ሐ
+Fr	ዓ
+Sa	ቅ
+Su	እ
+Save	አስቀምጥ
+Cut	ቁረጥ
+Edit	አርትዕ
+New	አዲስ
+Refresh	አድስ
+Remove	አስወግድ
+Run	አሂድ
+Start	ጀምር
+Stop	አቁም
+Undo	መልስ
+Pause	ለአፍታ አቁም
+Find	ፈልግ
+Notepad	ማስታወሻ ደብተር
+Mail	ደብዳቤ
+Taskbar	የተግባር አሞሌ
+Runix login	ወደ Runix ግባ
+User:	ተጠቃሚ፦
+Password:	የይለፍ ቃል፦
+Log in	ግባ
+Wrong password.	የተሳሳተ የይለፍ ቃል።
+Timer	ሰዓት ቆጣሪ
+Stopwatch	የሩጫ ሰዓት
+Alarm	ማንቂያ
+Saved	ተቀምጧል
+Not found	አልተገኘም
+Close without saving?	ሳያስቀምጡ ይዝጉ?
+Add	አክል
+Records	ሪከርዶች
+Downloads folder	የውርዶች አቃፊ
+Screenshot saved	የማያ ገጽ ምስል ተቀምጧል
+Keyboard: Ctrl+Space switches EN/RU	የቁልፍ ሰሌዳ፦ Ctrl+Space EN/RU ይቀይራል

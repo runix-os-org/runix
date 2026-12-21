@@ -1,0 +1,131 @@
+Datoteke
+Konzola
+Smeće
+Terminal
+Postavke
+Kalkulator
+Crtanje
+Kalendar
+Sat
+Preglednik
+Trgovina
+Preglednik slika
+Glazba
+Sustav
+Nadzor
+Zadaci
+Šah
+Konzola (terminal)
+Runix Web - preglednik
+Trgovina - programi za Runix
+Preglednik slika
+Upravitelj zadataka
+Nadzor sustava
+Alati
+Programi   >
+Igre       >
+Sustav     >
+Alati      >
+Zaključaj zaslon
+Konzola preko cijelog zaslona
+Ponovno pokreni
+Isključi
+Nova mapa
+Nova tekstna datoteka
+Zalijepi datoteku
+Sljedeća pozadina
+Otvori
+Preimenuj
+Kopiraj
+Zalijepi
+Izbriši (u smeće)
+Postavi kao pozadinu
+Isprazni smeće
+Jeste li sigurni?
+Da
+Ne
+Premješteno u smeće
+Zaslon
+Zvuk
+Jezik
+O sustavu
+Tema
+Pozadina
+Dobro došli
+Uklj.
+Isklj.
+Jezik sučelja:
+Verzija
+Memorija
+Disk
+Procesor
+Zaslon
+Mreža
+Miš
+Vrijeme
+Grad
+Ažuriraj
+Učitavanje...
+Traži...
+Traži: programi i datoteke
+Traži... (ili samo tipkajte)
+Ništa nije pronađeno
+Widgeti
+Bilješka
+siječanj
+veljača
+ožujak
+travanj
+svibanj
+lipanj
+srpanj
+kolovoz
+rujan
+listopad
+studeni
+prosinac
+ponedjeljak
+utorak
+srijeda
+četvrtak
+petak
+subota
+nedjelja
+Po
+Ut
+Sr
+Če
+Pe
+Su
+Ne
+Spremi
+Izreži
+Uredi
+Novo
+Osvježi
+Ukloni
+Pokreni
+Start
+Stop
+Poništi
+Pauza
+Pronađi
+Bilježnica
+Pošta
+Programska traka
+Prijava u Runix
+Korisnik:
+Lozinka:
+Prijava
+Pogrešna lozinka.
+Mjerač vremena
+Štoperica
+Alarm
+Spremljeno
+Nije pronađeno
+Zatvoriti bez spremanja?
+Dodaj
+Rekordi
+Mapa Preuzimanja
+Snimka zaslona spremljena
+Tipkovnica: Ctrl+Razmak mijenja EN/RU

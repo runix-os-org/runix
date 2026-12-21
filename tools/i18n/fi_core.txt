@@ -1,0 +1,131 @@
+Tiedostot
+Konsoli
+Roskakori
+Pääte
+Asetukset
+Laskin
+Piirto
+Kalenteri
+Kello
+Selain
+Kauppa
+Katselin
+Musiikki
+Järjestelmä
+Valvonta
+Tehtävät
+Shakki
+Konsoli (pääte)
+Runix Web - selain
+Kauppa - ohjelmia Runixiin
+Kuvien katselin
+Tehtävienhallinta
+Järjestelmän valvonta
+Apuohjelmat
+Ohjelmat   >
+Pelit      >
+Järjestelmä>
+Työkalut   >
+Lukitse näyttö
+Koko näytön konsoli
+Käynnistä uudelleen
+Sammuta
+Uusi kansio
+Uusi tekstitiedosto
+Liitä tiedosto
+Seuraava taustakuva
+Avaa
+Nimeä uudelleen
+Kopioi
+Liitä
+Poista (roskakoriin)
+Aseta taustakuvaksi
+Tyhjennä roskakori
+Oletko varma?
+Kyllä
+Ei
+Siirretty roskakoriin
+Näyttö
+Ääni
+Kieli
+Tietoja
+Teema
+Taustakuva
+Tervetuloa
+Päällä
+Pois
+Käyttöliittymän kieli:
+Versio
+Muisti
+Levy
+Suoritin
+Näyttö
+Verkko
+Hiiri
+Sää
+Kaupunki
+Päivitä
+Ladataan...
+Hae...
+Hae: ohjelmat ja tiedostot
+Hae... (tai kirjoita)
+Mitään ei löytynyt
+Pienoisohjelmat
+Muistiinpano
+tammikuu
+helmikuu
+maaliskuu
+huhtikuu
+toukokuu
+kesäkuu
+heinäkuu
+elokuu
+syyskuu
+lokakuu
+marraskuu
+joulukuu
+maanantai
+tiistai
+keskiviikko
+torstai
+perjantai
+lauantai
+sunnuntai
+Ma
+Ti
+Ke
+To
+Pe
+La
+Su
+Tallenna
+Leikkaa
+Muokkaa
+Uusi
+Päivitä
+Poista
+Suorita
+Käynnistä
+Pysäytä
+Kumoa
+Tauko
+Etsi
+Muistio
+Sähköposti
+Tehtäväpalkki
+Kirjaudu Runixiin
+Käyttäjä:
+Salasana:
+Kirjaudu
+Väärä salasana.
+Ajastin
+Sekuntikello
+Herätys
+Tallennettu
+Ei löytynyt
+Suljetaanko tallentamatta?
+Lisää
+Ennätykset
+Lataukset-kansio
+Kuvakaappaus tallennettu
+Näppäimistö: Ctrl+Välilyönti vaihtaa EN/RU

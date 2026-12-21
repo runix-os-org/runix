@@ -1,0 +1,51 @@
+Instalacija Runixa
+Enter - dalje    Esc - odustani
+Korak 1 od 7: Dobro došli
+Ovaj program instalirat će Runix na vaše računalo.
+Pitat će vaše ime i lozinku, potražiti mrežne
+uređaje, napraviti particiju za Runix na tvrdom disku i
+kopirati sustav tamo. Ništa se ne zapisuje bez vašeg pristanka.
+Enter - nastavi, Esc - odustani.
+Korak 2 od 7: Korisnik
+Odaberite ime i lozinku (prazno = bez lozinke).
+Lozinka se sprema kao 16-bitni sažetak: to NIJE prava zaštita.
+Lozinke se ne podudaraju, pokušajte ponovno.
+Korak 3 od 7: Gdje ste?
+vrijeme
+Strelice ili miš - pomicanje, Enter - odabir, L - popis, Esc - natrag
+Upišite prvo slovo svoje zemlje (Esc - natrag na kartu).
+Strelice - odabir, Enter - U redu, Esc - odustani
+Grad:
+Ljetno vrijeme: sat se sam pomiče u proljeće i jesen.
+Ovdje nema ljetnog vremena.
+Enter - dalje, Esc - odaberi ponovno.
+Jezik sučelja
+Koristiti ovaj jezik u Runixu? (Y/N)
+Korak 4 od 7: Mreža
+Žičana mreža nije spojena.
+Korak 5 od 7: Instalirati ili isprobati?
+Runix možete sada instalirati na tvrdi disk ili ga samo isprobati:
+Runix nastavlja raditi s ove diskete i ništa se ne
+zapisuje na tvrdi disk. Instalirati možete bilo kada kasnije.
+Lijevo/Desno - odabir, Enter - U redu, Esc - odustani
+Korak 6 od 7: Particioniranje diska
+Tvrdi disk nije pronađen.
+U VirtualBoxu: Postavke > Pohrana > dodajte tvrdi disk.
+A - automatski: cijeli disk za Runix
+M - ručno: Runix + swap + Data (FAT, za Windows i Mac)
+Nova tablica particija (MBR):
+UPOZORENJE: sve na ovom tvrdom disku bit će izbrisano!
+Instalirati Runix sada? (Y/N)
+Korak 7 od 7: Instalacija
+Zapisivanje tablice particija (MBR)...
+Kopiranje Runixa i vaših datoteka...
+Zapisivanje UEFI particije za pokretanje...
+Greška diska! Instalacija nije uspjela. Pritisnite tipku.
+Runix je instaliran!
+Izvadite CD, USB ili disketu s koje ste pokrenuli
+i ponovno pokrenite: Runix se pokreće s tvrdog diska (BIOS ili UEFI).
+R - ponovno pokreni sada, Esc - natrag.
+Runix već radi s tvrdog diska.
+Vaše ime i lozinka su spremljeni.
+Vaše ime i lozinka su spremljeni na ovu disketu.
+U konzoli: lang KOD (lang - popis)

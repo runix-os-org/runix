@@ -1,0 +1,131 @@
+Bestanden
+Console
+Prullenbak
+Terminal
+Instellingen
+Rekenmachine
+Tekenen
+Agenda
+Klok
+Browser
+Winkel
+Viewer
+Muziek
+Systeem
+Monitor
+Taken
+Schaken
+Console (terminal)
+Runix Web - browser
+Winkel - programma's voor Runix
+Afbeeldingen bekijken
+Takenbeheer
+Systeemmonitor
+Hulpmiddelen
+Programma's>
+Spellen    >
+Systeem    >
+Hulpmiddel >
+Scherm vergrendelen
+Console op volledig scherm
+Opnieuw opstarten
+Afsluiten
+Nieuwe map
+Nieuw tekstbestand
+Bestand plakken
+Volgende achtergrond
+Openen
+Hernoemen
+Kopiëren
+Plakken
+Verwijderen (naar prullenbak)
+Als achtergrond instellen
+Prullenbak legen
+Weet je het zeker?
+Ja
+Nee
+Naar de prullenbak verplaatst
+Beeldscherm
+Geluid
+Taal
+Over
+Thema
+Achtergrond
+Welkom
+Aan
+Uit
+Taal van de interface:
+Versie
+Geheugen
+Schijf
+Processor
+Scherm
+Netwerk
+Muis
+Weer
+Stad
+Vernieuwen
+Laden...
+Zoeken...
+Zoeken: programma's en bestanden
+Zoeken... (of typ gewoon)
+Niets gevonden
+Widgets
+Notitie
+januari
+februari
+maart
+april
+mei
+juni
+juli
+augustus
+september
+oktober
+november
+december
+maandag
+dinsdag
+woensdag
+donderdag
+vrijdag
+zaterdag
+zondag
+Ma
+Di
+Wo
+Do
+Vr
+Za
+Zo
+Opslaan
+Knippen
+Bewerken
+Nieuw
+Vernieuwen
+Verwijderen
+Uitvoeren
+Start
+Stop
+Ongedaan maken
+Pauze
+Zoeken
+Kladblok
+E-mail
+Taakbalk
+Aanmelden bij Runix
+Gebruiker:
+Wachtwoord:
+Aanmelden
+Verkeerd wachtwoord.
+Timer
+Stopwatch
+Wekker
+Opgeslagen
+Niet gevonden
+Sluiten zonder opslaan?
+Toevoegen
+Records
+Map Downloads
+Schermafbeelding opgeslagen
+Toetsenbord: Ctrl+Spatie wisselt EN/RU

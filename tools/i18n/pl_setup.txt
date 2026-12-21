@@ -1,0 +1,51 @@
+Instalacja Runix
+Enter - dalej    Esc - anuluj
+Krok 1 z 7: Witaj
+Ten program zainstaluje Runix na Twoim komputerze.
+Zapyta o Twoje imię i hasło, poszuka urządzeń
+sieciowych, utworzy partycję dla Runix na dysku twardym i
+skopiuje tam system. Nic nie zostanie zapisane bez Twojej zgody.
+Enter - dalej, Esc - anuluj.
+Krok 2 z 7: Użytkownik
+Wybierz nazwę i hasło (puste = bez hasła).
+Hasło jest zapisane jako 16-bitowy skrót: to NIE jest prawdziwa ochrona.
+Hasła się nie zgadzają, spróbuj ponownie.
+Krok 3 z 7: Gdzie jesteś?
+godzina
+Strzałki lub mysz - ruch, Enter lub klik - wybór, L - lista, Esc - wstecz
+Wpisz pierwszą literę swojego kraju (Esc - powrót do mapy).
+Strzałki - wybór, Enter - OK, Esc - anuluj
+Miasto:
+Czas letni: zegar sam zmienia się wiosną i jesienią.
+Tutaj nie ma czasu letniego.
+Enter - dalej, Esc - wybierz ponownie.
+Język interfejsu
+Używać tego języka w Runix? (Y/N)
+Krok 4 z 7: Sieć
+Sieć przewodowa nie jest podłączona.
+Krok 5 z 7: Zainstalować czy wypróbować?
+Możesz teraz zainstalować Runix na dysku twardym albo go wypróbować:
+Runix dalej działa z tej dyskietki i nic nie zostanie
+zapisane na dysku. Instalację można uruchomić w każdej chwili.
+Lewo/Prawo - wybór, Enter - OK, Esc - anuluj
+Krok 6 z 7: Partycje dysku
+Nie znaleziono dysku twardego.
+W VirtualBox: Ustawienia > Pamięć > dodaj dysk twardy.
+A - automatycznie: cały dysk dla Runix
+M - ręcznie: Runix + swap + Data (FAT, dla Windows i Mac)
+Nowa tablica partycji (MBR):
+UWAGA: wszystko na tym dysku twardym zostanie usunięte!
+Zainstalować Runix teraz? (Y/N)
+Krok 7 z 7: Instalacja
+Zapisywanie tablicy partycji (MBR)...
+Kopiowanie Runix i Twoich plików...
+Zapisywanie partycji rozruchowej UEFI...
+Błąd dysku! Instalacja nie powiodła się. Naciśnij klawisz.
+Runix jest zainstalowany!
+Wyjmij płytę CD, pendrive lub dyskietkę startową
+i uruchom ponownie: Runix wystartuje z dysku (BIOS lub UEFI).
+R - uruchom ponownie teraz, Esc - wstecz.
+Runix już działa z dysku twardego.
+Twoje imię i hasło zostały zapisane.
+Twoje imię i hasło zostały zapisane na tej dyskietce.
+W konsoli: lang KOD (lang - lista)

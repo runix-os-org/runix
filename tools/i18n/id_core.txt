@@ -1,0 +1,131 @@
+Berkas
+Konsol
+Tempat sampah
+Terminal
+Pengaturan
+Kalkulator
+Gambar
+Kalender
+Jam
+Peramban
+Toko
+Penampil
+Musik
+Sistem
+Monitor
+Tugas
+Catur
+Konsol (terminal)
+Runix Web - peramban
+Toko - program untuk Runix
+Penampil gambar
+Pengelola tugas
+Monitor sistem
+Utilitas
+Program    >
+Permainan  >
+Sistem     >
+Utilitas   >
+Kunci layar
+Konsol layar penuh
+Mulai ulang
+Matikan
+Folder baru
+Berkas teks baru
+Tempel berkas
+Wallpaper berikutnya
+Buka
+Ganti nama
+Salin
+Tempel
+Hapus (ke tempat sampah)
+Jadikan wallpaper
+Kosongkan tempat sampah
+Anda yakin?
+Ya
+Tidak
+Dipindahkan ke tempat sampah
+Tampilan
+Suara
+Bahasa
+Tentang
+Tema
+Wallpaper
+Selamat datang
+Hidup
+Mati
+Bahasa antarmuka:
+Versi
+Memori
+Disk
+Prosesor
+Layar
+Jaringan
+Tetikus
+Cuaca
+Kota
+Perbarui
+Memuat...
+Cari...
+Cari: program dan berkas
+Cari... (atau ketik)
+Tidak ditemukan
+Widget
+Catatan
+Januari
+Februari
+Maret
+April
+Mei
+Juni
+Juli
+Agustus
+September
+Oktober
+November
+Desember
+Senin
+Selasa
+Rabu
+Kamis
+Jumat
+Sabtu
+Minggu
+Sn
+Sl
+Rb
+Km
+Jm
+Sb
+Mg
+Simpan
+Potong
+Edit
+Baru
+Muat ulang
+Hapus
+Jalankan
+Mulai
+Berhenti
+Urungkan
+Jeda
+Cari
+Notepad
+Surel
+Bilah tugas
+Masuk ke Runix
+Pengguna:
+Kata sandi:
+Masuk
+Kata sandi salah.
+Pengatur waktu
+Stopwatch
+Alarm
+Tersimpan
+Tidak ditemukan
+Tutup tanpa menyimpan?
+Tambah
+Rekor
+Folder Unduhan
+Tangkapan layar disimpan
+Papan ketik: Ctrl+Spasi mengganti EN/RU

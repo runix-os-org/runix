@@ -1,0 +1,581 @@
+# English<TAB>перевод. (4.5: раньше были номера строк lang_ru.txt — при удалении строки перевод съезжал)
+Files	Dateien
+Console	Konsole
+Trash	Papierkorb
+Terminal	Terminal
+Settings	Einstellungen
+Calc	Rechner
+Calculator	Taschenrechner
+Paint	Malen
+Calendar	Kalender
+Clock	Uhr
+Browser	Browser
+Store	Store
+Viewer	Bilder
+Music	Musik
+System	System
+Monitor	Monitor
+Tasks	Aufgaben
+Wi-Fi	WLAN
+Saver	Schoner
+Utility	Hilfen
+Chess	Schach
+Checkers	Dame
+Solitaire	Solitär
+Tetris	Tetris
+Pong	Pong
+Maze	Labyrinth
+Mines	Minen
+Snake	Schlange
+Snake 2	Schlange 2
+Blocks	Blöcke
+Paddle	Schläger
+XO	XO
+Piano	Klavier
+Console (terminal)	Konsole (Terminal)
+Runix Web - browser	Runix Web - Browser
+Store - programs for Runix	Store - Programme für Runix
+Picture viewer	Bildbetrachter
+Task manager	Task-Manager
+System monitor	Systemmonitor
+System information	Systeminformation
+Screen saver	Bildschirmschoner
+Utilities	Hilfsprogramme
+Programs  >	Programme >
+Games     >	Spiele    >
+System    >	System    >
+Utilities >	Hilfen    >
+Lock screen	Bildschirm sperren
+Full-screen console	Vollbild-Konsole
+Reboot	Neustart
+Shut down	Herunterfahren
+New folder	Neuer Ordner
+New text file	Neue Textdatei
+Paste file	Datei einfügen
+Next wallpaper	Nächster Hintergrund
+Open	Öffnen
+Rename	Umbenennen
+Copy	Kopieren
+Paste	Einfügen
+Delete (to trash)	Löschen (in den Papierkorb)
+Set as wallpaper	Als Hintergrund
+Empty trash	Papierkorb leeren
+Are you sure?	Sicher?
+Yes	Ja
+No	Nein
+Delete everything in the trash?	Alles im Papierkorb löschen?
+New name	Neuer Name
+New folder: name	Neuer Ordner: Name
+New text file: name	Neue Textdatei: Name
+Enter - OK    Esc - cancel	Enter - OK    Esc - Abbruch
+New wallpaper set	Neuer Hintergrund gesetzt
+Moved to the trash	In den Papierkorb verschoben
+Moved into the folder	In den Ordner verschoben
+Can not use this picture	Bild nicht verwendbar
+Added to bookmarks	Lesezeichen hinzugefügt
+Display	Anzeige
+Sound	Ton
+Language	Sprache
+About	Info
+Theme	Design
+Wallpaper	Hintergrund
+Display off	Anzeige aus
+Dark windows	Dunkle Fenster
+Welcome	Willkommen
+On	An
+Off	Aus
+never	nie
+Interface language:	Sprache der Oberfläche:
+Keyboard: Ctrl+Space switches EN/RU	Tastatur: Strg+Leertaste wechselt EN/RU
+Saved on the disk.	Auf der Platte gespeichert.
+Mouse: PS/2, ready	Maus: PS/2, bereit
+Mouse: not found	Maus: nicht gefunden
+Version	Version
+Memory	Speicher
+Disk	Festplatte
+Processor	Prozessor
+Screen	Bildschirm
+Network	Netzwerk
+Uptime	Laufzeit
+Kernel	Kernel
+Module	Modul
+Big font	Große Schrift
+Test sound	Ton testen
+Speaker: PC beeper	Lautsprecher: PC-Beeper
+In the console: lang ru, uk, de, fr, es, en	In der Konsole: lang ru, uk, de, fr, es, en
+Our own operating system	Unser eigenes Betriebssystem
+Kernel: C, 32-bit, x86	Kernel: C, 32 Bit, x86
+Not Linux, not Windows	Weder Linux noch Windows
+Made in 2026	Gemacht 2026
+Console command: logo	Konsolenbefehl: logo
+Mouse	Maus
+Backup now	Jetzt sichern
+Backup saved	Sicherung gespeichert
+Making a backup...	Sicherung läuft...
+Animations	Animationen
+Screen size	Bildschirmgröße
+Needs 64 MB of memory	Braucht 64 MB Speicher
+Stopwatch	Stoppuhr
+Timer	Timer
+Lap	Runde
+Minutes	Minuten
+Seconds	Sekunden
+Space - start/stop, L - lap	Leertaste - Start/Stopp, L - Runde
+Rings even if closed.	Klingelt auch wenn geschlossen.
+Timer: time is up!	Timer: Zeit ist um!
+Reader - text viewer	Reader - Textanzeige
+Reader	Reader
+Find	Suchen
+Read text	Text lesen
+Reader: big texts with search.	Reader: große Texte mit Suche.
+Files: right click a file > Read text	Dateien: Rechtsklick auf Datei > Text lesen
+or in the terminal: read FILE	oder im Terminal: read DATEI
+Weather	Wetter
+City	Stadt
+(automatic)	(automatisch)
+Update	Aktualisieren
+Feels like	Gefühlt
+Humidity	Feuchte
+Wind	Wind
+Pressure	Druck
+updated	aktualisiert
+min ago	Min. her
+Loading...	Lädt...
+No answer from wttr.in	Keine Antwort von wttr.in
+Unknown city?	Unbekannte Stadt?
+City (empty = automatic)	Stadt (leer = automatisch)
+Screenshot saved	Screenshot gespeichert
+Screenshot failed	Screenshot fehlgeschlagen
+Search...	Suchen...
+Search: programs and files	Suche: Programme und Dateien
+Nothing found	Nichts gefunden
+Widgets	Widgets
+Edit note	Notiz ändern
+Widgets off	Widgets aus
+Note	Notiz
+Right click: write a note	Rechtsklick: Notiz schreiben
+January	Januar
+February	Februar
+March	März
+April	April
+May	Mai
+June	Juni
+July	Juli
+August	August
+September	September
+October	Oktober
+November	November
+December	Dezember
+Moved to the desktop	Auf den Desktop verschoben
+Arkanoid	Arkanoid
+Battleship	Schiffe versenken
+Sokoban	Sokoban
+(change it in Settings)	(in den Einstellungen ändern)
+2 clicks:open ^C ^V Del	2 Klicks: öffnen ^C ^V Entf
+A real computer (not a sandbox)	Ein echter Computer (keine Sandbox)
+Can not save	Speichern nicht möglich
+Can not save the bookmark	Lesezeichen nicht speicherbar
+Choose a check above.	Oben eine Prüfung wählen.
+Click a task, then End task (Del).	Aufgabe anklicken, dann Beenden (Entf).
+Cut	Ausschneiden
+Disk is not available	Datenträger nicht verfügbar
+Edit	Bearbeiten
+Empty	Leer
+Enter=install	Enter=installieren
+Enter=ok	Enter=OK
+Go	Los
+Here	Hier
+Host is on:	Host ist an:
+In a sandbox (virtual)	In einer Sandbox (virtuell)
+New	Neu
+Nothing to save	Nichts zu speichern
+Pause	Pause
+Press Refresh	Aktualisieren drücken
+Refresh	Aktualisieren
+Remove	Entfernen
+Reset	Zurücksetzen
+Rings every day.	Klingelt jeden Tag.
+The alarm is off.	Der Wecker ist aus.
+Run	Start
+Save	Speichern
+Solid	Einfarbig
+Start	Start
+Stop	Stopp
+The host has no Wi-Fi	Der Host hat kein WLAN
+The list is empty.	Die Liste ist leer.
+The wired network works.	Das Kabelnetz funktioniert.
+This page can not be bookmarked	Diese Seite kann nicht gemerkt werden
+Too many tabs (6)	Zu viele Tabs (6)
+Undo	Rückgängig
+Wi-Fi card found on PCI,	WLAN-Karte am PCI gefunden,
+and its moons	und seine Monde
+any key stops	jede Taste stoppt
+but Runix has no driver yet.	aber Runix hat noch keinen Treiber.
+update!	Update!
+via the host	über den Host
+Mo	Mo
+Tu	Di
+We	Mi
+Th	Do
+Fr	Fr
+Sa	Sa
+Su	So
+Check	Prüfen
+Repair	Reparieren
+ALARM!  Click here to stop	WECKER!  Hier klicken zum Stoppen
+TIMER!  Click here to stop	TIMER!  Hier klicken zum Stoppen
+Matrix	Matrix
+Saturn	Saturn
+CPU	CPU
+Tasks:	Aufgaben:
+Free memory	Freier Speicher
+Windows (Alt+Tab)	Fenster (Alt+Tab)
+End task	Beenden
+Sync time	Zeit abgleichen
+Alarm	Wecker
+Runix is locked	Runix ist gesperrt
+Password:	Passwort:
+Wrong password.	Falsches Passwort.
+Type it, press Enter.	Eingeben, Enter drücken.
+Preview	Vorschau
+Start after	Start nach
+Monday	Montag
+Tuesday	Dienstag
+Wednesday	Mittwoch
+Thursday	Donnerstag
+Friday	Freitag
+Saturday	Samstag
+Sunday	Sonntag
+Player - WAV sound	Player - WAV-Ton
+Player	Player
+Open a .wav file from Files	Eine .wav-Datei in Dateien öffnen
+or in the terminal: wav FILE	oder im Terminal: wav DATEI
+Play	Abspielen
+Notepad	Editor
+(new text)	(neuer Text)
+line	Zeile
+Saved	Gespeichert
+Not found	Nicht gefunden
+Save as (file name)	Speichern unter (Dateiname)
+Close without saving?	Ohne Speichern schließen?
+The text is too big (64 KB)	Der Text ist zu groß (64 KB)
+Chat	Chat
+Search... (or just type)	Suchen... (oder einfach tippen)
+New shortcut	Neue Verknüpfung
+Shortcut created	Verknüpfung erstellt
+Shortcut on desktop	Verknüpfung auf dem Desktop
+Classic	Klassisch
+Forest	Wald
+Night	Nacht
+Sunset	Sonnenuntergang
+Downloads folder	Downloads-Ordner
+USB flash drive	USB-Stick
+Reopen windows at start	Fenster beim Start öffnen
+Table	Tabelle
+(new table)	(neue Tabelle)
+Saved (and .csv for Excel)	Gespeichert (und .csv für Excel)
+Record	Aufnahme
+Stop rec	Stopp
+Recording...	Aufnahme läuft...
+Recorded	Aufgenommen
+Composer	Komponist
+note	Note
+length	Länge
+Save as WAV (name)	Als WAV speichern (Name)
+Save melody (name)	Melodie speichern (Name)
+Mail	Mail
+Mailbox	Postfach
+No letters yet. A - mailbox, C - check	Noch keine Briefe. A - Postfach, C - abrufen
+Set up your mailbox first (A)	Erst das Postfach einrichten (A)
+Connecting to	Verbinde mit
+Wrong name or password	Falscher Name oder Passwort
+letters	Briefe
+Saved. C - check mail	Gespeichert. C - Post abrufen
+POP3 server (e.g. pop.gmail.com)	POP3-Server (z. B. pop.gmail.com)
+Port: 995 (TLS) or 110	Port: 995 (TLS) oder 110
+User name (e-mail)	Benutzername (E-Mail)
+Password (stored as plain text!)	Passwort (als Klartext gespeichert!)
+Panel	Leiste
+Taskbar	Taskleiste
+At bottom	Unten
+On top	Oben
+Widgets on the desktop:	Widgets auf dem Desktop:
+Computer	Computer
+tasks:	Aufgaben:
+Disk free	Frei
+Hide note	Notiz ausblenden
+Widgets need a bigger screen	Widgets brauchen einen größeren Bildschirm
+Search or address	Suche oder Adresse
+Start with the desktop	Mit dem Desktop starten
+Runix login	Runix-Anmeldung
+User:	Benutzer:
+Up/Down - other user	Hoch/Runter - anderer Benutzer
+Type the password, press Enter	Passwort eingeben, Enter drücken
+No password: just press Enter	Kein Passwort: nur Enter drücken
+Log in	Anmelden
+Moles	Maulwürfe
+Records	Rekorde
+Records - best results	Rekorde - beste Ergebnisse
+Best results of all games	Beste Ergebnisse aller Spiele
+No records yet - play Snake, Tetris, Mines, Moles!	Noch keine Rekorde - spiele Schlange, Tetris, Minen, Maulwürfe!
+Up/Down - scroll	Hoch/Runter - scrollen
+No notifications	Keine Benachrichtigungen
+Clear all	Alle löschen
+Login screen	Anmeldebildschirm
+as desktop	wie Desktop
+plain	einfarbig
+Avatar	Avatar
+No reminders	Keine Erinnerungen
+Add	Neu
+Del	Entf
+Reminder: time and text	Erinnerung: Zeit und Text
+Write the time first, like 14:30 Dentist	Zuerst die Zeit schreiben, z. B. 14:30 Zahnarzt
+Reminder saved	Erinnerung gespeichert
+Too many reminders	Zu viele Erinnerungen
+Reminder	Erinnerung
+Unpack here	Hier entpacken
+Pack into .pak	In .pak packen
+files packed	Dateien gepackt
+files unpacked into a folder	Dateien in einen Ordner entpackt
+Write	Schreiben
+No letters yet. A - mailbox, C - check, W - write	Noch keine Briefe. A - Postfach, C - abrufen, W - schreiben
+SMTP server for sending (e.g. smtp.gmail.com)	SMTP-Server zum Senden (z. B. smtp.gmail.com)
+SMTP port: 465 (TLS), 587 (STARTTLS) or 25	SMTP-Port: 465 (TLS), 587 (STARTTLS) oder 25
+No SMTP server: press A	Kein SMTP-Server: A drücken
+Sending via	Senden über
+Login refused	Anmeldung abgelehnt
+Not sent	Nicht gesendet
+Sent to	Gesendet an
+To (e-mail address)	An (E-Mail-Adresse)
+Subject	Betreff
+Text of the letter	Text des Briefes
+No pictures on this page	Keine Bilder auf dieser Seite
+Loading the picture...	Bild wird geladen...
+The picture is too big (more than 4 MB)	Das Bild ist zu groß (über 4 MB)
+Can not show this picture	Bild nicht darstellbar
+<- -> pictures  S save  W wallpaper  Esc back	<- -> Bilder  S speichern  W Hintergrund  Esc zurück
+Crop:	Zuschnitt:
+arrows, Shift+arrows, Enter	Pfeile, Umschalt+Pfeile, Enter
+Save the picture as (name)	Bild speichern unter (Name)
+CPU 1 busy:	CPU 1 beschäftigt:
+Programs:	Programme:
+Click a task (or Up/Down), then End task (Del).	Aufgabe anklicken (oder Hoch/Runter), dann Beenden (Entf).
+Line up icons	Symbole ausrichten
+At left	Links
+At right	Rechts
+Low battery:	Akku schwach:
+Connect the charger!	Ladegerät anschließen!
+No battery: power from the wall	Kein Akku: Strom aus der Steckdose
+Battery:	Akku:
+, charging	, lädt
+Bluetooth adapter found (USB)	Bluetooth-Adapter gefunden (USB)
+Bluetooth: no adapter (plug one into USB)	Bluetooth: kein Adapter (in USB stecken)
+Network: connected, address	Netzwerk: verbunden, Adresse
+Network: not connected	Netzwerk: nicht verbunden
+Smooth letters	Glatte Buchstaben
+Saved automatically	Automatisch gespeichert
+Draft saved	Entwurf gespeichert
+Unsaved text restored	Ungespeicherter Text wiederhergestellt
+Night mode: on (K - off)	Nachtmodus: an (K - aus)
+Night mode: off	Nachtmodus: aus
+Bookmark folder (empty - no folder)	Lesezeichen-Ordner (leer - kein Ordner)
+in the text	im Text
+Ocean	Ozean
+Candy	Bonbon
+Graphite	Graphit
+Weather and money	Wetter und Kurse
+No network?	Kein Netz?
+Click to load	Zum Laden klicken
+Ready	Fertig
+F8 - start menu	F8 - Startmenü
+Attach a file (path; empty - no file)	Datei anhängen (Pfad; leer - keine)
+Attachment saved	Anhang gespeichert
+Sending	Senden
+No such file	Keine solche Datei
+Open this file from Files	Diese Datei über Dateien öffnen
+Space - pause	Leertaste - Pause
+Space - play	Leertaste - abspielen
+Invaders	Invasoren
+No answer from the translator	Keine Antwort vom Übersetzer
+The translator did not answer	Der Übersetzer hat nicht geantwortet
+The free translator's daily limit is over	Das Tageslimit des Übersetzers ist erreicht
+Translated the beginning (free limit: 5000 letters a day)	Anfang übersetzt (gratis: 5000 Zeichen pro Tag)
+Downloading in the background	Wird im Hintergrund geladen
+Another download is running	Ein anderer Download läuft
+Can not start the download	Download kann nicht starten
+Downloading	Lade herunter
+The page will open when the download finishes	Die Seite öffnet sich nach dem Download
+Decoding MP3...	MP3 wird entpackt...
+Saved. Runix plays WAV and MP3 sounds	Gespeichert. Runix spielt WAV und MP3
+Open a .wav or .mp3 file from Files	Öffnen Sie eine .wav- oder .mp3-Datei in Dateien
+Player - WAV and MP3	Player - WAV und MP3
+Auto	Auto
+Scale	Skalierung
+Needs more memory (or video memory)	Braucht mehr Speicher (oder Grafikspeicher)
+At night (20-7)	Nachts (20-7)
+Power button: shutting down...	Ein/Aus-Taste: fahre herunter...
+Race	Rennen
+Race - avoid the cars!	Rennen - nicht auffahren!
+Mouse speed	Maustempo
+Wrong password. Try again.	Falsches Passwort. Nochmal.
+Click sound	Klickton
+Sound card:	Soundkarte:
+PC speaker	PC-Lautsprecher
+Internet:	Internet:
+works	geht
+no network	kein Netz
+Runix uses the Wi-Fi of the Mac	Runix nutzt WLAN des Mac
+Wi-Fi networks of the Mac: unknown	WLAN-Netze des Mac: unbekannt
+To see them, start the helper on the Mac:	Zum Anzeigen auf dem Mac starten:
+then press Refresh.	dann Aktualisieren.
+Live wallpaper	Bewegt
+Recording the screen... F9 - stop	Bildschirmaufnahme... F9 - Stopp
+Saving the recording...	Speichere Aufnahme...
+Recording saved	Aufnahme gespeichert
+Recording failed	Aufnahme fehlgeschlagen
+Screen recording: not possible here	Aufnahme hier nicht möglich
+Jump	Springer
+Jump - run and jump!	Springer - lauf und spring!
+Wi-Fi password	WLAN-Passwort
+Connecting the Mac to	Verbinde Mac mit
+Connected	Verbunden
+The helper on the Mac is not running (./repo.sh)	Helfer auf dem Mac läuft nicht (./repo.sh)
+Saving changes to the flash drive...	Speichere auf den USB-Stick...
+Search	Suche
+Type to search the settings	Tippen zum Suchen
+Crop	Zuschnitt
+Arrow	Pfeil
+Box	Rahmen
+Pen	Stift
+Text	Text
+Cancel	Abbruch
+Text on the screenshot	Text auf dem Bild
+Backup copied to the Mac	Sicherung auf dem Mac
+News	Nachrichten
+Bitcoin	Bitcoin
+Commander	Commander
+Commander - two panels	Commander - zwei Fenster
+Tab Enter Bksp  C copy  M move  N folder  R rename  D delete	Tab Enter Bksp C kopie M verschieben N Ordner R Name D weg
+Copied	Kopiert
+Can not copy	Kopieren fehlgeschlagen
+Moved	Verschoben
+Can not move	Verschieben fehlgeschlagen
+Can not delete	Löschen fehlgeschlagen
+Renamed	Umbenannt
+Can not rename	Umbenennen fehlgeschlagen
+Folder created	Ordner erstellt
+Can not create the folder	Ordner nicht erstellt
+Video	Video
+Video needs 96 MB of memory.	Video braucht 96 MB Speicher.
+Wait: a download is running.	Warte: ein Download läuft.
+Can not read the file.	Datei nicht lesbar.
+Runix plays only H.264 (avc1) MP4 videos.	Runix spielt nur MP4 mit H.264 (avc1).
+MP4: no video frames.	MP4: keine Videobilder.
+Open an MP4 video in Files.	Öffne ein MP4-Video in Dateien.
+Can not download the video:	Video nicht ladbar:
+Can not find the server.	Server nicht gefunden.
+The server can not send parts of the file.	Der Server sendet keine Dateiteile.
+MP4: no moov (not a streamable video).	MP4: kein moov (nicht streambar).
+The video is too long.	Das Video ist zu lang.
+Network error, trying again...	Netzwerkfehler, neuer Versuch...
+This video format is not supported yet.	Dieses Videoformat wird noch nicht unterstützt.
+Searching...	Suche...
+No answer from the search (sepiasearch.org).	Die Suche antwortet nicht (sepiasearch.org).
+Arrows - choose, Enter - watch	Pfeile - wählen, Enter - ansehen
+Nothing found.	Nichts gefunden.
+Opening the video...	Video wird geöffnet...
+No answer from	Keine Antwort von
+This video has no file Runix can play.	Dieses Video hat keine Datei, die Runix abspielen kann.
+Type words and press Enter to search all PeerTube servers.	Wörter eingeben und Enter drücken: Suche auf allen PeerTube-Servern.
+Not enough memory	Nicht genug Speicher
+Video needs 96 MB of memory, this computer has	Video braucht 96 MB Speicher, dieser Computer hat
+In VirtualBox: Settings - System - Base Memory: 128 MB or more.	In VirtualBox: Ändern - System - Hauptspeicher: 128 MB oder mehr.
+Not enough memory for this video.	Nicht genug Speicher für dieses Video.
+Not enough memory for this video	Nicht genug Speicher für dieses Video
+Runix plays videos up to 480p: choose a smaller size.	Runix spielt Videos bis 480p: wähle eine kleinere Größe.
+Not enough memory: the video is too long	Nicht genug Speicher: das Video ist zu lang
+min	Min.
+Runix can play videos up to about 25 minutes.	Runix kann Videos bis etwa 25 Minuten abspielen.
+The memory of the browser is used by a video.	Der Speicher des Browsers wird von einem Video benutzt.
+Press any key or click here to get the page back.	Taste drücken oder klicken: die Seite kommt zurück.
+The video was stopped: the browser needs its memory.	Video gestoppt: der Browser braucht seinen Speicher.
+Runix plays videos up to 720p: choose a smaller size.	Runix spielt Videos bis 720p: wähle eine kleinere Größe.
+Continuing from	Weiter ab
+from the start	von vorne
+Arrows - choose, Enter - watch, Tab - section, Ctrl+O channel, Ctrl+S subscribe, Ctrl+D download	Pfeile, Enter - ansehen; Tab - Bereich; Strg+O Kanal, Strg+S abonnieren, Strg+D laden
+Subscriptions	Abos
+History	Verlauf
+(subscribed)	(abonniert)
+Ctrl+S - subscribe	Strg+S - abonnieren
+Subscribed:	Abonniert:
+Unsubscribed:	Abo beendet:
+Nothing watched yet.	Noch nichts angesehen.
+No videos in this channel.	Keine Videos in diesem Kanal.
+No subscriptions yet: choose a video and press Ctrl+S.	Noch keine Abos: Video wählen und Strg+S drücken.
+Nothing new.	Nichts Neues.
+Downloaded:	Geladen:
+Download failed:	Laden fehlgeschlagen:
+A download is already running.	Es läuft schon ein Download.
+Downloads go to the Mac shared folder (/mac): it is not connected.	Downloads landen im Mac-Ordner (/mac): er ist nicht verbunden.
+Downloading:	Lade:
+Decoding M4A...	Dekodiere M4A...
+Tanks	Panzer
+Tanks - defend your base!	Panzer - verteidige deine Basis!
+Kernel: C, 64-bit, x86-64	Kernel: C, 64 Bit, x86-64
+Released	Veröffentlicht
+author	Autor
+Runix Setup	Runix-Installation
+Enter - continue    Esc - cancel	Enter - weiter    Esc - abbrechen
+Step 1 of 7: Welcome	Schritt 1 von 7: Willkommen
+This program will install Runix on your computer.	Dieses Programm installiert Runix auf Ihrem Computer.
+It will ask for your name and a password, look for network	Es fragt nach Ihrem Namen und einem Passwort, sucht Netzwerk-
+devices, create a partition for Runix on the hard disk and	geräte, legt eine Partition für Runix auf der Festplatte an und
+copy the system there. Nothing is written before you confirm.	kopiert das System dorthin. Ohne Ihre Zustimmung wird nichts geschrieben.
+Press Enter to continue, Esc to cancel.	Enter - weiter, Esc - abbrechen.
+Step 2 of 7: User	Schritt 2 von 7: Benutzer
+Choose a user name and a password (empty = no password).	Wählen Sie Namen und Passwort (leer = kein Passwort).
+The password is stored as a 16-bit hash: it is NOT real protection.	Das Passwort wird als 16-Bit-Hash gespeichert: KEIN echter Schutz.
+Passwords do not match, try again.	Die Passwörter stimmen nicht überein, bitte noch einmal.
+Step 3 of 7: Where are you?	Schritt 3 von 7: Wo sind Sie?
+time	Uhrzeit
+Arrows or mouse - move, Enter or click - choose, L - list, Esc - back	Pfeile oder Maus - bewegen, Enter/Klick - wählen, L - Liste, Esc - zurück
+Type the first letter of your country (Esc - back to the map).	Tippen Sie den ersten Buchstaben Ihres Landes (Esc - zur Karte).
+Arrows - choose, Enter - OK, Esc - cancel	Pfeile - wählen, Enter - OK, Esc - abbrechen
+City:	Stadt:
+Summer time: the clock moves by itself in spring and autumn.	Sommerzeit: Die Uhr stellt sich im Frühling und Herbst selbst um.
+No summer time here.	Hier gibt es keine Sommerzeit.
+Enter - continue, Esc - choose again.	Enter - weiter, Esc - neu wählen.
+Interface language	Sprache der Oberfläche
+Use this language for Runix? (Y/N)	Diese Sprache für Runix verwenden? (Y/N)
+Step 4 of 7: Network	Schritt 4 von 7: Netzwerk
+The wired network is not connected.	Das Kabelnetz ist nicht verbunden.
+Step 5 of 7: Install or try?	Schritt 5 von 7: Installieren oder ausprobieren?
+You can install Runix on the hard disk now, or just try it:	Sie können Runix jetzt auf der Festplatte installieren oder nur testen:
+Runix keeps working from this floppy and nothing is written	Runix läuft weiter von dieser Diskette, auf die Festplatte
+to the hard disk. You can run install again at any time.	wird nichts geschrieben. Die Installation geht jederzeit später.
+Left/Right - choose, Enter - OK, Esc - cancel	Links/Rechts - wählen, Enter - OK, Esc - abbrechen
+Step 6 of 7: Disk partitioning	Schritt 6 von 7: Festplatte aufteilen
+No hard disk found.	Keine Festplatte gefunden.
+In VirtualBox: Settings > Storage > add a hard disk.	In VirtualBox: Ändern > Massenspeicher > Festplatte hinzufügen.
+A - automatic: the whole disk for Runix	A - automatisch: die ganze Festplatte für Runix
+M - manual: Runix + swap + Data (FAT, for Windows and Mac)	M - manuell: Runix + Auslagerung + Data (FAT, für Windows und Mac)
+New partition table (MBR):	Neue Partitionstabelle (MBR):
+WARNING: everything on this hard disk will be erased!	ACHTUNG: Alles auf dieser Festplatte wird gelöscht!
+Install Runix now? (Y/N)	Runix jetzt installieren? (Y/N)
+Step 7 of 7: Installing	Schritt 7 von 7: Installation
+Writing partition table (MBR)...	Partitionstabelle (MBR) wird geschrieben...
+Copying Runix and your files...	Runix und Ihre Dateien werden kopiert...
+Writing the UEFI boot partition...	UEFI-Startpartition wird geschrieben...
+Disk error! Installation failed. Press any key.	Festplattenfehler! Installation fehlgeschlagen. Taste drücken.
+Runix is installed!	Runix ist installiert!
+Remove the CD, flash drive or floppy you started from,	Entfernen Sie die CD, den USB-Stick oder die Diskette und
+then reboot: Runix starts from the hard disk (BIOS or UEFI).	starten Sie neu: Runix startet von der Festplatte (BIOS oder UEFI).
+Press R to reboot now, Esc to go back.	R - jetzt neu starten, Esc - zurück.
+Runix is already running from the hard disk.	Runix läuft bereits von der Festplatte.
+Your name and password are saved.	Ihr Name und Passwort sind gespeichert.
+Your name and password are saved on this floppy.	Ihr Name und Passwort sind auf dieser Diskette gespeichert.
+In the console: lang CODE (lang - the list)	In der Konsole: lang CODE (lang - die Liste)
+No mouse: hold right Alt + arrows, Enter = click	Keine Maus: rechte Alt + Pfeile, Enter = Klick
+Too many mistakes. Wait	Zu viele Fehler. Warten
+Code from the phone:	Code vom Telefon:
+Leave for the text console?	Zur Textkonsole wechseln?

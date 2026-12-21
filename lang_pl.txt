@@ -1,0 +1,183 @@
+# Перевод интерфейса Runix: английский<TAB>польский (UTF-8). Сборка кладёт файл в /sys/pl.txt.
+Runix Setup	Instalacja Runix
+Enter - continue    Esc - cancel	Enter - dalej    Esc - anuluj
+Step 1 of 7: Welcome	Krok 1 z 7: Witaj
+This program will install Runix on your computer.	Ten program zainstaluje Runix na Twoim komputerze.
+It will ask for your name and a password, look for network	Zapyta o Twoje imię i hasło, poszuka urządzeń
+devices, create a partition for Runix on the hard disk and	sieciowych, utworzy partycję dla Runix na dysku twardym i
+copy the system there. Nothing is written before you confirm.	skopiuje tam system. Nic nie zostanie zapisane bez Twojej zgody.
+Press Enter to continue, Esc to cancel.	Enter - dalej, Esc - anuluj.
+Step 2 of 7: User	Krok 2 z 7: Użytkownik
+Choose a user name and a password (empty = no password).	Wybierz nazwę i hasło (puste = bez hasła).
+The password is stored as a 16-bit hash: it is NOT real protection.	Hasło jest zapisane jako 16-bitowy skrót: to NIE jest prawdziwa ochrona.
+Passwords do not match, try again.	Hasła się nie zgadzają, spróbuj ponownie.
+Step 3 of 7: Where are you?	Krok 3 z 7: Gdzie jesteś?
+time	godzina
+Arrows or mouse - move, Enter or click - choose, L - list, Esc - back	Strzałki lub mysz - ruch, Enter lub klik - wybór, L - lista, Esc - wstecz
+Type the first letter of your country (Esc - back to the map).	Wpisz pierwszą literę swojego kraju (Esc - powrót do mapy).
+Arrows - choose, Enter - OK, Esc - cancel	Strzałki - wybór, Enter - OK, Esc - anuluj
+City:	Miasto:
+Summer time: the clock moves by itself in spring and autumn.	Czas letni: zegar sam zmienia się wiosną i jesienią.
+No summer time here.	Tutaj nie ma czasu letniego.
+Enter - continue, Esc - choose again.	Enter - dalej, Esc - wybierz ponownie.
+Interface language	Język interfejsu
+Use this language for Runix? (Y/N)	Używać tego języka w Runix? (Y/N)
+Step 4 of 7: Network	Krok 4 z 7: Sieć
+The wired network is not connected.	Sieć przewodowa nie jest podłączona.
+Step 5 of 7: Install or try?	Krok 5 z 7: Zainstalować czy wypróbować?
+You can install Runix on the hard disk now, or just try it:	Możesz teraz zainstalować Runix na dysku twardym albo go wypróbować:
+Runix keeps working from this floppy and nothing is written	Runix dalej działa z tej dyskietki i nic nie zostanie
+to the hard disk. You can run install again at any time.	zapisane na dysku. Instalację można uruchomić w każdej chwili.
+Left/Right - choose, Enter - OK, Esc - cancel	Lewo/Prawo - wybór, Enter - OK, Esc - anuluj
+Step 6 of 7: Disk partitioning	Krok 6 z 7: Partycje dysku
+No hard disk found.	Nie znaleziono dysku twardego.
+In VirtualBox: Settings > Storage > add a hard disk.	W VirtualBox: Ustawienia > Pamięć > dodaj dysk twardy.
+A - automatic: the whole disk for Runix	A - automatycznie: cały dysk dla Runix
+M - manual: Runix + swap + Data (FAT, for Windows and Mac)	M - ręcznie: Runix + swap + Data (FAT, dla Windows i Mac)
+New partition table (MBR):	Nowa tablica partycji (MBR):
+WARNING: everything on this hard disk will be erased!	UWAGA: wszystko na tym dysku twardym zostanie usunięte!
+Install Runix now? (Y/N)	Zainstalować Runix teraz? (Y/N)
+Step 7 of 7: Installing	Krok 7 z 7: Instalacja
+Writing partition table (MBR)...	Zapisywanie tablicy partycji (MBR)...
+Copying Runix and your files...	Kopiowanie Runix i Twoich plików...
+Writing the UEFI boot partition...	Zapisywanie partycji rozruchowej UEFI...
+Disk error! Installation failed. Press any key.	Błąd dysku! Instalacja nie powiodła się. Naciśnij klawisz.
+Runix is installed!	Runix jest zainstalowany!
+Remove the CD, flash drive or floppy you started from,	Wyjmij płytę CD, pendrive lub dyskietkę startową
+then reboot: Runix starts from the hard disk (BIOS or UEFI).	i uruchom ponownie: Runix wystartuje z dysku (BIOS lub UEFI).
+Press R to reboot now, Esc to go back.	R - uruchom ponownie teraz, Esc - wstecz.
+Runix is already running from the hard disk.	Runix już działa z dysku twardego.
+Your name and password are saved.	Twoje imię i hasło zostały zapisane.
+Your name and password are saved on this floppy.	Twoje imię i hasło zostały zapisane na tej dyskietce.
+In the console: lang CODE (lang - the list)	W konsoli: lang KOD (lang - lista)
+Files	Pliki
+Console	Konsola
+Trash	Kosz
+Terminal	Terminal
+Settings	Ustawienia
+Calculator	Kalkulator
+Paint	Malowanie
+Calendar	Kalendarz
+Clock	Zegar
+Browser	Przeglądarka
+Store	Sklep
+Viewer	Przeglądarka obrazów
+Music	Muzyka
+System	System
+Monitor	Monitor
+Tasks	Zadania
+Chess	Szachy
+Console (terminal)	Konsola (terminal)
+Runix Web - browser	Runix Web - przeglądarka
+Store - programs for Runix	Sklep - programy dla Runix
+Picture viewer	Przeglądarka obrazów
+Task manager	Menedżer zadań
+System monitor	Monitor systemu
+Utilities	Narzędzia
+Programs  >	Programy   >
+Games     >	Gry        >
+System    >	System     >
+Utilities >	Narzędzia  >
+Lock screen	Zablokuj ekran
+Full-screen console	Konsola pełnoekranowa
+Reboot	Uruchom ponownie
+Shut down	Wyłącz
+New folder	Nowy folder
+New text file	Nowy plik tekstowy
+Paste file	Wklej plik
+Next wallpaper	Następna tapeta
+Open	Otwórz
+Rename	Zmień nazwę
+Copy	Kopiuj
+Paste	Wklej
+Delete (to trash)	Usuń (do kosza)
+Set as wallpaper	Ustaw jako tapetę
+Empty trash	Opróżnij kosz
+Are you sure?	Czy na pewno?
+Yes	Tak
+No	Nie
+Moved to the trash	Przeniesiono do kosza
+Display	Ekran
+Sound	Dźwięk
+Language	Język
+About	O systemie
+Theme	Motyw
+Wallpaper	Tapeta
+Welcome	Witaj
+On	Wł.
+Off	Wył.
+Interface language:	Język interfejsu:
+Version	Wersja
+Memory	Pamięć
+Disk	Dysk
+Processor	Procesor
+Screen	Ekran
+Network	Sieć
+Mouse	Mysz
+Weather	Pogoda
+City	Miasto
+Update	Odśwież
+Loading...	Ładowanie...
+Search...	Szukaj...
+Search: programs and files	Szukaj: programy i pliki
+Search... (or just type)	Szukaj... (lub pisz)
+Nothing found	Nic nie znaleziono
+Widgets	Widżety
+Note	Notatka
+January	styczeń
+February	luty
+March	marzec
+April	kwiecień
+May	maj
+June	czerwiec
+July	lipiec
+August	sierpień
+September	wrzesień
+October	październik
+November	listopad
+December	grudzień
+Monday	poniedziałek
+Tuesday	wtorek
+Wednesday	środa
+Thursday	czwartek
+Friday	piątek
+Saturday	sobota
+Sunday	niedziela
+Mo	Pn
+Tu	Wt
+We	Śr
+Th	Cz
+Fr	Pt
+Sa	So
+Su	Nd
+Save	Zapisz
+Cut	Wytnij
+Edit	Edytuj
+New	Nowy
+Refresh	Odśwież
+Remove	Usuń
+Run	Uruchom
+Start	Start
+Stop	Stop
+Undo	Cofnij
+Pause	Pauza
+Find	Znajdź
+Notepad	Notatnik
+Mail	Poczta
+Taskbar	Pasek zadań
+Runix login	Logowanie do Runix
+User:	Użytkownik:
+Password:	Hasło:
+Log in	Zaloguj
+Wrong password.	Złe hasło.
+Timer	Minutnik
+Stopwatch	Stoper
+Alarm	Budzik
+Saved	Zapisano
+Not found	Nie znaleziono
+Close without saving?	Zamknąć bez zapisywania?
+Add	Dodaj
+Records	Rekordy
+Downloads folder	Folder Pobrane
+Screenshot saved	Zrzut ekranu zapisany
+Keyboard: Ctrl+Space switches EN/RU	Klawiatura: Ctrl+Spacja przełącza EN/RU

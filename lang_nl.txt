@@ -1,0 +1,183 @@
+# Перевод интерфейса Runix: английский<TAB>нидерландский (UTF-8). Сборка кладёт файл в /sys/nl.txt.
+Runix Setup	Runix installeren
+Enter - continue    Esc - cancel	Enter - verder    Esc - annuleren
+Step 1 of 7: Welcome	Stap 1 van 7: Welkom
+This program will install Runix on your computer.	Dit programma installeert Runix op je computer.
+It will ask for your name and a password, look for network	Het vraagt je naam en een wachtwoord, zoekt netwerk-
+devices, create a partition for Runix on the hard disk and	apparaten, maakt een partitie voor Runix op de harde schijf en
+copy the system there. Nothing is written before you confirm.	kopieert het systeem daarheen. Zonder jouw akkoord wordt niets geschreven.
+Press Enter to continue, Esc to cancel.	Enter - doorgaan, Esc - annuleren.
+Step 2 of 7: User	Stap 2 van 7: Gebruiker
+Choose a user name and a password (empty = no password).	Kies een gebruikersnaam en wachtwoord (leeg = geen wachtwoord).
+The password is stored as a 16-bit hash: it is NOT real protection.	Het wachtwoord is een 16-bits hash: het is GEEN echte beveiliging.
+Passwords do not match, try again.	De wachtwoorden komen niet overeen, probeer opnieuw.
+Step 3 of 7: Where are you?	Stap 3 van 7: Waar ben je?
+time	tijd
+Arrows or mouse - move, Enter or click - choose, L - list, Esc - back	Pijlen of muis - bewegen, Enter of klik - kiezen, L - lijst, Esc - terug
+Type the first letter of your country (Esc - back to the map).	Typ de eerste letter van je land (Esc - terug naar de kaart).
+Arrows - choose, Enter - OK, Esc - cancel	Pijlen - kiezen, Enter - OK, Esc - annuleren
+City:	Stad:
+Summer time: the clock moves by itself in spring and autumn.	Zomertijd: de klok verzet zichzelf in de lente en de herfst.
+No summer time here.	Hier is geen zomertijd.
+Enter - continue, Esc - choose again.	Enter - verder, Esc - opnieuw kiezen.
+Interface language	Taal van de interface
+Use this language for Runix? (Y/N)	Deze taal voor Runix gebruiken? (Y/N)
+Step 4 of 7: Network	Stap 4 van 7: Netwerk
+The wired network is not connected.	Het bekabelde netwerk is niet verbonden.
+Step 5 of 7: Install or try?	Stap 5 van 7: Installeren of proberen?
+You can install Runix on the hard disk now, or just try it:	Je kunt Runix nu op de harde schijf installeren of het alleen proberen:
+Runix keeps working from this floppy and nothing is written	Runix blijft werken vanaf deze diskette en er wordt niets
+to the hard disk. You can run install again at any time.	op de harde schijf geschreven. Installeren kan later altijd nog.
+Left/Right - choose, Enter - OK, Esc - cancel	Links/Rechts - kiezen, Enter - OK, Esc - annuleren
+Step 6 of 7: Disk partitioning	Stap 6 van 7: Schijfindeling
+No hard disk found.	Geen harde schijf gevonden.
+In VirtualBox: Settings > Storage > add a hard disk.	In VirtualBox: Instellingen > Opslag > voeg een harde schijf toe.
+A - automatic: the whole disk for Runix	A - automatisch: de hele schijf voor Runix
+M - manual: Runix + swap + Data (FAT, for Windows and Mac)	M - handmatig: Runix + swap + Data (FAT, voor Windows en Mac)
+New partition table (MBR):	Nieuwe partitietabel (MBR):
+WARNING: everything on this hard disk will be erased!	LET OP: alles op deze harde schijf wordt gewist!
+Install Runix now? (Y/N)	Runix nu installeren? (Y/N)
+Step 7 of 7: Installing	Stap 7 van 7: Installeren
+Writing partition table (MBR)...	Partitietabel (MBR) schrijven...
+Copying Runix and your files...	Runix en je bestanden kopiëren...
+Writing the UEFI boot partition...	UEFI-opstartpartitie schrijven...
+Disk error! Installation failed. Press any key.	Schijffout! Installatie mislukt. Druk op een toets.
+Runix is installed!	Runix is geïnstalleerd!
+Remove the CD, flash drive or floppy you started from,	Haal de cd, usb-stick of diskette waarvan je startte eruit
+then reboot: Runix starts from the hard disk (BIOS or UEFI).	en start opnieuw: Runix start van de harde schijf (BIOS of UEFI).
+Press R to reboot now, Esc to go back.	R - nu opnieuw starten, Esc - terug.
+Runix is already running from the hard disk.	Runix draait al vanaf de harde schijf.
+Your name and password are saved.	Je naam en wachtwoord zijn opgeslagen.
+Your name and password are saved on this floppy.	Je naam en wachtwoord zijn op deze diskette opgeslagen.
+In the console: lang CODE (lang - the list)	In de console: lang CODE (lang - de lijst)
+Files	Bestanden
+Console	Console
+Trash	Prullenbak
+Terminal	Terminal
+Settings	Instellingen
+Calculator	Rekenmachine
+Paint	Tekenen
+Calendar	Agenda
+Clock	Klok
+Browser	Browser
+Store	Winkel
+Viewer	Viewer
+Music	Muziek
+System	Systeem
+Monitor	Monitor
+Tasks	Taken
+Chess	Schaken
+Console (terminal)	Console (terminal)
+Runix Web - browser	Runix Web - browser
+Store - programs for Runix	Winkel - programma's voor Runix
+Picture viewer	Afbeeldingen bekijken
+Task manager	Takenbeheer
+System monitor	Systeemmonitor
+Utilities	Hulpmiddelen
+Programs  >	Programma's>
+Games     >	Spellen    >
+System    >	Systeem    >
+Utilities >	Hulpmiddel >
+Lock screen	Scherm vergrendelen
+Full-screen console	Console op volledig scherm
+Reboot	Opnieuw opstarten
+Shut down	Afsluiten
+New folder	Nieuwe map
+New text file	Nieuw tekstbestand
+Paste file	Bestand plakken
+Next wallpaper	Volgende achtergrond
+Open	Openen
+Rename	Hernoemen
+Copy	Kopiëren
+Paste	Plakken
+Delete (to trash)	Verwijderen (naar prullenbak)
+Set as wallpaper	Als achtergrond instellen
+Empty trash	Prullenbak legen
+Are you sure?	Weet je het zeker?
+Yes	Ja
+No	Nee
+Moved to the trash	Naar de prullenbak verplaatst
+Display	Beeldscherm
+Sound	Geluid
+Language	Taal
+About	Over
+Theme	Thema
+Wallpaper	Achtergrond
+Welcome	Welkom
+On	Aan
+Off	Uit
+Interface language:	Taal van de interface:
+Version	Versie
+Memory	Geheugen
+Disk	Schijf
+Processor	Processor
+Screen	Scherm
+Network	Netwerk
+Mouse	Muis
+Weather	Weer
+City	Stad
+Update	Vernieuwen
+Loading...	Laden...
+Search...	Zoeken...
+Search: programs and files	Zoeken: programma's en bestanden
+Search... (or just type)	Zoeken... (of typ gewoon)
+Nothing found	Niets gevonden
+Widgets	Widgets
+Note	Notitie
+January	januari
+February	februari
+March	maart
+April	april
+May	mei
+June	juni
+July	juli
+August	augustus
+September	september
+October	oktober
+November	november
+December	december
+Monday	maandag
+Tuesday	dinsdag
+Wednesday	woensdag
+Thursday	donderdag
+Friday	vrijdag
+Saturday	zaterdag
+Sunday	zondag
+Mo	Ma
+Tu	Di
+We	Wo
+Th	Do
+Fr	Vr
+Sa	Za
+Su	Zo
+Save	Opslaan
+Cut	Knippen
+Edit	Bewerken
+New	Nieuw
+Refresh	Vernieuwen
+Remove	Verwijderen
+Run	Uitvoeren
+Start	Start
+Stop	Stop
+Undo	Ongedaan maken
+Pause	Pauze
+Find	Zoeken
+Notepad	Kladblok
+Mail	E-mail
+Taskbar	Taakbalk
+Runix login	Aanmelden bij Runix
+User:	Gebruiker:
+Password:	Wachtwoord:
+Log in	Aanmelden
+Wrong password.	Verkeerd wachtwoord.
+Timer	Timer
+Stopwatch	Stopwatch
+Alarm	Wekker
+Saved	Opgeslagen
+Not found	Niet gevonden
+Close without saving?	Sluiten zonder opslaan?
+Add	Toevoegen
+Records	Records
+Downloads folder	Map Downloads
+Screenshot saved	Schermafbeelding opgeslagen
+Keyboard: Ctrl+Space switches EN/RU	Toetsenbord: Ctrl+Spatie wisselt EN/RU

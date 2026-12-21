@@ -1,0 +1,183 @@
+# Перевод интерфейса Runix: английский<TAB>шведский (UTF-8). Сборка кладёт файл в /sys/sv.txt.
+Runix Setup	Installation av Runix
+Enter - continue    Esc - cancel	Enter - nästa    Esc - avbryt
+Step 1 of 7: Welcome	Steg 1 av 7: Välkommen
+This program will install Runix on your computer.	Det här programmet installerar Runix på din dator.
+It will ask for your name and a password, look for network	Det frågar efter ditt namn och ett lösenord, söker efter
+devices, create a partition for Runix on the hard disk and	nätverksenheter, skapar en partition för Runix på hårddisken och
+copy the system there. Nothing is written before you confirm.	kopierar dit systemet. Inget skrivs innan du har godkänt.
+Press Enter to continue, Esc to cancel.	Enter - fortsätt, Esc - avbryt.
+Step 2 of 7: User	Steg 2 av 7: Användare
+Choose a user name and a password (empty = no password).	Välj ett användarnamn och lösenord (tomt = inget lösenord).
+The password is stored as a 16-bit hash: it is NOT real protection.	Lösenordet sparas som en 16-bitars hash: det är INGET riktigt skydd.
+Passwords do not match, try again.	Lösenorden stämmer inte, försök igen.
+Step 3 of 7: Where are you?	Steg 3 av 7: Var är du?
+time	tid
+Arrows or mouse - move, Enter or click - choose, L - list, Esc - back	Pilar eller mus - flytta, Enter - välj, L - lista, Esc - tillbaka
+Type the first letter of your country (Esc - back to the map).	Skriv första bokstaven i ditt land (Esc - tillbaka till kartan).
+Arrows - choose, Enter - OK, Esc - cancel	Pilar - välj, Enter - OK, Esc - avbryt
+City:	Stad:
+Summer time: the clock moves by itself in spring and autumn.	Sommartid: klockan ställs om av sig själv på våren och hösten.
+No summer time here.	Här finns ingen sommartid.
+Enter - continue, Esc - choose again.	Enter - nästa, Esc - välj igen.
+Interface language	Gränssnittets språk
+Use this language for Runix? (Y/N)	Använda det här språket i Runix? (Y/N)
+Step 4 of 7: Network	Steg 4 av 7: Nätverk
+The wired network is not connected.	Det trådbundna nätverket är inte anslutet.
+Step 5 of 7: Install or try?	Steg 5 av 7: Installera eller prova?
+You can install Runix on the hard disk now, or just try it:	Du kan installera Runix på hårddisken nu eller bara prova det:
+Runix keeps working from this floppy and nothing is written	Runix fortsätter att köras från den här disketten och inget
+to the hard disk. You can run install again at any time.	skrivs till hårddisken. Du kan installera senare när du vill.
+Left/Right - choose, Enter - OK, Esc - cancel	Vänster/Höger - välj, Enter - OK, Esc - avbryt
+Step 6 of 7: Disk partitioning	Steg 6 av 7: Partitionering
+No hard disk found.	Ingen hårddisk hittades.
+In VirtualBox: Settings > Storage > add a hard disk.	I VirtualBox: Inställningar > Lagring > lägg till en hårddisk.
+A - automatic: the whole disk for Runix	A - automatiskt: hela disken till Runix
+M - manual: Runix + swap + Data (FAT, for Windows and Mac)	M - manuellt: Runix + swap + Data (FAT, för Windows och Mac)
+New partition table (MBR):	Ny partitionstabell (MBR):
+WARNING: everything on this hard disk will be erased!	VARNING: allt på den här hårddisken raderas!
+Install Runix now? (Y/N)	Installera Runix nu? (Y/N)
+Step 7 of 7: Installing	Steg 7 av 7: Installerar
+Writing partition table (MBR)...	Skriver partitionstabellen (MBR)...
+Copying Runix and your files...	Kopierar Runix och dina filer...
+Writing the UEFI boot partition...	Skriver UEFI-startpartitionen...
+Disk error! Installation failed. Press any key.	Diskfel! Installationen misslyckades. Tryck på en tangent.
+Runix is installed!	Runix är installerat!
+Remove the CD, flash drive or floppy you started from,	Ta ut cd-skivan, USB-minnet eller disketten du startade från
+then reboot: Runix starts from the hard disk (BIOS or UEFI).	och starta om: Runix startar från hårddisken (BIOS eller UEFI).
+Press R to reboot now, Esc to go back.	R - starta om nu, Esc - tillbaka.
+Runix is already running from the hard disk.	Runix körs redan från hårddisken.
+Your name and password are saved.	Ditt namn och lösenord är sparade.
+Your name and password are saved on this floppy.	Ditt namn och lösenord är sparade på den här disketten.
+In the console: lang CODE (lang - the list)	I konsolen: lang KOD (lang - listan)
+Files	Filer
+Console	Konsol
+Trash	Papperskorg
+Terminal	Terminal
+Settings	Inställningar
+Calculator	Miniräknare
+Paint	Måla
+Calendar	Kalender
+Clock	Klocka
+Browser	Webbläsare
+Store	Butik
+Viewer	Visare
+Music	Musik
+System	System
+Monitor	Övervakare
+Tasks	Uppgifter
+Chess	Schack
+Console (terminal)	Konsol (terminal)
+Runix Web - browser	Runix Web - webbläsare
+Store - programs for Runix	Butik - program för Runix
+Picture viewer	Bildvisare
+Task manager	Aktivitetshanterare
+System monitor	Systemövervakare
+Utilities	Verktyg
+Programs  >	Program    >
+Games     >	Spel       >
+System    >	System     >
+Utilities >	Verktyg    >
+Lock screen	Lås skärmen
+Full-screen console	Konsol i helskärm
+Reboot	Starta om
+Shut down	Stäng av
+New folder	Ny mapp
+New text file	Ny textfil
+Paste file	Klistra in fil
+Next wallpaper	Nästa bakgrund
+Open	Öppna
+Rename	Byt namn
+Copy	Kopiera
+Paste	Klistra in
+Delete (to trash)	Ta bort (till papperskorgen)
+Set as wallpaper	Använd som bakgrund
+Empty trash	Töm papperskorgen
+Are you sure?	Är du säker?
+Yes	Ja
+No	Nej
+Moved to the trash	Flyttad till papperskorgen
+Display	Skärm
+Sound	Ljud
+Language	Språk
+About	Om
+Theme	Tema
+Wallpaper	Bakgrund
+Welcome	Välkommen
+On	På
+Off	Av
+Interface language:	Gränssnittets språk:
+Version	Version
+Memory	Minne
+Disk	Disk
+Processor	Processor
+Screen	Skärm
+Network	Nätverk
+Mouse	Mus
+Weather	Väder
+City	Stad
+Update	Uppdatera
+Loading...	Laddar...
+Search...	Sök...
+Search: programs and files	Sök: program och filer
+Search... (or just type)	Sök... (eller skriv)
+Nothing found	Inget hittades
+Widgets	Widgetar
+Note	Anteckning
+January	januari
+February	februari
+March	mars
+April	april
+May	maj
+June	juni
+July	juli
+August	augusti
+September	september
+October	oktober
+November	november
+December	december
+Monday	måndag
+Tuesday	tisdag
+Wednesday	onsdag
+Thursday	torsdag
+Friday	fredag
+Saturday	lördag
+Sunday	söndag
+Mo	Må
+Tu	Ti
+We	On
+Th	To
+Fr	Fr
+Sa	Lö
+Su	Sö
+Save	Spara
+Cut	Klipp ut
+Edit	Redigera
+New	Ny
+Refresh	Uppdatera
+Remove	Ta bort
+Run	Kör
+Start	Starta
+Stop	Stoppa
+Undo	Ångra
+Pause	Paus
+Find	Sök
+Notepad	Anteckningar
+Mail	E-post
+Taskbar	Aktivitetsfält
+Runix login	Logga in på Runix
+User:	Användare:
+Password:	Lösenord:
+Log in	Logga in
+Wrong password.	Fel lösenord.
+Timer	Timer
+Stopwatch	Tidtagarur
+Alarm	Larm
+Saved	Sparat
+Not found	Hittades inte
+Close without saving?	Stäng utan att spara?
+Add	Lägg till
+Records	Rekord
+Downloads folder	Mappen Hämtade filer
+Screenshot saved	Skärmbild sparad
+Keyboard: Ctrl+Space switches EN/RU	Tangentbord: Ctrl+Mellanslag byter EN/RU

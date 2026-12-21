@@ -1,0 +1,183 @@
+# Перевод интерфейса Runix: английский<TAB>суахили (UTF-8). Сборка кладёт файл в /sys/sw.txt.
+Runix Setup	Usakinishaji wa Runix
+Enter - continue    Esc - cancel	Enter - endelea    Esc - ghairi
+Step 1 of 7: Welcome	Hatua 1 kati ya 7: Karibu
+This program will install Runix on your computer.	Programu hii itasakinisha Runix kwenye kompyuta yako.
+It will ask for your name and a password, look for network	Itauliza jina lako na nenosiri, itatafuta vifaa vya
+devices, create a partition for Runix on the hard disk and	mtandao, itaunda sehemu ya Runix kwenye diski kuu na
+copy the system there. Nothing is written before you confirm.	kunakili mfumo huko. Hakuna kinachoandikwa bila idhini yako.
+Press Enter to continue, Esc to cancel.	Enter - endelea, Esc - ghairi.
+Step 2 of 7: User	Hatua 2 kati ya 7: Mtumiaji
+Choose a user name and a password (empty = no password).	Chagua jina na nenosiri (tupu = bila nenosiri).
+The password is stored as a 16-bit hash: it is NOT real protection.	Nenosiri huhifadhiwa kama hash ya biti 16: SI ulinzi wa kweli.
+Passwords do not match, try again.	Manenosiri hayalingani, jaribu tena.
+Step 3 of 7: Where are you?	Hatua 3 kati ya 7: Uko wapi?
+time	saa
+Arrows or mouse - move, Enter or click - choose, L - list, Esc - back	Mishale au kipanya - sogeza, Enter au bofya - chagua, L - orodha, Esc - rudi
+Type the first letter of your country (Esc - back to the map).	Andika herufi ya kwanza ya nchi yako (Esc - rudi kwenye ramani).
+Arrows - choose, Enter - OK, Esc - cancel	Mishale - chagua, Enter - Sawa, Esc - ghairi
+City:	Mji:
+Summer time: the clock moves by itself in spring and autumn.	Saa za majira ya joto: saa hubadilika yenyewe msimu wa machipuko na vuli.
+No summer time here.	Hapa hakuna saa za majira ya joto.
+Enter - continue, Esc - choose again.	Enter - endelea, Esc - chagua tena.
+Interface language	Lugha ya kiolesura
+Use this language for Runix? (Y/N)	Tumia lugha hii kwenye Runix? (Y/N)
+Step 4 of 7: Network	Hatua 4 kati ya 7: Mtandao
+The wired network is not connected.	Mtandao wa waya haujaunganishwa.
+Step 5 of 7: Install or try?	Hatua 5 kati ya 7: Sakinisha au jaribu?
+You can install Runix on the hard disk now, or just try it:	Unaweza kusakinisha Runix kwenye diski kuu sasa au kuijaribu tu:
+Runix keeps working from this floppy and nothing is written	Runix itaendelea kufanya kazi kutoka diski hii na hakuna
+to the hard disk. You can run install again at any time.	kitakachoandikwa kwenye diski kuu. Unaweza kusakinisha baadaye.
+Left/Right - choose, Enter - OK, Esc - cancel	Kushoto/Kulia - chagua, Enter - Sawa, Esc - ghairi
+Step 6 of 7: Disk partitioning	Hatua 6 kati ya 7: Kugawa diski
+No hard disk found.	Diski kuu haikupatikana.
+In VirtualBox: Settings > Storage > add a hard disk.	Kwenye VirtualBox: Mipangilio > Hifadhi > ongeza diski kuu.
+A - automatic: the whole disk for Runix	A - otomatiki: diski yote kwa Runix
+M - manual: Runix + swap + Data (FAT, for Windows and Mac)	M - mwenyewe: Runix + swap + Data (FAT, kwa Windows na Mac)
+New partition table (MBR):	Jedwali jipya la sehemu (MBR):
+WARNING: everything on this hard disk will be erased!	ONYO: kila kitu kwenye diski kuu hii kitafutwa!
+Install Runix now? (Y/N)	Sakinisha Runix sasa? (Y/N)
+Step 7 of 7: Installing	Hatua 7 kati ya 7: Inasakinisha
+Writing partition table (MBR)...	Inaandika jedwali la sehemu (MBR)...
+Copying Runix and your files...	Inanakili Runix na faili zako...
+Writing the UEFI boot partition...	Inaandika sehemu ya kuwasha ya UEFI...
+Disk error! Installation failed. Press any key.	Hitilafu ya diski! Usakinishaji umeshindwa. Bonyeza kitufe.
+Runix is installed!	Runix imesakinishwa!
+Remove the CD, flash drive or floppy you started from,	Ondoa CD, flash au diski uliyowashia kompyuta,
+then reboot: Runix starts from the hard disk (BIOS or UEFI).	kisha washa upya: Runix itaanza kutoka diski kuu (BIOS au UEFI).
+Press R to reboot now, Esc to go back.	R - washa upya sasa, Esc - rudi.
+Runix is already running from the hard disk.	Runix tayari inafanya kazi kutoka diski kuu.
+Your name and password are saved.	Jina lako na nenosiri vimehifadhiwa.
+Your name and password are saved on this floppy.	Jina lako na nenosiri vimehifadhiwa kwenye diski hii.
+In the console: lang CODE (lang - the list)	Kwenye konsoli: lang MSIMBO (lang - orodha)
+Files	Faili
+Console	Konsoli
+Trash	Pipa la taka
+Terminal	Terminali
+Settings	Mipangilio
+Calculator	Kikokotoo
+Paint	Kuchora
+Calendar	Kalenda
+Clock	Saa
+Browser	Kivinjari
+Store	Duka
+Viewer	Kitazamaji
+Music	Muziki
+System	Mfumo
+Monitor	Kifuatiliaji
+Tasks	Kazi
+Chess	Sataranji
+Console (terminal)	Konsoli (terminali)
+Runix Web - browser	Runix Web - kivinjari
+Store - programs for Runix	Duka - programu za Runix
+Picture viewer	Kitazamaji picha
+Task manager	Msimamizi wa kazi
+System monitor	Kifuatiliaji cha mfumo
+Utilities	Zana
+Programs  >	Programu   >
+Games     >	Michezo    >
+System    >	Mfumo      >
+Utilities >	Zana       >
+Lock screen	Funga skrini
+Full-screen console	Konsoli ya skrini nzima
+Reboot	Washa upya
+Shut down	Zima
+New folder	Folda mpya
+New text file	Faili mpya ya maandishi
+Paste file	Bandika faili
+Next wallpaper	Picha ya mandhari ifuatayo
+Open	Fungua
+Rename	Badilisha jina
+Copy	Nakili
+Paste	Bandika
+Delete (to trash)	Futa (kwenye pipa)
+Set as wallpaper	Weka kama mandhari
+Empty trash	Mwaga pipa la taka
+Are you sure?	Una uhakika?
+Yes	Ndiyo
+No	Hapana
+Moved to the trash	Imehamishiwa kwenye pipa
+Display	Onyesho
+Sound	Sauti
+Language	Lugha
+About	Kuhusu
+Theme	Mandhari
+Wallpaper	Picha ya mandhari
+Welcome	Karibu
+On	Imewashwa
+Off	Imezimwa
+Interface language:	Lugha ya kiolesura:
+Version	Toleo
+Memory	Kumbukumbu
+Disk	Diski
+Processor	Kichakataji
+Screen	Skrini
+Network	Mtandao
+Mouse	Kipanya
+Weather	Hali ya hewa
+City	Mji
+Update	Sasisha
+Loading...	Inapakia...
+Search...	Tafuta...
+Search: programs and files	Tafuta: programu na faili
+Search... (or just type)	Tafuta... (au andika tu)
+Nothing found	Hakuna kilichopatikana
+Widgets	Wijeti
+Note	Dokezo
+January	Januari
+February	Februari
+March	Machi
+April	Aprili
+May	Mei
+June	Juni
+July	Julai
+August	Agosti
+September	Septemba
+October	Oktoba
+November	Novemba
+December	Desemba
+Monday	Jumatatu
+Tuesday	Jumanne
+Wednesday	Jumatano
+Thursday	Alhamisi
+Friday	Ijumaa
+Saturday	Jumamosi
+Sunday	Jumapili
+Mo	Jt
+Tu	Jn
+We	Jtn
+Th	Alh
+Fr	Ij
+Sa	Jm
+Su	Jp
+Save	Hifadhi
+Cut	Kata
+Edit	Hariri
+New	Mpya
+Refresh	Onyesha upya
+Remove	Ondoa
+Run	Endesha
+Start	Anza
+Stop	Simamisha
+Undo	Tendua
+Pause	Sitisha
+Find	Tafuta
+Notepad	Daftari
+Mail	Barua pepe
+Taskbar	Upau wa kazi
+Runix login	Kuingia Runix
+User:	Mtumiaji:
+Password:	Nenosiri:
+Log in	Ingia
+Wrong password.	Nenosiri si sahihi.
+Timer	Kipima muda
+Stopwatch	Saa ya kusimamisha
+Alarm	Kengele
+Saved	Imehifadhiwa
+Not found	Haijapatikana
+Close without saving?	Funga bila kuhifadhi?
+Add	Ongeza
+Records	Rekodi
+Downloads folder	Folda ya Vipakuliwa
+Screenshot saved	Picha ya skrini imehifadhiwa
+Keyboard: Ctrl+Space switches EN/RU	Kibodi: Ctrl+Nafasi hubadilisha EN/RU

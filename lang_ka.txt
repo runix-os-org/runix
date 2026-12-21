@@ -1,0 +1,183 @@
+# Перевод интерфейса Runix: английский<TAB>грузинский (UTF-8). Сборка кладёт файл в /sys/ka.txt.
+Runix Setup	Runix-ის დაყენება
+Enter - continue    Esc - cancel	Enter - შემდეგი    Esc - გაუქმება
+Step 1 of 7: Welcome	ნაბიჯი 1 / 7: მოგესალმებით
+This program will install Runix on your computer.	ეს პროგრამა Runix-ს დააყენებს თქვენს კომპიუტერზე.
+It will ask for your name and a password, look for network	ის იკითხავს სახელს და პაროლს, მოძებნის ქსელის მოწყობილობებს,
+devices, create a partition for Runix on the hard disk and	შექმნის Runix-ისთვის დანაყოფს მყარ დისკზე და
+copy the system there. Nothing is written before you confirm.	იქ გადაწერს სისტემას. თქვენი თანხმობის გარეშე არაფერი ჩაიწერება.
+Press Enter to continue, Esc to cancel.	Enter - გაგრძელება, Esc - გაუქმება.
+Step 2 of 7: User	ნაბიჯი 2 / 7: მომხმარებელი
+Choose a user name and a password (empty = no password).	აირჩიეთ სახელი და პაროლი (ცარიელი = უპაროლოდ).
+The password is stored as a 16-bit hash: it is NOT real protection.	პაროლი ინახება 16-ბიტიან ჰეშად: ეს ნამდვილი დაცვა არ არის.
+Passwords do not match, try again.	პაროლები არ ემთხვევა, სცადეთ ხელახლა.
+Step 3 of 7: Where are you?	ნაბიჯი 3 / 7: სად ხართ?
+time	დრო
+Arrows or mouse - move, Enter or click - choose, L - list, Esc - back	ისრები ან თაგვი - გადაადგილება, Enter - არჩევა, L - სია, Esc - უკან
+Type the first letter of your country (Esc - back to the map).	აკრიფეთ თქვენი ქვეყნის პირველი ასო (Esc - რუკაზე დაბრუნება).
+Arrows - choose, Enter - OK, Esc - cancel	ისრები - არჩევა, Enter - კარგი, Esc - გაუქმება
+City:	ქალაქი:
+Summer time: the clock moves by itself in spring and autumn.	ზაფხულის დრო: საათი თავად გადაიწევს გაზაფხულზე და შემოდგომაზე.
+No summer time here.	აქ ზაფხულის დრო არ არის.
+Enter - continue, Esc - choose again.	Enter - შემდეგი, Esc - ხელახლა არჩევა.
+Interface language	ინტერფეისის ენა
+Use this language for Runix? (Y/N)	გამოვიყენოთ ეს ენა Runix-ში? (Y/N)
+Step 4 of 7: Network	ნაბიჯი 4 / 7: ქსელი
+The wired network is not connected.	სადენიანი ქსელი არ არის დაკავშირებული.
+Step 5 of 7: Install or try?	ნაბიჯი 5 / 7: დაყენება თუ ცდა?
+You can install Runix on the hard disk now, or just try it:	შეგიძლიათ Runix ახლავე დააყენოთ მყარ დისკზე ან უბრალოდ სცადოთ:
+Runix keeps working from this floppy and nothing is written	Runix ამ დისკეტიდან იმუშავებს და მყარ დისკზე
+to the hard disk. You can run install again at any time.	არაფერი ჩაიწერება. დაყენება ნებისმიერ დროს შეიძლება.
+Left/Right - choose, Enter - OK, Esc - cancel	მარცხნივ/მარჯვნივ - არჩევა, Enter - კარგი, Esc - გაუქმება
+Step 6 of 7: Disk partitioning	ნაბიჯი 6 / 7: დისკის დაყოფა
+No hard disk found.	მყარი დისკი ვერ მოიძებნა.
+In VirtualBox: Settings > Storage > add a hard disk.	VirtualBox-ში: პარამეტრები > მეხსიერება > დაამატეთ მყარი დისკი.
+A - automatic: the whole disk for Runix	A - ავტომატურად: მთელი დისკი Runix-ს
+M - manual: Runix + swap + Data (FAT, for Windows and Mac)	M - ხელით: Runix + swap + Data (FAT, Windows-ისა და Mac-ისთვის)
+New partition table (MBR):	დანაყოფების ახალი ცხრილი (MBR):
+WARNING: everything on this hard disk will be erased!	ყურადღება: ამ მყარ დისკზე ყველაფერი წაიშლება!
+Install Runix now? (Y/N)	დავაყენოთ Runix ახლავე? (Y/N)
+Step 7 of 7: Installing	ნაბიჯი 7 / 7: მიმდინარეობს დაყენება
+Writing partition table (MBR)...	იწერება დანაყოფების ცხრილი (MBR)...
+Copying Runix and your files...	კოპირდება Runix და თქვენი ფაილები...
+Writing the UEFI boot partition...	იწერება UEFI ჩატვირთვის დანაყოფი...
+Disk error! Installation failed. Press any key.	დისკის შეცდომა! დაყენება ვერ მოხერხდა. დააჭირეთ ღილაკს.
+Runix is installed!	Runix დაყენებულია!
+Remove the CD, flash drive or floppy you started from,	ამოიღეთ CD, ფლეშკა ან დისკეტი, საიდანაც ჩატვირთეთ,
+then reboot: Runix starts from the hard disk (BIOS or UEFI).	და გადატვირთეთ: Runix ჩაიტვირთება მყარი დისკიდან (BIOS ან UEFI).
+Press R to reboot now, Esc to go back.	R - ახლავე გადატვირთვა, Esc - უკან.
+Runix is already running from the hard disk.	Runix უკვე მუშაობს მყარი დისკიდან.
+Your name and password are saved.	თქვენი სახელი და პაროლი შენახულია.
+Your name and password are saved on this floppy.	თქვენი სახელი და პაროლი შენახულია ამ დისკეტზე.
+In the console: lang CODE (lang - the list)	კონსოლში: lang კოდი (lang - სია)
+Files	ფაილები
+Console	კონსოლი
+Trash	სანაგვე
+Terminal	ტერმინალი
+Settings	პარამეტრები
+Calculator	კალკულატორი
+Paint	ხატვა
+Calendar	კალენდარი
+Clock	საათი
+Browser	ბრაუზერი
+Store	მაღაზია
+Viewer	მნახველი
+Music	მუსიკა
+System	სისტემა
+Monitor	მონიტორი
+Tasks	ამოცანები
+Chess	ჭადრაკი
+Console (terminal)	კონსოლი (ტერმინალი)
+Runix Web - browser	Runix Web - ბრაუზერი
+Store - programs for Runix	მაღაზია - პროგრამები Runix-ისთვის
+Picture viewer	სურათების მნახველი
+Task manager	ამოცანების მენეჯერი
+System monitor	სისტემის მონიტორი
+Utilities	ხელსაწყოები
+Programs  >	პროგრამები >
+Games     >	თამაშები   >
+System    >	სისტემა    >
+Utilities >	ხელსაწყოები>
+Lock screen	ეკრანის ჩაკეტვა
+Full-screen console	სრულეკრანიანი კონსოლი
+Reboot	გადატვირთვა
+Shut down	გამორთვა
+New folder	ახალი საქაღალდე
+New text file	ახალი ტექსტური ფაილი
+Paste file	ფაილის ჩასმა
+Next wallpaper	შემდეგი ფონი
+Open	გახსნა
+Rename	გადარქმევა
+Copy	კოპირება
+Paste	ჩასმა
+Delete (to trash)	წაშლა (სანაგვეში)
+Set as wallpaper	ფონად დაყენება
+Empty trash	სანაგვის დაცლა
+Are you sure?	დარწმუნებული ხართ?
+Yes	დიახ
+No	არა
+Moved to the trash	გადატანილია სანაგვეში
+Display	ეკრანი
+Sound	ხმა
+Language	ენა
+About	შესახებ
+Theme	თემა
+Wallpaper	ფონი
+Welcome	კეთილი იყოს თქვენი მობრძანება
+On	ჩართ.
+Off	გამორთ.
+Interface language:	ინტერფეისის ენა:
+Version	ვერსია
+Memory	მეხსიერება
+Disk	დისკი
+Processor	პროცესორი
+Screen	ეკრანი
+Network	ქსელი
+Mouse	თაგვი
+Weather	ამინდი
+City	ქალაქი
+Update	განახლება
+Loading...	იტვირთება...
+Search...	ძიება...
+Search: programs and files	ძიება: პროგრამები და ფაილები
+Search... (or just type)	ძიება... (ან უბრალოდ აკრიფეთ)
+Nothing found	ვერაფერი მოიძებნა
+Widgets	ვიჯეტები
+Note	ჩანაწერი
+January	იანვარი
+February	თებერვალი
+March	მარტი
+April	აპრილი
+May	მაისი
+June	ივნისი
+July	ივლისი
+August	აგვისტო
+September	სექტემბერი
+October	ოქტომბერი
+November	ნოემბერი
+December	დეკემბერი
+Monday	ორშაბათი
+Tuesday	სამშაბათი
+Wednesday	ოთხშაბათი
+Thursday	ხუთშაბათი
+Friday	პარასკევი
+Saturday	შაბათი
+Sunday	კვირა
+Mo	ორ
+Tu	სა
+We	ოთ
+Th	ხუ
+Fr	პა
+Sa	შა
+Su	კვ
+Save	შენახვა
+Cut	ამოჭრა
+Edit	რედაქტირება
+New	ახალი
+Refresh	განახლება
+Remove	წაშლა
+Run	გაშვება
+Start	დაწყება
+Stop	გაჩერება
+Undo	დაბრუნება
+Pause	პაუზა
+Find	პოვნა
+Notepad	ბლოკნოტი
+Mail	ფოსტა
+Taskbar	ამოცანების პანელი
+Runix login	Runix-ში შესვლა
+User:	მომხმარებელი:
+Password:	პაროლი:
+Log in	შესვლა
+Wrong password.	პაროლი არასწორია.
+Timer	ტაიმერი
+Stopwatch	წამზომი
+Alarm	მაღვიძარა
+Saved	შენახულია
+Not found	ვერ მოიძებნა
+Close without saving?	დახურვა შენახვის გარეშე?
+Add	დამატება
+Records	რეკორდები
+Downloads folder	ჩამოტვირთვების საქაღალდე
+Screenshot saved	ეკრანის სურათი შენახულია
+Keyboard: Ctrl+Space switches EN/RU	კლავიატურა: Ctrl+Space ცვლის EN/RU

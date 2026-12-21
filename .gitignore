@@ -1,0 +1,9 @@
+build*/
+repo/
+*.img
+*.iso
+bootmenu.bin
+elf-archive/
+.DS_Store
+*.pem
+__pycache__/

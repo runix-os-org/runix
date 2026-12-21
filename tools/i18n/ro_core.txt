@@ -1,0 +1,131 @@
+Fișiere
+Consolă
+Coș de gunoi
+Terminal
+Setări
+Calculator
+Desen
+Calendar
+Ceas
+Browser
+Magazin
+Vizualizator
+Muzică
+Sistem
+Monitor
+Sarcini
+Șah
+Consolă (terminal)
+Runix Web - browser
+Magazin - programe pentru Runix
+Vizualizator de imagini
+Manager de sarcini
+Monitor de sistem
+Utilitare
+Programe   >
+Jocuri     >
+Sistem     >
+Utilitare  >
+Blochează ecranul
+Consolă pe tot ecranul
+Repornește
+Oprește
+Dosar nou
+Fișier text nou
+Lipește fișierul
+Imaginea de fundal următoare
+Deschide
+Redenumește
+Copiază
+Lipește
+Șterge (la coș)
+Pune ca fundal
+Golește coșul
+Sigur?
+Da
+Nu
+Mutat la coș
+Ecran
+Sunet
+Limbă
+Despre
+Temă
+Fundal
+Bun venit
+Pornit
+Oprit
+Limba interfeței:
+Versiune
+Memorie
+Disc
+Procesor
+Ecran
+Rețea
+Mouse
+Vremea
+Oraș
+Actualizează
+Se încarcă...
+Caută...
+Caută: programe și fișiere
+Caută... (sau scrie)
+Nu s-a găsit nimic
+Widgeturi
+Notă
+ianuarie
+februarie
+martie
+aprilie
+mai
+iunie
+iulie
+august
+septembrie
+octombrie
+noiembrie
+decembrie
+luni
+marți
+miercuri
+joi
+vineri
+sâmbătă
+duminică
+Lu
+Ma
+Mi
+Jo
+Vi
+Sâ
+Du
+Salvează
+Taie
+Editează
+Nou
+Reîmprospătează
+Elimină
+Rulează
+Pornește
+Oprește
+Anulează
+Pauză
+Caută
+Notepad
+E-mail
+Bara de activități
+Autentificare Runix
+Utilizator:
+Parolă:
+Intră
+Parolă greșită.
+Cronometru invers
+Cronometru
+Alarmă
+Salvat
+Nu a fost găsit
+Închizi fără să salvezi?
+Adaugă
+Recorduri
+Dosarul Descărcări
+Captură de ecran salvată
+Tastatură: Ctrl+Spațiu schimbă EN/RU

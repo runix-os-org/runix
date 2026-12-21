@@ -1,0 +1,131 @@
+Fájlok
+Konzol
+Lomtár
+Terminál
+Beállítások
+Számológép
+Rajzoló
+Naptár
+Óra
+Böngésző
+Áruház
+Megjelenítő
+Zene
+Rendszer
+Figyelő
+Feladatok
+Sakk
+Konzol (terminál)
+Runix Web - böngésző
+Áruház - programok a Runixhoz
+Képnézegető
+Feladatkezelő
+Rendszerfigyelő
+Segédeszközök
+Programok  >
+Játékok    >
+Rendszer   >
+Eszközök   >
+Képernyő zárolása
+Teljes képernyős konzol
+Újraindítás
+Leállítás
+Új mappa
+Új szövegfájl
+Fájl beillesztése
+Következő háttérkép
+Megnyitás
+Átnevezés
+Másolás
+Beillesztés
+Törlés (a lomtárba)
+Beállítás háttérképként
+Lomtár ürítése
+Biztos vagy benne?
+Igen
+Nem
+Áthelyezve a lomtárba
+Kijelző
+Hang
+Nyelv
+Névjegy
+Téma
+Háttérkép
+Üdvözöljük
+Be
+Ki
+A felület nyelve:
+Verzió
+Memória
+Lemez
+Processzor
+Képernyő
+Hálózat
+Egér
+Időjárás
+Város
+Frissítés
+Betöltés...
+Keresés...
+Keresés: programok és fájlok
+Keresés... (vagy csak írj)
+Nincs találat
+Kisalkalmazások
+Jegyzet
+január
+február
+március
+április
+május
+június
+július
+augusztus
+szeptember
+október
+november
+december
+hétfő
+kedd
+szerda
+csütörtök
+péntek
+szombat
+vasárnap
+H
+K
+Sze
+Cs
+P
+Szo
+V
+Mentés
+Kivágás
+Szerkesztés
+Új
+Frissítés
+Eltávolítás
+Futtatás
+Indítás
+Leállítás
+Visszavonás
+Szünet
+Keresés
+Jegyzettömb
+Levelezés
+Tálca
+Bejelentkezés a Runixba
+Felhasználó:
+Jelszó:
+Belépés
+Hibás jelszó.
+Időzítő
+Stopper
+Ébresztő
+Mentve
+Nem található
+Bezárás mentés nélkül?
+Hozzáadás
+Rekordok
+Letöltések mappa
+Képernyőkép mentve
+Billentyűzet: a Ctrl+Szóköz vált EN/RU

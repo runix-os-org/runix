@@ -1,0 +1,183 @@
+# Перевод интерфейса Runix: английский<TAB>болгарский (UTF-8). Сборка кладёт файл в /sys/bg.txt.
+Runix Setup	Инсталиране на Runix
+Enter - continue    Esc - cancel	Enter - напред    Esc - отказ
+Step 1 of 7: Welcome	Стъпка 1 от 7: Добре дошли
+This program will install Runix on your computer.	Тази програма ще инсталира Runix на вашия компютър.
+It will ask for your name and a password, look for network	Тя ще попита за име и парола, ще потърси мрежови
+devices, create a partition for Runix on the hard disk and	устройства, ще създаде дял за Runix на твърдия диск и
+copy the system there. Nothing is written before you confirm.	ще копира системата там. Без вашето съгласие нищо не се записва.
+Press Enter to continue, Esc to cancel.	Enter - продължи, Esc - отказ.
+Step 2 of 7: User	Стъпка 2 от 7: Потребител
+Choose a user name and a password (empty = no password).	Изберете име и парола (празна = без парола).
+The password is stored as a 16-bit hash: it is NOT real protection.	Паролата се пази като 16-битов хеш: това НЕ е истинска защита.
+Passwords do not match, try again.	Паролите не съвпадат, опитайте отново.
+Step 3 of 7: Where are you?	Стъпка 3 от 7: Къде се намирате?
+time	час
+Arrows or mouse - move, Enter or click - choose, L - list, Esc - back	Стрелки или мишка - мести, Enter - избери, L - списък, Esc - назад
+Type the first letter of your country (Esc - back to the map).	Напишете първата буква на страната (Esc - назад към картата).
+Arrows - choose, Enter - OK, Esc - cancel	Стрелки - избор, Enter - OK, Esc - отказ
+City:	Град:
+Summer time: the clock moves by itself in spring and autumn.	Лятно часово време: часовникът се сменя сам през пролетта и есента.
+No summer time here.	Тук няма лятно часово време.
+Enter - continue, Esc - choose again.	Enter - напред, Esc - избери отново.
+Interface language	Език на интерфейса
+Use this language for Runix? (Y/N)	Да използвам ли този език в Runix? (Y/N)
+Step 4 of 7: Network	Стъпка 4 от 7: Мрежа
+The wired network is not connected.	Кабелната мрежа не е свързана.
+Step 5 of 7: Install or try?	Стъпка 5 от 7: Инсталиране или пробване?
+You can install Runix on the hard disk now, or just try it:	Може да инсталирате Runix на твърдия диск сега или само да го пробвате:
+Runix keeps working from this floppy and nothing is written	Runix продължава да работи от тази дискета и нищо не се
+to the hard disk. You can run install again at any time.	записва на твърдия диск. Инсталирането може да стане по всяко време.
+Left/Right - choose, Enter - OK, Esc - cancel	Наляво/надясно - избор, Enter - OK, Esc - отказ
+Step 6 of 7: Disk partitioning	Стъпка 6 от 7: Разделяне на диска
+No hard disk found.	Не е намерен твърд диск.
+In VirtualBox: Settings > Storage > add a hard disk.	Във VirtualBox: Настройки > Хранилище > добавете твърд диск.
+A - automatic: the whole disk for Runix	A - автоматично: целият диск за Runix
+M - manual: Runix + swap + Data (FAT, for Windows and Mac)	M - ръчно: Runix + swap + Data (FAT, за Windows и Mac)
+New partition table (MBR):	Нова таблица на дяловете (MBR):
+WARNING: everything on this hard disk will be erased!	ВНИМАНИЕ: всичко на този твърд диск ще бъде изтрито!
+Install Runix now? (Y/N)	Да инсталирам ли Runix сега? (Y/N)
+Step 7 of 7: Installing	Стъпка 7 от 7: Инсталиране
+Writing partition table (MBR)...	Записване на таблицата на дяловете (MBR)...
+Copying Runix and your files...	Копиране на Runix и вашите файлове...
+Writing the UEFI boot partition...	Записване на стартовия дял UEFI...
+Disk error! Installation failed. Press any key.	Грешка на диска! Инсталирането не успя. Натиснете клавиш.
+Runix is installed!	Runix е инсталиран!
+Remove the CD, flash drive or floppy you started from,	Извадете CD-то, флашката или дискетата, от която стартирахте,
+then reboot: Runix starts from the hard disk (BIOS or UEFI).	и рестартирайте: Runix ще стартира от твърдия диск (BIOS или UEFI).
+Press R to reboot now, Esc to go back.	R - рестартирай сега, Esc - назад.
+Runix is already running from the hard disk.	Runix вече работи от твърдия диск.
+Your name and password are saved.	Името и паролата ви са запазени.
+Your name and password are saved on this floppy.	Името и паролата ви са запазени на тази дискета.
+In the console: lang CODE (lang - the list)	В конзолата: lang КОД (lang - списъкът)
+Files	Файлове
+Console	Конзола
+Trash	Кошче
+Terminal	Терминал
+Settings	Настройки
+Calculator	Калкулатор
+Paint	Рисуване
+Calendar	Календар
+Clock	Часовник
+Browser	Браузър
+Store	Магазин
+Viewer	Преглед
+Music	Музика
+System	Система
+Monitor	Монитор
+Tasks	Задачи
+Chess	Шах
+Console (terminal)	Конзола (терминал)
+Runix Web - browser	Runix Web - браузър
+Store - programs for Runix	Магазин - програми за Runix
+Picture viewer	Преглед на картинки
+Task manager	Диспечер на задачите
+System monitor	Системен монитор
+Utilities	Помощни
+Programs  >	Програми   >
+Games     >	Игри       >
+System    >	Система    >
+Utilities >	Помощни    >
+Lock screen	Заключи екрана
+Full-screen console	Конзола на цял екран
+Reboot	Рестартирай
+Shut down	Изключи
+New folder	Нова папка
+New text file	Нов текстов файл
+Paste file	Постави файл
+Next wallpaper	Следващ фон
+Open	Отвори
+Rename	Преименувай
+Copy	Копирай
+Paste	Постави
+Delete (to trash)	Изтрий (в кошчето)
+Set as wallpaper	Направи фон
+Empty trash	Изпразни кошчето
+Are you sure?	Сигурни ли сте?
+Yes	Да
+No	Не
+Moved to the trash	Преместено в кошчето
+Display	Екран
+Sound	Звук
+Language	Език
+About	За системата
+Theme	Тема
+Wallpaper	Фон
+Welcome	Добре дошли
+On	Вкл.
+Off	Изкл.
+Interface language:	Език на интерфейса:
+Version	Версия
+Memory	Памет
+Disk	Диск
+Processor	Процесор
+Screen	Екран
+Network	Мрежа
+Mouse	Мишка
+Weather	Времето
+City	Град
+Update	Обнови
+Loading...	Зареждане...
+Search...	Търсене...
+Search: programs and files	Търсене: програми и файлове
+Search... (or just type)	Търсене... (или просто пишете)
+Nothing found	Нищо не е намерено
+Widgets	Джаджи
+Note	Бележка
+January	януари
+February	февруари
+March	март
+April	април
+May	май
+June	юни
+July	юли
+August	август
+September	септември
+October	октомври
+November	ноември
+December	декември
+Monday	понеделник
+Tuesday	вторник
+Wednesday	сряда
+Thursday	четвъртък
+Friday	петък
+Saturday	събота
+Sunday	неделя
+Mo	Пн
+Tu	Вт
+We	Ср
+Th	Чт
+Fr	Пт
+Sa	Сб
+Su	Нд
+Save	Запази
+Cut	Изрежи
+Edit	Редактирай
+New	Нов
+Refresh	Опресни
+Remove	Премахни
+Run	Стартирай
+Start	Старт
+Stop	Стоп
+Undo	Отмени
+Pause	Пауза
+Find	Намери
+Notepad	Бележник
+Mail	Поща
+Taskbar	Лента на задачите
+Runix login	Вход в Runix
+User:	Потребител:
+Password:	Парола:
+Log in	Вход
+Wrong password.	Грешна парола.
+Timer	Таймер
+Stopwatch	Хронометър
+Alarm	Аларма
+Saved	Запазено
+Not found	Не е намерено
+Close without saving?	Да затворя ли без запазване?
+Add	Добави
+Records	Рекорди
+Downloads folder	Папка Изтегляния
+Screenshot saved	Екранната снимка е запазена
+Keyboard: Ctrl+Space switches EN/RU	Клавиатура: Ctrl+Интервал сменя EN/RU

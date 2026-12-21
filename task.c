@@ -1,0 +1,274 @@
+/* ============================================================
+   task.c — многозадачность.
+
+   Задача — это функция со своим стеком. Когда приходит
+   прерывание таймера (100 раз в секунду), все регистры текущей
+   задачи уже сохранены на её стеке (это сделал isr_common).
+   Мы запоминаем, где этот стек, выбираем следующую задачу
+   и возвращаем её стек — isr_common достаёт регистры уже
+   оттуда и "возвращается" в другую задачу. Так задачи по
+   очереди получают процессор по 10 мс ("квант времени").
+
+   Задача 0 — это само ядро с консолью (она есть всегда).
+   ============================================================ */
+#include "runix.h"
+
+#define MAX_TASKS  TASK_MAX
+#define STACK_SIZE 16384
+
+struct task {
+    int  used;
+    u32  sleep_until;           /* спит до этого тика (0 — не спит) */
+    int  wait_key;              /* ждёт нажатия клавиши */
+    char name[16];
+    u32  esp;                   /* где сохранены регистры задачи */
+    u32  ticks;                 /* сколько квантов она работала */
+    u32  cr3;                   /* каталог страниц (0 — как у ядра) */
+    u32  esp0;                  /* стек ядра для прерываний из программы */
+    void (*func)(void);
+    int  fpu_ok;                /* состояние сопроцессора сохранено */
+#ifdef __x86_64__
+    u8   fpu[512] __attribute__((aligned(16)));   /* x87 + SSE (fxsave): в 64 битах дробные числа — в SSE */
+#else
+    u8   fpu[108];              /* регистры x87 (fnsave): MP3, AAC, шрифты считают в дробных числах */
+#endif
+};
+
+static struct task tasks[MAX_TASKS];
+static u8 stacks[16][STACK_SIZE] __attribute__((aligned(16)));
+/* (4.3) стеки задач 16..31 — в верхней памяти (124+2 МБ), если она есть */
+#define STACK_OF(id) ((id) < 16 ? stacks[id] : (u8 *)(HI_TASK_MEM + 0x200000 + ((id) - 16) * STACK_SIZE))
+int task_limit(void) { return 1024 + BOOT_MEM_KB >= 128 * 1024 ? MAX_TASKS : 16; }
+static int current;
+static u32 cur_cr3;
+#define IDLE 1
+
+/* Переключить память и стек ядра на задачу id */
+static void activate(int id)
+{
+    struct task *t = &tasks[id];
+    u32 c = t->cr3 ? t->cr3 : paging_kernel_dir();
+    if (c != cur_cr3) { paging_switch(c); cur_cr3 = c; }
+    if (t->esp0) gdt_set_esp0(t->esp0);
+}
+
+void task_set_cr3(u32 cr3)
+{
+    irq_off();
+    tasks[current].cr3 = cr3;
+    activate(current);
+    irq_on();
+}
+
+void task_set_esp0(u32 esp0) { tasks[current].esp0 = esp0; gdt_set_esp0(esp0); }
+u32 task_get_esp0(void) { return tasks[current].esp0; }   /* (4.3) SYS_SPAWN возвращает родителю его вход в ядро */
+int  task_alive(int id) { return id >= 0 && id < MAX_TASKS && tasks[id].used; }                  /* задача "ничего не делать" */
+
+static void idle_task(void) { for (;;) halt(); }
+
+void task_init(void)
+{
+    tasks[0].used = 1;
+    cur_cr3 = paging_kernel_dir();
+    memcpy(tasks[0].name, "kernel+shell", 13);
+    task_create("idle", idle_task);     /* получит номер 1 */
+}
+
+/* Новая задача "запускается" отсюда, вызывает свою функцию,
+   а когда та закончится — убирает себя */
+static void task_start(void)
+{
+    tasks[current].func();
+    task_exit();
+}
+
+int task_create(const char *name, void (*func)(void))
+{
+    irq_off();
+    int id = -1;
+    int lim = task_limit();
+    for (int i = 1; i < lim; i++) if (!tasks[i].used) { id = i; break; }
+    if (id < 0) { irq_on(); return -1; }
+    struct task *t = &tasks[id];
+    memset(t, 0, sizeof(*t));
+    int n = strlen(name);
+    memcpy(t->name, name, n < 15 ? n : 15);
+    t->func = func;
+    /* Готовим стек так, будто задачу прервали прямо перед task_start:
+       сверху — сохранённые регистры, как их кладёт isr_common */
+    struct regs *r = (struct regs *)(STACK_OF(id) + STACK_SIZE - sizeof(struct regs) - 16);
+    memset(r, 0, sizeof(*r));
+#ifdef __x86_64__
+    r->eip = (unsigned long)task_start;
+    r->cs = 0x08;
+    r->eflags = 0x202;
+    r->ss = 0x10;
+    r->useresp = (unsigned long)r + sizeof(*r) + 8;   /* стек задачи: как после call (rsp = 8 по модулю 16) */
+#else
+    r->gs = r->fs = r->es = r->ds = 0x10;
+    r->eip = (u32)task_start;
+    r->cs = 0x08;
+    r->eflags = 0x202;          /* бит 9 — прерывания включены */
+#endif
+    t->esp = (u32)r;
+    t->used = 1;
+    irq_on();
+    return id;
+}
+
+/* Может ли задача работать прямо сейчас? */
+static int runnable(struct task *t)
+{
+    if (!t->used) return 0;
+    if (t->sleep_until && timer_ticks() < t->sleep_until) return 0;
+    if (t->wait_key && !key_ready_for(t - tasks)) return 0;
+    return 1;
+}
+
+/* Выбрать следующую задачу (по кругу); если все ждут — idle */
+/* Сопроцессор: у каждой задачи свои дробные регистры, иначе две задачи с float портят друг другу числа */
+#ifdef __x86_64__
+static void fpu_out(struct task *t) { __asm__ volatile("fxsave %0" : "=m"(t->fpu)); t->fpu_ok = 1; }
+#else
+static void fpu_out(struct task *t) { __asm__ volatile("fnsave %0" : "=m"(t->fpu)); t->fpu_ok = 1; }
+#endif
+static void fpu_in(struct task *t)
+{
+#ifdef __x86_64__
+    if (t->fpu_ok) __asm__ volatile("fxrstor %0" : : "m"(t->fpu));
+#else
+    if (t->fpu_ok) __asm__ volatile("frstor %0" : : "m"(t->fpu));
+#endif
+    else __asm__ volatile("fninit");
+}
+static u32 pick_next(struct regs *r)
+{
+    tasks[current].esp = (u32)r;
+    fpu_out(&tasks[current]);
+    int next = current;
+    for (int i = 0; i < MAX_TASKS; i++) {
+        next = (next + 1) % MAX_TASKS;
+        if (next != IDLE && runnable(&tasks[next])) { current = next; activate(next); fpu_in(&tasks[current]); return tasks[current].esp; }
+    }
+    current = IDLE;
+    activate(IDLE);
+    fpu_in(&tasks[current]);
+    return tasks[current].esp;
+}
+
+/* Прерывание таймера: квант кончился — сменить задачу */
+u32 task_switch(struct regs *r)
+{
+    tasks[current].ticks++;
+    return pick_next(r);
+}
+
+/* int 0x81: задача сама уступает процессор (ей нечего делать) */
+u32 task_yield_switch(struct regs *r) { return pick_next(r); }
+
+static void yield(void) { __asm__ volatile("int $0x81"); }
+
+/* Спать до тика end (sleep_ms) */
+void task_sleep_until(u32 end)
+{
+    while (timer_ticks() < end) {
+        tasks[current].sleep_until = end;
+        yield();
+        tasks[current].sleep_until = 0;
+    }
+}
+
+/* Ждать клавишу, не занимая процессор (getkey) */
+void task_wait_key(void)
+{
+    tasks[current].wait_key = 1;
+    yield();
+    tasks[current].wait_key = 0;
+}
+
+void task_exit(void)
+{
+    irq_off();
+    tasks[current].used = 0;
+    irq_on();
+    for (;;) halt();            /* таймер переключит и сюда уже не вернётся */
+}
+
+int task_kill(int id)
+{
+    if (id <= IDLE || id >= MAX_TASKS || !tasks[id].used || id == current) return 0;
+    tasks[id].used = 0;
+    prog_forget(id);            /* её память для программ — свободна */
+    tcp_task_gone(id);          /* (3.5) держала сетевой замок — отпустить (номер задачи достанется другой) */
+    return 1;
+}
+
+int task_current(void) { return current; }
+int task_waiting(int id) { struct task *t = &tasks[id]; return t->used && ((t->sleep_until && timer_ticks() < t->sleep_until) || (t->wait_key && !key_ready_for(id))); }
+
+/* Список задач (команда ps) */
+void task_list(void)
+{
+    u32 total = 0;
+    for (int i = 0; i < MAX_TASKS; i++) if (tasks[i].used) total += tasks[i].ticks;
+    kprintf("ID  NAME             CPU TIME\n");
+    for (int i = 0; i < MAX_TASKS; i++) {
+        if (!tasks[i].used) continue;
+        kprintf("%2d  %s", i, tasks[i].name);
+        for (int n = strlen(tasks[i].name); n < 17; n++) putch(' ');
+        kprintf("%u.%02u s  (%u%%)\n", tasks[i].ticks / TIMER_HZ, tasks[i].ticks % TIMER_HZ,
+                total ? tasks[i].ticks * 100 / total : 0);
+    }
+}
+
+/* ------------------------------------------------------------
+   Задачи-примеры: часы в углу экрана, музыка в фоне, "счётчик"
+   ------------------------------------------------------------ */
+static void clock_task(void)
+{
+    for (;;) {
+        if (!vga_is_graphics()) {
+            struct datetime t;
+            rtc_read(&t);
+            char s[10];
+            ksprintf(s, "%02d:%02d:%02d", t.hour, t.min, t.sec);
+            for (int i = 0; s[i]; i++) screen_put(72 + i, 0, s[i], BLACK | (CYAN << 4));
+        }
+        sleep_ms(250);
+    }
+}
+
+static void music_task(void)
+{
+    for (int round = 0; round < 3; round++) sound_music_background();
+}
+
+static volatile u32 counter;
+static void counter_task(void)
+{
+    for (;;) counter++;         /* просто считает — и всё равно не мешает
+                                   консоли: таймер отбирает у него процессор */
+}
+
+int task_start_clock(void)   { return task_create("clock", clock_task); }
+int task_start_music(void)   { return task_create("music", music_task); }
+int task_start_counter(void) { return task_create("counter", counter_task); }
+u32 task_counter(void)       { return counter; }
+
+/* Для монитора системы */
+u32 task_idle_ticks(void) { return tasks[IDLE].ticks; }
+int task_count(void)
+{
+    int n = 0;
+    for (int i = 0; i < MAX_TASKS; i++) if (tasks[i].used) n++;
+    return n;
+}
+
+/* Для диспетчера задач (tasks.c): сведения о задаче i. 0 — такой задачи нет */
+int task_get(int i, char *name, u32 *ticks)
+{
+    if (i < 0 || i >= MAX_TASKS || !tasks[i].used) return 0;
+    memcpy(name, tasks[i].name, 16);
+    *ticks = tasks[i].ticks;
+    return 1;
+}

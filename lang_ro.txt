@@ -1,0 +1,183 @@
+# Перевод интерфейса Runix: английский<TAB>румынский (UTF-8). Сборка кладёт файл в /sys/ro.txt.
+Runix Setup	Instalarea Runix
+Enter - continue    Esc - cancel	Enter - înainte    Esc - anulare
+Step 1 of 7: Welcome	Pasul 1 din 7: Bun venit
+This program will install Runix on your computer.	Acest program va instala Runix pe calculatorul tău.
+It will ask for your name and a password, look for network	Îți va cere numele și o parolă, va căuta dispozitive
+devices, create a partition for Runix on the hard disk and	de rețea, va crea o partiție pentru Runix pe hard disk și
+copy the system there. Nothing is written before you confirm.	va copia sistemul acolo. Nimic nu se scrie fără acordul tău.
+Press Enter to continue, Esc to cancel.	Enter - continuă, Esc - anulare.
+Step 2 of 7: User	Pasul 2 din 7: Utilizator
+Choose a user name and a password (empty = no password).	Alege un nume și o parolă (goală = fără parolă).
+The password is stored as a 16-bit hash: it is NOT real protection.	Parola e păstrată ca hash de 16 biți: NU este o protecție reală.
+Passwords do not match, try again.	Parolele nu se potrivesc, încearcă din nou.
+Step 3 of 7: Where are you?	Pasul 3 din 7: Unde te afli?
+time	ora
+Arrows or mouse - move, Enter or click - choose, L - list, Esc - back	Săgeți sau mouse - mută, Enter sau clic - alege, L - listă, Esc - înapoi
+Type the first letter of your country (Esc - back to the map).	Scrie prima literă a țării tale (Esc - înapoi la hartă).
+Arrows - choose, Enter - OK, Esc - cancel	Săgeți - alege, Enter - OK, Esc - anulare
+City:	Oraș:
+Summer time: the clock moves by itself in spring and autumn.	Ora de vară: ceasul se schimbă singur primăvara și toamna.
+No summer time here.	Aici nu există oră de vară.
+Enter - continue, Esc - choose again.	Enter - înainte, Esc - alege din nou.
+Interface language	Limba interfeței
+Use this language for Runix? (Y/N)	Folosești această limbă în Runix? (Y/N)
+Step 4 of 7: Network	Pasul 4 din 7: Rețea
+The wired network is not connected.	Rețeaua prin cablu nu este conectată.
+Step 5 of 7: Install or try?	Pasul 5 din 7: Instalezi sau încerci?
+You can install Runix on the hard disk now, or just try it:	Poți instala Runix pe hard disk acum sau doar să-l încerci:
+Runix keeps working from this floppy and nothing is written	Runix continuă să ruleze de pe această dischetă și nu se
+to the hard disk. You can run install again at any time.	scrie nimic pe hard disk. Poți instala oricând mai târziu.
+Left/Right - choose, Enter - OK, Esc - cancel	Stânga/Dreapta - alege, Enter - OK, Esc - anulare
+Step 6 of 7: Disk partitioning	Pasul 6 din 7: Partiționarea discului
+No hard disk found.	Nu s-a găsit niciun hard disk.
+In VirtualBox: Settings > Storage > add a hard disk.	În VirtualBox: Setări > Stocare > adaugă un hard disk.
+A - automatic: the whole disk for Runix	A - automat: tot discul pentru Runix
+M - manual: Runix + swap + Data (FAT, for Windows and Mac)	M - manual: Runix + swap + Data (FAT, pentru Windows și Mac)
+New partition table (MBR):	Tabelă nouă de partiții (MBR):
+WARNING: everything on this hard disk will be erased!	ATENȚIE: tot ce e pe acest hard disk va fi șters!
+Install Runix now? (Y/N)	Instalezi Runix acum? (Y/N)
+Step 7 of 7: Installing	Pasul 7 din 7: Instalare
+Writing partition table (MBR)...	Se scrie tabela de partiții (MBR)...
+Copying Runix and your files...	Se copiază Runix și fișierele tale...
+Writing the UEFI boot partition...	Se scrie partiția de pornire UEFI...
+Disk error! Installation failed. Press any key.	Eroare de disc! Instalarea a eșuat. Apasă o tastă.
+Runix is installed!	Runix este instalat!
+Remove the CD, flash drive or floppy you started from,	Scoate CD-ul, stickul USB sau discheta de pe care ai pornit
+then reboot: Runix starts from the hard disk (BIOS or UEFI).	și repornește: Runix pornește de pe hard disk (BIOS sau UEFI).
+Press R to reboot now, Esc to go back.	R - repornește acum, Esc - înapoi.
+Runix is already running from the hard disk.	Runix rulează deja de pe hard disk.
+Your name and password are saved.	Numele și parola ta sunt salvate.
+Your name and password are saved on this floppy.	Numele și parola ta sunt salvate pe această dischetă.
+In the console: lang CODE (lang - the list)	În consolă: lang COD (lang - lista)
+Files	Fișiere
+Console	Consolă
+Trash	Coș de gunoi
+Terminal	Terminal
+Settings	Setări
+Calculator	Calculator
+Paint	Desen
+Calendar	Calendar
+Clock	Ceas
+Browser	Browser
+Store	Magazin
+Viewer	Vizualizator
+Music	Muzică
+System	Sistem
+Monitor	Monitor
+Tasks	Sarcini
+Chess	Șah
+Console (terminal)	Consolă (terminal)
+Runix Web - browser	Runix Web - browser
+Store - programs for Runix	Magazin - programe pentru Runix
+Picture viewer	Vizualizator de imagini
+Task manager	Manager de sarcini
+System monitor	Monitor de sistem
+Utilities	Utilitare
+Programs  >	Programe   >
+Games     >	Jocuri     >
+System    >	Sistem     >
+Utilities >	Utilitare  >
+Lock screen	Blochează ecranul
+Full-screen console	Consolă pe tot ecranul
+Reboot	Repornește
+Shut down	Oprește
+New folder	Dosar nou
+New text file	Fișier text nou
+Paste file	Lipește fișierul
+Next wallpaper	Imaginea de fundal următoare
+Open	Deschide
+Rename	Redenumește
+Copy	Copiază
+Paste	Lipește
+Delete (to trash)	Șterge (la coș)
+Set as wallpaper	Pune ca fundal
+Empty trash	Golește coșul
+Are you sure?	Sigur?
+Yes	Da
+No	Nu
+Moved to the trash	Mutat la coș
+Display	Ecran
+Sound	Sunet
+Language	Limbă
+About	Despre
+Theme	Temă
+Wallpaper	Fundal
+Welcome	Bun venit
+On	Pornit
+Off	Oprit
+Interface language:	Limba interfeței:
+Version	Versiune
+Memory	Memorie
+Disk	Disc
+Processor	Procesor
+Screen	Ecran
+Network	Rețea
+Mouse	Mouse
+Weather	Vremea
+City	Oraș
+Update	Actualizează
+Loading...	Se încarcă...
+Search...	Caută...
+Search: programs and files	Caută: programe și fișiere
+Search... (or just type)	Caută... (sau scrie)
+Nothing found	Nu s-a găsit nimic
+Widgets	Widgeturi
+Note	Notă
+January	ianuarie
+February	februarie
+March	martie
+April	aprilie
+May	mai
+June	iunie
+July	iulie
+August	august
+September	septembrie
+October	octombrie
+November	noiembrie
+December	decembrie
+Monday	luni
+Tuesday	marți
+Wednesday	miercuri
+Thursday	joi
+Friday	vineri
+Saturday	sâmbătă
+Sunday	duminică
+Mo	Lu
+Tu	Ma
+We	Mi
+Th	Jo
+Fr	Vi
+Sa	Sâ
+Su	Du
+Save	Salvează
+Cut	Taie
+Edit	Editează
+New	Nou
+Refresh	Reîmprospătează
+Remove	Elimină
+Run	Rulează
+Start	Pornește
+Stop	Oprește
+Undo	Anulează
+Pause	Pauză
+Find	Caută
+Notepad	Notepad
+Mail	E-mail
+Taskbar	Bara de activități
+Runix login	Autentificare Runix
+User:	Utilizator:
+Password:	Parolă:
+Log in	Intră
+Wrong password.	Parolă greșită.
+Timer	Cronometru invers
+Stopwatch	Cronometru
+Alarm	Alarmă
+Saved	Salvat
+Not found	Nu a fost găsit
+Close without saving?	Închizi fără să salvezi?
+Add	Adaugă
+Records	Recorduri
+Downloads folder	Dosarul Descărcări
+Screenshot saved	Captură de ecran salvată
+Keyboard: Ctrl+Space switches EN/RU	Tastatură: Ctrl+Spațiu schimbă EN/RU

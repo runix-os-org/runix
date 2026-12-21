@@ -1,0 +1,131 @@
+File
+Console
+Cestino
+Terminale
+Impostazioni
+Calcolatrice
+Disegno
+Calendario
+Orologio
+Browser
+Store
+Visualizzatore
+Musica
+Sistema
+Monitor
+Attività
+Scacchi
+Console (terminale)
+Runix Web - browser
+Store - programmi per Runix
+Visualizzatore di immagini
+Gestione attività
+Monitor di sistema
+Utilità
+Programmi  >
+Giochi     >
+Sistema    >
+Utilità    >
+Blocca schermo
+Console a schermo intero
+Riavvia
+Spegni
+Nuova cartella
+Nuovo file di testo
+Incolla file
+Sfondo successivo
+Apri
+Rinomina
+Copia
+Incolla
+Elimina (nel cestino)
+Imposta come sfondo
+Svuota cestino
+Sei sicuro?
+Sì
+No
+Spostato nel cestino
+Schermo
+Suono
+Lingua
+Informazioni
+Tema
+Sfondo
+Benvenuto
+Acceso
+Spento
+Lingua dell'interfaccia:
+Versione
+Memoria
+Disco
+Processore
+Schermo
+Rete
+Mouse
+Meteo
+Città
+Aggiorna
+Caricamento...
+Cerca...
+Cerca: programmi e file
+Cerca... (o scrivi)
+Nessun risultato
+Widget
+Nota
+gennaio
+febbraio
+marzo
+aprile
+maggio
+giugno
+luglio
+agosto
+settembre
+ottobre
+novembre
+dicembre
+lunedì
+martedì
+mercoledì
+giovedì
+venerdì
+sabato
+domenica
+Lu
+Ma
+Me
+Gi
+Ve
+Sa
+Do
+Salva
+Taglia
+Modifica
+Nuovo
+Aggiorna
+Rimuovi
+Esegui
+Avvia
+Ferma
+Annulla
+Pausa
+Trova
+Blocco note
+Posta
+Barra delle applicazioni
+Accesso a Runix
+Utente:
+Password:
+Accedi
+Password errata.
+Timer
+Cronometro
+Sveglia
+Salvato
+Non trovato
+Chiudere senza salvare?
+Aggiungi
+Record
+Cartella Download
+Screenshot salvato
+Tastiera: Ctrl+Spazio cambia EN/RU

@@ -1,0 +1,183 @@
+# Перевод интерфейса Runix: английский<TAB>датский (UTF-8). Сборка кладёт файл в /sys/da.txt.
+Runix Setup	Installation af Runix
+Enter - continue    Esc - cancel	Enter - næste    Esc - annuller
+Step 1 of 7: Welcome	Trin 1 af 7: Velkommen
+This program will install Runix on your computer.	Dette program installerer Runix på din computer.
+It will ask for your name and a password, look for network	Det spørger om dit navn og en adgangskode, finder netværks-
+devices, create a partition for Runix on the hard disk and	enheder, laver en partition til Runix på harddisken og
+copy the system there. Nothing is written before you confirm.	kopierer systemet derhen. Intet skrives, før du har godkendt.
+Press Enter to continue, Esc to cancel.	Enter - fortsæt, Esc - annuller.
+Step 2 of 7: User	Trin 2 af 7: Bruger
+Choose a user name and a password (empty = no password).	Vælg brugernavn og adgangskode (tom = ingen adgangskode).
+The password is stored as a 16-bit hash: it is NOT real protection.	Adgangskoden gemmes som en 16-bit hash: det er IKKE rigtig beskyttelse.
+Passwords do not match, try again.	Adgangskoderne passer ikke sammen, prøv igen.
+Step 3 of 7: Where are you?	Trin 3 af 7: Hvor er du?
+time	tid
+Arrows or mouse - move, Enter or click - choose, L - list, Esc - back	Pile eller mus - flyt, Enter - vælg, L - liste, Esc - tilbage
+Type the first letter of your country (Esc - back to the map).	Skriv det første bogstav i dit land (Esc - tilbage til kortet).
+Arrows - choose, Enter - OK, Esc - cancel	Pile - vælg, Enter - OK, Esc - annuller
+City:	By:
+Summer time: the clock moves by itself in spring and autumn.	Sommertid: uret stiller sig selv om foråret og efteråret.
+No summer time here.	Her er der ingen sommertid.
+Enter - continue, Esc - choose again.	Enter - næste, Esc - vælg igen.
+Interface language	Grænsefladens sprog
+Use this language for Runix? (Y/N)	Brug dette sprog i Runix? (Y/N)
+Step 4 of 7: Network	Trin 4 af 7: Netværk
+The wired network is not connected.	Det kablede netværk er ikke tilsluttet.
+Step 5 of 7: Install or try?	Trin 5 af 7: Installere eller prøve?
+You can install Runix on the hard disk now, or just try it:	Du kan installere Runix på harddisken nu eller bare prøve det:
+Runix keeps working from this floppy and nothing is written	Runix kører videre fra denne diskette, og der skrives
+to the hard disk. You can run install again at any time.	intet på harddisken. Du kan installere senere når som helst.
+Left/Right - choose, Enter - OK, Esc - cancel	Venstre/Højre - vælg, Enter - OK, Esc - annuller
+Step 6 of 7: Disk partitioning	Trin 6 af 7: Opdeling af disken
+No hard disk found.	Ingen harddisk fundet.
+In VirtualBox: Settings > Storage > add a hard disk.	I VirtualBox: Indstillinger > Lager > tilføj en harddisk.
+A - automatic: the whole disk for Runix	A - automatisk: hele disken til Runix
+M - manual: Runix + swap + Data (FAT, for Windows and Mac)	M - manuelt: Runix + swap + Data (FAT, til Windows og Mac)
+New partition table (MBR):	Ny partitionstabel (MBR):
+WARNING: everything on this hard disk will be erased!	ADVARSEL: alt på denne harddisk bliver slettet!
+Install Runix now? (Y/N)	Installer Runix nu? (Y/N)
+Step 7 of 7: Installing	Trin 7 af 7: Installerer
+Writing partition table (MBR)...	Skriver partitionstabellen (MBR)...
+Copying Runix and your files...	Kopierer Runix og dine filer...
+Writing the UEFI boot partition...	Skriver UEFI-startpartitionen...
+Disk error! Installation failed. Press any key.	Diskfejl! Installationen mislykkedes. Tryk på en tast.
+Runix is installed!	Runix er installeret!
+Remove the CD, flash drive or floppy you started from,	Tag cd'en, USB-nøglen eller disketten, du startede fra, ud
+then reboot: Runix starts from the hard disk (BIOS or UEFI).	og genstart: Runix starter fra harddisken (BIOS eller UEFI).
+Press R to reboot now, Esc to go back.	R - genstart nu, Esc - tilbage.
+Runix is already running from the hard disk.	Runix kører allerede fra harddisken.
+Your name and password are saved.	Dit navn og din adgangskode er gemt.
+Your name and password are saved on this floppy.	Dit navn og din adgangskode er gemt på denne diskette.
+In the console: lang CODE (lang - the list)	I konsollen: lang KODE (lang - listen)
+Files	Filer
+Console	Konsol
+Trash	Papirkurv
+Terminal	Terminal
+Settings	Indstillinger
+Calculator	Lommeregner
+Paint	Tegning
+Calendar	Kalender
+Clock	Ur
+Browser	Browser
+Store	Butik
+Viewer	Fremviser
+Music	Musik
+System	System
+Monitor	Overvågning
+Tasks	Opgaver
+Chess	Skak
+Console (terminal)	Konsol (terminal)
+Runix Web - browser	Runix Web - browser
+Store - programs for Runix	Butik - programmer til Runix
+Picture viewer	Billedfremviser
+Task manager	Jobliste
+System monitor	Systemovervågning
+Utilities	Værktøjer
+Programs  >	Programmer >
+Games     >	Spil       >
+System    >	System     >
+Utilities >	Værktøjer  >
+Lock screen	Lås skærmen
+Full-screen console	Konsol i fuld skærm
+Reboot	Genstart
+Shut down	Luk ned
+New folder	Ny mappe
+New text file	Ny tekstfil
+Paste file	Indsæt fil
+Next wallpaper	Næste baggrund
+Open	Åbn
+Rename	Omdøb
+Copy	Kopiér
+Paste	Indsæt
+Delete (to trash)	Slet (til papirkurven)
+Set as wallpaper	Brug som baggrund
+Empty trash	Tøm papirkurven
+Are you sure?	Er du sikker?
+Yes	Ja
+No	Nej
+Moved to the trash	Flyttet til papirkurven
+Display	Skærm
+Sound	Lyd
+Language	Sprog
+About	Om
+Theme	Tema
+Wallpaper	Baggrund
+Welcome	Velkommen
+On	Til
+Off	Fra
+Interface language:	Grænsefladens sprog:
+Version	Version
+Memory	Hukommelse
+Disk	Disk
+Processor	Processor
+Screen	Skærm
+Network	Netværk
+Mouse	Mus
+Weather	Vejr
+City	By
+Update	Opdater
+Loading...	Indlæser...
+Search...	Søg...
+Search: programs and files	Søg: programmer og filer
+Search... (or just type)	Søg... (eller bare skriv)
+Nothing found	Intet fundet
+Widgets	Widgets
+Note	Note
+January	januar
+February	februar
+March	marts
+April	april
+May	maj
+June	juni
+July	juli
+August	august
+September	september
+October	oktober
+November	november
+December	december
+Monday	mandag
+Tuesday	tirsdag
+Wednesday	onsdag
+Thursday	torsdag
+Friday	fredag
+Saturday	lørdag
+Sunday	søndag
+Mo	Ma
+Tu	Ti
+We	On
+Th	To
+Fr	Fr
+Sa	Lø
+Su	Sø
+Save	Gem
+Cut	Klip
+Edit	Rediger
+New	Ny
+Refresh	Opdater
+Remove	Fjern
+Run	Kør
+Start	Start
+Stop	Stop
+Undo	Fortryd
+Pause	Pause
+Find	Find
+Notepad	Notesblok
+Mail	Post
+Taskbar	Proceslinje
+Runix login	Log ind på Runix
+User:	Bruger:
+Password:	Adgangskode:
+Log in	Log ind
+Wrong password.	Forkert adgangskode.
+Timer	Timer
+Stopwatch	Stopur
+Alarm	Alarm
+Saved	Gemt
+Not found	Ikke fundet
+Close without saving?	Luk uden at gemme?
+Add	Tilføj
+Records	Rekorder
+Downloads folder	Mappen Overførsler
+Screenshot saved	Skærmbillede gemt
+Keyboard: Ctrl+Space switches EN/RU	Tastatur: Ctrl+Mellemrum skifter EN/RU

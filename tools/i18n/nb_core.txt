@@ -1,0 +1,131 @@
+Filer
+Konsoll
+Papirkurv
+Terminal
+Innstillinger
+Kalkulator
+Tegning
+Kalender
+Klokke
+Nettleser
+Butikk
+Visning
+Musikk
+System
+Overvåking
+Oppgaver
+Sjakk
+Konsoll (terminal)
+Runix Web - nettleser
+Butikk - programmer for Runix
+Bildevisning
+Oppgavebehandling
+Systemovervåking
+Verktøy
+Programmer >
+Spill      >
+System     >
+Verktøy    >
+Lås skjermen
+Konsoll i fullskjerm
+Start på nytt
+Slå av
+Ny mappe
+Ny tekstfil
+Lim inn fil
+Neste bakgrunn
+Åpne
+Gi nytt navn
+Kopier
+Lim inn
+Slett (til papirkurven)
+Bruk som bakgrunn
+Tøm papirkurven
+Er du sikker?
+Ja
+Nei
+Flyttet til papirkurven
+Skjerm
+Lyd
+Språk
+Om
+Tema
+Bakgrunn
+Velkommen
+På
+Av
+Grensesnittets språk:
+Versjon
+Minne
+Disk
+Prosessor
+Skjerm
+Nettverk
+Mus
+Vær
+By
+Oppdater
+Laster...
+Søk...
+Søk: programmer og filer
+Søk... (eller bare skriv)
+Ingenting funnet
+Moduler
+Notat
+januar
+februar
+mars
+april
+mai
+juni
+juli
+august
+september
+oktober
+november
+desember
+mandag
+tirsdag
+onsdag
+torsdag
+fredag
+lørdag
+søndag
+Ma
+Ti
+On
+To
+Fr
+Lø
+Sø
+Lagre
+Klipp ut
+Rediger
+Ny
+Oppdater
+Fjern
+Kjør
+Start
+Stopp
+Angre
+Pause
+Finn
+Notisblokk
+E-post
+Oppgavelinje
+Logg inn på Runix
+Bruker:
+Passord:
+Logg inn
+Feil passord.
+Tidtaker
+Stoppeklokke
+Alarm
+Lagret
+Ikke funnet
+Lukke uten å lagre?
+Legg til
+Rekorder
+Nedlastinger-mappen
+Skjermbilde lagret
+Tastatur: Ctrl+Mellomrom bytter EN/RU

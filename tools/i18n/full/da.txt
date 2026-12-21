@@ -1,0 +1,524 @@
+Lommeregner
+Wi-Fi
+Pauseskærm
+Værktøjer
+Dam
+Kabale
+Tetris
+Pong
+Labyrint
+Minestryger
+Slange
+Slange 2
+Klodser
+Bat
+Kryds og bolle
+Klaver
+Systeminformation
+Pauseskærm
+Slet alt i papirkurven?
+Nyt navn
+Ny mappe: navn
+Ny tekstfil: navn
+Enter - OK    Esc - annuller
+Ny baggrund valgt
+Flyttet til mappen
+Kan ikke bruge dette billede
+Føjet til bogmærker
+Sluk skærm
+Mørke vinduer
+aldrig
+Gemt på disken.
+Mus: PS/2, klar
+Mus: ikke fundet
+Oppetid
+Kerne
+Modul
+Stor skrift
+Russisk
+Test lyd
+Højttaler: PC-bipper
+I konsollen: lang ru, uk, de, fr, es, en
+Vores eget styresystem
+Kerne: C, 32-bit, x86
+Ikke Linux, ikke Windows
+Lavet i 2026
+Konsolkommando: logo
+Sikkerhedskopiér nu
+Sikkerhedskopi gemt
+Laver sikkerhedskopi...
+Animationer
+Skærmstørrelse
+Kræver 64 MB hukommelse
+Omgang
+Minutter
+Sekunder
+Mellemrum - start/stop, L - omgang
+Ringer også, når den er lukket.
+Timer: tiden er gået!
+Reader - tekstviser
+Reader
+Læs tekst
+Reader: store tekster med søgning.
+Filer: højreklik på en fil > Læs tekst
+eller i terminalen: read FIL
+(automatisk)
+Føles som
+Luftfugtighed
+Vind
+Lufttryk
+opdateret
+min siden
+Intet svar fra wttr.in
+Ukendt by?
+By (tom = automatisk)
+Skærmbillede mislykkedes
+Rediger note
+Widgets slået fra
+Højreklik: skriv en note
+Flyttet til skrivebordet
+Arkanoid
+Sænke slagskibe
+Sokoban
+(skift det i Indstillinger)
+2 klik: åbn ^C ^V Del
+En rigtig computer (ikke en sandkasse)
+Kan ikke gemme
+Kan ikke gemme bogmærket
+Vælg en kontrol ovenfor.
+Klik på en opgave, så Afslut opgave (Del).
+Disken er ikke tilgængelig
+Tom
+Enter=installer
+Enter=ok
+Gå
+Her
+Værten kører på:
+ID  Navn             CPU
+I en sandkasse (virtuel)
+Intet at gemme
+Tryk på Opdater
+Nulstil
+Ringer hver dag.
+Alarmen er slået fra.
+Ensfarvet
+Værten har ikke Wi-Fi
+Listen er tom.
+Det kablede netværk virker.
+Denne side kan ikke bogmærkes
+For mange faner (6)
+Wi-Fi-kort fundet på PCI,
+[..] op
+og dens måner
+enhver tast stopper
+men Runix har endnu ingen driver.
+opdater!
+via værten
+Kontrollér
+Reparér
+ALARM!  Klik her for at stoppe
+TIMER!  Klik her for at stoppe
+Matrix
+Saturn
+CPU
+Opgaver:
+Fri hukommelse
+Vinduer (Alt+Tab)
+Afslut opgave
+Synkroniser tid
+Runix er låst
+Skriv den og tryk Enter.
+Eksempel
+Start efter
+denne liste
+om denne kerne
+ryd skærmen
+gem alle filer og indstillinger i /backups
+hent filer fra en sikkerhedskopi: restore NAVN
+læs en stor tekst i Reader (søg: Ctrl+F)
+skrivebordets skærmstørrelse: res auto | res 1280x720
+USB-nøgle: usbdisk | ls MAPPE | get FIL | put FIL
+USB-controllere og -enheder (OHCI)
+processorer: smp | smp test (hastighedstest)
+Runix-logo og systeminfo
+skrivebordets sprog: lang ru|uk|de|fr|es|en
+vis en besked på skrivebordet: notify TEKST
+slet brugernavn og adgangskode (spørger først)
+udskriv tekst
+tekstfarve (1..15)
+tid og dato
+hvor længe Runix har kørt
+hukommelsens størrelse
+tæl afbrydelser
+lommeregner: calc 2+3*4
+vis filer og mapper
+gå til en mappe: cd docs, cd .., cd /
+vis den aktuelle mappe
+opret en mappe
+vis en fil: cat NAVN
+rediger (eller opret) en fil: edit NAVN
+slet (til papirkurven); rm -f - for altid
+papirkurven: trash | trash restore NAVN | trash empty
+kopiér en fil: cp FRA TIL
+omdøb eller flyt: mv GAMMEL NY
+lav et arkiv: pack NAVN.pak FILER...
+pak et arkiv ud: unpack NAVN.pak
+til udklipsholderen: copy TEKST, eller ls | copy
+udskriv udklipsholderen (også Ctrl+V)
+diskforbrug
+RuniDesk, det grafiske skrivebord
+kalender for denne måned
+lav en lyd
+spil en melodi (enhver tast stopper)
+sound on | sound off
+spil: gæt tallet
+spil: slange
+spil: faldende klodser
+spil: bat og bold
+spil: kryds og bolle
+spil klaver
+skift adgangskode
+installer Runix på harddisken
+i RuniDesk: kør et program i sit eget vindue
+kør et program: run /bin/hello
+pakkehåndtering: ruinst update|install NAVN
+hvem er jeg
+vis brugere
+tilføj en bruger: useradd NAVN (administrator)
+fjern en bruger: userdel NAVN
+arbejd som en anden bruger: su NAVN
+giv en fil til en bruger: chown NAVN STI
+log ud og log ind som en anden
+vis kørende opgaver
+baggrundsopgave: bg clock|music|counter
+stop en opgave: kill ID
+vis hvad opgaven counter talte
+netværksadresse (DHCP)
+Wi-Fi-netværk (via værtscomputeren)
+systemovervågning: CPU, hukommelse, lager
+test hukommelsen
+kontrollér filsystemet: fsck | fsck repair
+diske og partitioner
+dato og tid; clock sync - præcis tid fra internettet
+vækkeur: alarm 7:30 | alarm off | alarm stop
+lås skærmen (spørger efter adgangskode)
+pauseskærm nu: saver, saver matrix, saver saturn
+kontrol af HTTPS-certifikater: tlscheck on | off
+webserver: httpd start | httpd stop
+hent en fil: get ADRESSE [FIL]
+tekstbrowser: web example.com
+ping en computer: ping example.com
+det samme som desk
+fra RuniDesk-terminalen til konsollen
+genstart
+sluk
+Kommandoer (pile op/ned - tidligere kommandoer):
+Ukendt kommando. Skriv help.
+-- mere (enhver tast) --
+systemlog: log | log save | log clear
+Systemlog (tid, tid siden start, hændelse):
+(ældre hændelser blev fjernet)
+log save - til /var/log.txt, log clear - tøm den
+afspil en WAV-fil: wav FIL.wav
+Afspiller - WAV-lyde
+Afspiller
+Åbn en .wav-fil fra Filer
+eller i terminalen: wav FIL
+Afspil
+(ny tekst)
+linje
+Gem som (filnavn)
+Teksten er for stor (64 KB)
+Chat
+Ny genvej
+Genvej oprettet
+Genvej på skrivebordet
+Klassisk
+Skov
+Nat
+Solnedgang
+USB-nøgle
+ny Runix fra din Mac: update | update check
+Genåbn vinduer ved start
+Tabel
+(ny tabel)
+Gemt (og .csv til Excel)
+teksten i en PDF-fil: pdf FIL.pdf
+Optag
+Stop opt.
+Optager...
+Optaget
+Komponist
+node
+længde
+Gem som WAV (navn)
+Gem melodi (navn)
+Postkasse
+Kontrollér
+Ingen breve endnu. A - postkasse, C - kontrollér
+Opsæt din postkasse først (A)
+Forbinder til
+Forkert navn eller adgangskode
+breve
+Gemt. C - kontrollér post
+POP3-server (f.eks. pop.gmail.com)
+Port: 995 (TLS) eller 110
+Brugernavn (e-mail)
+Adgangskode (gemmes som almindelig tekst!)
+kør et program på den anden processor: cpu2 primes
+Panel
+Nederst
+Øverst
+Widgets på skrivebordet:
+Computer
+Oppetid
+opgaver:
+Fri disk
+Skjul note
+Widgets kræver en større skærm
+Søg eller adresse
+Start med skrivebordet
+Op/Ned - anden bruger
+Skriv adgangskoden, tryk Enter
+Ingen adgangskode: tryk bare Enter
+Muldvarpe
+Rekorder - bedste resultater
+Bedste resultater i alle spil
+Ingen rekorder endnu - spil Slange, Tetris, Minestryger, Muldvarpe!
+Op/Ned - rul
+Ingen beskeder
+Ryd alt
+Loginskærm
+som skrivebordet
+enkel
+Avatar
+Ingen påmindelser
+Del
+Påmindelse: tid og tekst
+Skriv tiden først, f.eks. 14:30 Tandlæge
+Påmindelse gemt
+For mange påmindelser
+Påmindelse
+Pak ud her
+Pak i .pak
+filer pakket
+filer pakket ud i en mappe
+Skriv
+Ingen breve endnu. A - postkasse, C - kontrollér, W - skriv
+SMTP-server til afsendelse (f.eks. smtp.gmail.com)
+SMTP-port: 465 (TLS), 587 (STARTTLS) eller 25
+Ingen SMTP-server: tryk A
+Sender via
+Login afvist
+Ikke sendt
+Sendt til
+Til (e-mailadresse)
+Emne
+Brevets tekst
+Ingen billeder på denne side
+Indlæser billedet...
+Billedet er for stort (over 4 MB)
+Kan ikke vise dette billede
+<- -> billeder  S gem  W baggrund  Esc tilbage
+Beskær:
+pile, Shift+pile, Enter
+Gem billedet som (navn)
+ID  Navn             CPU          Hukom.  Hvor
+CPU 1 optaget:
+Opgaver:
+Programmer:
+Klik på en opgave (eller Op/Ned), så Afslut opgave (Del).
+Arranger ikoner
+Til venstre
+Til højre
+Lavt batteri:
+Tilslut opladeren!
+Intet batteri: strøm fra stikkontakten
+Batteri:
+, oplader
+Bluetooth-adapter fundet (USB)
+Bluetooth: ingen adapter (sæt en i USB)
+Netværk: forbundet, adresse
+Netværk: ikke forbundet
+Bløde bogstaver
+Gemt automatisk
+Kladde gemt
+Ikke-gemt tekst gendannet
+Nattilstand: til (K - fra)
+Nattilstand: fra
+Bogmærkemappe (tom - ingen mappe)
+i teksten
+Hav
+Slik
+Grafit
+Vejr og valuta
+Intet netværk?
+Klik for at indlæse
+Klar
+F8 - startmenu
+Vedhæft en fil (sti; tom - ingen)
+Vedhæftning gemt
+Sender
+Ingen sådan fil
+Åbn denne fil fra Filer
+Mellemrum - pause
+Mellemrum - afspil
+Angribere
+Intet svar fra oversætteren
+Oversætteren svarede ikke
+Den gratis oversætters daglige grænse er nået
+Begyndelsen er oversat (gratis grænse: 5000 bogstaver om dagen)
+Henter i baggrunden
+En anden overførsel kører
+Kan ikke starte overførslen
+Henter
+Siden åbner, når overførslen er færdig
+Afkoder MP3...
+Gemt. Runix afspiller WAV- og MP3-lyde
+Åbn en .wav- eller .mp3-fil fra Filer
+Afspiller - WAV og MP3
+Auto
+Skala
+Kræver mere hukommelse (eller videohukommelse)
+Om natten (20-7)
+Tænd/sluk-knap: lukker ned...
+Race
+Race - undgå bilerne!
+Musehastighed
+Forkert adgangskode. Prøv igen.
+Kliklyd
+Lydkort:
+PC-højttaler
+Internet:
+virker
+intet netværk
+Runix bruger Mac'ens Wi-Fi
+Mac'ens Wi-Fi-netværk: ukendt
+For at se dem, start hjælperen på Mac'en:
+tryk så Opdater.
+Levende baggrund
+Optager skærmen... F9 - stop
+Gemmer optagelsen...
+Optagelse gemt
+Optagelsen mislykkedes
+Skærmoptagelse: ikke muligt her
+Hop
+Hop - løb og hop!
+Wi-Fi-adgangskode
+Forbinder Mac'en til
+Forbundet
+Hjælperen på Mac'en kører ikke (./repo.sh)
+Gemmer ændringer på USB-nøglen...
+Søg
+Skriv for at søge i indstillingerne
+Beskær
+Pil
+Boks
+Pen
+Tekst
+Annuller
+Tekst på skærmbilledet
+Sikkerhedskopi kopieret til Mac'en
+Nyheder
+Bitcoin
+Commander
+Commander - to paneler
+Tab Enter Bksp  C kopiér  M flyt  N mappe  R omdøb  D slet
+Kopieret
+Kan ikke kopiere
+Flyttet
+Kan ikke flytte
+Kan ikke slette
+Omdøbt
+Kan ikke omdøbe
+Mappe oprettet
+Kan ikke oprette mappen
+Video
+Video kræver 96 MB hukommelse.
+Vent: en overførsel kører.
+Kan ikke læse filen.
+Runix afspiller kun H.264 (avc1) MP4-video.
+MP4: ingen videobilleder.
+Åbn en MP4-video i Filer.
+Kan ikke hente videoen:
+Kan ikke finde serveren.
+Serveren kan ikke sende dele af filen.
+MP4: ingen moov (ikke streambar video).
+Videoen er for lang.
+Netværksfejl, prøver igen...
+Dette videoformat understøttes endnu ikke.
+Søger...
+Intet svar fra søgningen (sepiasearch.org).
+Pile - vælg, Enter - se
+Intet fundet.
+Åbner videoen...
+Intet svar fra
+Denne video har ingen fil, som Runix kan afspille.
+Skriv ord og tryk Enter for at søge på alle PeerTube-servere.
+Ikke nok hukommelse
+Video kræver 96 MB hukommelse, denne computer har
+I VirtualBox: Indstillinger - System - Basishukommelse: 128 MB eller mere.
+Ikke nok hukommelse til denne video.
+Ikke nok hukommelse til denne video
+Runix afspiller video op til 480p: vælg en mindre størrelse.
+Ikke nok hukommelse: videoen er for lang
+min
+Runix kan afspille video op til omkring 25 minutter.
+Browserens hukommelse bruges af en video.
+Tryk på en tast eller klik her for at få siden tilbage.
+Videoen blev stoppet: browseren skal bruge sin hukommelse.
+Runix afspiller video op til 720p: vælg en mindre størrelse.
+Fortsætter fra
+fra begyndelsen
+Pile - vælg, Enter - se, Tab - sektion, Ctrl+O kanal, Ctrl+S abonnér, Ctrl+D hent
+Abonnementer
+Historik
+(abonneret)
+Ctrl+S - abonnér
+Abonneret:
+Afmeldt:
+Intet set endnu.
+Ingen videoer i denne kanal.
+Ingen abonnementer endnu: vælg en video og tryk Ctrl+S.
+Intet nyt.
+Hentet:
+Overførsel mislykkedes:
+En overførsel kører allerede.
+Overførsler gemmes i Mac'ens delte mappe (/mac): den er ikke forbundet.
+Henter:
+Afkoder M4A...
+Kampvogne
+Kampvogne - forsvar din base!
+Kerne: C, 64-bit, x86-64
+Udgivet
+forfatter
+Installer
+installeret
+Alle
+Installerede
+Opdateringer
+Opdater alle
+er klar - klik for at opdatere systemet
+Søg:
+Skriv for at søge. Tab - anden liste. Enter - installer, Del - fjern.
+Lysstyrke
+Dokument: kun teksten vises
+Kan ikke læse dette dokument
+Kan ikke læse denne fil
+Importeret. Ctrl+S gemmer .sheet og .csv
+VirtualBox: hvilken skærmstørrelse vinduet vil have
+lydkort Intel HD Audio: test
+Runix på en USB-nøgle: gem ændringerne på den nu
+konsol i framebufferen (et skridt mod UEFI): fbcon | fbcon off
+internetradio: radio | radio 1 | radio stop
+åbn YouTube på Mac'en: youtube ORD | youtube LINK
+åbn en fil i dens program: open picture.png
+afspil en MP4-video: video film.mp4 eller video https://.../film.mp4
+batteriniveau (i VirtualBox: din Macs batteri)
+swap-partition: programmer flyttes til disken, når hukommelsen slipper op
+kør et script: sh FIL (variabler, if, while, for)
+dato og tid på én linje (til scripts)
+hardwarerapport: hvad Runix har drivere til (hwinfo save)
+skærmens lysstyrke: brightness 20..100
+gæstelogin uden adgangskode: guest on / guest off
+Intet netværk.

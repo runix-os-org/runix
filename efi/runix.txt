@@ -1,0 +1,1 @@
+Runix boot partition: \EFI\BOOT\BOOTX64.EFI starts Runix (https://runix-os.org)

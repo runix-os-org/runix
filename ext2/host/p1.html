@@ -1,0 +1,16 @@
+<!doctype html><html><head><title>Test</title></head><body>
+<h1 id="h">Hello</h1><p class="x y">Para &amp; text</p>
+<ul id="list"><li>one<li>two</ul>
+<button id="b">Press</button> <span id="cnt">0</span>
+<input id="name" value="Bob"><div id="out"></div>
+<script>
+const h = document.getElementById('h');
+h.textContent = 'Hi from JS ' + document.querySelectorAll('li').length;
+document.querySelector('.x').classList.add('z');
+const li = document.createElement('li'); li.innerHTML = '<b>three</b>'; document.getElementById('list').appendChild(li);
+let n = 0;
+document.getElementById('b').addEventListener('click', () => { n++; document.getElementById('cnt').textContent = n; document.getElementById('out').innerHTML = 'Hello, ' + document.getElementById('name').value + '!'; });
+setTimeout(() => { document.title = 'Changed'; document.getElementById('out').style.color = 'red'; }, 30);
+console.log(location.hostname, location.pathname, new URL('../a?x=1#y', location.href).href, document.body.children.length);
+localStorage.setItem('k', 'v'); console.log(localStorage.getItem('k'), JSON.stringify(navigator.languages));
+</script></body></html>

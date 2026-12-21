@@ -1,0 +1,131 @@
+Filer
+Konsol
+Papperskorg
+Terminal
+Inställningar
+Miniräknare
+Måla
+Kalender
+Klocka
+Webbläsare
+Butik
+Visare
+Musik
+System
+Övervakare
+Uppgifter
+Schack
+Konsol (terminal)
+Runix Web - webbläsare
+Butik - program för Runix
+Bildvisare
+Aktivitetshanterare
+Systemövervakare
+Verktyg
+Program    >
+Spel       >
+System     >
+Verktyg    >
+Lås skärmen
+Konsol i helskärm
+Starta om
+Stäng av
+Ny mapp
+Ny textfil
+Klistra in fil
+Nästa bakgrund
+Öppna
+Byt namn
+Kopiera
+Klistra in
+Ta bort (till papperskorgen)
+Använd som bakgrund
+Töm papperskorgen
+Är du säker?
+Ja
+Nej
+Flyttad till papperskorgen
+Skärm
+Ljud
+Språk
+Om
+Tema
+Bakgrund
+Välkommen
+På
+Av
+Gränssnittets språk:
+Version
+Minne
+Disk
+Processor
+Skärm
+Nätverk
+Mus
+Väder
+Stad
+Uppdatera
+Laddar...
+Sök...
+Sök: program och filer
+Sök... (eller skriv)
+Inget hittades
+Widgetar
+Anteckning
+januari
+februari
+mars
+april
+maj
+juni
+juli
+augusti
+september
+oktober
+november
+december
+måndag
+tisdag
+onsdag
+torsdag
+fredag
+lördag
+söndag
+Må
+Ti
+On
+To
+Fr
+Lö
+Sö
+Spara
+Klipp ut
+Redigera
+Ny
+Uppdatera
+Ta bort
+Kör
+Starta
+Stoppa
+Ångra
+Paus
+Sök
+Anteckningar
+E-post
+Aktivitetsfält
+Logga in på Runix
+Användare:
+Lösenord:
+Logga in
+Fel lösenord.
+Timer
+Tidtagarur
+Larm
+Sparat
+Hittades inte
+Stäng utan att spara?
+Lägg till
+Rekord
+Mappen Hämtade filer
+Skärmbild sparad
+Tangentbord: Ctrl+Mellanslag byter EN/RU

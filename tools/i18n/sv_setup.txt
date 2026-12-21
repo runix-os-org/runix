@@ -1,0 +1,51 @@
+Installation av Runix
+Enter - nästa    Esc - avbryt
+Steg 1 av 7: Välkommen
+Det här programmet installerar Runix på din dator.
+Det frågar efter ditt namn och ett lösenord, söker efter
+nätverksenheter, skapar en partition för Runix på hårddisken och
+kopierar dit systemet. Inget skrivs innan du har godkänt.
+Enter - fortsätt, Esc - avbryt.
+Steg 2 av 7: Användare
+Välj ett användarnamn och lösenord (tomt = inget lösenord).
+Lösenordet sparas som en 16-bitars hash: det är INGET riktigt skydd.
+Lösenorden stämmer inte, försök igen.
+Steg 3 av 7: Var är du?
+tid
+Pilar eller mus - flytta, Enter - välj, L - lista, Esc - tillbaka
+Skriv första bokstaven i ditt land (Esc - tillbaka till kartan).
+Pilar - välj, Enter - OK, Esc - avbryt
+Stad:
+Sommartid: klockan ställs om av sig själv på våren och hösten.
+Här finns ingen sommartid.
+Enter - nästa, Esc - välj igen.
+Gränssnittets språk
+Använda det här språket i Runix? (Y/N)
+Steg 4 av 7: Nätverk
+Det trådbundna nätverket är inte anslutet.
+Steg 5 av 7: Installera eller prova?
+Du kan installera Runix på hårddisken nu eller bara prova det:
+Runix fortsätter att köras från den här disketten och inget
+skrivs till hårddisken. Du kan installera senare när du vill.
+Vänster/Höger - välj, Enter - OK, Esc - avbryt
+Steg 6 av 7: Partitionering
+Ingen hårddisk hittades.
+I VirtualBox: Inställningar > Lagring > lägg till en hårddisk.
+A - automatiskt: hela disken till Runix
+M - manuellt: Runix + swap + Data (FAT, för Windows och Mac)
+Ny partitionstabell (MBR):
+VARNING: allt på den här hårddisken raderas!
+Installera Runix nu? (Y/N)
+Steg 7 av 7: Installerar
+Skriver partitionstabellen (MBR)...
+Kopierar Runix och dina filer...
+Skriver UEFI-startpartitionen...
+Diskfel! Installationen misslyckades. Tryck på en tangent.
+Runix är installerat!
+Ta ut cd-skivan, USB-minnet eller disketten du startade från
+och starta om: Runix startar från hårddisken (BIOS eller UEFI).
+R - starta om nu, Esc - tillbaka.
+Runix körs redan från hårddisken.
+Ditt namn och lösenord är sparade.
+Ditt namn och lösenord är sparade på den här disketten.
+I konsolen: lang KOD (lang - listan)

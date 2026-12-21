@@ -1,0 +1,51 @@
+Runix-Installation
+Enter - weiter    Esc - abbrechen
+Schritt 1 von 7: Willkommen
+Dieses Programm installiert Runix auf Ihrem Computer.
+Es fragt nach Ihrem Namen und einem Passwort, sucht Netzwerk-
+geräte, legt eine Partition für Runix auf der Festplatte an und
+kopiert das System dorthin. Ohne Ihre Zustimmung wird nichts geschrieben.
+Enter - weiter, Esc - abbrechen.
+Schritt 2 von 7: Benutzer
+Wählen Sie Namen und Passwort (leer = kein Passwort).
+Das Passwort wird als 16-Bit-Hash gespeichert: KEIN echter Schutz.
+Die Passwörter stimmen nicht überein, bitte noch einmal.
+Schritt 3 von 7: Wo sind Sie?
+Uhrzeit
+Pfeile oder Maus - bewegen, Enter/Klick - wählen, L - Liste, Esc - zurück
+Tippen Sie den ersten Buchstaben Ihres Landes (Esc - zur Karte).
+Pfeile - wählen, Enter - OK, Esc - abbrechen
+Stadt:
+Sommerzeit: Die Uhr stellt sich im Frühling und Herbst selbst um.
+Hier gibt es keine Sommerzeit.
+Enter - weiter, Esc - neu wählen.
+Sprache der Oberfläche
+Diese Sprache für Runix verwenden? (Y/N)
+Schritt 4 von 7: Netzwerk
+Das Kabelnetz ist nicht verbunden.
+Schritt 5 von 7: Installieren oder ausprobieren?
+Sie können Runix jetzt auf der Festplatte installieren oder nur testen:
+Runix läuft weiter von dieser Diskette, auf die Festplatte
+wird nichts geschrieben. Die Installation geht jederzeit später.
+Links/Rechts - wählen, Enter - OK, Esc - abbrechen
+Schritt 6 von 7: Festplatte aufteilen
+Keine Festplatte gefunden.
+In VirtualBox: Ändern > Massenspeicher > Festplatte hinzufügen.
+A - automatisch: die ganze Festplatte für Runix
+M - manuell: Runix + Auslagerung + Data (FAT, für Windows und Mac)
+Neue Partitionstabelle (MBR):
+ACHTUNG: Alles auf dieser Festplatte wird gelöscht!
+Runix jetzt installieren? (Y/N)
+Schritt 7 von 7: Installation
+Partitionstabelle (MBR) wird geschrieben...
+Runix und Ihre Dateien werden kopiert...
+UEFI-Startpartition wird geschrieben...
+Festplattenfehler! Installation fehlgeschlagen. Taste drücken.
+Runix ist installiert!
+Entfernen Sie die CD, den USB-Stick oder die Diskette und
+starten Sie neu: Runix startet von der Festplatte (BIOS oder UEFI).
+R - jetzt neu starten, Esc - zurück.
+Runix läuft bereits von der Festplatte.
+Ihr Name und Passwort sind gespeichert.
+Ihr Name und Passwort sind auf dieser Diskette gespeichert.
+In der Konsole: lang CODE (lang - die Liste)

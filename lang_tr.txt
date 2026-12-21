@@ -1,0 +1,183 @@
+# Перевод интерфейса Runix: английский<TAB>турецкий (UTF-8). Сборка кладёт файл в /sys/tr.txt.
+Runix Setup	Runix Kurulumu
+Enter - continue    Esc - cancel	Enter - devam    Esc - iptal
+Step 1 of 7: Welcome	Adım 1/7: Hoş geldiniz
+This program will install Runix on your computer.	Bu program Runix'i bilgisayarınıza kuracak.
+It will ask for your name and a password, look for network	Adınızı ve bir parola soracak, ağ aygıtlarını
+devices, create a partition for Runix on the hard disk and	arayacak, sabit diskte Runix için bir bölüm oluşturacak ve
+copy the system there. Nothing is written before you confirm.	sistemi oraya kopyalayacak. Onayınız olmadan hiçbir şey yazılmaz.
+Press Enter to continue, Esc to cancel.	Enter - devam, Esc - iptal.
+Step 2 of 7: User	Adım 2/7: Kullanıcı
+Choose a user name and a password (empty = no password).	Bir kullanıcı adı ve parola seçin (boş = parola yok).
+The password is stored as a 16-bit hash: it is NOT real protection.	Parola 16 bitlik bir özet olarak saklanır: gerçek bir koruma DEĞİLDİR.
+Passwords do not match, try again.	Parolalar eşleşmiyor, tekrar deneyin.
+Step 3 of 7: Where are you?	Adım 3/7: Neredesiniz?
+time	saat
+Arrows or mouse - move, Enter or click - choose, L - list, Esc - back	Oklar veya fare - taşı, Enter veya tık - seç, L - liste, Esc - geri
+Type the first letter of your country (Esc - back to the map).	Ülkenizin ilk harfini yazın (Esc - haritaya dön).
+Arrows - choose, Enter - OK, Esc - cancel	Oklar - seç, Enter - Tamam, Esc - iptal
+City:	Şehir:
+Summer time: the clock moves by itself in spring and autumn.	Yaz saati: saat ilkbaharda ve sonbaharda kendiliğinden değişir.
+No summer time here.	Burada yaz saati yok.
+Enter - continue, Esc - choose again.	Enter - devam, Esc - yeniden seç.
+Interface language	Arayüz dili
+Use this language for Runix? (Y/N)	Runix için bu dil kullanılsın mı? (Y/N)
+Step 4 of 7: Network	Adım 4/7: Ağ
+The wired network is not connected.	Kablolu ağ bağlı değil.
+Step 5 of 7: Install or try?	Adım 5/7: Kurmak mı, denemek mi?
+You can install Runix on the hard disk now, or just try it:	Runix'i şimdi sabit diske kurabilir ya da sadece deneyebilirsiniz:
+Runix keeps working from this floppy and nothing is written	Runix bu disketten çalışmaya devam eder ve sabit diske hiçbir
+to the hard disk. You can run install again at any time.	şey yazılmaz. Kurulumu istediğiniz zaman yeniden başlatabilirsiniz.
+Left/Right - choose, Enter - OK, Esc - cancel	Sol/Sağ - seç, Enter - Tamam, Esc - iptal
+Step 6 of 7: Disk partitioning	Adım 6/7: Disk bölümleme
+No hard disk found.	Sabit disk bulunamadı.
+In VirtualBox: Settings > Storage > add a hard disk.	VirtualBox'ta: Ayarlar > Depolama > bir sabit disk ekleyin.
+A - automatic: the whole disk for Runix	A - otomatik: tüm disk Runix için
+M - manual: Runix + swap + Data (FAT, for Windows and Mac)	M - elle: Runix + takas + Data (FAT, Windows ve Mac için)
+New partition table (MBR):	Yeni bölüm tablosu (MBR):
+WARNING: everything on this hard disk will be erased!	UYARI: bu sabit diskteki her şey silinecek!
+Install Runix now? (Y/N)	Runix şimdi kurulsun mu? (Y/N)
+Step 7 of 7: Installing	Adım 7/7: Kuruluyor
+Writing partition table (MBR)...	Bölüm tablosu (MBR) yazılıyor...
+Copying Runix and your files...	Runix ve dosyalarınız kopyalanıyor...
+Writing the UEFI boot partition...	UEFI önyükleme bölümü yazılıyor...
+Disk error! Installation failed. Press any key.	Disk hatası! Kurulum başarısız. Bir tuşa basın.
+Runix is installed!	Runix kuruldu!
+Remove the CD, flash drive or floppy you started from,	Başlattığınız CD'yi, USB belleği veya disketi çıkarın
+then reboot: Runix starts from the hard disk (BIOS or UEFI).	ve yeniden başlatın: Runix sabit diskten açılır (BIOS veya UEFI).
+Press R to reboot now, Esc to go back.	R - şimdi yeniden başlat, Esc - geri.
+Runix is already running from the hard disk.	Runix zaten sabit diskten çalışıyor.
+Your name and password are saved.	Adınız ve parolanız kaydedildi.
+Your name and password are saved on this floppy.	Adınız ve parolanız bu diskete kaydedildi.
+In the console: lang CODE (lang - the list)	Konsolda: lang KOD (lang - liste)
+Files	Dosyalar
+Console	Konsol
+Trash	Çöp kutusu
+Terminal	Terminal
+Settings	Ayarlar
+Calculator	Hesap makinesi
+Paint	Çizim
+Calendar	Takvim
+Clock	Saat
+Browser	Tarayıcı
+Store	Mağaza
+Viewer	Görüntüleyici
+Music	Müzik
+System	Sistem
+Monitor	İzleyici
+Tasks	Görevler
+Chess	Satranç
+Console (terminal)	Konsol (terminal)
+Runix Web - browser	Runix Web - tarayıcı
+Store - programs for Runix	Mağaza - Runix programları
+Picture viewer	Resim görüntüleyici
+Task manager	Görev yöneticisi
+System monitor	Sistem izleyici
+Utilities	Araçlar
+Programs  >	Programlar >
+Games     >	Oyunlar    >
+System    >	Sistem     >
+Utilities >	Araçlar    >
+Lock screen	Ekranı kilitle
+Full-screen console	Tam ekran konsol
+Reboot	Yeniden başlat
+Shut down	Kapat
+New folder	Yeni klasör
+New text file	Yeni metin dosyası
+Paste file	Dosyayı yapıştır
+Next wallpaper	Sonraki duvar kağıdı
+Open	Aç
+Rename	Yeniden adlandır
+Copy	Kopyala
+Paste	Yapıştır
+Delete (to trash)	Sil (çöp kutusuna)
+Set as wallpaper	Duvar kağıdı yap
+Empty trash	Çöp kutusunu boşalt
+Are you sure?	Emin misiniz?
+Yes	Evet
+No	Hayır
+Moved to the trash	Çöp kutusuna taşındı
+Display	Ekran
+Sound	Ses
+Language	Dil
+About	Hakkında
+Theme	Tema
+Wallpaper	Duvar kağıdı
+Welcome	Hoş geldiniz
+On	Açık
+Off	Kapalı
+Interface language:	Arayüz dili:
+Version	Sürüm
+Memory	Bellek
+Disk	Disk
+Processor	İşlemci
+Screen	Ekran
+Network	Ağ
+Mouse	Fare
+Weather	Hava durumu
+City	Şehir
+Update	Güncelle
+Loading...	Yükleniyor...
+Search...	Ara...
+Search: programs and files	Ara: programlar ve dosyalar
+Search... (or just type)	Ara... (veya yazın)
+Nothing found	Hiçbir şey bulunamadı
+Widgets	Araç takımları
+Note	Not
+January	Ocak
+February	Şubat
+March	Mart
+April	Nisan
+May	Mayıs
+June	Haziran
+July	Temmuz
+August	Ağustos
+September	Eylül
+October	Ekim
+November	Kasım
+December	Aralık
+Monday	Pazartesi
+Tuesday	Salı
+Wednesday	Çarşamba
+Thursday	Perşembe
+Friday	Cuma
+Saturday	Cumartesi
+Sunday	Pazar
+Mo	Pt
+Tu	Sa
+We	Ça
+Th	Pe
+Fr	Cu
+Sa	Ct
+Su	Pz
+Save	Kaydet
+Cut	Kes
+Edit	Düzenle
+New	Yeni
+Refresh	Yenile
+Remove	Kaldır
+Run	Çalıştır
+Start	Başlat
+Stop	Durdur
+Undo	Geri al
+Pause	Duraklat
+Find	Bul
+Notepad	Not defteri
+Mail	Posta
+Taskbar	Görev çubuğu
+Runix login	Runix girişi
+User:	Kullanıcı:
+Password:	Parola:
+Log in	Giriş yap
+Wrong password.	Yanlış parola.
+Timer	Zamanlayıcı
+Stopwatch	Kronometre
+Alarm	Alarm
+Saved	Kaydedildi
+Not found	Bulunamadı
+Close without saving?	Kaydetmeden kapatılsın mı?
+Add	Ekle
+Records	Rekorlar
+Downloads folder	İndirilenler klasörü
+Screenshot saved	Ekran görüntüsü kaydedildi
+Keyboard: Ctrl+Space switches EN/RU	Klavye: Ctrl+Boşluk EN/RU değiştirir

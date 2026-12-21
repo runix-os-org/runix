@@ -1,0 +1,51 @@
+Runix installeren
+Enter - verder    Esc - annuleren
+Stap 1 van 7: Welkom
+Dit programma installeert Runix op je computer.
+Het vraagt je naam en een wachtwoord, zoekt netwerk-
+apparaten, maakt een partitie voor Runix op de harde schijf en
+kopieert het systeem daarheen. Zonder jouw akkoord wordt niets geschreven.
+Enter - doorgaan, Esc - annuleren.
+Stap 2 van 7: Gebruiker
+Kies een gebruikersnaam en wachtwoord (leeg = geen wachtwoord).
+Het wachtwoord is een 16-bits hash: het is GEEN echte beveiliging.
+De wachtwoorden komen niet overeen, probeer opnieuw.
+Stap 3 van 7: Waar ben je?
+tijd
+Pijlen of muis - bewegen, Enter of klik - kiezen, L - lijst, Esc - terug
+Typ de eerste letter van je land (Esc - terug naar de kaart).
+Pijlen - kiezen, Enter - OK, Esc - annuleren
+Stad:
+Zomertijd: de klok verzet zichzelf in de lente en de herfst.
+Hier is geen zomertijd.
+Enter - verder, Esc - opnieuw kiezen.
+Taal van de interface
+Deze taal voor Runix gebruiken? (Y/N)
+Stap 4 van 7: Netwerk
+Het bekabelde netwerk is niet verbonden.
+Stap 5 van 7: Installeren of proberen?
+Je kunt Runix nu op de harde schijf installeren of het alleen proberen:
+Runix blijft werken vanaf deze diskette en er wordt niets
+op de harde schijf geschreven. Installeren kan later altijd nog.
+Links/Rechts - kiezen, Enter - OK, Esc - annuleren
+Stap 6 van 7: Schijfindeling
+Geen harde schijf gevonden.
+In VirtualBox: Instellingen > Opslag > voeg een harde schijf toe.
+A - automatisch: de hele schijf voor Runix
+M - handmatig: Runix + swap + Data (FAT, voor Windows en Mac)
+Nieuwe partitietabel (MBR):
+LET OP: alles op deze harde schijf wordt gewist!
+Runix nu installeren? (Y/N)
+Stap 7 van 7: Installeren
+Partitietabel (MBR) schrijven...
+Runix en je bestanden kopiëren...
+UEFI-opstartpartitie schrijven...
+Schijffout! Installatie mislukt. Druk op een toets.
+Runix is geïnstalleerd!
+Haal de cd, usb-stick of diskette waarvan je startte eruit
+en start opnieuw: Runix start van de harde schijf (BIOS of UEFI).
+R - nu opnieuw starten, Esc - terug.
+Runix draait al vanaf de harde schijf.
+Je naam en wachtwoord zijn opgeslagen.
+Je naam en wachtwoord zijn op deze diskette opgeslagen.
+In de console: lang CODE (lang - de lijst)

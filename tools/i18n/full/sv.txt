@@ -1,0 +1,524 @@
+Miniräknare
+Wi-Fi
+Skärmsläckare
+Verktyg
+Dam
+Patiens
+Tetris
+Pong
+Labyrint
+Minor
+Orm
+Orm 2
+Block
+Racket
+Luffarschack
+Piano
+Systeminformation
+Skärmsläckare
+Radera allt i papperskorgen?
+Nytt namn
+Ny mapp: namn
+Ny textfil: namn
+Enter - OK    Esc - avbryt
+Ny bakgrund vald
+Flyttad till mappen
+Kan inte använda den här bilden
+Tillagd i bokmärken
+Skärm av
+Mörka fönster
+aldrig
+Sparat på disken.
+Mus: PS/2, redo
+Mus: hittades inte
+Drifttid
+Kärna
+Modul
+Stor text
+Ryska
+Testa ljud
+Högtalare: PC-pip
+I konsolen: lang ru, uk, de, fr, es, en
+Vårt eget operativsystem
+Kärna: C, 32 bitar, x86
+Inte Linux, inte Windows
+Gjord 2026
+Konsolkommando: logo
+Säkerhetskopiera nu
+Säkerhetskopia sparad
+Säkerhetskopierar...
+Animationer
+Skärmstorlek
+Behöver 64 MB minne
+Varv
+Minuter
+Sekunder
+Mellanslag - start/stopp, L - varv
+Ringer även om den är stängd.
+Timer: tiden är slut!
+Reader - textvisare
+Reader
+Läs text
+Reader: stora texter med sökning.
+Filer: högerklicka på en fil > Läs text
+eller i terminalen: read FIL
+(automatiskt)
+Känns som
+Luftfuktighet
+Vind
+Lufttryck
+uppdaterad
+min sedan
+Inget svar från wttr.in
+Okänd stad?
+Stad (tomt = automatiskt)
+Skärmbilden misslyckades
+Redigera anteckning
+Widgetar av
+Högerklicka: skriv en anteckning
+Flyttad till skrivbordet
+Arkanoid
+Sänka skepp
+Sokoban
+(ändra i Inställningar)
+2 klick: öppna ^C ^V Del
+En riktig dator (ingen sandlåda)
+Kan inte spara
+Kan inte spara bokmärket
+Välj en kontroll ovan.
+Klicka på en uppgift, sedan Avsluta (Del).
+Disken är inte tillgänglig
+Tom
+Enter=installera
+Enter=ok
+Gå
+Här
+Värden kör på:
+ID  Namn             CPU
+I en sandlåda (virtuell)
+Inget att spara
+Tryck på Uppdatera
+Återställ
+Ringer varje dag.
+Larmet är av.
+Enfärgad
+Värden har ingen Wi-Fi
+Listan är tom.
+Det trådbundna nätverket fungerar.
+Den här sidan kan inte bokmärkas
+För många flikar (6)
+Wi-Fi-kort hittat på PCI,
+[..] upp
+och dess månar
+valfri tangent stoppar
+men Runix har ingen drivrutin än.
+uppdatera!
+via värden
+Kontrollera
+Reparera
+LARM!  Klicka här för att stoppa
+TIMER!  Klicka här för att stoppa
+Matrix
+Saturnus
+CPU
+Uppgifter:
+Ledigt minne
+Fönster (Alt+Tab)
+Avsluta uppgift
+Synkronisera tid
+Runix är låst
+Skriv det och tryck Enter.
+Förhandsvisning
+Starta efter
+den här listan
+om den här kärnan
+rensa skärmen
+spara alla filer och inställningar i /backups
+hämta filer från en säkerhetskopia: restore NAMN
+läs en stor text i Reader (sök: Ctrl+F)
+skrivbordets skärmstorlek: res auto | res 1280x720
+USB-minne: usbdisk | ls MAPP | get FIL | put FIL
+USB-styrkretsar och enheter (OHCI)
+processorer: smp | smp test (hastighetstest)
+Runix-logga och systeminfo
+skrivbordets språk: lang ru|uk|de|fr|es|en
+visa en avisering på skrivbordet: notify TEXT
+radera användarnamn och lösenord (frågar först)
+skriv ut text
+textfärg (1..15)
+tid och datum
+hur länge Runix har kört
+minnesstorlek
+räkna avbrott
+miniräknare: calc 2+3*4
+lista filer och mappar
+gå till en mapp: cd docs, cd .., cd /
+visa aktuell mapp
+skapa en mapp
+visa en fil: cat NAMN
+redigera (eller skapa) en fil: edit NAMN
+radera (till papperskorgen); rm -f - för alltid
+papperskorgen: trash | trash restore NAMN | trash empty
+kopiera en fil: cp FRÅN TILL
+byt namn eller flytta: mv GAMMAL NY
+skapa ett arkiv: pack NAMN.pak FILER...
+packa upp ett arkiv: unpack NAMN.pak
+till urklipp: copy TEXT, eller ls | copy
+skriv ut urklipp (även Ctrl+V)
+diskanvändning
+RuniDesk, det grafiska skrivbordet
+kalender för den här månaden
+spela ett ljud
+spela en melodi (valfri tangent stoppar)
+sound on | sound off
+spel: gissa talet
+spel: orm
+spel: fallande block
+spel: racket och boll
+spel: luffarschack
+spela piano
+byt lösenord
+installera Runix på hårddisken
+i RuniDesk: kör ett program i eget fönster
+kör ett program: run /bin/hello
+pakethanterare: ruinst update|install NAMN
+vem är jag
+lista användare
+lägg till en användare: useradd NAMN (administratör)
+ta bort en användare: userdel NAMN
+arbeta som en annan användare: su NAMN
+ge en fil till en användare: chown NAMN SÖKVÄG
+logga ut och logga in som någon annan
+lista körande uppgifter
+bakgrundsuppgift: bg clock|music|counter
+stoppa en uppgift: kill ID
+visa vad uppgiften counter räknade
+nätverksadress (DHCP)
+Wi-Fi-nätverk (via värddatorn)
+systemövervakning: CPU, minne, lagring
+testa minnet
+kontrollera filsystemet: fsck | fsck repair
+diskar och partitioner
+datum och tid; clock sync - exakt tid från internet
+väckarklocka: alarm 7:30 | alarm off | alarm stop
+lås skärmen (frågar efter lösenord)
+skärmsläckare nu: saver, saver matrix, saver saturn
+kontroll av HTTPS-certifikat: tlscheck on | off
+webbserver: httpd start | httpd stop
+ladda ner en fil: get ADRESS [FIL]
+textwebbläsare: web example.com
+pinga en dator: ping example.com
+samma som desk
+från RuniDesk-terminalen till konsolen
+starta om
+stäng av
+Kommandon (pilar upp/ner - tidigare kommandon):
+Okänt kommando. Skriv help.
+-- mer (valfri tangent) --
+systemlogg: log | log save | log clear
+Systemlogg (tid, tid sedan start, händelse):
+(äldre händelser togs bort)
+log save - till /var/log.txt, log clear - töm den
+spela en WAV-fil: wav FIL.wav
+Spelare - WAV-ljud
+Spelare
+Öppna en .wav-fil från Filer
+eller i terminalen: wav FIL
+Spela
+(ny text)
+rad
+Spara som (filnamn)
+Texten är för stor (64 KB)
+Chatt
+Ny genväg
+Genväg skapad
+Genväg på skrivbordet
+Klassisk
+Skog
+Natt
+Solnedgång
+USB-minne
+ny Runix från din Mac: update | update check
+Öppna fönster igen vid start
+Tabell
+(ny tabell)
+Sparad (och .csv för Excel)
+texten i en PDF-fil: pdf FIL.pdf
+Spela in
+Stoppa inspeln.
+Spelar in...
+Inspelat
+Kompositör
+not
+längd
+Spara som WAV (namn)
+Spara melodi (namn)
+Brevlåda
+Kontrollera
+Inga brev än. A - brevlåda, C - kontrollera
+Ställ in din brevlåda först (A)
+Ansluter till
+Fel namn eller lösenord
+brev
+Sparad. C - kontrollera posten
+POP3-server (t.ex. pop.gmail.com)
+Port: 995 (TLS) eller 110
+Användarnamn (e-post)
+Lösenord (sparas som vanlig text!)
+kör ett program på den andra processorn: cpu2 primes
+Panel
+Nederst
+Överst
+Widgetar på skrivbordet:
+Dator
+Drifttid
+uppgifter:
+Ledigt på disk
+Dölj anteckning
+Widgetar behöver en större skärm
+Sök eller adress
+Starta med skrivbordet
+Upp/Ner - annan användare
+Skriv lösenordet, tryck Enter
+Inget lösenord: tryck bara Enter
+Mullvadar
+Rekord - bästa resultat
+Bästa resultat i alla spel
+Inga rekord än - spela Orm, Tetris, Minor, Mullvadar!
+Upp/Ner - rulla
+Inga aviseringar
+Rensa allt
+Inloggningsskärm
+som skrivbordet
+enkel
+Avatar
+Inga påminnelser
+Del
+Påminnelse: tid och text
+Skriv tiden först, t.ex. 14:30 Tandläkare
+Påminnelse sparad
+För många påminnelser
+Påminnelse
+Packa upp här
+Packa till .pak
+filer packade
+filer uppackade i en mapp
+Skriv
+Inga brev än. A - brevlåda, C - kontrollera, W - skriv
+SMTP-server för att skicka (t.ex. smtp.gmail.com)
+SMTP-port: 465 (TLS), 587 (STARTTLS) eller 25
+Ingen SMTP-server: tryck A
+Skickar via
+Inloggning nekad
+Inte skickat
+Skickat till
+Till (e-postadress)
+Ämne
+Brevets text
+Inga bilder på den här sidan
+Laddar bilden...
+Bilden är för stor (mer än 4 MB)
+Kan inte visa den här bilden
+<- -> bilder  S spara  W bakgrund  Esc tillbaka
+Beskär:
+pilar, Shift+pilar, Enter
+Spara bilden som (namn)
+ID  Namn             CPU          Minne   Var
+CPU 1 upptagen:
+Uppgifter:
+Program:
+Klicka på en uppgift (eller Upp/Ner), sedan Avsluta (Del).
+Ordna ikoner
+Till vänster
+Till höger
+Lågt batteri:
+Anslut laddaren!
+Inget batteri: ström från vägguttaget
+Batteri:
+, laddar
+Bluetooth-adapter hittad (USB)
+Bluetooth: ingen adapter (sätt i en i USB)
+Nätverk: anslutet, adress
+Nätverk: inte anslutet
+Mjuka bokstäver
+Sparat automatiskt
+Utkast sparat
+Osparad text återställd
+Nattläge: på (K - av)
+Nattläge: av
+Bokmärkesmapp (tomt - ingen mapp)
+i texten
+Hav
+Godis
+Grafit
+Väder och valuta
+Inget nätverk?
+Klicka för att ladda
+Klar
+F8 - startmeny
+Bifoga en fil (sökväg; tomt - ingen fil)
+Bilaga sparad
+Skickar
+Ingen sådan fil
+Öppna den här filen från Filer
+Mellanslag - paus
+Mellanslag - spela
+Inkräktare
+Inget svar från översättaren
+Översättaren svarade inte
+Den fria översättarens dagsgräns är slut
+Början översatt (fri gräns: 5000 bokstäver per dag)
+Laddar ner i bakgrunden
+En annan nedladdning pågår
+Kan inte starta nedladdningen
+Laddar ner
+Sidan öppnas när nedladdningen är klar
+Avkodar MP3...
+Sparad. Runix spelar WAV- och MP3-ljud
+Öppna en .wav- eller .mp3-fil från Filer
+Spelare - WAV och MP3
+Auto
+Skala
+Behöver mer minne (eller videominne)
+På natten (20-7)
+Strömknapp: stänger av...
+Race
+Race - undvik bilarna!
+Mushastighet
+Fel lösenord. Försök igen.
+Klickljud
+Ljudkort:
+PC-högtalare
+Internet:
+fungerar
+inget nätverk
+Runix använder Macens Wi-Fi
+Macens Wi-Fi-nätverk: okända
+Starta hjälparen på Macen för att se dem:
+tryck sedan Uppdatera.
+Levande bakgrund
+Spelar in skärmen... F9 - stopp
+Sparar inspelningen...
+Inspelning sparad
+Inspelningen misslyckades
+Skärminspelning: inte möjligt här
+Hopp
+Hopp - spring och hoppa!
+Wi-Fi-lösenord
+Ansluter Macen till
+Ansluten
+Hjälparen på Macen körs inte (./repo.sh)
+Sparar ändringar på USB-minnet...
+Sök
+Skriv för att söka i inställningarna
+Beskär
+Pil
+Ruta
+Penna
+Text
+Avbryt
+Text på skärmbilden
+Säkerhetskopia kopierad till Macen
+Nyheter
+Bitcoin
+Commander
+Commander - två paneler
+Tab Enter Bksp  C kopiera  M flytta  N mapp  R byt namn  D radera
+Kopierad
+Kan inte kopiera
+Flyttad
+Kan inte flytta
+Kan inte radera
+Namnbytt
+Kan inte byta namn
+Mapp skapad
+Kan inte skapa mappen
+Video
+Video behöver 96 MB minne.
+Vänta: en nedladdning pågår.
+Kan inte läsa filen.
+Runix spelar bara H.264 (avc1) MP4-video.
+MP4: inga videobilder.
+Öppna en MP4-video i Filer.
+Kan inte ladda ner videon:
+Kan inte hitta servern.
+Servern kan inte skicka delar av filen.
+MP4: ingen moov (inte strömbar video).
+Videon är för lång.
+Nätverksfel, försöker igen...
+Det här videoformatet stöds inte än.
+Söker...
+Inget svar från sökningen (sepiasearch.org).
+Pilar - välj, Enter - titta
+Inget hittades.
+Öppnar videon...
+Inget svar från
+Den här videon har ingen fil som Runix kan spela.
+Skriv ord och tryck Enter för att söka på alla PeerTube-servrar.
+Inte tillräckligt med minne
+Video behöver 96 MB minne, den här datorn har
+I VirtualBox: Inställningar - System - Basminne: 128 MB eller mer.
+Inte tillräckligt med minne för den här videon.
+Inte tillräckligt med minne för den här videon
+Runix spelar video upp till 480p: välj en mindre storlek.
+Inte tillräckligt med minne: videon är för lång
+min
+Runix kan spela video upp till cirka 25 minuter.
+Webbläsarens minne används av en video.
+Tryck på en tangent eller klicka här för att få tillbaka sidan.
+Videon stoppades: webbläsaren behöver sitt minne.
+Runix spelar video upp till 720p: välj en mindre storlek.
+Fortsätter från
+från början
+Pilar - välj, Enter - titta, Tab - avsnitt, Ctrl+O kanal, Ctrl+S prenumerera, Ctrl+D ladda ner
+Prenumerationer
+Historik
+(prenumererar)
+Ctrl+S - prenumerera
+Prenumererar:
+Avslutad prenumeration:
+Inget sett än.
+Inga videor i den här kanalen.
+Inga prenumerationer än: välj en video och tryck Ctrl+S.
+Inget nytt.
+Nedladdat:
+Nedladdningen misslyckades:
+En nedladdning pågår redan.
+Nedladdningar hamnar i Macens delade mapp (/mac): den är inte ansluten.
+Laddar ner:
+Avkodar M4A...
+Stridsvagnar
+Stridsvagnar - försvara din bas!
+Kärna: C, 64 bitar, x86-64
+Utgiven
+upphovsman
+Installera
+installerad
+Alla
+Installerade
+Uppdateringar
+Uppdatera alla
+finns - klicka för att uppdatera systemet
+Sök:
+Skriv för att söka. Tab - annan lista. Enter - installera, Del - ta bort.
+Ljusstyrka
+Dokument: bara texten visas
+Kan inte läsa det här dokumentet
+Kan inte läsa den här filen
+Importerad. Ctrl+S sparar .sheet och .csv
+VirtualBox: vilken skärmstorlek fönstret vill ha
+ljudkort Intel HD Audio: test
+Runix på ett USB-minne: spara ändringarna på det nu
+konsol i bildminnet (ett steg mot UEFI): fbcon | fbcon off
+internetradio: radio | radio 1 | radio stop
+öppna YouTube på Macen: youtube ORD | youtube LÄNK
+öppna en fil i dess program: open picture.png
+spela en MP4-video: video film.mp4 eller video https://.../film.mp4
+batterinivå (i VirtualBox: din Macs batteri)
+växlingspartition: program flyttas till disk när minnet tar slut
+kör ett skript: sh FIL (variabler, if, while, for)
+datum och tid på en rad (för skript)
+maskinvarurapport: vad Runix har drivrutiner för (hwinfo save)
+skärmens ljusstyrka: brightness 20..100
+gästinloggning utan lösenord: guest on / guest off
+Inget nätverk.

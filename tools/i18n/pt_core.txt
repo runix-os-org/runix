@@ -1,0 +1,131 @@
+Arquivos
+Console
+Lixeira
+Terminal
+Configurações
+Calculadora
+Pintura
+Calendário
+Relógio
+Navegador
+Loja
+Visualizador
+Música
+Sistema
+Monitor
+Tarefas
+Xadrez
+Console (terminal)
+Runix Web - navegador
+Loja - programas para Runix
+Visualizador de imagens
+Gerenciador de tarefas
+Monitor do sistema
+Utilitários
+Programas  >
+Jogos      >
+Sistema    >
+Utilitários>
+Bloquear tela
+Console em tela cheia
+Reiniciar
+Desligar
+Nova pasta
+Novo arquivo de texto
+Colar arquivo
+Próximo papel de parede
+Abrir
+Renomear
+Copiar
+Colar
+Excluir (para a lixeira)
+Usar como papel de parede
+Esvaziar lixeira
+Tem certeza?
+Sim
+Não
+Movido para a lixeira
+Tela
+Som
+Idioma
+Sobre
+Tema
+Papel de parede
+Bem-vindo
+Ligado
+Desligado
+Idioma da interface:
+Versão
+Memória
+Disco
+Processador
+Tela
+Rede
+Mouse
+Tempo
+Cidade
+Atualizar
+Carregando...
+Pesquisar...
+Pesquisar: programas e arquivos
+Pesquisar... (ou digite)
+Nada encontrado
+Widgets
+Nota
+janeiro
+fevereiro
+março
+abril
+maio
+junho
+julho
+agosto
+setembro
+outubro
+novembro
+dezembro
+segunda-feira
+terça-feira
+quarta-feira
+quinta-feira
+sexta-feira
+sábado
+domingo
+Se
+Te
+Qa
+Qi
+Sx
+Sá
+Do
+Salvar
+Recortar
+Editar
+Novo
+Atualizar
+Remover
+Executar
+Iniciar
+Parar
+Desfazer
+Pausa
+Localizar
+Bloco de notas
+E-mail
+Barra de tarefas
+Entrar no Runix
+Usuário:
+Senha:
+Entrar
+Senha incorreta.
+Temporizador
+Cronômetro
+Alarme
+Salvo
+Não encontrado
+Fechar sem salvar?
+Adicionar
+Recordes
+Pasta Downloads
+Captura de tela salva
+Teclado: Ctrl+Espaço alterna EN/RU

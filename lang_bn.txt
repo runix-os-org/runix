@@ -1,0 +1,183 @@
+# Перевод интерфейса Runix: английский<TAB>бенгальский (UTF-8). Сборка кладёт файл в /sys/bn.txt.
+Runix Setup	Runix ইনস্টল
+Enter - continue    Esc - cancel	Enter - পরবর্তী    Esc - বাতিল
+Step 1 of 7: Welcome	ধাপ ১ / ৭: স্বাগতম
+This program will install Runix on your computer.	এই প্রোগ্রাম আপনার কম্পিউটারে Runix ইনস্টল করবে।
+It will ask for your name and a password, look for network	এটি আপনার নাম ও পাসওয়ার্ড জানতে চাইবে, নেটওয়ার্ক যন্ত্র খুঁজবে,
+devices, create a partition for Runix on the hard disk and	হার্ড ডিস্কে Runix-এর জন্য পার্টিশন বানাবে এবং
+copy the system there. Nothing is written before you confirm.	সেখানে সিস্টেম কপি করবে। আপনার সম্মতি ছাড়া কিছুই লেখা হয় না।
+Press Enter to continue, Esc to cancel.	Enter - চালিয়ে যান, Esc - বাতিল।
+Step 2 of 7: User	ধাপ ২ / ৭: ব্যবহারকারী
+Choose a user name and a password (empty = no password).	নাম ও পাসওয়ার্ড বেছে নিন (ফাঁকা = পাসওয়ার্ড নেই)।
+The password is stored as a 16-bit hash: it is NOT real protection.	পাসওয়ার্ড ১৬-বিট হ্যাশ হিসেবে রাখা হয়: এটি আসল সুরক্ষা নয়।
+Passwords do not match, try again.	পাসওয়ার্ড মেলেনি, আবার চেষ্টা করুন।
+Step 3 of 7: Where are you?	ধাপ ৩ / ৭: আপনি কোথায়?
+time	সময়
+Arrows or mouse - move, Enter or click - choose, L - list, Esc - back	তীর বা মাউস - সরান, Enter - বাছুন, L - তালিকা, Esc - ফিরুন
+Type the first letter of your country (Esc - back to the map).	আপনার দেশের প্রথম অক্ষর লিখুন (Esc - মানচিত্রে ফিরুন)।
+Arrows - choose, Enter - OK, Esc - cancel	তীর - বাছুন, Enter - ঠিক আছে, Esc - বাতিল
+City:	শহর:
+Summer time: the clock moves by itself in spring and autumn.	গ্রীষ্মকালীন সময়: ঘড়ি বসন্তে ও শরতে নিজে বদলায়।
+No summer time here.	এখানে গ্রীষ্মকালীন সময় নেই।
+Enter - continue, Esc - choose again.	Enter - পরবর্তী, Esc - আবার বাছুন।
+Interface language	ইন্টারফেসের ভাষা
+Use this language for Runix? (Y/N)	Runix-এ এই ভাষা ব্যবহার করবেন? (Y/N)
+Step 4 of 7: Network	ধাপ ৪ / ৭: নেটওয়ার্ক
+The wired network is not connected.	তারের নেটওয়ার্ক সংযুক্ত নয়।
+Step 5 of 7: Install or try?	ধাপ ৫ / ৭: ইনস্টল করবেন না চেষ্টা করবেন?
+You can install Runix on the hard disk now, or just try it:	এখন Runix হার্ড ডিস্কে ইনস্টল করতে পারেন বা শুধু চেষ্টা করতে পারেন:
+Runix keeps working from this floppy and nothing is written	Runix এই ফ্লপি থেকেই চলবে, হার্ড ডিস্কে
+to the hard disk. You can run install again at any time.	কিছুই লেখা হবে না। যেকোনো সময় ইনস্টল করা যায়।
+Left/Right - choose, Enter - OK, Esc - cancel	বাম/ডান - বাছুন, Enter - ঠিক আছে, Esc - বাতিল
+Step 6 of 7: Disk partitioning	ধাপ ৬ / ৭: ডিস্ক বিভাজন
+No hard disk found.	হার্ড ডিস্ক পাওয়া যায়নি।
+In VirtualBox: Settings > Storage > add a hard disk.	VirtualBox-এ: সেটিংস > স্টোরেজ > হার্ড ডিস্ক যোগ করুন।
+A - automatic: the whole disk for Runix	A - স্বয়ংক্রিয়: পুরো ডিস্ক Runix-এর জন্য
+M - manual: Runix + swap + Data (FAT, for Windows and Mac)	M - হাতে: Runix + সোয়াপ + Data (FAT, Windows ও Mac-এর জন্য)
+New partition table (MBR):	নতুন পার্টিশন টেবিল (MBR):
+WARNING: everything on this hard disk will be erased!	সতর্কতা: এই হার্ড ডিস্কের সব কিছু মুছে যাবে!
+Install Runix now? (Y/N)	এখনই Runix ইনস্টল করবেন? (Y/N)
+Step 7 of 7: Installing	ধাপ ৭ / ৭: ইনস্টল হচ্ছে
+Writing partition table (MBR)...	পার্টিশন টেবিল (MBR) লেখা হচ্ছে...
+Copying Runix and your files...	Runix ও আপনার ফাইল কপি হচ্ছে...
+Writing the UEFI boot partition...	UEFI বুট পার্টিশন লেখা হচ্ছে...
+Disk error! Installation failed. Press any key.	ডিস্ক ত্রুটি! ইনস্টল ব্যর্থ। যেকোনো কী চাপুন।
+Runix is installed!	Runix ইনস্টল হয়েছে!
+Remove the CD, flash drive or floppy you started from,	যে CD, ফ্ল্যাশ ড্রাইভ বা ফ্লপি থেকে চালু করেছেন তা বের করুন
+then reboot: Runix starts from the hard disk (BIOS or UEFI).	এবং আবার চালু করুন: Runix হার্ড ডিস্ক থেকে চলবে (BIOS বা UEFI)।
+Press R to reboot now, Esc to go back.	R - এখনই আবার চালু, Esc - ফিরুন।
+Runix is already running from the hard disk.	Runix ইতিমধ্যে হার্ড ডিস্ক থেকে চলছে।
+Your name and password are saved.	আপনার নাম ও পাসওয়ার্ড সংরক্ষিত হয়েছে।
+Your name and password are saved on this floppy.	আপনার নাম ও পাসওয়ার্ড এই ফ্লপিতে সংরক্ষিত হয়েছে।
+In the console: lang CODE (lang - the list)	কনসোলে: lang কোড (lang - তালিকা)
+Files	ফাইল
+Console	কনসোল
+Trash	রিসাইকেল বিন
+Terminal	টার্মিনাল
+Settings	সেটিংস
+Calculator	ক্যালকুলেটর
+Paint	আঁকা
+Calendar	ক্যালেন্ডার
+Clock	ঘড়ি
+Browser	ব্রাউজার
+Store	স্টোর
+Viewer	দর্শক
+Music	সংগীত
+System	সিস্টেম
+Monitor	মনিটর
+Tasks	কাজ
+Chess	দাবা
+Console (terminal)	কনসোল (টার্মিনাল)
+Runix Web - browser	Runix Web - ব্রাউজার
+Store - programs for Runix	স্টোর - Runix প্রোগ্রাম
+Picture viewer	ছবি দর্শক
+Task manager	কাজ ব্যবস্থাপক
+System monitor	সিস্টেম মনিটর
+Utilities	সরঞ্জাম
+Programs  >	প্রোগ্রাম  >
+Games     >	খেলা       >
+System    >	সিস্টেম    >
+Utilities >	সরঞ্জাম    >
+Lock screen	পর্দা লক করুন
+Full-screen console	পূর্ণ পর্দা কনসোল
+Reboot	পুনরায় চালু
+Shut down	বন্ধ করুন
+New folder	নতুন ফোল্ডার
+New text file	নতুন টেক্সট ফাইল
+Paste file	ফাইল পেস্ট করুন
+Next wallpaper	পরের ওয়ালপেপার
+Open	খুলুন
+Rename	নাম বদলান
+Copy	কপি
+Paste	পেস্ট
+Delete (to trash)	মুছুন (বিনে)
+Set as wallpaper	ওয়ালপেপার করুন
+Empty trash	বিন খালি করুন
+Are you sure?	আপনি কি নিশ্চিত?
+Yes	হ্যাঁ
+No	না
+Moved to the trash	বিনে সরানো হয়েছে
+Display	ডিসপ্লে
+Sound	শব্দ
+Language	ভাষা
+About	পরিচিতি
+Theme	থিম
+Wallpaper	ওয়ালপেপার
+Welcome	স্বাগতম
+On	চালু
+Off	বন্ধ
+Interface language:	ইন্টারফেসের ভাষা:
+Version	সংস্করণ
+Memory	মেমরি
+Disk	ডিস্ক
+Processor	প্রসেসর
+Screen	পর্দা
+Network	নেটওয়ার্ক
+Mouse	মাউস
+Weather	আবহাওয়া
+City	শহর
+Update	হালনাগাদ
+Loading...	লোড হচ্ছে...
+Search...	খুঁজুন...
+Search: programs and files	খুঁজুন: প্রোগ্রাম ও ফাইল
+Search... (or just type)	খুঁজুন... (বা লিখুন)
+Nothing found	কিছু পাওয়া যায়নি
+Widgets	উইজেট
+Note	নোট
+January	জানুয়ারি
+February	ফেব্রুয়ারি
+March	মার্চ
+April	এপ্রিল
+May	মে
+June	জুন
+July	জুলাই
+August	আগস্ট
+September	সেপ্টেম্বর
+October	অক্টোবর
+November	নভেম্বর
+December	ডিসেম্বর
+Monday	সোমবার
+Tuesday	মঙ্গলবার
+Wednesday	বুধবার
+Thursday	বৃহস্পতিবার
+Friday	শুক্রবার
+Saturday	শনিবার
+Sunday	রবিবার
+Mo	সো
+Tu	ম
+We	বু
+Th	বৃ
+Fr	শু
+Sa	শ
+Su	র
+Save	সংরক্ষণ
+Cut	কাটুন
+Edit	সম্পাদনা
+New	নতুন
+Refresh	রিফ্রেশ
+Remove	সরান
+Run	চালান
+Start	শুরু
+Stop	থামান
+Undo	পূর্বাবস্থা
+Pause	বিরতি
+Find	খুঁজুন
+Notepad	নোটপ্যাড
+Mail	মেইল
+Taskbar	টাস্কবার
+Runix login	Runix-এ লগ ইন
+User:	ব্যবহারকারী:
+Password:	পাসওয়ার্ড:
+Log in	লগ ইন
+Wrong password.	ভুল পাসওয়ার্ড।
+Timer	টাইমার
+Stopwatch	স্টপওয়াচ
+Alarm	অ্যালার্ম
+Saved	সংরক্ষিত
+Not found	পাওয়া যায়নি
+Close without saving?	সংরক্ষণ না করে বন্ধ করবেন?
+Add	যোগ করুন
+Records	রেকর্ড
+Downloads folder	ডাউনলোড ফোল্ডার
+Screenshot saved	স্ক্রিনশট সংরক্ষিত
+Keyboard: Ctrl+Space switches EN/RU	কীবোর্ড: Ctrl+Space দিয়ে EN/RU বদলান

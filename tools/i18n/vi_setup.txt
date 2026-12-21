@@ -1,0 +1,51 @@
+Cài đặt Runix
+Enter - tiếp    Esc - hủy
+Bước 1/7: Chào mừng
+Chương trình này sẽ cài Runix vào máy tính của bạn.
+Nó sẽ hỏi tên và mật khẩu, tìm thiết bị mạng,
+tạo phân vùng cho Runix trên ổ cứng và
+chép hệ thống vào đó. Không ghi gì trước khi bạn đồng ý.
+Enter - tiếp tục, Esc - hủy.
+Bước 2/7: Người dùng
+Chọn tên và mật khẩu (để trống = không mật khẩu).
+Mật khẩu được lưu dạng băm 16 bit: KHÔNG phải bảo vệ thật.
+Mật khẩu không khớp, hãy thử lại.
+Bước 3/7: Bạn ở đâu?
+giờ
+Phím mũi tên hoặc chuột - di chuyển, Enter - chọn, L - danh sách, Esc - lui
+Gõ chữ cái đầu tên nước bạn (Esc - về bản đồ).
+Mũi tên - chọn, Enter - OK, Esc - hủy
+Thành phố:
+Giờ mùa hè: đồng hồ tự đổi vào mùa xuân và mùa thu.
+Ở đây không có giờ mùa hè.
+Enter - tiếp, Esc - chọn lại.
+Ngôn ngữ giao diện
+Dùng ngôn ngữ này cho Runix? (Y/N)
+Bước 4/7: Mạng
+Mạng có dây chưa được nối.
+Bước 5/7: Cài hay dùng thử?
+Bạn có thể cài Runix vào ổ cứng ngay hoặc chỉ dùng thử:
+Runix vẫn chạy từ đĩa mềm này và không ghi gì
+vào ổ cứng. Bạn có thể cài sau bất cứ lúc nào.
+Trái/Phải - chọn, Enter - OK, Esc - hủy
+Bước 6/7: Chia ổ đĩa
+Không tìm thấy ổ cứng.
+Trong VirtualBox: Cài đặt > Lưu trữ > thêm ổ cứng.
+A - tự động: cả ổ đĩa cho Runix
+M - thủ công: Runix + swap + Data (FAT cho Windows và Mac)
+Bảng phân vùng mới (MBR):
+CẢNH BÁO: mọi thứ trên ổ cứng này sẽ bị xóa!
+Cài Runix ngay? (Y/N)
+Bước 7/7: Đang cài
+Đang ghi bảng phân vùng (MBR)...
+Đang chép Runix và tệp của bạn...
+Đang ghi phân vùng khởi động UEFI...
+Lỗi ổ đĩa! Cài đặt thất bại. Nhấn phím bất kỳ.
+Đã cài Runix!
+Hãy rút CD, USB hoặc đĩa mềm bạn dùng để khởi động
+rồi khởi động lại: Runix sẽ chạy từ ổ cứng (BIOS hoặc UEFI).
+R - khởi động lại ngay, Esc - lui.
+Runix đã chạy từ ổ cứng rồi.
+Tên và mật khẩu của bạn đã được lưu.
+Tên và mật khẩu của bạn đã được lưu trên đĩa mềm này.
+Trong bảng điều khiển: lang MÃ (lang - danh sách)

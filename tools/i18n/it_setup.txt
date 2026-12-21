@@ -1,0 +1,51 @@
+Installazione di Runix
+Invio - avanti    Esc - annulla
+Passo 1 di 7: Benvenuto
+Questo programma installerà Runix sul tuo computer.
+Chiederà il tuo nome e una password, cercherà i dispositivi
+di rete, creerà una partizione per Runix sul disco rigido e
+vi copierà il sistema. Nulla viene scritto senza la tua conferma.
+Invio - continua, Esc - annulla.
+Passo 2 di 7: Utente
+Scegli un nome utente e una password (vuota = nessuna password).
+La password è un hash a 16 bit: NON è una vera protezione.
+Le password non coincidono, riprova.
+Passo 3 di 7: Dove ti trovi?
+ora
+Frecce o mouse - muovi, Invio o clic - scegli, L - elenco, Esc - indietro
+Digita la prima lettera del tuo paese (Esc - torna alla mappa).
+Frecce - scegli, Invio - OK, Esc - annulla
+Città:
+Ora legale: l'orologio cambia da solo in primavera e in autunno.
+Qui non c'è l'ora legale.
+Invio - avanti, Esc - scegli di nuovo.
+Lingua dell'interfaccia
+Usare questa lingua per Runix? (Y/N)
+Passo 4 di 7: Rete
+La rete via cavo non è collegata.
+Passo 5 di 7: Installare o provare?
+Puoi installare Runix sul disco rigido ora o solo provarlo:
+Runix continua a funzionare da questo floppy e non scrive
+nulla sul disco rigido. Puoi installarlo più tardi quando vuoi.
+Sinistra/Destra - scegli, Invio - OK, Esc - annulla
+Passo 6 di 7: Partizioni del disco
+Nessun disco rigido trovato.
+In VirtualBox: Impostazioni > Archiviazione > aggiungi un disco.
+A - automatico: tutto il disco per Runix
+M - manuale: Runix + swap + Data (FAT, per Windows e Mac)
+Nuova tabella delle partizioni (MBR):
+ATTENZIONE: tutto il contenuto di questo disco sarà cancellato!
+Installare Runix ora? (Y/N)
+Passo 7 di 7: Installazione
+Scrittura della tabella delle partizioni (MBR)...
+Copia di Runix e dei tuoi file...
+Scrittura della partizione di avvio UEFI...
+Errore del disco! Installazione fallita. Premi un tasto.
+Runix è installato!
+Togli il CD, la chiavetta USB o il floppy di avvio,
+poi riavvia: Runix partirà dal disco rigido (BIOS o UEFI).
+R - riavvia ora, Esc - indietro.
+Runix funziona già dal disco rigido.
+Nome e password sono salvati.
+Nome e password sono salvati su questo floppy.
+Nella console: lang CODICE (lang - l'elenco)

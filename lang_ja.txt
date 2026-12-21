@@ -1,0 +1,183 @@
+# Перевод интерфейса Runix: английский<TAB>японский (UTF-8). Сборка кладёт файл в /sys/ja.txt.
+Runix Setup	Runix のインストール
+Enter - continue    Esc - cancel	Enter - 次へ    Esc - キャンセル
+Step 1 of 7: Welcome	ステップ 1/7：ようこそ
+This program will install Runix on your computer.	このプログラムは Runix をコンピューターにインストールします。
+It will ask for your name and a password, look for network	名前とパスワードを尋ね、ネットワーク機器を探し、
+devices, create a partition for Runix on the hard disk and	ハードディスクに Runix 用のパーティションを作り、
+copy the system there. Nothing is written before you confirm.	システムをコピーします。確認するまで何も書き込みません。
+Press Enter to continue, Esc to cancel.	Enter - 続行、Esc - キャンセル。
+Step 2 of 7: User	ステップ 2/7：ユーザー
+Choose a user name and a password (empty = no password).	ユーザー名とパスワードを決めてください（空 = パスワードなし）。
+The password is stored as a 16-bit hash: it is NOT real protection.	パスワードは 16 ビットのハッシュで保存されます：本当の保護ではありません。
+Passwords do not match, try again.	パスワードが一致しません。もう一度入力してください。
+Step 3 of 7: Where are you?	ステップ 3/7：どこにいますか？
+time	時刻
+Arrows or mouse - move, Enter or click - choose, L - list, Esc - back	矢印キーかマウス - 移動、Enter - 選択、L - 一覧、Esc - 戻る
+Type the first letter of your country (Esc - back to the map).	国名の最初の文字を入力してください（Esc - 地図に戻る）。
+Arrows - choose, Enter - OK, Esc - cancel	矢印キー - 選択、Enter - OK、Esc - キャンセル
+City:	都市：
+Summer time: the clock moves by itself in spring and autumn.	夏時間：春と秋に時計が自動で切り替わります。
+No summer time here.	ここには夏時間がありません。
+Enter - continue, Esc - choose again.	Enter - 次へ、Esc - 選び直す。
+Interface language	表示言語
+Use this language for Runix? (Y/N)	Runix でこの言語を使いますか？(Y/N)
+Step 4 of 7: Network	ステップ 4/7：ネットワーク
+The wired network is not connected.	有線ネットワークがつながっていません。
+Step 5 of 7: Install or try?	ステップ 5/7：インストールしますか、試しますか？
+You can install Runix on the hard disk now, or just try it:	今すぐ Runix をハードディスクにインストールすることも、試すだけもできます：
+Runix keeps working from this floppy and nothing is written	Runix はこのフロッピーから動き続け、
+to the hard disk. You can run install again at any time.	ハードディスクには何も書き込みません。インストールはいつでもできます。
+Left/Right - choose, Enter - OK, Esc - cancel	左/右 - 選択、Enter - OK、Esc - キャンセル
+Step 6 of 7: Disk partitioning	ステップ 6/7：ディスクの分割
+No hard disk found.	ハードディスクが見つかりません。
+In VirtualBox: Settings > Storage > add a hard disk.	VirtualBox：設定 > ストレージ > ハードディスクを追加。
+A - automatic: the whole disk for Runix	A - 自動：ディスク全体を Runix に
+M - manual: Runix + swap + Data (FAT, for Windows and Mac)	M - 手動：Runix + スワップ + Data（FAT、Windows と Mac 用）
+New partition table (MBR):	新しいパーティションテーブル（MBR）：
+WARNING: everything on this hard disk will be erased!	警告：このハードディスクの内容はすべて消去されます！
+Install Runix now? (Y/N)	今すぐ Runix をインストールしますか？(Y/N)
+Step 7 of 7: Installing	ステップ 7/7：インストール中
+Writing partition table (MBR)...	パーティションテーブル（MBR）を書き込み中...
+Copying Runix and your files...	Runix とファイルをコピー中...
+Writing the UEFI boot partition...	UEFI 起動パーティションを書き込み中...
+Disk error! Installation failed. Press any key.	ディスクエラー！インストールに失敗しました。キーを押してください。
+Runix is installed!	Runix をインストールしました！
+Remove the CD, flash drive or floppy you started from,	起動に使った CD、USB メモリ、フロッピーを取り出し、
+then reboot: Runix starts from the hard disk (BIOS or UEFI).	再起動してください：Runix はハードディスクから起動します（BIOS または UEFI）。
+Press R to reboot now, Esc to go back.	R - 今すぐ再起動、Esc - 戻る。
+Runix is already running from the hard disk.	Runix はすでにハードディスクから動いています。
+Your name and password are saved.	名前とパスワードを保存しました。
+Your name and password are saved on this floppy.	名前とパスワードをこのフロッピーに保存しました。
+In the console: lang CODE (lang - the list)	コンソールで：lang コード（lang - 一覧）
+Files	ファイル
+Console	コンソール
+Trash	ごみ箱
+Terminal	ターミナル
+Settings	設定
+Calculator	電卓
+Paint	ペイント
+Calendar	カレンダー
+Clock	時計
+Browser	ブラウザー
+Store	ストア
+Viewer	ビューアー
+Music	音楽
+System	システム
+Monitor	モニター
+Tasks	タスク
+Chess	チェス
+Console (terminal)	コンソール（ターミナル）
+Runix Web - browser	Runix Web - ブラウザー
+Store - programs for Runix	ストア - Runix 用プログラム
+Picture viewer	画像ビューアー
+Task manager	タスクマネージャー
+System monitor	システムモニター
+Utilities	ユーティリティ
+Programs  >	プログラム >
+Games     >	ゲーム     >
+System    >	システム   >
+Utilities >	ツール     >
+Lock screen	画面をロック
+Full-screen console	全画面コンソール
+Reboot	再起動
+Shut down	シャットダウン
+New folder	新しいフォルダー
+New text file	新しいテキストファイル
+Paste file	ファイルを貼り付け
+Next wallpaper	次の壁紙
+Open	開く
+Rename	名前の変更
+Copy	コピー
+Paste	貼り付け
+Delete (to trash)	削除（ごみ箱へ）
+Set as wallpaper	壁紙に設定
+Empty trash	ごみ箱を空にする
+Are you sure?	よろしいですか？
+Yes	はい
+No	いいえ
+Moved to the trash	ごみ箱に移動しました
+Display	ディスプレイ
+Sound	サウンド
+Language	言語
+About	情報
+Theme	テーマ
+Wallpaper	壁紙
+Welcome	ようこそ
+On	オン
+Off	オフ
+Interface language:	表示言語：
+Version	バージョン
+Memory	メモリ
+Disk	ディスク
+Processor	プロセッサ
+Screen	画面
+Network	ネットワーク
+Mouse	マウス
+Weather	天気
+City	都市
+Update	更新
+Loading...	読み込み中...
+Search...	検索...
+Search: programs and files	検索：プログラムとファイル
+Search... (or just type)	検索...（そのまま入力）
+Nothing found	見つかりません
+Widgets	ウィジェット
+Note	メモ
+January	1月
+February	2月
+March	3月
+April	4月
+May	5月
+June	6月
+July	7月
+August	8月
+September	9月
+October	10月
+November	11月
+December	12月
+Monday	月曜日
+Tuesday	火曜日
+Wednesday	水曜日
+Thursday	木曜日
+Friday	金曜日
+Saturday	土曜日
+Sunday	日曜日
+Mo	月
+Tu	火
+We	水
+Th	木
+Fr	金
+Sa	土
+Su	日
+Save	保存
+Cut	切り取り
+Edit	編集
+New	新規
+Refresh	更新
+Remove	削除
+Run	実行
+Start	開始
+Stop	停止
+Undo	元に戻す
+Pause	一時停止
+Find	検索
+Notepad	メモ帳
+Mail	メール
+Taskbar	タスクバー
+Runix login	Runix にログイン
+User:	ユーザー：
+Password:	パスワード：
+Log in	ログイン
+Wrong password.	パスワードが違います。
+Timer	タイマー
+Stopwatch	ストップウォッチ
+Alarm	アラーム
+Saved	保存しました
+Not found	見つかりません
+Close without saving?	保存せずに閉じますか？
+Add	追加
+Records	記録
+Downloads folder	ダウンロードフォルダー
+Screenshot saved	スクリーンショットを保存しました
+Keyboard: Ctrl+Space switches EN/RU	キーボード：Ctrl+スペースで EN/RU 切り替え

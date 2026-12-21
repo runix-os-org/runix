@@ -1,0 +1,51 @@
+A Runix telepítése
+Enter - tovább    Esc - mégse
+1. lépés (7-ből): Üdvözöljük
+Ez a program telepíti a Runixot a számítógépére.
+Megkérdezi a nevét és egy jelszót, megkeresi a hálózati
+eszközöket, partíciót hoz létre a Runixnak a merevlemezen és
+oda másolja a rendszert. Az Ön jóváhagyása nélkül semmi sem íródik ki.
+Enter - folytatás, Esc - mégse.
+2. lépés (7-ből): Felhasználó
+Válasszon nevet és jelszót (üres = nincs jelszó).
+A jelszó 16 bites hash-ként tárolódik: ez NEM valódi védelem.
+A jelszavak nem egyeznek, próbálja újra.
+3. lépés (7-ből): Hol van?
+idő
+Nyilak vagy egér - mozgatás, Enter - választás, L - lista, Esc - vissza
+Írja be az országa első betűjét (Esc - vissza a térképhez).
+Nyilak - választás, Enter - OK, Esc - mégse
+Város:
+Nyári időszámítás: az óra tavasszal és ősszel magától átáll.
+Itt nincs nyári időszámítás.
+Enter - tovább, Esc - új választás.
+A felület nyelve
+Ezt a nyelvet használja a Runix? (Y/N)
+4. lépés (7-ből): Hálózat
+A vezetékes hálózat nincs csatlakoztatva.
+5. lépés (7-ből): Telepítés vagy kipróbálás?
+Most telepítheti a Runixot a merevlemezre, vagy csak kipróbálhatja:
+a Runix tovább fut erről a hajlékonylemezről, és a merevlemezre
+semmi sem íródik. A telepítést bármikor később elindíthatja.
+Balra/Jobbra - választás, Enter - OK, Esc - mégse
+6. lépés (7-ből): Lemez particionálása
+Nem található merevlemez.
+VirtualBoxban: Beállítások > Háttértárak > adjon hozzá merevlemezt.
+A - automatikus: az egész lemez a Runixé
+M - kézi: Runix + swap + Data (FAT, Windowshoz és Machez)
+Új partíciós tábla (MBR):
+FIGYELEM: a merevlemezen minden törlődik!
+Telepíti most a Runixot? (Y/N)
+7. lépés (7-ből): Telepítés
+Partíciós tábla (MBR) írása...
+A Runix és a fájljai másolása...
+UEFI rendszerindító partíció írása...
+Lemezhiba! A telepítés nem sikerült. Nyomjon meg egy billentyűt.
+A Runix telepítve!
+Vegye ki a CD-t, a pendrive-ot vagy a lemezt, amelyről indított,
+és indítsa újra: a Runix a merevlemezről indul (BIOS vagy UEFI).
+R - újraindítás most, Esc - vissza.
+A Runix már a merevlemezről fut.
+A neve és jelszava el van mentve.
+A neve és jelszava erre a lemezre el van mentve.
+A konzolban: lang KÓD (lang - a lista)

@@ -1,0 +1,127 @@
+Ruso
+ID  Nombre           CPU
+[..] subir
+esta lista
+sobre este núcleo
+limpiar la pantalla
+guardar todos los archivos y ajustes en /backups
+recuperar archivos de una copia: restore NOMBRE
+leer un texto largo en el Reader (buscar: Ctrl+F)
+tamaño de pantalla del escritorio: res auto | res 1280x720
+memoria USB: usbdisk | ls DIR | get ARCHIVO | put ARCHIVO
+controladores y dispositivos USB (OHCI)
+procesadores: smp | smp test (prueba de velocidad)
+logo de Runix e información del sistema
+idioma del escritorio: lang ru|uk|de|fr|es|en
+mostrar un aviso en el escritorio: notify TEXTO
+borrar el usuario y la contraseña (pregunta antes)
+mostrar texto
+color del texto (1..15)
+hora y fecha
+cuánto tiempo lleva Runix encendido
+tamaño de la memoria
+contar interrupciones
+calculadora: calc 2+3*4
+listar archivos y carpetas
+ir a una carpeta: cd docs, cd .., cd /
+mostrar la carpeta actual
+crear una carpeta
+mostrar un archivo: cat NOMBRE
+editar (o crear) un archivo: edit NOMBRE
+borrar (a la papelera); rm -f - para siempre
+la papelera: trash | trash restore NOMBRE | trash empty
+copiar un archivo: cp DE A
+renombrar o mover: mv VIEJO NUEVO
+crear un archivo comprimido: pack NOMBRE.pak ARCHIVOS...
+extraer un archivo comprimido: unpack NOMBRE.pak
+al portapapeles: copy TEXTO, o ls | copy
+mostrar el portapapeles (también Ctrl+V)
+uso del disco
+RuniDesk, el escritorio gráfico
+calendario de este mes
+hacer un sonido
+tocar una melodía (cualquier tecla para)
+sound on | sound off
+juego: adivina el número
+juego: serpiente
+juego: bloques que caen
+juego: pala y pelota
+juego: tres en raya
+tocar el piano
+cambiar la contraseña
+instalar Runix en el disco duro
+en RuniDesk: abrir un programa en su propia ventana
+ejecutar un programa: run /bin/hello
+gestor de paquetes: ruinst update|install NOMBRE
+quién soy
+listar usuarios
+añadir un usuario: useradd NOMBRE (administrador)
+quitar un usuario: userdel NOMBRE
+trabajar como otro usuario: su NOMBRE
+dar un archivo a un usuario: chown NOMBRE RUTA
+cerrar sesión y entrar como otra persona
+listar tareas en marcha
+tarea en segundo plano: bg clock|music|counter
+parar una tarea: kill ID
+mostrar lo que contó la tarea counter
+dirección de red (DHCP)
+redes Wi-Fi (a través del ordenador anfitrión)
+monitor del sistema: CPU, memoria, almacenamiento
+probar la memoria
+comprobar el sistema de archivos: fsck | fsck repair
+discos y particiones
+fecha y hora; clock sync - hora exacta de internet
+despertador: alarm 7:30 | alarm off | alarm stop
+bloquear la pantalla (pide la contraseña)
+salvapantallas ahora: saver, saver matrix, saver saturn
+comprobación de certificados HTTPS: tlscheck on | off
+servidor web: httpd start | httpd stop
+descargar un archivo: get DIRECCIÓN [ARCHIVO]
+navegador web de texto: web example.com
+hacer ping a un ordenador: ping example.com
+lo mismo que desk
+del Terminal de RuniDesk a la consola
+reiniciar
+apagar
+Órdenes (flechas arriba/abajo - órdenes anteriores):
+Orden desconocida. Escribe help.
+-- más (cualquier tecla) --
+registro del sistema: log | log save | log clear
+Registro del sistema (hora, tiempo desde el arranque, evento):
+(se descartaron los eventos más antiguos)
+log save - a /var/log.txt, log clear - vaciarlo
+reproducir un archivo WAV: wav ARCHIVO.wav
+nuevo Runix desde tu Mac: update | update check
+el texto de un PDF: pdf ARCHIVO.pdf
+ejecutar un programa en el segundo procesador: cpu2 primes
+ID  Nombre           CPU          Memoria Dónde
+Instalar
+instalado
+Todos
+Instalados
+Actualizaciones
+Actualizar todo
+está disponible - haz clic para actualizar el sistema
+Buscar:
+Escribe para buscar. Tab - otra lista. Enter - instalar, Supr - quitar.
+Brillo
+Documento: solo se muestra el texto
+No se puede leer este documento
+No se puede leer este archivo
+Importado. Ctrl+S guarda .sheet y .csv
+VirtualBox: qué tamaño de pantalla quiere la ventana
+tarjeta de sonido Intel HD Audio: prueba
+Runix en una memoria USB: guardar los cambios en ella ahora
+consola en el framebuffer (un paso hacia UEFI): fbcon | fbcon off
+radio por internet: radio | radio 1 | radio stop
+abrir YouTube en el Mac: youtube PALABRAS | youtube ENLACE
+abrir un archivo en su programa: open picture.png
+ver un vídeo MP4: video film.mp4 o video https://.../film.mp4
+carga de la batería (en VirtualBox: la batería de tu Mac)
+partición de intercambio: los programas pasan al disco si falta memoria
+ejecutar un script: sh ARCHIVO (variables, if, while, for)
+fecha y hora en una línea (para scripts)
+informe del hardware: para qué tiene drivers Runix (hwinfo save)
+brillo de la pantalla: brightness 20..100
+entrada de invitado sin contraseña: guest on / guest off
+Sin red.

@@ -1,0 +1,524 @@
+Calculator
+Wi-Fi
+Protector ecran
+Utilitare
+Dame
+Solitaire
+Tetris
+Pong
+Labirint
+Mine
+Șarpe
+Șarpe 2
+Blocuri
+Paletă
+X și 0
+Pian
+Informații sistem
+Protector de ecran
+Ștergeți tot din coșul de gunoi?
+Nume nou
+Dosar nou: nume
+Fișier text nou: nume
+Enter - OK    Esc - anulare
+Fundal nou setat
+Mutat în dosar
+Imaginea nu poate fi folosită
+Adăugat la marcaje
+Oprire ecran
+Ferestre întunecate
+niciodată
+Salvat pe disc.
+Mouse: PS/2, gata
+Mouse: negăsit
+Timp de funcționare
+Nucleu
+Modul
+Litere mari
+Rusă
+Test sunet
+Difuzor: PC beeper
+În consolă: lang ru, uk, de, fr, es, en
+Sistemul nostru de operare
+Nucleu: C, 32 de biți, x86
+Nu e Linux, nu e Windows
+Făcut în 2026
+Comandă consolă: logo
+Copie de rezervă acum
+Copie de rezervă salvată
+Se face copia de rezervă...
+Animații
+Mărimea ecranului
+Are nevoie de 64 MB de memorie
+Tură
+Minute
+Secunde
+Spațiu - pornire/oprire, L - tură
+Sună chiar dacă e închis.
+Cronometru: timpul a expirat!
+Reader - vizualizator de text
+Reader
+Citește textul
+Reader: texte mari cu căutare.
+Fișiere: clic dreapta pe fișier > Citește textul
+sau în terminal: read FIȘIER
+(automat)
+Resimțită
+Umiditate
+Vânt
+Presiune
+actualizat
+min în urmă
+Niciun răspuns de la wttr.in
+Oraș necunoscut?
+Oraș (gol = automat)
+Captura de ecran a eșuat
+Editează notița
+Widgeturi oprite
+Clic dreapta: scrie o notiță
+Mutat pe desktop
+Arkanoid
+Vapoare
+Sokoban
+(schimbați în Setări)
+2 clicuri: deschide ^C ^V Del
+Un calculator real (nu un sandbox)
+Nu se poate salva
+Nu se poate salva marcajul
+Alegeți o verificare de mai sus.
+Clic pe o sarcină, apoi Termină (Del).
+Disc indisponibil
+Gol
+Enter=instalează
+Enter=ok
+Mergi
+Aici
+Gazda rulează pe:
+ID  Nume             CPU
+Într-un sandbox (virtual)
+Nimic de salvat
+Apăsați Reîmprospătare
+Resetare
+Sună în fiecare zi.
+Alarma e oprită.
+Culoare simplă
+Gazda nu are Wi-Fi
+Lista e goală.
+Rețeaua prin cablu funcționează.
+Această pagină nu poate fi marcată
+Prea multe file (6)
+Placă Wi-Fi găsită pe PCI,
+[..] sus
+și lunile sale
+orice tastă oprește
+dar Runix nu are încă driver.
+actualizare!
+prin gazdă
+Verifică
+Repară
+ALARMĂ!  Clic aici pentru oprire
+CRONOMETRU!  Clic aici pentru oprire
+Matrix
+Saturn
+CPU
+Sarcini:
+Memorie liberă
+Ferestre (Alt+Tab)
+Termină sarcina
+Sincronizează ora
+Runix este blocat
+Scrieți-o și apăsați Enter.
+Previzualizare
+Pornește după
+această listă
+despre acest nucleu
+curăță ecranul
+salvează toate fișierele și setările în /backups
+recuperează fișiere dintr-o copie: restore NUME
+citește un text mare în Reader (căutare: Ctrl+F)
+mărimea ecranului desktopului: res auto | res 1280x720
+stick USB: usbdisk | ls DIR | get FIȘIER | put FIȘIER
+controlere și dispozitive USB (OHCI)
+procesoare: smp | smp test (test de viteză)
+logo Runix și informații sistem
+limba desktopului: lang ru|uk|de|fr|es|en
+arată o notificare pe desktop: notify TEXT
+șterge numele și parola (întreabă întâi)
+afișează text
+culoarea textului (1..15)
+ora și data
+de cât timp rulează Runix
+mărimea memoriei
+numără întreruperile
+calculator: calc 2+3*4
+listează fișiere și dosare
+mergi într-un dosar: cd docs, cd .., cd /
+arată dosarul curent
+creează un dosar
+arată un fișier: cat NUME
+editează (sau creează) un fișier: edit NUME
+șterge (în coș); rm -f - pentru totdeauna
+coșul: trash | trash restore NUME | trash empty
+copiază un fișier: cp DE LA LA
+redenumește sau mută: mv VECHI NOU
+creează o arhivă: pack NUME.pak FIȘIERE...
+dezarhivează: unpack NUME.pak
+în clipboard: copy TEXT, sau ls | copy
+afișează clipboardul (și Ctrl+V)
+utilizarea discului
+RuniDesk, desktopul grafic
+calendarul lunii acesteia
+scoate un sunet
+cântă o melodie (orice tastă oprește)
+sound on | sound off
+joc: ghicește numărul
+joc: șarpe
+joc: blocuri care cad
+joc: paletă și minge
+joc: X și 0
+cântă la pian
+schimbă parola
+instalează Runix pe hard disk
+în RuniDesk: rulează un program în fereastra lui
+rulează un program: run /bin/hello
+manager de pachete: ruinst update|install NUME
+cine sunt
+listează utilizatorii
+adaugă un utilizator: useradd NUME (administrator)
+șterge un utilizator: userdel NUME
+lucrează ca alt utilizator: su NUME
+dă un fișier unui utilizator: chown NUME CALE
+ieși și intră ca altcineva
+listează sarcinile care rulează
+sarcină în fundal: bg clock|music|counter
+oprește o sarcină: kill ID
+arată ce a numărat sarcina counter
+adresa de rețea (DHCP)
+rețele Wi-Fi (prin calculatorul gazdă)
+monitor sistem: CPU, memorie, stocare
+testează memoria
+verifică sistemul de fișiere: fsck | fsck repair
+discuri și partiții
+data și ora; clock sync - ora exactă de pe internet
+alarmă: alarm 7:30 | alarm off | alarm stop
+blochează ecranul (cere parola)
+protector de ecran acum: saver, saver matrix, saver saturn
+verificare certificate HTTPS: tlscheck on | off
+server web: httpd start | httpd stop
+descarcă un fișier: get ADRESĂ [FIȘIER]
+browser web text: web example.com
+ping la un calculator: ping example.com
+la fel ca desk
+din Terminalul RuniDesk în consolă
+repornire
+oprire
+Comenzi (săgeți sus/jos - comenzile anterioare):
+Comandă necunoscută. Scrieți help.
+-- mai mult (orice tastă) --
+jurnalul sistemului: log | log save | log clear
+Jurnalul sistemului (ora, timp de la pornire, eveniment):
+(evenimentele mai vechi au fost eliminate)
+log save - în /var/log.txt, log clear - golește
+redă un fișier WAV: wav FIȘIER.wav
+Player - sunete WAV
+Player
+Deschideți un fișier .wav din Fișiere
+sau în terminal: wav FIȘIER
+Redă
+(text nou)
+rând
+Salvează ca (nume fișier)
+Textul e prea mare (64 KB)
+Chat
+Scurtătură nouă
+Scurtătură creată
+Scurtătură pe desktop
+Clasic
+Pădure
+Noapte
+Apus
+Stick USB
+Runix nou de pe Mac-ul tău: update | update check
+Redeschide ferestrele la pornire
+Tabel
+(tabel nou)
+Salvat (și .csv pentru Excel)
+textul unui PDF: pdf FIȘIER.pdf
+Înregistrează
+Oprește înreg.
+Se înregistrează...
+Înregistrat
+Compozitor
+notă
+durată
+Salvează ca WAV (nume)
+Salvează melodia (nume)
+Cutie poștală
+Verifică
+Încă nicio scrisoare. A - cutie, C - verifică
+Configurați întâi cutia poștală (A)
+Conectare la
+Nume sau parolă greșite
+scrisori
+Salvat. C - verifică poșta
+Server POP3 (ex. pop.gmail.com)
+Port: 995 (TLS) sau 110
+Nume utilizator (e-mail)
+Parola (păstrată ca text simplu!)
+rulează un program pe al doilea procesor: cpu2 primes
+Panou
+Jos
+Sus
+Widgeturi pe desktop:
+Calculator
+Timp de funcționare
+sarcini:
+Disc liber
+Ascunde notița
+Widgeturile au nevoie de un ecran mai mare
+Căutare sau adresă
+Pornește cu desktopul
+Sus/Jos - alt utilizator
+Scrieți parola, apăsați Enter
+Fără parolă: apăsați doar Enter
+Cârtițe
+Recorduri - cele mai bune rezultate
+Cele mai bune rezultate ale tuturor jocurilor
+Încă niciun record - jucați Șarpe, Tetris, Mine, Cârtițe!
+Sus/Jos - derulare
+Nicio notificare
+Șterge tot
+Ecran de autentificare
+ca desktopul
+simplu
+Avatar
+Niciun memento
+Del
+Memento: ora și textul
+Scrieți întâi ora, ca 14:30 Dentist
+Memento salvat
+Prea multe mementouri
+Memento
+Dezarhivează aici
+Arhivează în .pak
+fișiere arhivate
+fișiere dezarhivate într-un dosar
+Scrie
+Încă nicio scrisoare. A - cutie, C - verifică, W - scrie
+Server SMTP pentru trimitere (ex. smtp.gmail.com)
+Port SMTP: 465 (TLS), 587 (STARTTLS) sau 25
+Niciun server SMTP: apăsați A
+Se trimite prin
+Autentificare refuzată
+Netrimisă
+Trimisă către
+Către (adresă e-mail)
+Subiect
+Textul scrisorii
+Nicio imagine pe această pagină
+Se încarcă imaginea...
+Imaginea e prea mare (peste 4 MB)
+Imaginea nu poate fi afișată
+<- -> imagini  S salvează  W fundal  Esc înapoi
+Decupare:
+săgeți, Shift+săgeți, Enter
+Salvează imaginea ca (nume)
+ID  Nume             CPU          Memorie Unde
+CPU 1 ocupat:
+Sarcini:
+Programe:
+Clic pe o sarcină (sau Sus/Jos), apoi Termină (Del).
+Aliniază pictogramele
+La stânga
+La dreapta
+Baterie slabă:
+Conectați încărcătorul!
+Fără baterie: alimentare de la priză
+Baterie:
+, se încarcă
+Adaptor Bluetooth găsit (USB)
+Bluetooth: niciun adaptor (conectați unul la USB)
+Rețea: conectată, adresă
+Rețea: neconectată
+Litere netede
+Salvat automat
+Ciornă salvată
+Text nesalvat restaurat
+Mod noapte: pornit (K - oprit)
+Mod noapte: oprit
+Dosar marcaje (gol - fără dosar)
+în text
+Ocean
+Bomboană
+Grafit
+Vreme și valută
+Fără rețea?
+Clic pentru încărcare
+Gata
+F8 - meniul Start
+Atașează un fișier (cale; gol - niciunul)
+Atașament salvat
+Se trimite
+Fișierul nu există
+Deschideți acest fișier din Fișiere
+Spațiu - pauză
+Spațiu - redă
+Invadatori
+Niciun răspuns de la traducător
+Traducătorul nu a răspuns
+Limita zilnică a traducătorului gratuit s-a terminat
+S-a tradus începutul (limită gratuită: 5000 de litere pe zi)
+Se descarcă în fundal
+Altă descărcare e în curs
+Descărcarea nu poate porni
+Se descarcă
+Pagina se va deschide la terminarea descărcării
+Se decodează MP3...
+Salvat. Runix redă sunete WAV și MP3
+Deschideți un fișier .wav sau .mp3 din Fișiere
+Player - WAV și MP3
+Auto
+Scară
+Are nevoie de mai multă memorie (sau memorie video)
+Noaptea (20-7)
+Butonul de pornire: se oprește...
+Cursă
+Cursă - evită mașinile!
+Viteza mouse-ului
+Parolă greșită. Încercați din nou.
+Sunet la clic
+Placă de sunet:
+Difuzor PC
+Internet:
+funcționează
+fără rețea
+Runix folosește Wi-Fi-ul Mac-ului
+Rețele Wi-Fi ale Mac-ului: necunoscute
+Ca să le vedeți, porniți asistentul pe Mac:
+apoi apăsați Reîmprospătare.
+Fundal animat
+Se înregistrează ecranul... F9 - oprire
+Se salvează înregistrarea...
+Înregistrare salvată
+Înregistrarea a eșuat
+Înregistrare ecran: imposibil aici
+Săritură
+Săritură - aleargă și sari!
+Parola Wi-Fi
+Se conectează Mac-ul la
+Conectat
+Asistentul de pe Mac nu rulează (./repo.sh)
+Se salvează modificările pe stick...
+Căutare
+Scrieți pentru a căuta în setări
+Decupează
+Săgeată
+Cadru
+Pix
+Text
+Anulare
+Text pe captura de ecran
+Copia de rezervă a fost copiată pe Mac
+Știri
+Bitcoin
+Commander
+Commander - două panouri
+Tab Enter Bksp  C copiază  M mută  N dosar  R redenumește  D șterge
+Copiat
+Nu se poate copia
+Mutat
+Nu se poate muta
+Nu se poate șterge
+Redenumit
+Nu se poate redenumi
+Dosar creat
+Dosarul nu poate fi creat
+Video
+Videoul are nevoie de 96 MB de memorie.
+Așteptați: o descărcare e în curs.
+Fișierul nu poate fi citit.
+Runix redă doar video MP4 H.264 (avc1).
+MP4: niciun cadru video.
+Deschideți un video MP4 din Fișiere.
+Videoul nu poate fi descărcat:
+Serverul nu poate fi găsit.
+Serverul nu poate trimite părți din fișier.
+MP4: lipsește moov (video care nu se poate reda în flux).
+Videoul e prea lung.
+Eroare de rețea, se reîncearcă...
+Acest format video nu e încă suportat.
+Se caută...
+Niciun răspuns de la căutare (sepiasearch.org).
+Săgeți - alege, Enter - urmărește
+Nu s-a găsit nimic.
+Se deschide videoul...
+Niciun răspuns de la
+Acest video nu are un fișier pe care Runix să-l poată reda.
+Scrieți cuvinte și apăsați Enter pentru a căuta pe toate serverele PeerTube.
+Memorie insuficientă
+Videoul are nevoie de 96 MB de memorie, acest calculator are
+În VirtualBox: Setări - Sistem - Memorie de bază: 128 MB sau mai mult.
+Memorie insuficientă pentru acest video.
+Memorie insuficientă pentru acest video
+Runix redă video până la 480p: alegeți o mărime mai mică.
+Memorie insuficientă: videoul e prea lung
+min
+Runix poate reda video de până la circa 25 de minute.
+Memoria browserului e folosită de un video.
+Apăsați o tastă sau clic aici pentru a recupera pagina.
+Videoul a fost oprit: browserul are nevoie de memoria lui.
+Runix redă video până la 720p: alegeți o mărime mai mică.
+Continuare de la
+de la început
+Săgeți - alege, Enter - urmărește, Tab - secțiune, Ctrl+O canal, Ctrl+S abonare, Ctrl+D descarcă
+Abonamente
+Istoric
+(abonat)
+Ctrl+S - abonare
+Abonat:
+Dezabonat:
+Încă nimic vizionat.
+Niciun video pe acest canal.
+Încă niciun abonament: alegeți un video și apăsați Ctrl+S.
+Nimic nou.
+Descărcat:
+Descărcare eșuată:
+O descărcare e deja în curs.
+Descărcările merg în dosarul partajat al Mac-ului (/mac): nu e conectat.
+Se descarcă:
+Se decodează M4A...
+Tancuri
+Tancuri - apără-ți baza!
+Nucleu: C, 64 de biți, x86-64
+Lansat
+autor
+Instalează
+instalat
+Toate
+Instalate
+Actualizări
+Actualizează tot
+e disponibil - clic pentru a actualiza sistemul
+Căutare:
+Scrieți pentru a căuta. Tab - altă listă. Enter - instalează, Del - șterge.
+Luminozitate
+Document: se arată doar textul
+Documentul nu poate fi citit
+Fișierul nu poate fi citit
+Importat. Ctrl+S salvează .sheet și .csv
+VirtualBox: ce mărime de ecran vrea fereastra
+placa de sunet Intel HD Audio: test
+Runix pe un stick: salvează acum modificările pe el
+consolă în framebuffer (un pas spre UEFI): fbcon | fbcon off
+radio pe internet: radio | radio 1 | radio stop
+deschide YouTube pe Mac: youtube CUVINTE | youtube LINK
+deschide un fișier în programul lui: open picture.png
+redă un video MP4: video film.mp4 sau video https://.../film.mp4
+încărcarea bateriei (în VirtualBox: bateria Mac-ului)
+partiție swap: programele merg pe disc când lipsește memoria
+rulează un script: sh FIȘIER (variabile, if, while, for)
+data și ora pe un rând (pentru scripturi)
+raport hardware: pentru ce are Runix drivere (hwinfo save)
+luminozitatea ecranului: brightness 20..100
+intrare oaspete fără parolă: guest on / guest off
+Fără rețea.

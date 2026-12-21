@@ -1,0 +1,183 @@
+# Перевод интерфейса Runix: английский<TAB>греческий (UTF-8). Сборка кладёт файл в /sys/el.txt.
+Runix Setup	Εγκατάσταση Runix
+Enter - continue    Esc - cancel	Enter - επόμενο    Esc - άκυρο
+Step 1 of 7: Welcome	Βήμα 1 από 7: Καλώς ήρθατε
+This program will install Runix on your computer.	Αυτό το πρόγραμμα θα εγκαταστήσει το Runix στον υπολογιστή σας.
+It will ask for your name and a password, look for network	Θα ζητήσει όνομα και κωδικό, θα βρει συσκευές δικτύου,
+devices, create a partition for Runix on the hard disk and	θα δημιουργήσει διαμέρισμα για το Runix στον σκληρό δίσκο και
+copy the system there. Nothing is written before you confirm.	θα αντιγράψει εκεί το σύστημα. Τίποτα δεν γράφεται χωρίς έγκριση.
+Press Enter to continue, Esc to cancel.	Enter - συνέχεια, Esc - άκυρο.
+Step 2 of 7: User	Βήμα 2 από 7: Χρήστης
+Choose a user name and a password (empty = no password).	Επιλέξτε όνομα και κωδικό (κενό = χωρίς κωδικό).
+The password is stored as a 16-bit hash: it is NOT real protection.	Ο κωδικός αποθηκεύεται ως hash 16 bit: ΔΕΝ είναι πραγματική προστασία.
+Passwords do not match, try again.	Οι κωδικοί δεν ταιριάζουν, δοκιμάστε ξανά.
+Step 3 of 7: Where are you?	Βήμα 3 από 7: Πού βρίσκεστε;
+time	ώρα
+Arrows or mouse - move, Enter or click - choose, L - list, Esc - back	Βέλη ή ποντίκι - κίνηση, Enter - επιλογή, L - λίστα, Esc - πίσω
+Type the first letter of your country (Esc - back to the map).	Γράψτε το πρώτο γράμμα της χώρας σας (Esc - πίσω στον χάρτη).
+Arrows - choose, Enter - OK, Esc - cancel	Βέλη - επιλογή, Enter - OK, Esc - άκυρο
+City:	Πόλη:
+Summer time: the clock moves by itself in spring and autumn.	Θερινή ώρα: το ρολόι αλλάζει μόνο του άνοιξη και φθινόπωρο.
+No summer time here.	Εδώ δεν υπάρχει θερινή ώρα.
+Enter - continue, Esc - choose again.	Enter - επόμενο, Esc - νέα επιλογή.
+Interface language	Γλώσσα περιβάλλοντος
+Use this language for Runix? (Y/N)	Να χρησιμοποιηθεί αυτή η γλώσσα στο Runix; (Y/N)
+Step 4 of 7: Network	Βήμα 4 από 7: Δίκτυο
+The wired network is not connected.	Το ενσύρματο δίκτυο δεν είναι συνδεδεμένο.
+Step 5 of 7: Install or try?	Βήμα 5 από 7: Εγκατάσταση ή δοκιμή;
+You can install Runix on the hard disk now, or just try it:	Μπορείτε να εγκαταστήσετε το Runix στον δίσκο τώρα ή απλώς να το δοκιμάσετε:
+Runix keeps working from this floppy and nothing is written	Το Runix θα συνεχίσει από αυτή τη δισκέτα και τίποτα δεν θα
+to the hard disk. You can run install again at any time.	γραφτεί στον σκληρό δίσκο. Η εγκατάσταση γίνεται όποτε θέλετε.
+Left/Right - choose, Enter - OK, Esc - cancel	Αριστερά/Δεξιά - επιλογή, Enter - OK, Esc - άκυρο
+Step 6 of 7: Disk partitioning	Βήμα 6 από 7: Διαμερισμός δίσκου
+No hard disk found.	Δεν βρέθηκε σκληρός δίσκος.
+In VirtualBox: Settings > Storage > add a hard disk.	Στο VirtualBox: Ρυθμίσεις > Αποθήκευση > προσθέστε σκληρό δίσκο.
+A - automatic: the whole disk for Runix	A - αυτόματα: όλος ο δίσκος για το Runix
+M - manual: Runix + swap + Data (FAT, for Windows and Mac)	M - χειροκίνητα: Runix + swap + Data (FAT για Windows και Mac)
+New partition table (MBR):	Νέος πίνακας διαμερισμάτων (MBR):
+WARNING: everything on this hard disk will be erased!	ΠΡΟΣΟΧΗ: όλα σε αυτόν τον σκληρό δίσκο θα σβηστούν!
+Install Runix now? (Y/N)	Εγκατάσταση του Runix τώρα; (Y/N)
+Step 7 of 7: Installing	Βήμα 7 από 7: Εγκατάσταση
+Writing partition table (MBR)...	Εγγραφή πίνακα διαμερισμάτων (MBR)...
+Copying Runix and your files...	Αντιγραφή του Runix και των αρχείων σας...
+Writing the UEFI boot partition...	Εγγραφή διαμερίσματος εκκίνησης UEFI...
+Disk error! Installation failed. Press any key.	Σφάλμα δίσκου! Η εγκατάσταση απέτυχε. Πατήστε ένα πλήκτρο.
+Runix is installed!	Το Runix εγκαταστάθηκε!
+Remove the CD, flash drive or floppy you started from,	Αφαιρέστε το CD, το USB ή τη δισκέτα από όπου ξεκινήσατε
+then reboot: Runix starts from the hard disk (BIOS or UEFI).	και επανεκκινήστε: το Runix ξεκινά από τον σκληρό δίσκο (BIOS ή UEFI).
+Press R to reboot now, Esc to go back.	R - επανεκκίνηση τώρα, Esc - πίσω.
+Runix is already running from the hard disk.	Το Runix ήδη τρέχει από τον σκληρό δίσκο.
+Your name and password are saved.	Το όνομα και ο κωδικός σας αποθηκεύτηκαν.
+Your name and password are saved on this floppy.	Το όνομα και ο κωδικός σας αποθηκεύτηκαν σε αυτή τη δισκέτα.
+In the console: lang CODE (lang - the list)	Στην κονσόλα: lang ΚΩΔΙΚΟΣ (lang - λίστα)
+Files	Αρχεία
+Console	Κονσόλα
+Trash	Κάδος
+Terminal	Τερματικό
+Settings	Ρυθμίσεις
+Calculator	Αριθμομηχανή
+Paint	Ζωγραφική
+Calendar	Ημερολόγιο
+Clock	Ρολόι
+Browser	Πρόγραμμα περιήγησης
+Store	Κατάστημα
+Viewer	Προβολή
+Music	Μουσική
+System	Σύστημα
+Monitor	Παρακολούθηση
+Tasks	Εργασίες
+Chess	Σκάκι
+Console (terminal)	Κονσόλα (τερματικό)
+Runix Web - browser	Runix Web - περιηγητής
+Store - programs for Runix	Κατάστημα - προγράμματα Runix
+Picture viewer	Προβολή εικόνων
+Task manager	Διαχείριση εργασιών
+System monitor	Παρακολούθηση συστήματος
+Utilities	Βοηθήματα
+Programs  >	Προγράμματα>
+Games     >	Παιχνίδια  >
+System    >	Σύστημα    >
+Utilities >	Εργαλεία   >
+Lock screen	Κλείδωμα οθόνης
+Full-screen console	Κονσόλα πλήρους οθόνης
+Reboot	Επανεκκίνηση
+Shut down	Τερματισμός
+New folder	Νέος φάκελος
+New text file	Νέο αρχείο κειμένου
+Paste file	Επικόλληση αρχείου
+Next wallpaper	Επόμενη ταπετσαρία
+Open	Άνοιγμα
+Rename	Μετονομασία
+Copy	Αντιγραφή
+Paste	Επικόλληση
+Delete (to trash)	Διαγραφή (στον κάδο)
+Set as wallpaper	Ορισμός ως ταπετσαρία
+Empty trash	Άδειασμα κάδου
+Are you sure?	Είστε σίγουροι;
+Yes	Ναι
+No	Όχι
+Moved to the trash	Μετακινήθηκε στον κάδο
+Display	Οθόνη
+Sound	Ήχος
+Language	Γλώσσα
+About	Πληροφορίες
+Theme	Θέμα
+Wallpaper	Ταπετσαρία
+Welcome	Καλώς ήρθατε
+On	Ενεργό
+Off	Ανενεργό
+Interface language:	Γλώσσα περιβάλλοντος:
+Version	Έκδοση
+Memory	Μνήμη
+Disk	Δίσκος
+Processor	Επεξεργαστής
+Screen	Οθόνη
+Network	Δίκτυο
+Mouse	Ποντίκι
+Weather	Καιρός
+City	Πόλη
+Update	Ενημέρωση
+Loading...	Φόρτωση...
+Search...	Αναζήτηση...
+Search: programs and files	Αναζήτηση: προγράμματα και αρχεία
+Search... (or just type)	Αναζήτηση... (ή απλώς γράψτε)
+Nothing found	Δεν βρέθηκε τίποτα
+Widgets	Γραφικά στοιχεία
+Note	Σημείωση
+January	Ιανουάριος
+February	Φεβρουάριος
+March	Μάρτιος
+April	Απρίλιος
+May	Μάιος
+June	Ιούνιος
+July	Ιούλιος
+August	Αύγουστος
+September	Σεπτέμβριος
+October	Οκτώβριος
+November	Νοέμβριος
+December	Δεκέμβριος
+Monday	Δευτέρα
+Tuesday	Τρίτη
+Wednesday	Τετάρτη
+Thursday	Πέμπτη
+Friday	Παρασκευή
+Saturday	Σάββατο
+Sunday	Κυριακή
+Mo	Δε
+Tu	Τρ
+We	Τε
+Th	Πε
+Fr	Πα
+Sa	Σα
+Su	Κυ
+Save	Αποθήκευση
+Cut	Αποκοπή
+Edit	Επεξεργασία
+New	Νέο
+Refresh	Ανανέωση
+Remove	Αφαίρεση
+Run	Εκτέλεση
+Start	Έναρξη
+Stop	Διακοπή
+Undo	Αναίρεση
+Pause	Παύση
+Find	Εύρεση
+Notepad	Σημειωματάριο
+Mail	Αλληλογραφία
+Taskbar	Γραμμή εργασιών
+Runix login	Σύνδεση στο Runix
+User:	Χρήστης:
+Password:	Κωδικός:
+Log in	Σύνδεση
+Wrong password.	Λάθος κωδικός.
+Timer	Χρονόμετρο αντίστροφης
+Stopwatch	Χρονόμετρο
+Alarm	Ξυπνητήρι
+Saved	Αποθηκεύτηκε
+Not found	Δεν βρέθηκε
+Close without saving?	Κλείσιμο χωρίς αποθήκευση;
+Add	Προσθήκη
+Records	Ρεκόρ
+Downloads folder	Φάκελος λήψεων
+Screenshot saved	Το στιγμιότυπο αποθηκεύτηκε
+Keyboard: Ctrl+Space switches EN/RU	Πληκτρολόγιο: Ctrl+Space αλλάζει EN/RU

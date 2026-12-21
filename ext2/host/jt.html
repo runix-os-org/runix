@@ -1,0 +1,27 @@
+<!doctype html><html><head><meta charset="utf-8"><title>JS test</title>
+<style>body{font-family:sans-serif;background:#f4f4ff} .box{border:2px solid #446;padding:6px;margin:6px;background:#fff} .hid{display:none} .on{background:#cfc}</style></head>
+<body><h1 id="h">JavaScript: не работает</h1>
+<div class="box">Счётчик: <b id="cnt">0</b> <button id="plus">+1</button> <button onclick="reset()">Сброс</button></div>
+<div class="box">Часы (setInterval): <span id="clock">-</span></div>
+<div class="box">fetch: <span id="f">ждём...</span></div>
+<div class="box">localStorage — визитов: <b id="v">?</b></div>
+<div class="box"><button id="tg">Показать / скрыть</button><p id="sec" class="hid">Секрет: <i>классы работают!</i></p></div>
+<div class="box"><form id="todo"><input id="item" placeholder="дело"><button>Добавить</button></form><ul id="list"></ul></div>
+<div class="box">Тест языка: <span id="lang"></span></div>
+<script>
+const $ = s => document.querySelector(s);
+$('#h').textContent = 'JavaScript работает! ' + navigator.userAgent.split(' ').slice(-1)[0];
+let n = 0;
+$('#plus').addEventListener('click', () => { n++; $('#cnt').textContent = n; $('#cnt').parentElement.classList.toggle('on', n % 2 == 1); });
+function reset() { n = 0; $('#cnt').textContent = 0; }
+setInterval(() => { const d = new Date(); $('#clock').textContent = d.toLocaleTimeString ? d.toLocaleTimeString() : d.toISOString(); }, 1000);
+fetch('data.json').then(r => r.json()).then(j => { $('#f').textContent = `${j.name}: ${j.items.length} шт., сумма ${j.items.reduce((a, b) => a + b, 0)}`; }).catch(e => { $('#f').textContent = 'ошибка ' + e.message; });
+const v = +(localStorage.getItem('visits') || 0) + 1; localStorage.setItem('visits', v); $('#v').textContent = v;
+$('#tg').onclick = () => $('#sec').classList.toggle('hid');
+const items = [];
+$('#todo').addEventListener('submit', e => { e.preventDefault(); const t = $('#item').value.trim() || '(пусто)'; items.push(t); $('#list').innerHTML = items.map((x, i) => `<li>${i + 1}. ${x}</li>`).join(''); $('#item').value = ''; });
+class Animal { constructor(n) { this.n = n; } say() { return `${this.n}!`; } }
+class Cat extends Animal { say() { return 'Мяу, ' + super.say(); } }
+const { a, ...rest } = { a: 1, b: 2, c: 3 };
+$('#lang').textContent = [new Cat('Барсик').say(), a + Object.keys(rest).join(''), [3, 1, 2].sort().map(x => x * 2), JSON.stringify({ ok: true }), /(\d+)-(\d+)/.exec('10-20')[2]].join(' | ');
+</script></body></html>

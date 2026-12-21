@@ -1,0 +1,51 @@
+Runixin asennus
+Enter - seuraava    Esc - peruuta
+Vaihe 1/7: Tervetuloa
+Tämä ohjelma asentaa Runixin tietokoneellesi.
+Se kysyy nimesi ja salasanan, etsii verkkolaitteet,
+tekee Runixille osion kiintolevylle ja
+kopioi järjestelmän sinne. Mitään ei kirjoiteta ennen hyväksyntääsi.
+Enter - jatka, Esc - peruuta.
+Vaihe 2/7: Käyttäjä
+Valitse käyttäjänimi ja salasana (tyhjä = ei salasanaa).
+Salasana tallennetaan 16-bittisenä tiivisteenä: se EI ole oikea suojaus.
+Salasanat eivät täsmää, yritä uudelleen.
+Vaihe 3/7: Missä olet?
+aika
+Nuolet tai hiiri - liikuta, Enter - valitse, L - lista, Esc - takaisin
+Kirjoita maasi ensimmäinen kirjain (Esc - takaisin karttaan).
+Nuolet - valitse, Enter - OK, Esc - peruuta
+Kaupunki:
+Kesäaika: kello siirtyy itsestään keväällä ja syksyllä.
+Täällä ei ole kesäaikaa.
+Enter - seuraava, Esc - valitse uudelleen.
+Käyttöliittymän kieli
+Käytetäänkö tätä kieltä Runixissa? (Y/N)
+Vaihe 4/7: Verkko
+Langallista verkkoa ei ole kytketty.
+Vaihe 5/7: Asennetaanko vai kokeillaanko?
+Voit asentaa Runixin kiintolevylle nyt tai vain kokeilla sitä:
+Runix toimii edelleen tältä levykkeeltä eikä kiintolevylle
+kirjoiteta mitään. Voit asentaa myöhemmin milloin vain.
+Vasen/Oikea - valitse, Enter - OK, Esc - peruuta
+Vaihe 6/7: Levyn osiointi
+Kiintolevyä ei löytynyt.
+VirtualBoxissa: Asetukset > Tallennus > lisää kiintolevy.
+A - automaattinen: koko levy Runixille
+M - käsin: Runix + swap + Data (FAT, Windowsille ja Macille)
+Uusi osiotaulu (MBR):
+VAROITUS: kaikki tämän kiintolevyn tiedot poistetaan!
+Asennetaanko Runix nyt? (Y/N)
+Vaihe 7/7: Asennetaan
+Kirjoitetaan osiotaulua (MBR)...
+Kopioidaan Runix ja tiedostosi...
+Kirjoitetaan UEFI-käynnistysosiota...
+Levyvirhe! Asennus epäonnistui. Paina jotain näppäintä.
+Runix on asennettu!
+Poista CD, muistitikku tai levyke, jolta käynnistit,
+ja käynnistä uudelleen: Runix käynnistyy kiintolevyltä (BIOS tai UEFI).
+R - käynnistä uudelleen nyt, Esc - takaisin.
+Runix toimii jo kiintolevyltä.
+Nimesi ja salasanasi on tallennettu.
+Nimesi ja salasanasi on tallennettu tälle levykkeelle.
+Konsolissa: lang KOODI (lang - luettelo)

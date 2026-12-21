@@ -1,0 +1,51 @@
+Instalação do Runix
+Enter - avançar    Esc - cancelar
+Passo 1 de 7: Bem-vindo
+Este programa vai instalar o Runix no seu computador.
+Ele vai pedir seu nome e uma senha, procurar dispositivos
+de rede, criar uma partição para o Runix no disco rígido e
+copiar o sistema para lá. Nada é gravado sem a sua confirmação.
+Enter - continuar, Esc - cancelar.
+Passo 2 de 7: Usuário
+Escolha um nome e uma senha (vazia = sem senha).
+A senha é guardada como hash de 16 bits: NÃO é proteção real.
+As senhas não coincidem, tente de novo.
+Passo 3 de 7: Onde você está?
+hora
+Setas ou mouse - mover, Enter ou clique - escolher, L - lista, Esc - voltar
+Digite a primeira letra do seu país (Esc - voltar ao mapa).
+Setas - escolher, Enter - OK, Esc - cancelar
+Cidade:
+Horário de verão: o relógio muda sozinho na primavera e no outono.
+Não há horário de verão aqui.
+Enter - avançar, Esc - escolher de novo.
+Idioma da interface
+Usar este idioma no Runix? (Y/N)
+Passo 4 de 7: Rede
+A rede com fio não está conectada.
+Passo 5 de 7: Instalar ou experimentar?
+Você pode instalar o Runix no disco rígido agora ou só experimentar:
+o Runix continua rodando deste disquete e nada é gravado
+no disco rígido. Você pode instalar depois a qualquer momento.
+Esquerda/Direita - escolher, Enter - OK, Esc - cancelar
+Passo 6 de 7: Partições do disco
+Nenhum disco rígido encontrado.
+No VirtualBox: Configurações > Armazenamento > adicionar um disco.
+A - automático: o disco inteiro para o Runix
+M - manual: Runix + swap + Data (FAT, para Windows e Mac)
+Nova tabela de partições (MBR):
+ATENÇÃO: tudo neste disco rígido será apagado!
+Instalar o Runix agora? (Y/N)
+Passo 7 de 7: Instalando
+Gravando a tabela de partições (MBR)...
+Copiando o Runix e seus arquivos...
+Gravando a partição de inicialização UEFI...
+Erro de disco! A instalação falhou. Pressione uma tecla.
+O Runix está instalado!
+Retire o CD, o pendrive ou o disquete de inicialização
+e reinicie: o Runix inicia pelo disco rígido (BIOS ou UEFI).
+R - reiniciar agora, Esc - voltar.
+O Runix já está rodando do disco rígido.
+Seu nome e senha foram salvos.
+Seu nome e senha foram salvos neste disquete.
+No console: lang CÓDIGO (lang - a lista)

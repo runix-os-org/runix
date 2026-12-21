@@ -1,0 +1,131 @@
+Soubory
+Konzole
+Koš
+Terminál
+Nastavení
+Kalkulačka
+Malování
+Kalendář
+Hodiny
+Prohlížeč
+Obchod
+Prohlížeč obrázků
+Hudba
+Systém
+Monitor
+Úlohy
+Šachy
+Konzole (terminál)
+Runix Web - prohlížeč
+Obchod - programy pro Runix
+Prohlížeč obrázků
+Správce úloh
+Monitor systému
+Nástroje
+Programy   >
+Hry        >
+Systém     >
+Nástroje   >
+Zamknout obrazovku
+Konzole přes celou obrazovku
+Restartovat
+Vypnout
+Nová složka
+Nový textový soubor
+Vložit soubor
+Další tapeta
+Otevřít
+Přejmenovat
+Kopírovat
+Vložit
+Smazat (do koše)
+Nastavit jako tapetu
+Vysypat koš
+Jste si jisti?
+Ano
+Ne
+Přesunuto do koše
+Obrazovka
+Zvuk
+Jazyk
+O systému
+Motiv
+Tapeta
+Vítejte
+Zap.
+Vyp.
+Jazyk rozhraní:
+Verze
+Paměť
+Disk
+Procesor
+Obrazovka
+Síť
+Myš
+Počasí
+Město
+Obnovit
+Načítání...
+Hledat...
+Hledat: programy a soubory
+Hledat... (nebo pište)
+Nic nenalezeno
+Widgety
+Poznámka
+leden
+únor
+březen
+duben
+květen
+červen
+červenec
+srpen
+září
+říjen
+listopad
+prosinec
+pondělí
+úterý
+středa
+čtvrtek
+pátek
+sobota
+neděle
+Po
+Út
+St
+Čt
+Pá
+So
+Ne
+Uložit
+Vyjmout
+Upravit
+Nový
+Obnovit
+Odebrat
+Spustit
+Start
+Stop
+Zpět
+Pauza
+Najít
+Poznámkový blok
+Pošta
+Hlavní panel
+Přihlášení do Runix
+Uživatel:
+Heslo:
+Přihlásit
+Špatné heslo.
+Časovač
+Stopky
+Budík
+Uloženo
+Nenalezeno
+Zavřít bez uložení?
+Přidat
+Rekordy
+Složka Stažené
+Snímek obrazovky uložen
+Klávesnice: Ctrl+Mezerník přepíná EN/RU

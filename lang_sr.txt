@@ -1,0 +1,183 @@
+# Перевод интерфейса Runix: английский<TAB>сербский (UTF-8). Сборка кладёт файл в /sys/sr.txt.
+Runix Setup	Инсталација Runix-а
+Enter - continue    Esc - cancel	Enter - даље    Esc - откажи
+Step 1 of 7: Welcome	Корак 1 од 7: Добродошли
+This program will install Runix on your computer.	Овај програм ће инсталирати Runix на ваш рачунар.
+It will ask for your name and a password, look for network	Питаће ваше име и лозинку, потражиће мрежне
+devices, create a partition for Runix on the hard disk and	уређаје, направити партицију за Runix на хард диску и
+copy the system there. Nothing is written before you confirm.	копирати систем тамо. Ништа се не уписује без вашег пристанка.
+Press Enter to continue, Esc to cancel.	Enter - настави, Esc - откажи.
+Step 2 of 7: User	Корак 2 од 7: Корисник
+Choose a user name and a password (empty = no password).	Изаберите име и лозинку (празно = без лозинке).
+The password is stored as a 16-bit hash: it is NOT real protection.	Лозинка се чува као 16-битни хеш: то НИЈЕ права заштита.
+Passwords do not match, try again.	Лозинке се не поклапају, покушајте поново.
+Step 3 of 7: Where are you?	Корак 3 од 7: Где сте?
+time	време
+Arrows or mouse - move, Enter or click - choose, L - list, Esc - back	Стрелице или миш - померање, Enter - избор, L - листа, Esc - назад
+Type the first letter of your country (Esc - back to the map).	Откуцајте прво слово своје земље (Esc - назад на мапу).
+Arrows - choose, Enter - OK, Esc - cancel	Стрелице - избор, Enter - У реду, Esc - откажи
+City:	Град:
+Summer time: the clock moves by itself in spring and autumn.	Летње време: сат се сам помера у пролеће и јесен.
+No summer time here.	Овде нема летњег времена.
+Enter - continue, Esc - choose again.	Enter - даље, Esc - изабери поново.
+Interface language	Језик интерфејса
+Use this language for Runix? (Y/N)	Користити овај језик у Runix-у? (Y/N)
+Step 4 of 7: Network	Корак 4 од 7: Мрежа
+The wired network is not connected.	Жичана мрежа није повезана.
+Step 5 of 7: Install or try?	Корак 5 од 7: Инсталирати или испробати?
+You can install Runix on the hard disk now, or just try it:	Runix можете сада инсталирати на хард диск или га само испробати:
+Runix keeps working from this floppy and nothing is written	Runix наставља да ради са ове дискете и ништа се не
+to the hard disk. You can run install again at any time.	уписује на хард диск. Инсталирати можете било када касније.
+Left/Right - choose, Enter - OK, Esc - cancel	Лево/Десно - избор, Enter - У реду, Esc - откажи
+Step 6 of 7: Disk partitioning	Корак 6 од 7: Партиционисање диска
+No hard disk found.	Хард диск није пронађен.
+In VirtualBox: Settings > Storage > add a hard disk.	У VirtualBox-у: Подешавања > Складиште > додајте хард диск.
+A - automatic: the whole disk for Runix	A - аутоматски: цео диск за Runix
+M - manual: Runix + swap + Data (FAT, for Windows and Mac)	M - ручно: Runix + swap + Data (FAT, за Windows и Mac)
+New partition table (MBR):	Нова табела партиција (MBR):
+WARNING: everything on this hard disk will be erased!	УПОЗОРЕЊЕ: све на овом хард диску биће обрисано!
+Install Runix now? (Y/N)	Инсталирати Runix сада? (Y/N)
+Step 7 of 7: Installing	Корак 7 од 7: Инсталација
+Writing partition table (MBR)...	Уписивање табеле партиција (MBR)...
+Copying Runix and your files...	Копирање Runix-а и ваших датотека...
+Writing the UEFI boot partition...	Уписивање UEFI партиције за покретање...
+Disk error! Installation failed. Press any key.	Грешка диска! Инсталација није успела. Притисните тастер.
+Runix is installed!	Runix је инсталиран!
+Remove the CD, flash drive or floppy you started from,	Извадите CD, USB или дискету са које сте покренули
+then reboot: Runix starts from the hard disk (BIOS or UEFI).	и поново покрените: Runix се покреће са хард диска (BIOS или UEFI).
+Press R to reboot now, Esc to go back.	R - поново покрени сада, Esc - назад.
+Runix is already running from the hard disk.	Runix већ ради са хард диска.
+Your name and password are saved.	Ваше име и лозинка су сачувани.
+Your name and password are saved on this floppy.	Ваше име и лозинка су сачувани на овој дискети.
+In the console: lang CODE (lang - the list)	У конзоли: lang КОД (lang - листа)
+Files	Датотеке
+Console	Конзола
+Trash	Канта
+Terminal	Терминал
+Settings	Подешавања
+Calculator	Калкулатор
+Paint	Цртање
+Calendar	Календар
+Clock	Сат
+Browser	Прегледач
+Store	Продавница
+Viewer	Прегледач слика
+Music	Музика
+System	Систем
+Monitor	Надзор
+Tasks	Задаци
+Chess	Шах
+Console (terminal)	Конзола (терминал)
+Runix Web - browser	Runix Web - прегледач
+Store - programs for Runix	Продавница - програми за Runix
+Picture viewer	Прегледач слика
+Task manager	Управљач задацима
+System monitor	Надзор система
+Utilities	Алатке
+Programs  >	Програми   >
+Games     >	Игре       >
+System    >	Систем     >
+Utilities >	Алатке     >
+Lock screen	Закључај екран
+Full-screen console	Конзола преко целог екрана
+Reboot	Поново покрени
+Shut down	Искључи
+New folder	Нова фасцикла
+New text file	Нова текстуална датотека
+Paste file	Налепи датотеку
+Next wallpaper	Следећа позадина
+Open	Отвори
+Rename	Преименуј
+Copy	Копирај
+Paste	Налепи
+Delete (to trash)	Обриши (у канту)
+Set as wallpaper	Постави као позадину
+Empty trash	Испразни канту
+Are you sure?	Да ли сте сигурни?
+Yes	Да
+No	Не
+Moved to the trash	Премештено у канту
+Display	Екран
+Sound	Звук
+Language	Језик
+About	О систему
+Theme	Тема
+Wallpaper	Позадина
+Welcome	Добродошли
+On	Укљ.
+Off	Искљ.
+Interface language:	Језик интерфејса:
+Version	Верзија
+Memory	Меморија
+Disk	Диск
+Processor	Процесор
+Screen	Екран
+Network	Мрежа
+Mouse	Миш
+Weather	Време
+City	Град
+Update	Ажурирај
+Loading...	Учитавање...
+Search...	Претрага...
+Search: programs and files	Претрага: програми и датотеке
+Search... (or just type)	Претрага... (или само куцајте)
+Nothing found	Ништа није пронађено
+Widgets	Виџети
+Note	Белешка
+January	јануар
+February	фебруар
+March	март
+April	април
+May	мај
+June	јун
+July	јул
+August	август
+September	септембар
+October	октобар
+November	новембар
+December	децембар
+Monday	понедељак
+Tuesday	уторак
+Wednesday	среда
+Thursday	четвртак
+Friday	петак
+Saturday	субота
+Sunday	недеља
+Mo	По
+Tu	Ут
+We	Ср
+Th	Че
+Fr	Пе
+Sa	Су
+Su	Не
+Save	Сачувај
+Cut	Исеци
+Edit	Уреди
+New	Ново
+Refresh	Освежи
+Remove	Уклони
+Run	Покрени
+Start	Старт
+Stop	Стоп
+Undo	Опозови
+Pause	Пауза
+Find	Пронађи
+Notepad	Бележница
+Mail	Пошта
+Taskbar	Трака задатака
+Runix login	Пријава у Runix
+User:	Корисник:
+Password:	Лозинка:
+Log in	Пријава
+Wrong password.	Погрешна лозинка.
+Timer	Тајмер
+Stopwatch	Штоперица
+Alarm	Аларм
+Saved	Сачувано
+Not found	Није пронађено
+Close without saving?	Затворити без чувања?
+Add	Додај
+Records	Рекорди
+Downloads folder	Фасцикла Преузимања
+Screenshot saved	Снимак екрана сачуван
+Keyboard: Ctrl+Space switches EN/RU	Тастатура: Ctrl+Размак мења EN/RU

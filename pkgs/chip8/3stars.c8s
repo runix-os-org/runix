@@ -1,0 +1,156 @@
+; name: Starfall | Catch the stars: Left, Right
+define SX v0
+define SY v1
+define PX v4
+define SCORE v5
+define MISS v6
+define T v7
+define U v8
+define D v9
+define IN va
+start:
+  cls
+  ld PX, 28
+  ld SCORE, 0
+  ld MISS, 0
+  ld D, 4
+  call basket
+  call lives
+  call new_star
+loop:
+  ld T, dt
+  se T, 0
+  jp loop
+  ld dt, D
+  ld T, 7
+  sknp T
+  call left
+  ld T, 9
+  sknp T
+  call right
+  ld i, star
+  drw SX, SY, 3
+  add SY, 1
+  se SY, 26
+  jp s_draw
+  ld T, SX                ; звезда у корзины: поймали?
+  add T, 2
+  ld U, PX
+  sub T, U                ; T = SX + 2 - PX, vf = не меньше 0
+  ld IN, 0
+  se vf, 1
+  jp judged
+  ld U, 9
+  sub U, T
+  se vf, 0
+  ld IN, 1
+judged:
+  se IN, 1
+  jp missed
+  add SCORE, 1
+  ld T, 3
+  ld st, T
+  ld T, 3
+  and T, SCORE
+  se T, 0
+  jp ns
+  se D, 1
+  add D, 255              ; каждые 4 звезды — быстрее
+  jp ns
+missed:
+  call lives
+  add MISS, 1
+  call lives
+  ld T, 20
+  ld st, T
+  se MISS, 3
+  jp ns
+  jp over
+ns:
+  call new_star
+  jp loop
+s_draw:
+  ld i, star
+  drw SX, SY, 3
+  jp loop
+
+new_star:
+  rnd SX, 63
+  ld T, 60
+  ld U, SX
+  subn T, U               ; vf = SX >= 60 -> левее
+  se vf, 0
+  ld SX, 56
+  ld SY, 2
+  ld i, star
+  drw SX, SY, 3
+  ret
+lives:                    ; промахи — квадратики вверху справа
+  ld T, 0
+  se T, MISS
+  jp lv
+  ret
+lv:
+  ld U, 0
+  ld IN, 62
+lvl:
+  ld i, dot
+  ld T, 0
+  drw IN, T, 1
+  add IN, 254
+  add U, 1
+  se U, MISS
+  jp lvl
+  ret
+left:
+  se PX, 0
+  jp l2
+  ret
+l2:
+  call basket
+  add PX, 254
+  call basket
+  ret
+right:
+  se PX, 56
+  jp r2
+  ret
+r2:
+  call basket
+  add PX, 2
+  call basket
+  ret
+basket:
+  ld i, bsk
+  ld T, 29
+  drw PX, T, 3
+  ret
+
+over:
+  ld T, 45
+  ld dt, T
+ow:
+  ld T, dt
+  se T, 0
+  jp ow
+  cls
+  ld i, bcd
+  ld b, SCORE
+  ld v2, [i]
+  ld v3, 24
+  ld T, 13
+  ld f, v0
+  drw v3, T, 5
+  add v3, 6
+  ld f, v1
+  drw v3, T, 5
+  add v3, 6
+  ld f, v2
+  drw v3, T, 5
+  ld T, k
+  jp start
+
+star: db 0x40, 0xE0, 0x40
+bsk: db 0x81, 0x81, 0xFF
+dot: db 0x80
+bcd: db 0, 0, 0

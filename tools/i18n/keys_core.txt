@@ -1,0 +1,131 @@
+Files
+Console
+Trash
+Terminal
+Settings
+Calculator
+Paint
+Calendar
+Clock
+Browser
+Store
+Viewer
+Music
+System
+Monitor
+Tasks
+Chess
+Console (terminal)
+Runix Web - browser
+Store - programs for Runix
+Picture viewer
+Task manager
+System monitor
+Utilities
+Programs  >
+Games     >
+System    >
+Utilities >
+Lock screen
+Full-screen console
+Reboot
+Shut down
+New folder
+New text file
+Paste file
+Next wallpaper
+Open
+Rename
+Copy
+Paste
+Delete (to trash)
+Set as wallpaper
+Empty trash
+Are you sure?
+Yes
+No
+Moved to the trash
+Display
+Sound
+Language
+About
+Theme
+Wallpaper
+Welcome
+On
+Off
+Interface language:
+Version
+Memory
+Disk
+Processor
+Screen
+Network
+Mouse
+Weather
+City
+Update
+Loading...
+Search...
+Search: programs and files
+Search... (or just type)
+Nothing found
+Widgets
+Note
+January
+February
+March
+April
+May
+June
+July
+August
+September
+October
+November
+December
+Monday
+Tuesday
+Wednesday
+Thursday
+Friday
+Saturday
+Sunday
+Mo
+Tu
+We
+Th
+Fr
+Sa
+Su
+Save
+Cut
+Edit
+New
+Refresh
+Remove
+Run
+Start
+Stop
+Undo
+Pause
+Find
+Notepad
+Mail
+Taskbar
+Runix login
+User:
+Password:
+Log in
+Wrong password.
+Timer
+Stopwatch
+Alarm
+Saved
+Not found
+Close without saving?
+Add
+Records
+Downloads folder
+Screenshot saved
+Keyboard: Ctrl+Space switches EN/RU

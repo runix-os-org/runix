@@ -1,0 +1,183 @@
+# Перевод интерфейса Runix: английский<TAB>тайский (UTF-8). Сборка кладёт файл в /sys/th.txt.
+Runix Setup	ติดตั้ง Runix
+Enter - continue    Esc - cancel	Enter - ถัดไป    Esc - ยกเลิก
+Step 1 of 7: Welcome	ขั้นที่ 1 จาก 7: ยินดีต้อนรับ
+This program will install Runix on your computer.	โปรแกรมนี้จะติดตั้ง Runix ลงในคอมพิวเตอร์ของคุณ
+It will ask for your name and a password, look for network	จะถามชื่อและรหัสผ่าน ค้นหาอุปกรณ์เครือข่าย
+devices, create a partition for Runix on the hard disk and	สร้างพาร์ทิชันสำหรับ Runix บนฮาร์ดดิสก์
+copy the system there. Nothing is written before you confirm.	และคัดลอกระบบไปที่นั่น จะไม่เขียนอะไรจนกว่าคุณจะยืนยัน
+Press Enter to continue, Esc to cancel.	Enter - ทำต่อ, Esc - ยกเลิก
+Step 2 of 7: User	ขั้นที่ 2 จาก 7: ผู้ใช้
+Choose a user name and a password (empty = no password).	เลือกชื่อผู้ใช้และรหัสผ่าน (ว่าง = ไม่มีรหัสผ่าน)
+The password is stored as a 16-bit hash: it is NOT real protection.	รหัสผ่านเก็บเป็นแฮช 16 บิต: ไม่ใช่การป้องกันจริง
+Passwords do not match, try again.	รหัสผ่านไม่ตรงกัน ลองอีกครั้ง
+Step 3 of 7: Where are you?	ขั้นที่ 3 จาก 7: คุณอยู่ที่ไหน?
+time	เวลา
+Arrows or mouse - move, Enter or click - choose, L - list, Esc - back	ลูกศรหรือเมาส์ - ขยับ, Enter - เลือก, L - รายการ, Esc - กลับ
+Type the first letter of your country (Esc - back to the map).	พิมพ์ตัวอักษรแรกของประเทศ (Esc - กลับไปที่แผนที่)
+Arrows - choose, Enter - OK, Esc - cancel	ลูกศร - เลือก, Enter - ตกลง, Esc - ยกเลิก
+City:	เมือง:
+Summer time: the clock moves by itself in spring and autumn.	เวลาฤดูร้อน: นาฬิกาจะเปลี่ยนเองในฤดูใบไม้ผลิและฤดูใบไม้ร่วง
+No summer time here.	ที่นี่ไม่มีเวลาฤดูร้อน
+Enter - continue, Esc - choose again.	Enter - ถัดไป, Esc - เลือกใหม่
+Interface language	ภาษาของอินเทอร์เฟซ
+Use this language for Runix? (Y/N)	ใช้ภาษานี้ใน Runix หรือไม่? (Y/N)
+Step 4 of 7: Network	ขั้นที่ 4 จาก 7: เครือข่าย
+The wired network is not connected.	ยังไม่ได้เชื่อมต่อเครือข่ายแบบสาย
+Step 5 of 7: Install or try?	ขั้นที่ 5 จาก 7: ติดตั้งหรือทดลอง?
+You can install Runix on the hard disk now, or just try it:	คุณติดตั้ง Runix ลงฮาร์ดดิสก์ตอนนี้ หรือแค่ทดลองก็ได้:
+Runix keeps working from this floppy and nothing is written	Runix จะทำงานจากแผ่นดิสก์นี้ต่อไป และจะไม่เขียน
+to the hard disk. You can run install again at any time.	อะไรลงฮาร์ดดิสก์ ติดตั้งภายหลังได้ทุกเมื่อ
+Left/Right - choose, Enter - OK, Esc - cancel	ซ้าย/ขวา - เลือก, Enter - ตกลง, Esc - ยกเลิก
+Step 6 of 7: Disk partitioning	ขั้นที่ 6 จาก 7: แบ่งพาร์ทิชันดิสก์
+No hard disk found.	ไม่พบฮาร์ดดิสก์
+In VirtualBox: Settings > Storage > add a hard disk.	ใน VirtualBox: การตั้งค่า > ที่เก็บข้อมูล > เพิ่มฮาร์ดดิสก์
+A - automatic: the whole disk for Runix	A - อัตโนมัติ: ทั้งดิสก์สำหรับ Runix
+M - manual: Runix + swap + Data (FAT, for Windows and Mac)	M - เอง: Runix + swap + Data (FAT สำหรับ Windows และ Mac)
+New partition table (MBR):	ตารางพาร์ทิชันใหม่ (MBR):
+WARNING: everything on this hard disk will be erased!	คำเตือน: ทุกอย่างบนฮาร์ดดิสก์นี้จะถูกลบ!
+Install Runix now? (Y/N)	ติดตั้ง Runix ตอนนี้หรือไม่? (Y/N)
+Step 7 of 7: Installing	ขั้นที่ 7 จาก 7: กำลังติดตั้ง
+Writing partition table (MBR)...	กำลังเขียนตารางพาร์ทิชัน (MBR)...
+Copying Runix and your files...	กำลังคัดลอก Runix และไฟล์ของคุณ...
+Writing the UEFI boot partition...	กำลังเขียนพาร์ทิชันบูต UEFI...
+Disk error! Installation failed. Press any key.	ดิสก์ผิดพลาด! การติดตั้งล้มเหลว กดปุ่มใดก็ได้
+Runix is installed!	ติดตั้ง Runix แล้ว!
+Remove the CD, flash drive or floppy you started from,	นำ CD แฟลชไดรฟ์ หรือแผ่นดิสก์ที่ใช้บูตออก
+then reboot: Runix starts from the hard disk (BIOS or UEFI).	แล้วเริ่มใหม่: Runix จะเริ่มจากฮาร์ดดิสก์ (BIOS หรือ UEFI)
+Press R to reboot now, Esc to go back.	R - เริ่มใหม่ตอนนี้, Esc - กลับ
+Runix is already running from the hard disk.	Runix ทำงานจากฮาร์ดดิสก์อยู่แล้ว
+Your name and password are saved.	บันทึกชื่อและรหัสผ่านของคุณแล้ว
+Your name and password are saved on this floppy.	บันทึกชื่อและรหัสผ่านของคุณลงแผ่นดิสก์นี้แล้ว
+In the console: lang CODE (lang - the list)	ในคอนโซล: lang รหัส (lang - รายการ)
+Files	ไฟล์
+Console	คอนโซล
+Trash	ถังขยะ
+Terminal	เทอร์มินัล
+Settings	การตั้งค่า
+Calculator	เครื่องคิดเลข
+Paint	วาดภาพ
+Calendar	ปฏิทิน
+Clock	นาฬิกา
+Browser	เบราว์เซอร์
+Store	ร้านค้า
+Viewer	โปรแกรมดู
+Music	เพลง
+System	ระบบ
+Monitor	จอภาพ
+Tasks	งาน
+Chess	หมากรุก
+Console (terminal)	คอนโซล (เทอร์มินัล)
+Runix Web - browser	Runix Web - เบราว์เซอร์
+Store - programs for Runix	ร้านค้า - โปรแกรมสำหรับ Runix
+Picture viewer	โปรแกรมดูรูป
+Task manager	ตัวจัดการงาน
+System monitor	ตัวตรวจสอบระบบ
+Utilities	เครื่องมือ
+Programs  >	โปรแกรม    >
+Games     >	เกม        >
+System    >	ระบบ       >
+Utilities >	เครื่องมือ >
+Lock screen	ล็อกหน้าจอ
+Full-screen console	คอนโซลเต็มจอ
+Reboot	เริ่มใหม่
+Shut down	ปิดเครื่อง
+New folder	โฟลเดอร์ใหม่
+New text file	ไฟล์ข้อความใหม่
+Paste file	วางไฟล์
+Next wallpaper	ภาพพื้นหลังถัดไป
+Open	เปิด
+Rename	เปลี่ยนชื่อ
+Copy	คัดลอก
+Paste	วาง
+Delete (to trash)	ลบ (ลงถังขยะ)
+Set as wallpaper	ตั้งเป็นภาพพื้นหลัง
+Empty trash	ล้างถังขยะ
+Are you sure?	แน่ใจหรือไม่?
+Yes	ใช่
+No	ไม่
+Moved to the trash	ย้ายลงถังขยะแล้ว
+Display	การแสดงผล
+Sound	เสียง
+Language	ภาษา
+About	เกี่ยวกับ
+Theme	ธีม
+Wallpaper	ภาพพื้นหลัง
+Welcome	ยินดีต้อนรับ
+On	เปิด
+Off	ปิด
+Interface language:	ภาษาของอินเทอร์เฟซ:
+Version	รุ่น
+Memory	หน่วยความจำ
+Disk	ดิสก์
+Processor	หน่วยประมวลผล
+Screen	หน้าจอ
+Network	เครือข่าย
+Mouse	เมาส์
+Weather	สภาพอากาศ
+City	เมือง
+Update	อัปเดต
+Loading...	กำลังโหลด...
+Search...	ค้นหา...
+Search: programs and files	ค้นหา: โปรแกรมและไฟล์
+Search... (or just type)	ค้นหา... (หรือพิมพ์เลย)
+Nothing found	ไม่พบสิ่งใด
+Widgets	วิดเจ็ต
+Note	บันทึกย่อ
+January	มกราคม
+February	กุมภาพันธ์
+March	มีนาคม
+April	เมษายน
+May	พฤษภาคม
+June	มิถุนายน
+July	กรกฎาคม
+August	สิงหาคม
+September	กันยายน
+October	ตุลาคม
+November	พฤศจิกายน
+December	ธันวาคม
+Monday	วันจันทร์
+Tuesday	วันอังคาร
+Wednesday	วันพุธ
+Thursday	วันพฤหัสบดี
+Friday	วันศุกร์
+Saturday	วันเสาร์
+Sunday	วันอาทิตย์
+Mo	จ
+Tu	อ
+We	พ
+Th	พฤ
+Fr	ศ
+Sa	ส
+Su	อา
+Save	บันทึก
+Cut	ตัด
+Edit	แก้ไข
+New	ใหม่
+Refresh	รีเฟรช
+Remove	ลบออก
+Run	เรียกใช้
+Start	เริ่ม
+Stop	หยุด
+Undo	เลิกทำ
+Pause	พัก
+Find	ค้นหา
+Notepad	สมุดบันทึก
+Mail	อีเมล
+Taskbar	แถบงาน
+Runix login	เข้าสู่ระบบ Runix
+User:	ผู้ใช้:
+Password:	รหัสผ่าน:
+Log in	เข้าสู่ระบบ
+Wrong password.	รหัสผ่านไม่ถูกต้อง
+Timer	ตัวจับเวลา
+Stopwatch	นาฬิกาจับเวลา
+Alarm	นาฬิกาปลุก
+Saved	บันทึกแล้ว
+Not found	ไม่พบ
+Close without saving?	ปิดโดยไม่บันทึก?
+Add	เพิ่ม
+Records	สถิติ
+Downloads folder	โฟลเดอร์ดาวน์โหลด
+Screenshot saved	บันทึกภาพหน้าจอแล้ว
+Keyboard: Ctrl+Space switches EN/RU	แป้นพิมพ์: Ctrl+Space สลับ EN/RU

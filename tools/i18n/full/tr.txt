@@ -1,0 +1,524 @@
+Hesap makinesi
+Wi-Fi
+Ekran koruyucu
+Araçlar
+Dama
+Solitaire
+Tetris
+Pong
+Labirent
+Mayın
+Yılan
+Yılan 2
+Bloklar
+Raket
+XOX
+Piyano
+Sistem bilgisi
+Ekran koruyucu
+Çöp kutusundaki her şey silinsin mi?
+Yeni ad
+Yeni klasör: ad
+Yeni metin dosyası: ad
+Enter - Tamam    Esc - iptal
+Yeni duvar kâğıdı ayarlandı
+Klasöre taşındı
+Bu resim kullanılamıyor
+Yer imlerine eklendi
+Ekranı kapat
+Koyu pencereler
+asla
+Diske kaydedildi.
+Fare: PS/2, hazır
+Fare: bulunamadı
+Çalışma süresi
+Çekirdek
+Modül
+Büyük yazı
+Rusça
+Sesi dene
+Hoparlör: PC beeper
+Konsolda: lang ru, uk, de, fr, es, en
+Kendi işletim sistemimiz
+Çekirdek: C, 32 bit, x86
+Linux değil, Windows değil
+2026'da yapıldı
+Konsol komutu: logo
+Şimdi yedekle
+Yedek kaydedildi
+Yedekleniyor...
+Animasyonlar
+Ekran boyutu
+64 MB bellek gerekir
+Tur
+Dakika
+Saniye
+Boşluk - başlat/durdur, L - tur
+Kapalıyken de çalar.
+Zamanlayıcı: süre doldu!
+Reader - metin görüntüleyici
+Reader
+Metni oku
+Reader: aramalı büyük metinler.
+Dosyalar: dosyaya sağ tık > Metni oku
+ya da terminalde: read DOSYA
+(otomatik)
+Hissedilen
+Nem
+Rüzgâr
+Basınç
+güncellendi
+dk önce
+wttr.in yanıt vermiyor
+Bilinmeyen şehir?
+Şehir (boş = otomatik)
+Ekran görüntüsü alınamadı
+Notu düzenle
+Bileşenler kapalı
+Sağ tık: not yaz
+Masaüstüne taşındı
+Arkanoid
+Amiral battı
+Sokoban
+(Ayarlar'dan değiştirin)
+2 tık: aç ^C ^V Del
+Gerçek bir bilgisayar (sanal değil)
+Kaydedilemiyor
+Yer imi kaydedilemiyor
+Yukarıdan bir denetim seçin.
+Bir göreve tıklayın, sonra Görevi bitir (Del).
+Disk kullanılamıyor
+Boş
+Enter=kur
+Enter=tamam
+Git
+Burada
+Ana bilgisayar:
+ID  Ad               CPU
+Sanal ortamda
+Kaydedilecek bir şey yok
+Yenile'ye basın
+Sıfırla
+Her gün çalar.
+Alarm kapalı.
+Düz renk
+Ana bilgisayarda Wi-Fi yok
+Liste boş.
+Kablolu ağ çalışıyor.
+Bu sayfa yer imlerine eklenemez
+Çok fazla sekme (6)
+PCI'da Wi-Fi kartı bulundu,
+[..] yukarı
+ve uyduları
+herhangi bir tuş durdurur
+ama Runix'in henüz sürücüsü yok.
+güncelle!
+ana bilgisayar üzerinden
+Denetle
+Onar
+ALARM!  Durdurmak için tıklayın
+ZAMANLAYICI!  Durdurmak için tıklayın
+Matrix
+Satürn
+CPU
+Görevler:
+Boş bellek
+Pencereler (Alt+Tab)
+Görevi bitir
+Saati eşitle
+Runix kilitli
+Yazın ve Enter'a basın.
+Önizleme
+Şundan sonra başla
+bu liste
+bu çekirdek hakkında
+ekranı temizle
+tüm dosya ve ayarları /backups'a kaydet
+yedekten dosyaları geri al: restore AD
+Reader'da büyük metin oku (ara: Ctrl+F)
+masaüstü ekran boyutu: res auto | res 1280x720
+USB bellek: usbdisk | ls DİZİN | get DOSYA | put DOSYA
+USB denetleyicileri ve aygıtları (OHCI)
+işlemciler: smp | smp test (hız testi)
+Runix logosu ve sistem bilgisi
+masaüstü dili: lang ru|uk|de|fr|es|en
+masaüstünde bildirim göster: notify METİN
+kullanıcı adını ve parolayı sil (önce sorar)
+metin yaz
+metin rengi (1..15)
+saat ve tarih
+Runix ne kadar süredir çalışıyor
+bellek boyutu
+kesmeleri say
+hesap makinesi: calc 2+3*4
+dosya ve klasörleri listele
+klasöre git: cd docs, cd .., cd /
+geçerli klasörü göster
+klasör oluştur
+dosyayı göster: cat AD
+dosyayı düzenle (ya da oluştur): edit AD
+sil (çöpe); rm -f - kalıcı olarak
+çöp kutusu: trash | trash restore AD | trash empty
+dosya kopyala: cp NEREDEN NEREYE
+yeniden adlandır ya da taşı: mv ESKİ YENİ
+arşiv oluştur: pack AD.pak DOSYALAR...
+arşivi aç: unpack AD.pak
+panoya: copy METİN ya da ls | copy
+panoyu yaz (ayrıca Ctrl+V)
+disk kullanımı
+RuniDesk, grafik masaüstü
+bu ayın takvimi
+ses çıkar
+melodi çal (herhangi bir tuş durdurur)
+sound on | sound off
+oyun: sayıyı tahmin et
+oyun: yılan
+oyun: düşen bloklar
+oyun: raket ve top
+oyun: XOX
+piyano çal
+parolayı değiştir
+Runix'i sabit diske kur
+RuniDesk'te: programı kendi penceresinde çalıştır
+program çalıştır: run /bin/hello
+paket yöneticisi: ruinst update|install AD
+ben kimim
+kullanıcıları listele
+kullanıcı ekle: useradd AD (yönetici)
+kullanıcı sil: userdel AD
+başka kullanıcı olarak çalış: su AD
+dosyayı kullanıcıya ver: chown AD YOL
+çıkış yap ve başkası olarak gir
+çalışan görevleri listele
+arka plan görevi: bg clock|music|counter
+görevi durdur: kill ID
+counter görevinin saydığını göster
+ağ adresi (DHCP)
+Wi-Fi ağları (ana bilgisayar üzerinden)
+sistem izleyici: CPU, bellek, depolama
+belleği test et
+dosya sistemini denetle: fsck | fsck repair
+diskler ve bölümler
+tarih ve saat; clock sync - internetten tam saat
+çalar saat: alarm 7:30 | alarm off | alarm stop
+ekranı kilitle (parolanızı sorar)
+şimdi ekran koruyucu: saver, saver matrix, saver saturn
+HTTPS sertifika denetimi: tlscheck on | off
+web sunucusu: httpd start | httpd stop
+dosya indir: get ADRES [DOSYA]
+metin tarayıcı: web example.com
+bilgisayara ping at: ping example.com
+desk ile aynı
+RuniDesk Terminali'nden konsola
+yeniden başlat
+kapat
+Komutlar (yukarı/aşağı ok - önceki komutlar):
+Bilinmeyen komut. help yazın.
+-- devamı (herhangi bir tuş) --
+sistem günlüğü: log | log save | log clear
+Sistem günlüğü (saat, başlangıçtan beri süre, olay):
+(eski olaylar atıldı)
+log save - /var/log.txt'ye, log clear - boşalt
+WAV dosyası çal: wav DOSYA.wav
+Oynatıcı - WAV sesleri
+Oynatıcı
+Dosyalar'dan bir .wav dosyası açın
+ya da terminalde: wav DOSYA
+Çal
+(yeni metin)
+satır
+Farklı kaydet (dosya adı)
+Metin çok büyük (64 KB)
+Sohbet
+Yeni kısayol
+Kısayol oluşturuldu
+Masaüstünde kısayol
+Klasik
+Orman
+Gece
+Gün batımı
+USB bellek
+Mac'inizden yeni Runix: update | update check
+Açılışta pencereleri yeniden aç
+Tablo
+(yeni tablo)
+Kaydedildi (ve Excel için .csv)
+PDF dosyasının metni: pdf DOSYA.pdf
+Kaydet
+Kaydı durdur
+Kaydediliyor...
+Kaydedildi
+Besteci
+nota
+süre
+WAV olarak kaydet (ad)
+Melodiyi kaydet (ad)
+Posta kutusu
+Denetle
+Henüz mektup yok. A - posta kutusu, C - denetle
+Önce posta kutunuzu ayarlayın (A)
+Bağlanılıyor:
+Yanlış ad ya da parola
+mektup
+Kaydedildi. C - postayı denetle
+POP3 sunucusu (ör. pop.gmail.com)
+Port: 995 (TLS) ya da 110
+Kullanıcı adı (e-posta)
+Parola (düz metin olarak saklanır!)
+programı ikinci işlemcide çalıştır: cpu2 primes
+Panel
+Altta
+Üstte
+Masaüstündeki bileşenler:
+Bilgisayar
+Çalışma süresi
+görevler:
+Boş disk
+Notu gizle
+Bileşenler daha büyük ekran ister
+Ara ya da adres yaz
+Masaüstüyle başla
+Yukarı/Aşağı - diğer kullanıcı
+Parolayı yazın, Enter'a basın
+Parola yok: yalnızca Enter'a basın
+Köstebekler
+Rekorlar - en iyi sonuçlar
+Tüm oyunların en iyi sonuçları
+Henüz rekor yok - Yılan, Tetris, Mayın, Köstebek oynayın!
+Yukarı/Aşağı - kaydır
+Bildirim yok
+Tümünü temizle
+Giriş ekranı
+masaüstü gibi
+düz
+Avatar
+Hatırlatıcı yok
+Del
+Hatırlatıcı: saat ve metin
+Önce saati yazın, örn. 14:30 Dişçi
+Hatırlatıcı kaydedildi
+Çok fazla hatırlatıcı
+Hatırlatıcı
+Buraya çıkar
+.pak olarak paketle
+dosya paketlendi
+dosya bir klasöre çıkarıldı
+Yaz
+Henüz mektup yok. A - posta kutusu, C - denetle, W - yaz
+Gönderme için SMTP sunucusu (ör. smtp.gmail.com)
+SMTP portu: 465 (TLS), 587 (STARTTLS) ya da 25
+SMTP sunucusu yok: A'ya basın
+Gönderiliyor:
+Giriş reddedildi
+Gönderilmedi
+Gönderildi:
+Kime (e-posta adresi)
+Konu
+Mektubun metni
+Bu sayfada resim yok
+Resim yükleniyor...
+Resim çok büyük (4 MB'tan fazla)
+Bu resim gösterilemiyor
+<- -> resimler  S kaydet  W duvar kâğıdı  Esc geri
+Kırp:
+oklar, Shift+oklar, Enter
+Resmi farklı kaydet (ad)
+ID  Ad               CPU          Bellek  Nerede
+CPU 1 meşgul:
+Görevler:
+Programlar:
+Bir göreve tıklayın (ya da Yukarı/Aşağı), sonra Görevi bitir (Del).
+Simgeleri hizala
+Solda
+Sağda
+Pil zayıf:
+Şarj aletini takın!
+Pil yok: prizden güç
+Pil:
+, şarj oluyor
+Bluetooth adaptörü bulundu (USB)
+Bluetooth: adaptör yok (USB'ye bir tane takın)
+Ağ: bağlı, adres
+Ağ: bağlı değil
+Yumuşak harfler
+Otomatik kaydedildi
+Taslak kaydedildi
+Kaydedilmemiş metin geri getirildi
+Gece modu: açık (K - kapat)
+Gece modu: kapalı
+Yer imi klasörü (boş - klasörsüz)
+metinde
+Okyanus
+Şeker
+Grafit
+Hava ve kur
+Ağ yok mu?
+Yüklemek için tıklayın
+Hazır
+F8 - başlat menüsü
+Dosya ekle (yol; boş - dosya yok)
+Ek kaydedildi
+Gönderiliyor
+Böyle bir dosya yok
+Bu dosyayı Dosyalar'dan açın
+Boşluk - duraklat
+Boşluk - çal
+İstilacılar
+Çevirmen yanıt vermiyor
+Çevirmen yanıt vermedi
+Ücretsiz çevirmenin günlük sınırı doldu
+Başlangıç çevrildi (ücretsiz sınır: günde 5000 harf)
+Arka planda indiriliyor
+Başka bir indirme sürüyor
+İndirme başlatılamıyor
+İndiriliyor
+İndirme bitince sayfa açılacak
+MP3 çözülüyor...
+Kaydedildi. Runix WAV ve MP3 seslerini çalar
+Dosyalar'dan bir .wav ya da .mp3 dosyası açın
+Oynatıcı - WAV ve MP3
+Otomatik
+Ölçek
+Daha fazla bellek (ya da video belleği) gerekir
+Gece (20-7)
+Güç düğmesi: kapanıyor...
+Yarış
+Yarış - arabalardan kaç!
+Fare hızı
+Yanlış parola. Yeniden deneyin.
+Tıklama sesi
+Ses kartı:
+PC hoparlörü
+İnternet:
+çalışıyor
+ağ yok
+Runix, Mac'in Wi-Fi'ını kullanır
+Mac'in Wi-Fi ağları: bilinmiyor
+Görmek için Mac'te yardımcıyı başlatın:
+sonra Yenile'ye basın.
+Canlı duvar kâğıdı
+Ekran kaydediliyor... F9 - durdur
+Kayıt kaydediliyor...
+Kayıt kaydedildi
+Kayıt başarısız
+Ekran kaydı: burada mümkün değil
+Zıpla
+Zıpla - koş ve zıpla!
+Wi-Fi parolası
+Mac şuna bağlanıyor:
+Bağlandı
+Mac'teki yardımcı çalışmıyor (./repo.sh)
+Değişiklikler USB belleğe kaydediliyor...
+Ara
+Ayarlarda aramak için yazın
+Kırp
+Ok
+Kutu
+Kalem
+Metin
+İptal
+Ekran görüntüsündeki metin
+Yedek Mac'e kopyalandı
+Haberler
+Bitcoin
+Commander
+Commander - iki panel
+Tab Enter Bksp  C kopyala  M taşı  N klasör  R ad  D sil
+Kopyalandı
+Kopyalanamıyor
+Taşındı
+Taşınamıyor
+Silinemiyor
+Yeniden adlandırıldı
+Yeniden adlandırılamıyor
+Klasör oluşturuldu
+Klasör oluşturulamıyor
+Video
+Video 96 MB bellek ister.
+Bekleyin: bir indirme sürüyor.
+Dosya okunamıyor.
+Runix yalnızca H.264 (avc1) MP4 videoları oynatır.
+MP4: video karesi yok.
+Dosyalar'dan bir MP4 video açın.
+Video indirilemiyor:
+Sunucu bulunamıyor.
+Sunucu dosyanın parçalarını gönderemiyor.
+MP4: moov yok (akışa uygun değil).
+Video çok uzun.
+Ağ hatası, yeniden deneniyor...
+Bu video biçimi henüz desteklenmiyor.
+Aranıyor...
+Arama yanıt vermiyor (sepiasearch.org).
+Oklar - seç, Enter - izle
+Hiçbir şey bulunamadı.
+Video açılıyor...
+Yanıt yok:
+Bu videoda Runix'in oynatabileceği dosya yok.
+Tüm PeerTube sunucularında aramak için kelime yazıp Enter'a basın.
+Yetersiz bellek
+Video 96 MB bellek ister, bu bilgisayarda var:
+VirtualBox'ta: Ayarlar - Sistem - Ana bellek: 128 MB ya da daha fazla.
+Bu video için yetersiz bellek.
+Bu video için yetersiz bellek
+Runix 480p'ye kadar video oynatır: daha küçük boyut seçin.
+Yetersiz bellek: video çok uzun
+dk
+Runix yaklaşık 25 dakikaya kadar video oynatabilir.
+Tarayıcının belleğini bir video kullanıyor.
+Sayfayı geri almak için bir tuşa basın ya da buraya tıklayın.
+Video durduruldu: tarayıcının belleğine ihtiyacı var.
+Runix 720p'ye kadar video oynatır: daha küçük boyut seçin.
+Şuradan devam:
+baştan
+Oklar - seç, Enter - izle, Tab - bölüm, Ctrl+O kanal, Ctrl+S abone ol, Ctrl+D indir
+Abonelikler
+Geçmiş
+(abone)
+Ctrl+S - abone ol
+Abone olundu:
+Abonelik iptal:
+Henüz bir şey izlenmedi.
+Bu kanalda video yok.
+Henüz abonelik yok: bir video seçip Ctrl+S'ye basın.
+Yeni bir şey yok.
+İndirildi:
+İndirme başarısız:
+Zaten bir indirme sürüyor.
+İndirmeler Mac'in paylaşılan klasörüne (/mac) gider: bağlı değil.
+İndiriliyor:
+M4A çözülüyor...
+Tanklar
+Tanklar - üssünü koru!
+Çekirdek: C, 64 bit, x86-64
+Yayımlandı
+yazar
+Kur
+kurulu
+Tümü
+Kurulu olanlar
+Güncellemeler
+Tümünü güncelle
+çıktı - sistemi güncellemek için tıklayın
+Ara:
+Aramak için yazın. Tab - diğer liste. Enter - kur, Del - kaldır.
+Parlaklık
+Belge: yalnızca metin gösteriliyor
+Bu belge okunamadı
+Bu dosya okunamadı
+İçe aktarıldı. Ctrl+S .sheet ve .csv kaydeder
+VirtualBox: pencerenin istediği ekran boyutu
+Intel HD Audio ses kartı: test
+USB bellekte Runix: değişiklikleri şimdi ona kaydet
+çerçeve arabelleğinde konsol (UEFI'ye bir adım): fbcon | fbcon off
+internet radyosu: radio | radio 1 | radio stop
+Mac'te YouTube aç: youtube KELİMELER | youtube BAĞLANTI
+dosyayı kendi programında aç: open picture.png
+MP4 video oynat: video film.mp4 ya da video https://.../film.mp4
+pil durumu (VirtualBox'ta: Mac'inizin pili)
+takas bölümü: bellek yetmeyince programlar diske taşınır
+betik çalıştır: sh DOSYA (değişkenler, if, while, for)
+tek satırda tarih ve saat (betikler için)
+donanım raporu: Runix'in neler için sürücüsü var (hwinfo save)
+ekran parlaklığı: brightness 20..100
+parolasız misafir girişi: guest on / guest off
+Ağ yok.

@@ -1,0 +1,205 @@
+; name: Ping-pong | Up, Down. First to 5 wins
+define BX v0
+define BY v1
+define DX v2
+define DY v3
+define PY v4
+define CY v5
+define PS v6
+define CS v7
+define T v8
+define U v9
+define IN vb
+define F vc
+define LX vd
+start:
+  ld PS, 0
+  ld CS, 0
+  ld DX, 1
+new_ball:
+  cls
+  ld PY, 13
+  ld CY, 13
+  ld BX, 32
+  rnd BY, 15
+  add BY, 8
+  ld DY, 1
+  call paddles
+  ld i, ball
+  drw BX, BY, 1
+loop:
+  ld T, dt
+  se T, 0
+  jp loop
+  ld T, 2
+  ld dt, T
+  add F, 1
+  ld T, 5                ; игрок
+  sknp T
+  call pup
+  ld T, 8
+  sknp T
+  call pdown
+  ld T, 1                ; компьютер — через кадр (его можно обыграть)
+  and T, F
+  se T, 0
+  call cpu
+  ld i, ball             ; мяч
+  drw BX, BY, 1
+  add BX, DX
+  add BY, DY
+  se BY, 0
+  jp b1
+  ld DY, 1
+b1:
+  se BY, 31
+  jp b2
+  ld DY, 255
+b2:
+  se BX, 3
+  jp b3
+  ld T, BY
+  ld U, PY
+  call inside
+  se IN, 1
+  jp b3
+  ld DX, 1
+  ld T, 2
+  ld st, T
+b3:
+  se BX, 60
+  jp b4
+  ld T, BY
+  ld U, CY
+  call inside
+  se IN, 1
+  jp b4
+  ld DX, 255
+  ld T, 2
+  ld st, T
+b4:
+  se BX, 0
+  jp b5
+  add CS, 1
+  ld DX, 1
+  jp point
+b5:
+  se BX, 63
+  jp b6
+  add PS, 1
+  ld DX, 255
+  jp point
+b6:
+  ld i, ball
+  drw BX, BY, 1
+  jp loop
+
+inside:                  ; IN = 1, если U <= T <= U + 5
+  ld IN, 0
+  sub T, U
+  se vf, 1
+  ret
+  ld U, 5
+  sub U, T
+  se vf, 1
+  ret
+  ld IN, 1
+  ret
+
+pup:
+  se PY, 0
+  jp pu2
+  ret
+pu2:
+  call lpad
+  add PY, 255
+  call lpad
+  ret
+pdown:
+  se PY, 26
+  jp pd2
+  ret
+pd2:
+  call lpad
+  add PY, 1
+  call lpad
+  ret
+cpu:
+  ld T, CY
+  add T, 2
+  ld U, BY
+  sub U, T               ; vf = BY >= CY + 2
+  se vf, 0
+  jp cdown
+  se CY, 0
+  jp cu2
+  ret
+cu2:
+  call rpad
+  add CY, 255
+  call rpad
+  ret
+cdown:
+  se U, 0
+  jp cd1
+  ret
+cd1:
+  se CY, 26
+  jp cd2
+  ret
+cd2:
+  call rpad
+  add CY, 1
+  call rpad
+  ret
+lpad:
+  ld i, pad
+  ld LX, 2
+  drw LX, PY, 6
+  ret
+rpad:
+  ld i, pad
+  ld LX, 61
+  drw LX, CY, 6
+  ret
+paddles:
+  call lpad
+  call rpad
+  ret
+
+point:
+  ld T, 10
+  ld st, T
+  cls
+  ld T, 22
+  ld U, 12
+  ld f, PS
+  drw T, U, 5
+  ld T, 38
+  ld f, CS
+  drw T, U, 5
+  ld i, dash
+  ld T, 30
+  ld U, 14
+  drw T, U, 1
+  ld T, 60
+  ld dt, T
+pw:
+  ld T, dt
+  se T, 0
+  jp pw
+  se PS, 5
+  jp pc5
+  jp finish
+pc5:
+  se CS, 5
+  jp new_ball
+finish:
+  ld T, 40
+  ld st, T
+  ld T, k
+  jp start
+
+ball: db 0x80
+pad: db 0x80, 0x80, 0x80, 0x80, 0x80, 0x80
+dash: db 0xE0

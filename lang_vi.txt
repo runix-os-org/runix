@@ -1,0 +1,183 @@
+# Перевод интерфейса Runix: английский<TAB>вьетнамский (UTF-8). Сборка кладёт файл в /sys/vi.txt.
+Runix Setup	Cài đặt Runix
+Enter - continue    Esc - cancel	Enter - tiếp    Esc - hủy
+Step 1 of 7: Welcome	Bước 1/7: Chào mừng
+This program will install Runix on your computer.	Chương trình này sẽ cài Runix vào máy tính của bạn.
+It will ask for your name and a password, look for network	Nó sẽ hỏi tên và mật khẩu, tìm thiết bị mạng,
+devices, create a partition for Runix on the hard disk and	tạo phân vùng cho Runix trên ổ cứng và
+copy the system there. Nothing is written before you confirm.	chép hệ thống vào đó. Không ghi gì trước khi bạn đồng ý.
+Press Enter to continue, Esc to cancel.	Enter - tiếp tục, Esc - hủy.
+Step 2 of 7: User	Bước 2/7: Người dùng
+Choose a user name and a password (empty = no password).	Chọn tên và mật khẩu (để trống = không mật khẩu).
+The password is stored as a 16-bit hash: it is NOT real protection.	Mật khẩu được lưu dạng băm 16 bit: KHÔNG phải bảo vệ thật.
+Passwords do not match, try again.	Mật khẩu không khớp, hãy thử lại.
+Step 3 of 7: Where are you?	Bước 3/7: Bạn ở đâu?
+time	giờ
+Arrows or mouse - move, Enter or click - choose, L - list, Esc - back	Phím mũi tên hoặc chuột - di chuyển, Enter - chọn, L - danh sách, Esc - lui
+Type the first letter of your country (Esc - back to the map).	Gõ chữ cái đầu tên nước bạn (Esc - về bản đồ).
+Arrows - choose, Enter - OK, Esc - cancel	Mũi tên - chọn, Enter - OK, Esc - hủy
+City:	Thành phố:
+Summer time: the clock moves by itself in spring and autumn.	Giờ mùa hè: đồng hồ tự đổi vào mùa xuân và mùa thu.
+No summer time here.	Ở đây không có giờ mùa hè.
+Enter - continue, Esc - choose again.	Enter - tiếp, Esc - chọn lại.
+Interface language	Ngôn ngữ giao diện
+Use this language for Runix? (Y/N)	Dùng ngôn ngữ này cho Runix? (Y/N)
+Step 4 of 7: Network	Bước 4/7: Mạng
+The wired network is not connected.	Mạng có dây chưa được nối.
+Step 5 of 7: Install or try?	Bước 5/7: Cài hay dùng thử?
+You can install Runix on the hard disk now, or just try it:	Bạn có thể cài Runix vào ổ cứng ngay hoặc chỉ dùng thử:
+Runix keeps working from this floppy and nothing is written	Runix vẫn chạy từ đĩa mềm này và không ghi gì
+to the hard disk. You can run install again at any time.	vào ổ cứng. Bạn có thể cài sau bất cứ lúc nào.
+Left/Right - choose, Enter - OK, Esc - cancel	Trái/Phải - chọn, Enter - OK, Esc - hủy
+Step 6 of 7: Disk partitioning	Bước 6/7: Chia ổ đĩa
+No hard disk found.	Không tìm thấy ổ cứng.
+In VirtualBox: Settings > Storage > add a hard disk.	Trong VirtualBox: Cài đặt > Lưu trữ > thêm ổ cứng.
+A - automatic: the whole disk for Runix	A - tự động: cả ổ đĩa cho Runix
+M - manual: Runix + swap + Data (FAT, for Windows and Mac)	M - thủ công: Runix + swap + Data (FAT cho Windows và Mac)
+New partition table (MBR):	Bảng phân vùng mới (MBR):
+WARNING: everything on this hard disk will be erased!	CẢNH BÁO: mọi thứ trên ổ cứng này sẽ bị xóa!
+Install Runix now? (Y/N)	Cài Runix ngay? (Y/N)
+Step 7 of 7: Installing	Bước 7/7: Đang cài
+Writing partition table (MBR)...	Đang ghi bảng phân vùng (MBR)...
+Copying Runix and your files...	Đang chép Runix và tệp của bạn...
+Writing the UEFI boot partition...	Đang ghi phân vùng khởi động UEFI...
+Disk error! Installation failed. Press any key.	Lỗi ổ đĩa! Cài đặt thất bại. Nhấn phím bất kỳ.
+Runix is installed!	Đã cài Runix!
+Remove the CD, flash drive or floppy you started from,	Hãy rút CD, USB hoặc đĩa mềm bạn dùng để khởi động
+then reboot: Runix starts from the hard disk (BIOS or UEFI).	rồi khởi động lại: Runix sẽ chạy từ ổ cứng (BIOS hoặc UEFI).
+Press R to reboot now, Esc to go back.	R - khởi động lại ngay, Esc - lui.
+Runix is already running from the hard disk.	Runix đã chạy từ ổ cứng rồi.
+Your name and password are saved.	Tên và mật khẩu của bạn đã được lưu.
+Your name and password are saved on this floppy.	Tên và mật khẩu của bạn đã được lưu trên đĩa mềm này.
+In the console: lang CODE (lang - the list)	Trong bảng điều khiển: lang MÃ (lang - danh sách)
+Files	Tệp
+Console	Bảng điều khiển
+Trash	Thùng rác
+Terminal	Dòng lệnh
+Settings	Cài đặt
+Calculator	Máy tính
+Paint	Vẽ
+Calendar	Lịch
+Clock	Đồng hồ
+Browser	Trình duyệt
+Store	Cửa hàng
+Viewer	Trình xem
+Music	Âm nhạc
+System	Hệ thống
+Monitor	Giám sát
+Tasks	Tác vụ
+Chess	Cờ vua
+Console (terminal)	Bảng điều khiển (dòng lệnh)
+Runix Web - browser	Runix Web - trình duyệt
+Store - programs for Runix	Cửa hàng - chương trình cho Runix
+Picture viewer	Xem ảnh
+Task manager	Quản lý tác vụ
+System monitor	Giám sát hệ thống
+Utilities	Tiện ích
+Programs  >	Chương trình>
+Games     >	Trò chơi   >
+System    >	Hệ thống   >
+Utilities >	Tiện ích   >
+Lock screen	Khóa màn hình
+Full-screen console	Dòng lệnh toàn màn hình
+Reboot	Khởi động lại
+Shut down	Tắt máy
+New folder	Thư mục mới
+New text file	Tệp văn bản mới
+Paste file	Dán tệp
+Next wallpaper	Hình nền tiếp theo
+Open	Mở
+Rename	Đổi tên
+Copy	Sao chép
+Paste	Dán
+Delete (to trash)	Xóa (vào thùng rác)
+Set as wallpaper	Đặt làm hình nền
+Empty trash	Dọn thùng rác
+Are you sure?	Bạn chắc chứ?
+Yes	Có
+No	Không
+Moved to the trash	Đã chuyển vào thùng rác
+Display	Màn hình
+Sound	Âm thanh
+Language	Ngôn ngữ
+About	Giới thiệu
+Theme	Giao diện
+Wallpaper	Hình nền
+Welcome	Chào mừng
+On	Bật
+Off	Tắt
+Interface language:	Ngôn ngữ giao diện:
+Version	Phiên bản
+Memory	Bộ nhớ
+Disk	Ổ đĩa
+Processor	Bộ xử lý
+Screen	Màn hình
+Network	Mạng
+Mouse	Chuột
+Weather	Thời tiết
+City	Thành phố
+Update	Cập nhật
+Loading...	Đang tải...
+Search...	Tìm kiếm...
+Search: programs and files	Tìm kiếm: chương trình và tệp
+Search... (or just type)	Tìm kiếm... (hoặc cứ gõ)
+Nothing found	Không tìm thấy gì
+Widgets	Tiện ích nhỏ
+Note	Ghi chú
+January	Tháng Một
+February	Tháng Hai
+March	Tháng Ba
+April	Tháng Tư
+May	Tháng Năm
+June	Tháng Sáu
+July	Tháng Bảy
+August	Tháng Tám
+September	Tháng Chín
+October	Tháng Mười
+November	Tháng Mười Một
+December	Tháng Mười Hai
+Monday	Thứ Hai
+Tuesday	Thứ Ba
+Wednesday	Thứ Tư
+Thursday	Thứ Năm
+Friday	Thứ Sáu
+Saturday	Thứ Bảy
+Sunday	Chủ Nhật
+Mo	T2
+Tu	T3
+We	T4
+Th	T5
+Fr	T6
+Sa	T7
+Su	CN
+Save	Lưu
+Cut	Cắt
+Edit	Sửa
+New	Mới
+Refresh	Làm mới
+Remove	Gỡ bỏ
+Run	Chạy
+Start	Bắt đầu
+Stop	Dừng
+Undo	Hoàn tác
+Pause	Tạm dừng
+Find	Tìm
+Notepad	Sổ ghi chép
+Mail	Thư
+Taskbar	Thanh tác vụ
+Runix login	Đăng nhập Runix
+User:	Người dùng:
+Password:	Mật khẩu:
+Log in	Đăng nhập
+Wrong password.	Sai mật khẩu.
+Timer	Hẹn giờ
+Stopwatch	Bấm giờ
+Alarm	Báo thức
+Saved	Đã lưu
+Not found	Không tìm thấy
+Close without saving?	Đóng mà không lưu?
+Add	Thêm
+Records	Kỷ lục
+Downloads folder	Thư mục Tải về
+Screenshot saved	Đã lưu ảnh chụp màn hình
+Keyboard: Ctrl+Space switches EN/RU	Bàn phím: Ctrl+Space đổi EN/RU

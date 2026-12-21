@@ -1,0 +1,183 @@
+# Перевод интерфейса Runix: английский<TAB>персидский (UTF-8). Сборка кладёт файл в /sys/fa.txt.
+Runix Setup	نصب Runix
+Enter - continue    Esc - cancel	Enter - بعدی    Esc - لغو
+Step 1 of 7: Welcome	گام ۱ از ۷: خوش آمدید
+This program will install Runix on your computer.	این برنامه Runix را روی رایانه شما نصب می‌کند.
+It will ask for your name and a password, look for network	نام و گذرواژه شما را می‌پرسد، دستگاه‌های شبکه را پیدا می‌کند،
+devices, create a partition for Runix on the hard disk and	برای Runix روی دیسک سخت پارتیشن می‌سازد و
+copy the system there. Nothing is written before you confirm.	سیستم را آنجا کپی می‌کند. بدون تأیید شما چیزی نوشته نمی‌شود.
+Press Enter to continue, Esc to cancel.	Enter - ادامه، Esc - لغو.
+Step 2 of 7: User	گام ۲ از ۷: کاربر
+Choose a user name and a password (empty = no password).	نام و گذرواژه را انتخاب کنید (خالی = بدون گذرواژه).
+The password is stored as a 16-bit hash: it is NOT real protection.	گذرواژه به‌صورت هش ۱۶ بیتی نگه داشته می‌شود: محافظت واقعی نیست.
+Passwords do not match, try again.	گذرواژه‌ها یکی نیستند، دوباره تلاش کنید.
+Step 3 of 7: Where are you?	گام ۳ از ۷: کجا هستید؟
+time	زمان
+Arrows or mouse - move, Enter or click - choose, L - list, Esc - back	پیکان‌ها یا موشواره - حرکت، Enter - انتخاب، L - فهرست، Esc - بازگشت
+Type the first letter of your country (Esc - back to the map).	نخستین حرف کشور خود را بنویسید (Esc - بازگشت به نقشه).
+Arrows - choose, Enter - OK, Esc - cancel	پیکان‌ها - انتخاب، Enter - تأیید، Esc - لغو
+City:	شهر:
+Summer time: the clock moves by itself in spring and autumn.	ساعت تابستانی: ساعت در بهار و پاییز خودش عوض می‌شود.
+No summer time here.	اینجا ساعت تابستانی ندارد.
+Enter - continue, Esc - choose again.	Enter - بعدی، Esc - انتخاب دوباره.
+Interface language	زبان رابط
+Use this language for Runix? (Y/N)	این زبان در Runix استفاده شود؟ (Y/N)
+Step 4 of 7: Network	گام ۴ از ۷: شبکه
+The wired network is not connected.	شبکه سیمی وصل نیست.
+Step 5 of 7: Install or try?	گام ۵ از ۷: نصب یا آزمایش؟
+You can install Runix on the hard disk now, or just try it:	می‌توانید Runix را اکنون روی دیسک سخت نصب کنید یا فقط آزمایش کنید:
+Runix keeps working from this floppy and nothing is written	Runix از همین دیسکت کار می‌کند و چیزی روی
+to the hard disk. You can run install again at any time.	دیسک سخت نوشته نمی‌شود. هر زمان می‌توانید نصب کنید.
+Left/Right - choose, Enter - OK, Esc - cancel	چپ/راست - انتخاب، Enter - تأیید، Esc - لغو
+Step 6 of 7: Disk partitioning	گام ۶ از ۷: بخش‌بندی دیسک
+No hard disk found.	دیسک سخت پیدا نشد.
+In VirtualBox: Settings > Storage > add a hard disk.	در VirtualBox: تنظیمات > ذخیره‌سازی > یک دیسک سخت اضافه کنید.
+A - automatic: the whole disk for Runix	A - خودکار: همه دیسک برای Runix
+M - manual: Runix + swap + Data (FAT, for Windows and Mac)	M - دستی: Runix + swap + Data (FAT برای Windows و Mac)
+New partition table (MBR):	جدول پارتیشن تازه (MBR):
+WARNING: everything on this hard disk will be erased!	هشدار: همه چیز روی این دیسک سخت پاک می‌شود!
+Install Runix now? (Y/N)	اکنون Runix نصب شود؟ (Y/N)
+Step 7 of 7: Installing	گام ۷ از ۷: در حال نصب
+Writing partition table (MBR)...	نوشتن جدول پارتیشن (MBR)...
+Copying Runix and your files...	کپی Runix و پرونده‌های شما...
+Writing the UEFI boot partition...	نوشتن پارتیشن راه‌اندازی UEFI...
+Disk error! Installation failed. Press any key.	خطای دیسک! نصب ناموفق بود. یک کلید بزنید.
+Runix is installed!	Runix نصب شد!
+Remove the CD, flash drive or floppy you started from,	CD، فلش یا دیسکتی را که با آن روشن کردید بیرون بیاورید
+then reboot: Runix starts from the hard disk (BIOS or UEFI).	و دوباره راه‌اندازی کنید: Runix از دیسک سخت بالا می‌آید (BIOS یا UEFI).
+Press R to reboot now, Esc to go back.	R - راه‌اندازی دوباره اکنون، Esc - بازگشت.
+Runix is already running from the hard disk.	Runix هم‌اکنون از دیسک سخت کار می‌کند.
+Your name and password are saved.	نام و گذرواژه شما ذخیره شد.
+Your name and password are saved on this floppy.	نام و گذرواژه شما روی این دیسکت ذخیره شد.
+In the console: lang CODE (lang - the list)	در کنسول: lang کد (lang - فهرست)
+Files	پرونده‌ها
+Console	کنسول
+Trash	سطل زباله
+Terminal	ترمینال
+Settings	تنظیمات
+Calculator	ماشین حساب
+Paint	نقاشی
+Calendar	تقویم
+Clock	ساعت
+Browser	مرورگر
+Store	فروشگاه
+Viewer	نمایشگر
+Music	موسیقی
+System	سیستم
+Monitor	پایشگر
+Tasks	وظایف
+Chess	شطرنج
+Console (terminal)	کنسول (ترمینال)
+Runix Web - browser	Runix Web - مرورگر
+Store - programs for Runix	فروشگاه - برنامه‌های Runix
+Picture viewer	نمایشگر تصویر
+Task manager	مدیر وظایف
+System monitor	پایشگر سیستم
+Utilities	ابزارها
+Programs  >	برنامه‌ها  >
+Games     >	بازی‌ها    >
+System    >	سیستم      >
+Utilities >	ابزارها    >
+Lock screen	قفل صفحه
+Full-screen console	کنسول تمام‌صفحه
+Reboot	راه‌اندازی دوباره
+Shut down	خاموش کردن
+New folder	پوشه تازه
+New text file	پرونده متنی تازه
+Paste file	چسباندن پرونده
+Next wallpaper	تصویر زمینه بعدی
+Open	باز کردن
+Rename	تغییر نام
+Copy	رونوشت
+Paste	چسباندن
+Delete (to trash)	حذف (به سطل)
+Set as wallpaper	تنظیم به‌عنوان زمینه
+Empty trash	خالی کردن سطل
+Are you sure?	مطمئن هستید؟
+Yes	بله
+No	نه
+Moved to the trash	به سطل منتقل شد
+Display	نمایش
+Sound	صدا
+Language	زبان
+About	درباره
+Theme	پوسته
+Wallpaper	تصویر زمینه
+Welcome	خوش آمدید
+On	روشن
+Off	خاموش
+Interface language:	زبان رابط:
+Version	نسخه
+Memory	حافظه
+Disk	دیسک
+Processor	پردازنده
+Screen	صفحه
+Network	شبکه
+Mouse	موشواره
+Weather	آب و هوا
+City	شهر
+Update	به‌روزرسانی
+Loading...	در حال بارگذاری...
+Search...	جستجو...
+Search: programs and files	جستجو: برنامه‌ها و پرونده‌ها
+Search... (or just type)	جستجو... (یا فقط بنویسید)
+Nothing found	چیزی پیدا نشد
+Widgets	ابزارک‌ها
+Note	یادداشت
+January	ژانویه
+February	فوریه
+March	مارس
+April	آوریل
+May	مه
+June	ژوئن
+July	ژوئیه
+August	اوت
+September	سپتامبر
+October	اکتبر
+November	نوامبر
+December	دسامبر
+Monday	دوشنبه
+Tuesday	سه‌شنبه
+Wednesday	چهارشنبه
+Thursday	پنجشنبه
+Friday	جمعه
+Saturday	شنبه
+Sunday	یکشنبه
+Mo	د
+Tu	س
+We	چ
+Th	پ
+Fr	ج
+Sa	ش
+Su	ی
+Save	ذخیره
+Cut	برش
+Edit	ویرایش
+New	تازه
+Refresh	تازه‌سازی
+Remove	حذف
+Run	اجرا
+Start	شروع
+Stop	توقف
+Undo	واگرد
+Pause	مکث
+Find	یافتن
+Notepad	یادداشت‌نویس
+Mail	نامه
+Taskbar	نوار وظیفه
+Runix login	ورود به Runix
+User:	کاربر:
+Password:	گذرواژه:
+Log in	ورود
+Wrong password.	گذرواژه نادرست است.
+Timer	زمان‌سنج
+Stopwatch	کرنومتر
+Alarm	زنگ هشدار
+Saved	ذخیره شد
+Not found	پیدا نشد
+Close without saving?	بدون ذخیره بسته شود؟
+Add	افزودن
+Records	رکوردها
+Downloads folder	پوشه بارگیری‌ها
+Screenshot saved	تصویر صفحه ذخیره شد
+Keyboard: Ctrl+Space switches EN/RU	صفحه‌کلید: Ctrl+Space زبان EN/RU را عوض می‌کند

@@ -1,0 +1,524 @@
+Laskin
+Wi-Fi
+Näytönsäästäjä
+Apuohjelmat
+Tammi
+Pasianssi
+Tetris
+Pong
+Sokkelo
+Miinaharava
+Mato
+Mato 2
+Palikat
+Maila
+Ristinolla
+Piano
+Järjestelmätiedot
+Näytönsäästäjä
+Poistetaanko kaikki roskakorista?
+Uusi nimi
+Uusi kansio: nimi
+Uusi tekstitiedosto: nimi
+Enter - OK    Esc - peruuta
+Uusi taustakuva asetettu
+Siirretty kansioon
+Tätä kuvaa ei voi käyttää
+Lisätty kirjanmerkkeihin
+Näyttö pois
+Tummat ikkunat
+ei koskaan
+Tallennettu levylle.
+Hiiri: PS/2, valmis
+Hiiri: ei löytynyt
+Käyntiaika
+Ydin
+Moduuli
+Suuri fontti
+Venäjä
+Testaa ääni
+Kaiutin: PC-piippari
+Konsolissa: lang ru, uk, de, fr, es, en
+Oma käyttöjärjestelmämme
+Ydin: C, 32-bittinen, x86
+Ei Linux, ei Windows
+Tehty vuonna 2026
+Konsolikomento: logo
+Varmuuskopioi nyt
+Varmuuskopio tallennettu
+Varmuuskopioidaan...
+Animaatiot
+Näytön koko
+Tarvitsee 64 Mt muistia
+Kierros
+Minuutit
+Sekunnit
+Välilyönti - käynnistä/pysäytä, L - kierros
+Soi myös suljettuna.
+Ajastin: aika loppui!
+Reader - tekstin katselin
+Reader
+Lue teksti
+Reader: suuret tekstit hakuineen.
+Tiedostot: hiiren oikea tiedostossa > Lue teksti
+tai päätteessä: read TIEDOSTO
+(automaattinen)
+Tuntuu kuin
+Kosteus
+Tuuli
+Ilmanpaine
+päivitetty
+min sitten
+Ei vastausta wttr.in:stä
+Tuntematon kaupunki?
+Kaupunki (tyhjä = automaattinen)
+Kuvakaappaus epäonnistui
+Muokkaa muistiinpanoa
+Pienoisohjelmat pois
+Hiiren oikea: kirjoita muistiinpano
+Siirretty työpöydälle
+Arkanoid
+Laivanupotus
+Sokoban
+(muuta Asetuksissa)
+2 napsautusta: avaa ^C ^V Del
+Oikea tietokone (ei hiekkalaatikko)
+Ei voi tallentaa
+Kirjanmerkkiä ei voi tallentaa
+Valitse tarkistus yläpuolelta.
+Napsauta tehtävää, sitten Lopeta tehtävä (Del).
+Levy ei ole käytettävissä
+Tyhjä
+Enter=asenna
+Enter=ok
+Mene
+Tässä
+Isäntä toimii:
+ID  Nimi             CPU
+Hiekkalaatikossa (virtuaalinen)
+Ei tallennettavaa
+Paina Päivitä
+Palauta
+Soi joka päivä.
+Herätys on pois päältä.
+Yksivärinen
+Isännällä ei ole Wi-Fiä
+Lista on tyhjä.
+Langallinen verkko toimii.
+Tätä sivua ei voi lisätä kirjanmerkkeihin
+Liian monta välilehteä (6)
+Wi-Fi-kortti löytyi PCI:stä,
+[..] ylös
+ja sen kuut
+mikä tahansa näppäin pysäyttää
+mutta Runixilla ei vielä ole ajuria.
+päivitä!
+isännän kautta
+Tarkista
+Korjaa
+HERÄTYS!  Napsauta tästä pysäyttääksesi
+AJASTIN!  Napsauta tästä pysäyttääksesi
+Matrix
+Saturnus
+CPU
+Tehtävät:
+Vapaa muisti
+Ikkunat (Alt+Tab)
+Lopeta tehtävä
+Synkronoi aika
+Runix on lukittu
+Kirjoita se ja paina Enter.
+Esikatselu
+Käynnistä jälkeen
+tämä lista
+tästä ytimestä
+tyhjennä näyttö
+tallenna kaikki tiedostot ja asetukset hakemistoon /backups
+palauta tiedostot varmuuskopiosta: restore NIMI
+lue suuri teksti Readerissa (haku: Ctrl+F)
+työpöydän näytön koko: res auto | res 1280x720
+USB-tikku: usbdisk | ls KANSIO | get TIEDOSTO | put TIEDOSTO
+USB-ohjaimet ja -laitteet (OHCI)
+suorittimet: smp | smp test (nopeustesti)
+Runixin logo ja järjestelmätiedot
+työpöydän kieli: lang ru|uk|de|fr|es|en
+näytä ilmoitus työpöydällä: notify TEKSTI
+poista käyttäjänimi ja salasana (kysyy ensin)
+tulosta teksti
+tekstin väri (1..15)
+aika ja päivämäärä
+kuinka kauan Runix on ollut käynnissä
+muistin koko
+laske keskeytykset
+laskin: calc 2+3*4
+tiedostot ja kansiot
+siirry kansioon: cd docs, cd .., cd /
+näytä nykyinen kansio
+luo kansio
+näytä tiedosto: cat NIMI
+muokkaa (tai luo) tiedostoa: edit NIMI
+poista (roskakoriin); rm -f - lopullisesti
+roskakori: trash | trash restore NIMI | trash empty
+kopioi tiedosto: cp MISTÄ MIHIN
+nimeä uudelleen tai siirrä: mv VANHA UUSI
+tee arkisto: pack NIMI.pak TIEDOSTOT...
+pura arkisto: unpack NIMI.pak
+leikepöydälle: copy TEKSTI, tai ls | copy
+tulosta leikepöytä (myös Ctrl+V)
+levyn käyttö
+RuniDesk, graafinen työpöytä
+tämän kuun kalenteri
+soita ääni
+soita sävelmä (mikä tahansa näppäin pysäyttää)
+sound on | sound off
+peli: arvaa luku
+peli: mato
+peli: putoavat palikat
+peli: maila ja pallo
+peli: ristinolla
+soita pianoa
+vaihda salasana
+asenna Runix kiintolevylle
+RuniDeskissä: käynnistä ohjelma omaan ikkunaansa
+käynnistä ohjelma: run /bin/hello
+paketinhallinta: ruinst update|install NIMI
+kuka olen
+käyttäjät
+lisää käyttäjä: useradd NIMI (ylläpitäjä)
+poista käyttäjä: userdel NIMI
+toimi toisena käyttäjänä: su NIMI
+anna tiedosto käyttäjälle: chown NIMI POLKU
+kirjaudu ulos ja sisään toisena
+käynnissä olevat tehtävät
+taustatehtävä: bg clock|music|counter
+pysäytä tehtävä: kill ID
+näytä mitä counter-tehtävä laski
+verkko-osoite (DHCP)
+Wi-Fi-verkot (isäntätietokoneen kautta)
+järjestelmävalvonta: CPU, muisti, tallennustila
+testaa muisti
+tarkista tiedostojärjestelmä: fsck | fsck repair
+levyt ja osiot
+päivä ja aika; clock sync - tarkka aika internetistä
+herätyskello: alarm 7:30 | alarm off | alarm stop
+lukitse näyttö (kysyy salasanan)
+näytönsäästäjä nyt: saver, saver matrix, saver saturn
+HTTPS-varmenteiden tarkistus: tlscheck on | off
+verkkopalvelin: httpd start | httpd stop
+lataa tiedosto: get OSOITE [TIEDOSTO]
+tekstiselain: web example.com
+pingaa tietokonetta: ping example.com
+sama kuin desk
+RuniDeskin päätteestä konsoliin
+käynnistä uudelleen
+sammuta
+Komennot (nuolet ylös/alas - aiemmat komennot):
+Tuntematon komento. Kirjoita help.
+-- lisää (mikä tahansa näppäin) --
+järjestelmäloki: log | log save | log clear
+Järjestelmäloki (aika, aika käynnistyksestä, tapahtuma):
+(vanhemmat tapahtumat poistettiin)
+log save - tiedostoon /var/log.txt, log clear - tyhjennä
+soita WAV-äänitiedosto: wav TIEDOSTO.wav
+Soitin - WAV-äänet
+Soitin
+Avaa .wav-tiedosto Tiedostoista
+tai päätteessä: wav TIEDOSTO
+Soita
+(uusi teksti)
+rivi
+Tallenna nimellä (tiedostonimi)
+Teksti on liian suuri (64 kt)
+Chat
+Uusi pikakuvake
+Pikakuvake luotu
+Pikakuvake työpöydällä
+Klassinen
+Metsä
+Yö
+Auringonlasku
+USB-tikku
+uusi Runix Macistasi: update | update check
+Avaa ikkunat uudelleen käynnistyksessä
+Taulukko
+(uusi taulukko)
+Tallennettu (ja .csv Exceliä varten)
+PDF-tiedoston teksti: pdf TIEDOSTO.pdf
+Nauhoita
+Lopeta nauh.
+Nauhoitetaan...
+Nauhoitettu
+Säveltäjä
+nuotti
+pituus
+Tallenna WAV-muodossa (nimi)
+Tallenna sävelmä (nimi)
+Postilaatikko
+Tarkista
+Ei vielä kirjeitä. A - postilaatikko, C - tarkista
+Määritä ensin postilaatikko (A)
+Yhdistetään:
+Väärä nimi tai salasana
+kirjettä
+Tallennettu. C - tarkista posti
+POP3-palvelin (esim. pop.gmail.com)
+Portti: 995 (TLS) tai 110
+Käyttäjänimi (sähköposti)
+Salasana (tallennetaan tavallisena tekstinä!)
+käynnistä ohjelma toisella suorittimella: cpu2 primes
+Paneeli
+Alhaalla
+Ylhäällä
+Pienoisohjelmat työpöydällä:
+Tietokone
+Käyntiaika
+tehtävät:
+Vapaata levyä
+Piilota muistiinpano
+Pienoisohjelmat tarvitsevat suuremman näytön
+Hae tai osoite
+Käynnistä työpöydälle
+Ylös/Alas - toinen käyttäjä
+Kirjoita salasana, paina Enter
+Ei salasanaa: paina vain Enter
+Myyrät
+Ennätykset - parhaat tulokset
+Kaikkien pelien parhaat tulokset
+Ei vielä ennätyksiä - pelaa Matoa, Tetristä, Miinaharavaa, Myyriä!
+Ylös/Alas - vieritä
+Ei ilmoituksia
+Tyhjennä kaikki
+Kirjautumisnäyttö
+kuten työpöytä
+pelkistetty
+Avatar
+Ei muistutuksia
+Del
+Muistutus: aika ja teksti
+Kirjoita ensin aika, esim. 14:30 Hammaslääkäri
+Muistutus tallennettu
+Liian monta muistutusta
+Muistutus
+Pura tähän
+Pakkaa .pak-tiedostoon
+tiedostoa pakattu
+tiedostoa purettu kansioon
+Kirjoita
+Ei vielä kirjeitä. A - postilaatikko, C - tarkista, W - kirjoita
+SMTP-palvelin lähettämiseen (esim. smtp.gmail.com)
+SMTP-portti: 465 (TLS), 587 (STARTTLS) tai 25
+Ei SMTP-palvelinta: paina A
+Lähetetään kautta
+Kirjautuminen hylättiin
+Ei lähetetty
+Lähetetty:
+Vastaanottaja (sähköpostiosoite)
+Aihe
+Kirjeen teksti
+Tällä sivulla ei ole kuvia
+Ladataan kuvaa...
+Kuva on liian suuri (yli 4 Mt)
+Tätä kuvaa ei voi näyttää
+<- -> kuvat  S tallenna  W taustakuva  Esc takaisin
+Rajaa:
+nuolet, Shift+nuolet, Enter
+Tallenna kuva nimellä (nimi)
+ID  Nimi             CPU          Muisti  Missä
+CPU 1 varattu:
+Tehtävät:
+Ohjelmat:
+Napsauta tehtävää (tai Ylös/Alas), sitten Lopeta tehtävä (Del).
+Järjestä kuvakkeet
+Vasemmalla
+Oikealla
+Akku vähissä:
+Kytke laturi!
+Ei akkua: virta pistorasiasta
+Akku:
+, latautuu
+Bluetooth-sovitin löytyi (USB)
+Bluetooth: ei sovitinta (kytke sellainen USB:hen)
+Verkko: yhdistetty, osoite
+Verkko: ei yhdistetty
+Pehmeät kirjaimet
+Tallennettu automaattisesti
+Luonnos tallennettu
+Tallentamaton teksti palautettu
+Yötila: päällä (K - pois)
+Yötila: pois
+Kirjanmerkkikansio (tyhjä - ei kansiota)
+tekstissä
+Valtameri
+Karamelli
+Grafiitti
+Sää ja valuutat
+Ei verkkoa?
+Lataa napsauttamalla
+Valmis
+F8 - aloitusvalikko
+Liitä tiedosto (polku; tyhjä - ei liitettä)
+Liite tallennettu
+Lähetetään
+Tiedostoa ei ole
+Avaa tämä tiedosto Tiedostoista
+Välilyönti - tauko
+Välilyönti - soita
+Valloittajat
+Ei vastausta kääntäjältä
+Kääntäjä ei vastannut
+Ilmaisen kääntäjän päiväraja täyttyi
+Alku käännetty (ilmaisraja: 5000 kirjainta päivässä)
+Ladataan taustalla
+Toinen lataus on käynnissä
+Latausta ei voi aloittaa
+Ladataan
+Sivu avautuu, kun lataus valmistuu
+Puretaan MP3:a...
+Tallennettu. Runix soittaa WAV- ja MP3-ääniä
+Avaa .wav- tai .mp3-tiedosto Tiedostoista
+Soitin - WAV ja MP3
+Auto
+Skaalaus
+Tarvitaan lisää muistia (tai videomuistia)
+Öisin (20-7)
+Virtanappi: sammutetaan...
+Kilpa-ajo
+Kilpa-ajo - väistä autoja!
+Hiiren nopeus
+Väärä salasana. Yritä uudelleen.
+Napsautusääni
+Äänikortti:
+PC-kaiutin
+Internet:
+toimii
+ei verkkoa
+Runix käyttää Macin Wi-Fiä
+Macin Wi-Fi-verkot: tuntematon
+Nähdäksesi ne käynnistä apuri Macissa:
+paina sitten Päivitä.
+Elävä taustakuva
+Nauhoitetaan näyttöä... F9 - lopeta
+Tallennetaan nauhoitetta...
+Nauhoite tallennettu
+Nauhoitus epäonnistui
+Näytön nauhoitus: ei mahdollista tässä
+Hyppy
+Hyppy - juokse ja hyppää!
+Wi-Fi-salasana
+Yhdistetään Mac verkkoon
+Yhdistetty
+Macin apuri ei ole käynnissä (./repo.sh)
+Tallennetaan muutoksia USB-tikulle...
+Haku
+Kirjoita hakeaksesi asetuksista
+Rajaa
+Nuoli
+Laatikko
+Kynä
+Teksti
+Peruuta
+Teksti kuvakaappauksessa
+Varmuuskopio kopioitu Maciin
+Uutiset
+Bitcoin
+Commander
+Commander - kaksi paneelia
+Tab Enter Bksp  C kopioi  M siirrä  N kansio  R nimeä  D poista
+Kopioitu
+Ei voi kopioida
+Siirretty
+Ei voi siirtää
+Ei voi poistaa
+Nimetty uudelleen
+Ei voi nimetä uudelleen
+Kansio luotu
+Kansiota ei voi luoda
+Video
+Video tarvitsee 96 Mt muistia.
+Odota: lataus on käynnissä.
+Tiedostoa ei voi lukea.
+Runix toistaa vain H.264 (avc1) MP4-videoita.
+MP4: ei videokuvia.
+Avaa MP4-video Tiedostoista.
+Videota ei voi ladata:
+Palvelinta ei löydy.
+Palvelin ei voi lähettää tiedoston osia.
+MP4: ei moov-osaa (ei suoratoistettava).
+Video on liian pitkä.
+Verkkovirhe, yritetään uudelleen...
+Tätä videomuotoa ei vielä tueta.
+Haetaan...
+Ei vastausta haulta (sepiasearch.org).
+Nuolet - valitse, Enter - katso
+Mitään ei löytynyt.
+Avataan videota...
+Ei vastausta:
+Tällä videolla ei ole tiedostoa, jota Runix voisi toistaa.
+Kirjoita sanoja ja paina Enter hakeaksesi kaikilta PeerTube-palvelimilta.
+Muisti ei riitä
+Video tarvitsee 96 Mt muistia, tässä koneessa on
+VirtualBoxissa: Asetukset - Järjestelmä - Keskusmuisti: 128 Mt tai enemmän.
+Muisti ei riitä tälle videolle.
+Muisti ei riitä tälle videolle
+Runix toistaa videoita 480p:hen asti: valitse pienempi koko.
+Muisti ei riitä: video on liian pitkä
+min
+Runix voi toistaa noin 25 minuutin videoita.
+Videon käytössä on selaimen muisti.
+Paina näppäintä tai napsauta tästä saadaksesi sivun takaisin.
+Video pysäytettiin: selain tarvitsee muistinsa.
+Runix toistaa videoita 720p:hen asti: valitse pienempi koko.
+Jatketaan kohdasta
+alusta
+Nuolet - valitse, Enter - katso, Tab - osio, Ctrl+O kanava, Ctrl+S tilaa, Ctrl+D lataa
+Tilaukset
+Historia
+(tilattu)
+Ctrl+S - tilaa
+Tilattu:
+Tilaus peruttu:
+Mitään ei ole vielä katsottu.
+Tällä kanavalla ei ole videoita.
+Ei vielä tilauksia: valitse video ja paina Ctrl+S.
+Ei mitään uutta.
+Ladattu:
+Lataus epäonnistui:
+Lataus on jo käynnissä.
+Lataukset menevät Macin jaettuun kansioon (/mac): se ei ole yhdistetty.
+Ladataan:
+Puretaan M4A:ta...
+Panssarit
+Panssarit - puolusta tukikohtaasi!
+Ydin: C, 64-bittinen, x86-64
+Julkaistu
+tekijä
+Asenna
+asennettu
+Kaikki
+Asennetut
+Päivitykset
+Päivitä kaikki
+on saatavilla - napsauta päivittääksesi järjestelmän
+Haku:
+Kirjoita hakeaksesi. Tab - toinen lista. Enter - asenna, Del - poista.
+Kirkkaus
+Asiakirja: vain teksti näytetään
+Asiakirjaa ei voi lukea
+Tiedostoa ei voi lukea
+Tuotu. Ctrl+S tallentaa .sheet- ja .csv-tiedostot
+VirtualBox: minkä näytön koon ikkuna haluaa
+Intel HD Audio -äänikortti: testi
+Runix USB-tikulla: tallenna muutokset sille nyt
+konsoli kehyspuskurissa (askel kohti UEFIa): fbcon | fbcon off
+nettiradio: radio | radio 1 | radio stop
+avaa YouTube Macissa: youtube SANAT | youtube LINKKI
+avaa tiedosto sen ohjelmassa: open picture.png
+toista MP4-video: video film.mp4 tai video https://.../film.mp4
+akun varaus (VirtualBoxissa: Macisi akku)
+sivutusosio: ohjelmat siirtyvät levylle, kun muisti loppuu
+suorita skripti: sh TIEDOSTO (muuttujat, if, while, for)
+päivä ja aika yhdellä rivillä (skripteille)
+laitteistoraportti: mille Runixilla on ajurit (hwinfo save)
+näytön kirkkaus: brightness 20..100
+vieraan kirjautuminen ilman salasanaa: guest on / guest off
+Ei verkkoa.

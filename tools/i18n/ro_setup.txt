@@ -1,0 +1,51 @@
+Instalarea Runix
+Enter - înainte    Esc - anulare
+Pasul 1 din 7: Bun venit
+Acest program va instala Runix pe calculatorul tău.
+Îți va cere numele și o parolă, va căuta dispozitive
+de rețea, va crea o partiție pentru Runix pe hard disk și
+va copia sistemul acolo. Nimic nu se scrie fără acordul tău.
+Enter - continuă, Esc - anulare.
+Pasul 2 din 7: Utilizator
+Alege un nume și o parolă (goală = fără parolă).
+Parola e păstrată ca hash de 16 biți: NU este o protecție reală.
+Parolele nu se potrivesc, încearcă din nou.
+Pasul 3 din 7: Unde te afli?
+ora
+Săgeți sau mouse - mută, Enter sau clic - alege, L - listă, Esc - înapoi
+Scrie prima literă a țării tale (Esc - înapoi la hartă).
+Săgeți - alege, Enter - OK, Esc - anulare
+Oraș:
+Ora de vară: ceasul se schimbă singur primăvara și toamna.
+Aici nu există oră de vară.
+Enter - înainte, Esc - alege din nou.
+Limba interfeței
+Folosești această limbă în Runix? (Y/N)
+Pasul 4 din 7: Rețea
+Rețeaua prin cablu nu este conectată.
+Pasul 5 din 7: Instalezi sau încerci?
+Poți instala Runix pe hard disk acum sau doar să-l încerci:
+Runix continuă să ruleze de pe această dischetă și nu se
+scrie nimic pe hard disk. Poți instala oricând mai târziu.
+Stânga/Dreapta - alege, Enter - OK, Esc - anulare
+Pasul 6 din 7: Partiționarea discului
+Nu s-a găsit niciun hard disk.
+În VirtualBox: Setări > Stocare > adaugă un hard disk.
+A - automat: tot discul pentru Runix
+M - manual: Runix + swap + Data (FAT, pentru Windows și Mac)
+Tabelă nouă de partiții (MBR):
+ATENȚIE: tot ce e pe acest hard disk va fi șters!
+Instalezi Runix acum? (Y/N)
+Pasul 7 din 7: Instalare
+Se scrie tabela de partiții (MBR)...
+Se copiază Runix și fișierele tale...
+Se scrie partiția de pornire UEFI...
+Eroare de disc! Instalarea a eșuat. Apasă o tastă.
+Runix este instalat!
+Scoate CD-ul, stickul USB sau discheta de pe care ai pornit
+și repornește: Runix pornește de pe hard disk (BIOS sau UEFI).
+R - repornește acum, Esc - înapoi.
+Runix rulează deja de pe hard disk.
+Numele și parola ta sunt salvate.
+Numele și parola ta sunt salvate pe această dischetă.
+În consolă: lang COD (lang - lista)

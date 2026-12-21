@@ -1,0 +1,524 @@
+Calc
+Wi-Fi
+Saver
+Utility
+Checkers
+Solitaire
+Tetris
+Pong
+Maze
+Mines
+Snake
+Snake 2
+Blocks
+Paddle
+XO
+Piano
+System information
+Screen saver
+Delete everything in the trash?
+New name
+New folder: name
+New text file: name
+Enter - OK    Esc - cancel
+New wallpaper set
+Moved into the folder
+Can not use this picture
+Added to bookmarks
+Display off
+Dark windows
+never
+Saved on the disk.
+Mouse: PS/2, ready
+Mouse: not found
+Uptime
+Kernel
+Module
+Big font
+Russian
+Test sound
+Speaker: PC beeper
+In the console: lang ru, uk, de, fr, es, en
+Our own operating system
+Kernel: C, 32-bit, x86
+Not Linux, not Windows
+Made in 2026
+Console command: logo
+Backup now
+Backup saved
+Making a backup...
+Animations
+Screen size
+Needs 64 MB of memory
+Lap
+Minutes
+Seconds
+Space - start/stop, L - lap
+Rings even if closed.
+Timer: time is up!
+Reader - text viewer
+Reader
+Read text
+Reader: big texts with search.
+Files: right click a file > Read text
+or in the terminal: read FILE
+(automatic)
+Feels like
+Humidity
+Wind
+Pressure
+updated
+min ago
+No answer from wttr.in
+Unknown city?
+City (empty = automatic)
+Screenshot failed
+Edit note
+Widgets off
+Right click: write a note
+Moved to the desktop
+Arkanoid
+Battleship
+Sokoban
+(change it in Settings)
+2 clicks:open ^C ^V Del
+A real computer (not a sandbox)
+Can not save
+Can not save the bookmark
+Choose a check above.
+Click a task, then End task (Del).
+Disk is not available
+Empty
+Enter=install
+Enter=ok
+Go
+Here
+Host is on:
+ID  Name             CPU
+In a sandbox (virtual)
+Nothing to save
+Press Refresh
+Reset
+Rings every day.
+The alarm is off.
+Solid
+The host has no Wi-Fi
+The list is empty.
+The wired network works.
+This page can not be bookmarked
+Too many tabs (6)
+Wi-Fi card found on PCI,
+[..] up
+and its moons
+any key stops
+but Runix has no driver yet.
+update!
+via the host
+Check
+Repair
+ALARM!  Click here to stop
+TIMER!  Click here to stop
+Matrix
+Saturn
+CPU
+Tasks:
+Free memory
+Windows (Alt+Tab)
+End task
+Sync time
+Runix is locked
+Type it, press Enter.
+Preview
+Start after
+this list
+about this kernel
+clear the screen
+save all files and settings to /backups
+get files back from a backup: restore NAME
+read a big text in the Reader window (search: Ctrl+F)
+desktop screen size: res auto | res 1280x720
+USB flash drive: usbdisk | ls DIR | get FILE | put FILE
+USB controllers and devices (OHCI)
+processors: smp | smp test (speed test)
+Runix logo and system info
+desktop language: lang ru|uk|de|fr|es|en
+show a pop-up on the desktop: notify TEXT
+erase the user name and password (asks first)
+print text
+text color (1..15)
+time and date
+how long Runix is running
+memory size
+count interrupts
+calculator: calc 2+3*4
+list files and folders
+go to a folder: cd docs, cd .., cd /
+show the current folder
+create a folder
+show a file: cat NAME
+edit (or create) a file: edit NAME
+delete (to the trash); rm -f - forever
+the trash: trash | trash restore NAME | trash empty
+copy a file: cp FROM TO
+rename or move: mv OLD NEW
+make an archive: pack NAME.pak FILES...
+extract an archive: unpack NAME.pak
+to the clipboard: copy TEXT, or ls | copy
+print the clipboard (also Ctrl+V)
+disk usage
+RuniDesk, the graphical desktop
+calendar of this month
+make a sound
+play a melody (any key stops)
+sound on | sound off
+game: guess the number
+game: snake
+game: falling blocks
+game: paddle and ball
+game: noughts and crosses
+play the piano
+change the password
+install Runix on the hard disk
+in RuniDesk: run a program in its own window
+run a program: run /bin/hello
+package manager: ruinst update|install NAME
+who am I
+list users
+add a user: useradd NAME (administrator)
+remove a user: userdel NAME
+work as another user: su NAME
+give a file to a user: chown NAME PATH
+log out and log in as someone else
+list running tasks
+background task: bg clock|music|counter
+stop a task: kill ID
+show what the counter task counted
+network address (DHCP)
+Wi-Fi networks (via the host computer)
+system monitor: CPU, memory, storage
+test the memory
+check the file system: fsck | fsck repair
+disks and partitions
+date and time; clock sync - exact time from the internet
+alarm clock: alarm 7:30 | alarm off | alarm stop
+lock the screen (asks your password)
+screen saver now: saver, saver matrix, saver saturn
+HTTPS certificate check: tlscheck on | off
+web server: httpd start | httpd stop
+download a file: get ADDRESS [FILE]
+text web browser: web example.com
+ping a computer: ping example.com
+the same as desk
+from RuniDesk Terminal to the console
+restart
+switch off
+Commands (arrows up/down - previous commands):
+Unknown command. Type help.
+-- more (any key) --
+system log: log | log save | log clear
+System log (time, time since start, event):
+(older events were dropped)
+log save - to /var/log.txt, log clear - empty it
+play a WAV sound file: wav FILE.wav
+Player - WAV sound
+Player
+Open a .wav file from Files
+or in the terminal: wav FILE
+Play
+(new text)
+line
+Save as (file name)
+The text is too big (64 KB)
+Chat
+New shortcut
+Shortcut created
+Shortcut on desktop
+Classic
+Forest
+Night
+Sunset
+USB flash drive
+new Runix from your Mac: update | update check
+Reopen windows at start
+Table
+(new table)
+Saved (and .csv for Excel)
+the text of a PDF file: pdf FILE.pdf
+Record
+Stop rec
+Recording...
+Recorded
+Composer
+note
+length
+Save as WAV (name)
+Save melody (name)
+Mailbox
+Check
+No letters yet. A - mailbox, C - check
+Set up your mailbox first (A)
+Connecting to
+Wrong name or password
+letters
+Saved. C - check mail
+POP3 server (e.g. pop.gmail.com)
+Port: 995 (TLS) or 110
+User name (e-mail)
+Password (stored as plain text!)
+run a program on the second processor: cpu2 primes
+Panel
+At bottom
+On top
+Widgets on the desktop:
+Computer
+Uptime
+tasks:
+Disk free
+Hide note
+Widgets need a bigger screen
+Search or address
+Start with the desktop
+Up/Down - other user
+Type the password, press Enter
+No password: just press Enter
+Moles
+Records - best results
+Best results of all games
+No records yet - play Snake, Tetris, Mines, Moles!
+Up/Down - scroll
+No notifications
+Clear all
+Login screen
+as desktop
+plain
+Avatar
+No reminders
+Del
+Reminder: time and text
+Write the time first, like 14:30 Dentist
+Reminder saved
+Too many reminders
+Reminder
+Unpack here
+Pack into .pak
+files packed
+files unpacked into a folder
+Write
+No letters yet. A - mailbox, C - check, W - write
+SMTP server for sending (e.g. smtp.gmail.com)
+SMTP port: 465 (TLS), 587 (STARTTLS) or 25
+No SMTP server: press A
+Sending via
+Login refused
+Not sent
+Sent to
+To (e-mail address)
+Subject
+Text of the letter
+No pictures on this page
+Loading the picture...
+The picture is too big (more than 4 MB)
+Can not show this picture
+<- -> pictures  S save  W wallpaper  Esc back
+Crop:
+arrows, Shift+arrows, Enter
+Save the picture as (name)
+ID  Name             CPU          Memory  Where
+CPU 1 busy:
+Tasks:
+Programs:
+Click a task (or Up/Down), then End task (Del).
+Line up icons
+At left
+At right
+Low battery:
+Connect the charger!
+No battery: power from the wall
+Battery:
+, charging
+Bluetooth adapter found (USB)
+Bluetooth: no adapter (plug one into USB)
+Network: connected, address
+Network: not connected
+Smooth letters
+Saved automatically
+Draft saved
+Unsaved text restored
+Night mode: on (K - off)
+Night mode: off
+Bookmark folder (empty - no folder)
+in the text
+Ocean
+Candy
+Graphite
+Weather and money
+No network?
+Click to load
+Ready
+F8 - start menu
+Attach a file (path; empty - no file)
+Attachment saved
+Sending
+No such file
+Open this file from Files
+Space - pause
+Space - play
+Invaders
+No answer from the translator
+The translator did not answer
+The free translator's daily limit is over
+Translated the beginning (free limit: 5000 letters a day)
+Downloading in the background
+Another download is running
+Can not start the download
+Downloading
+The page will open when the download finishes
+Decoding MP3...
+Saved. Runix plays WAV and MP3 sounds
+Open a .wav or .mp3 file from Files
+Player - WAV and MP3
+Auto
+Scale
+Needs more memory (or video memory)
+At night (20-7)
+Power button: shutting down...
+Race
+Race - avoid the cars!
+Mouse speed
+Wrong password. Try again.
+Click sound
+Sound card:
+PC speaker
+Internet:
+works
+no network
+Runix uses the Wi-Fi of the Mac
+Wi-Fi networks of the Mac: unknown
+To see them, start the helper on the Mac:
+then press Refresh.
+Live wallpaper
+Recording the screen... F9 - stop
+Saving the recording...
+Recording saved
+Recording failed
+Screen recording: not possible here
+Jump
+Jump - run and jump!
+Wi-Fi password
+Connecting the Mac to
+Connected
+The helper on the Mac is not running (./repo.sh)
+Saving changes to the flash drive...
+Search
+Type to search the settings
+Crop
+Arrow
+Box
+Pen
+Text
+Cancel
+Text on the screenshot
+Backup copied to the Mac
+News
+Bitcoin
+Commander
+Commander - two panels
+Tab Enter Bksp  C copy  M move  N folder  R rename  D delete
+Copied
+Can not copy
+Moved
+Can not move
+Can not delete
+Renamed
+Can not rename
+Folder created
+Can not create the folder
+Video
+Video needs 96 MB of memory.
+Wait: a download is running.
+Can not read the file.
+Runix plays only H.264 (avc1) MP4 videos.
+MP4: no video frames.
+Open an MP4 video in Files.
+Can not download the video:
+Can not find the server.
+The server can not send parts of the file.
+MP4: no moov (not a streamable video).
+The video is too long.
+Network error, trying again...
+This video format is not supported yet.
+Searching...
+No answer from the search (sepiasearch.org).
+Arrows - choose, Enter - watch
+Nothing found.
+Opening the video...
+No answer from
+This video has no file Runix can play.
+Type words and press Enter to search all PeerTube servers.
+Not enough memory
+Video needs 96 MB of memory, this computer has
+In VirtualBox: Settings - System - Base Memory: 128 MB or more.
+Not enough memory for this video.
+Not enough memory for this video
+Runix plays videos up to 480p: choose a smaller size.
+Not enough memory: the video is too long
+min
+Runix can play videos up to about 25 minutes.
+The memory of the browser is used by a video.
+Press any key or click here to get the page back.
+The video was stopped: the browser needs its memory.
+Runix plays videos up to 720p: choose a smaller size.
+Continuing from
+from the start
+Arrows - choose, Enter - watch, Tab - section, Ctrl+O channel, Ctrl+S subscribe, Ctrl+D download
+Subscriptions
+History
+(subscribed)
+Ctrl+S - subscribe
+Subscribed:
+Unsubscribed:
+Nothing watched yet.
+No videos in this channel.
+No subscriptions yet: choose a video and press Ctrl+S.
+Nothing new.
+Downloaded:
+Download failed:
+A download is already running.
+Downloads go to the Mac shared folder (/mac): it is not connected.
+Downloading:
+Decoding M4A...
+Tanks
+Tanks - defend your base!
+Kernel: C, 64-bit, x86-64
+Released
+author
+Install
+installed
+All
+Installed
+Updates
+Update all
+is available - click to update the system
+Search:
+Type to search. Tab - next list. Enter - install, Del - remove.
+Brightness
+Document: only the text is shown
+Could not read this document
+Could not read this file
+Imported. Ctrl+S saves .sheet and .csv
+VirtualBox: what screen size the window wants
+Intel HD Audio sound card: test
+Runix on a flash drive: save changes to it now
+console in the framebuffer (a step to UEFI): fbcon | fbcon off
+internet radio: radio | radio 1 | radio stop
+open YouTube on the Mac: youtube WORDS | youtube LINK
+open a file in its program: open picture.png
+play an MP4 video: video film.mp4 or video https://.../film.mp4
+battery charge (in VirtualBox: the battery of your Mac)
+swap partition: programs moved to disk when memory is full
+run a script: sh FILE (variables, if, while, for)
+date and time in one line (for scripts)
+hardware report: what Runix has drivers for (hwinfo save)
+screen brightness: brightness 20..100
+guest login without a password: guest on / guest off
+No network.

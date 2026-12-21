@@ -1,0 +1,127 @@
+Russe
+ID  Nom              CPU
+[..] remonter
+cette liste
+à propos de ce noyau
+effacer l'écran
+sauver tous les fichiers et réglages dans /backups
+récupérer des fichiers d'une sauvegarde : restore NOM
+lire un long texte dans le Reader (chercher : Ctrl+F)
+taille d'écran du bureau : res auto | res 1280x720
+clé USB : usbdisk | ls DOSSIER | get FICHIER | put FICHIER
+contrôleurs et périphériques USB (OHCI)
+processeurs : smp | smp test (test de vitesse)
+logo de Runix et infos système
+langue du bureau : lang ru|uk|de|fr|es|en
+afficher une notification sur le bureau : notify TEXTE
+effacer le nom d'utilisateur et le mot de passe (demande avant)
+afficher du texte
+couleur du texte (1..15)
+heure et date
+depuis combien de temps Runix tourne
+taille de la mémoire
+compter les interruptions
+calculatrice : calc 2+3*4
+lister fichiers et dossiers
+aller dans un dossier : cd docs, cd .., cd /
+afficher le dossier actuel
+créer un dossier
+afficher un fichier : cat NOM
+modifier (ou créer) un fichier : edit NOM
+supprimer (vers la corbeille) ; rm -f - pour toujours
+la corbeille : trash | trash restore NOM | trash empty
+copier un fichier : cp DE VERS
+renommer ou déplacer : mv ANCIEN NOUVEAU
+créer une archive : pack NOM.pak FICHIERS...
+extraire une archive : unpack NOM.pak
+dans le presse-papiers : copy TEXTE, ou ls | copy
+afficher le presse-papiers (aussi Ctrl+V)
+occupation du disque
+RuniDesk, le bureau graphique
+calendrier de ce mois
+faire un son
+jouer une mélodie (une touche arrête)
+sound on | sound off
+jeu : devine le nombre
+jeu : serpent
+jeu : blocs qui tombent
+jeu : raquette et balle
+jeu : morpion
+jouer du piano
+changer le mot de passe
+installer Runix sur le disque dur
+dans RuniDesk : lancer un programme dans sa fenêtre
+lancer un programme : run /bin/hello
+gestionnaire de paquets : ruinst update|install NOM
+qui suis-je
+lister les utilisateurs
+ajouter un utilisateur : useradd NOM (administrateur)
+supprimer un utilisateur : userdel NOM
+travailler comme un autre utilisateur : su NOM
+donner un fichier à un utilisateur : chown NOM CHEMIN
+se déconnecter et se connecter comme quelqu'un d'autre
+lister les tâches en cours
+tâche de fond : bg clock|music|counter
+arrêter une tâche : kill ID
+montrer ce que la tâche counter a compté
+adresse réseau (DHCP)
+réseaux Wi-Fi (via l'ordinateur hôte)
+moniteur système : CPU, mémoire, stockage
+tester la mémoire
+vérifier le système de fichiers : fsck | fsck repair
+disques et partitions
+date et heure ; clock sync - heure exacte depuis internet
+réveil : alarm 7:30 | alarm off | alarm stop
+verrouiller l'écran (demande le mot de passe)
+économiseur d'écran maintenant : saver, saver matrix, saver saturn
+vérification des certificats HTTPS : tlscheck on | off
+serveur web : httpd start | httpd stop
+télécharger un fichier : get ADRESSE [FICHIER]
+navigateur web texte : web example.com
+pinguer un ordinateur : ping example.com
+pareil que desk
+du Terminal de RuniDesk vers la console
+redémarrer
+éteindre
+Commandes (flèches haut/bas - commandes précédentes) :
+Commande inconnue. Tapez help.
+-- suite (une touche) --
+journal système : log | log save | log clear
+Journal système (heure, temps depuis le démarrage, événement) :
+(les événements plus anciens ont été supprimés)
+log save - vers /var/log.txt, log clear - le vider
+jouer un fichier WAV : wav FICHIER.wav
+nouveau Runix depuis votre Mac : update | update check
+le texte d'un PDF : pdf FICHIER.pdf
+lancer un programme sur le second processeur : cpu2 primes
+ID  Nom              CPU          Mémoire Où
+Installer
+installé
+Tous
+Installés
+Mises à jour
+Tout mettre à jour
+est disponible - cliquez pour mettre le système à jour
+Recherche :
+Tapez pour chercher. Tab - autre liste. Entrée - installer, Suppr - retirer.
+Luminosité
+Document : seul le texte est affiché
+Impossible de lire ce document
+Impossible de lire ce fichier
+Importé. Ctrl+S enregistre .sheet et .csv
+VirtualBox : quelle taille d'écran la fenêtre veut
+carte son Intel HD Audio : test
+Runix sur une clé USB : y enregistrer les changements maintenant
+console dans le framebuffer (un pas vers UEFI) : fbcon | fbcon off
+radio Internet : radio | radio 1 | radio stop
+ouvrir YouTube sur le Mac : youtube MOTS | youtube LIEN
+ouvrir un fichier dans son programme : open picture.png
+lire une vidéo MP4 : video film.mp4 ou video https://.../film.mp4
+charge de la batterie (dans VirtualBox : la batterie de votre Mac)
+partition d'échange : les programmes vont sur le disque quand la mémoire manque
+lancer un script : sh FICHIER (variables, if, while, for)
+date et heure sur une ligne (pour les scripts)
+rapport matériel : pour quoi Runix a des pilotes (hwinfo save)
+luminosité de l'écran : brightness 20..100
+connexion invité sans mot de passe : guest on / guest off
+Pas de réseau.

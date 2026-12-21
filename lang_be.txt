@@ -1,0 +1,183 @@
+# Перевод интерфейса Runix: английский<TAB>белорусский (UTF-8). Сборка кладёт файл в /sys/be.txt.
+Runix Setup	Усталёўка Runix
+Enter - continue    Esc - cancel	Enter - далей    Esc - адмена
+Step 1 of 7: Welcome	Крок 1 з 7: Вітаем
+This program will install Runix on your computer.	Гэтая праграма ўсталюе Runix на ваш камп'ютар.
+It will ask for your name and a password, look for network	Яна спытае ваша імя і пароль, знойдзе сеткавыя
+devices, create a partition for Runix on the hard disk and	прылады, створыць раздзел для Runix на цвёрдым дыску і
+copy the system there. Nothing is written before you confirm.	скапіюе туды сістэму. Без вашай згоды нічога не запісваецца.
+Press Enter to continue, Esc to cancel.	Enter - працягнуць, Esc - адмена.
+Step 2 of 7: User	Крок 2 з 7: Карыстальнік
+Choose a user name and a password (empty = no password).	Прыдумайце імя і пароль (пусты - без пароля).
+The password is stored as a 16-bit hash: it is NOT real protection.	Пароль захоўваецца як 16-бітны хэш: гэта НЕ сапраўдная абарона.
+Passwords do not match, try again.	Паролі не супадаюць, паспрабуйце яшчэ раз.
+Step 3 of 7: Where are you?	Крок 3 з 7: Дзе вы?
+time	час
+Arrows or mouse - move, Enter or click - choose, L - list, Esc - back	Стрэлкі або мыш - рухаць, Enter - выбраць, L - спіс, Esc - назад
+Type the first letter of your country (Esc - back to the map).	Набярыце першую літару краіны (Esc - назад да карты).
+Arrows - choose, Enter - OK, Esc - cancel	Стрэлкі - выбар, Enter - OK, Esc - адмена
+City:	Горад:
+Summer time: the clock moves by itself in spring and autumn.	Летні час: гадзіннік сам пераводзіцца вясной і восенню.
+No summer time here.	Тут няма летняга часу.
+Enter - continue, Esc - choose again.	Enter - далей, Esc - выбраць зноў.
+Interface language	Мова інтэрфейсу
+Use this language for Runix? (Y/N)	Уключыць гэтую мову ў Runix? (Y/N)
+Step 4 of 7: Network	Крок 4 з 7: Сетка
+The wired network is not connected.	Правадная сетка не падключана.
+Step 5 of 7: Install or try?	Крок 5 з 7: Усталяваць ці паспрабаваць?
+You can install Runix on the hard disk now, or just try it:	Можна ўсталяваць Runix на цвёрды дыск зараз або проста паспрабаваць:
+Runix keeps working from this floppy and nothing is written	Runix працягне працаваць з гэтай дыскеты, на цвёрды дыск
+to the hard disk. You can run install again at any time.	нічога не запішацца. Усталёўку можна запусціць у любы час.
+Left/Right - choose, Enter - OK, Esc - cancel	Улева/управа - выбар, Enter - OK, Esc - адмена
+Step 6 of 7: Disk partitioning	Крок 6 з 7: Разметка дыска
+No hard disk found.	Цвёрды дыск не знойдзены.
+In VirtualBox: Settings > Storage > add a hard disk.	У VirtualBox: Налады > Носьбіты > дадайце цвёрды дыск.
+A - automatic: the whole disk for Runix	A - аўтаматычна: увесь дыск для Runix
+M - manual: Runix + swap + Data (FAT, for Windows and Mac)	M - уручную: Runix + падпампоўка + Data (FAT, для Windows і Mac)
+New partition table (MBR):	Новая табліца раздзелаў (MBR):
+WARNING: everything on this hard disk will be erased!	УВАГА: усё на гэтым цвёрдым дыску будзе сцёрта!
+Install Runix now? (Y/N)	Усталяваць Runix зараз? (Y/N)
+Step 7 of 7: Installing	Крок 7 з 7: Усталёўка
+Writing partition table (MBR)...	Запіс табліцы раздзелаў (MBR)...
+Copying Runix and your files...	Капіяванне Runix і вашых файлаў...
+Writing the UEFI boot partition...	Запіс загрузнага раздзела UEFI...
+Disk error! Installation failed. Press any key.	Памылка дыска! Усталёўка не ўдалася. Націсніце любую клавішу.
+Runix is installed!	Runix усталяваны!
+Remove the CD, flash drive or floppy you started from,	Выміце CD, флэшку або дыскету, з якой загрузіліся,
+then reboot: Runix starts from the hard disk (BIOS or UEFI).	і перазапусціце: Runix запусціцца з цвёрдага дыска (BIOS або UEFI).
+Press R to reboot now, Esc to go back.	R - перазапусціць зараз, Esc - назад.
+Runix is already running from the hard disk.	Runix ужо працуе з цвёрдага дыска.
+Your name and password are saved.	Ваша імя і пароль захаваны.
+Your name and password are saved on this floppy.	Ваша імя і пароль захаваны на гэтай дыскеце.
+In the console: lang CODE (lang - the list)	У кансолі: lang КОД (lang - спіс)
+Files	Файлы
+Console	Кансоль
+Trash	Сметніца
+Terminal	Тэрмінал
+Settings	Налады
+Calculator	Калькулятар
+Paint	Маляванне
+Calendar	Каляндар
+Clock	Гадзіннік
+Browser	Браўзер
+Store	Крама
+Viewer	Прагляд
+Music	Музыка
+System	Сістэма
+Monitor	Манітор
+Tasks	Задачы
+Chess	Шахматы
+Console (terminal)	Кансоль (тэрмінал)
+Runix Web - browser	Runix Web - браўзер
+Store - programs for Runix	Крама - праграмы для Runix
+Picture viewer	Прагляд малюнкаў
+Task manager	Дыспетчар задач
+System monitor	Манітор сістэмы
+Utilities	Утыліты
+Programs  >	Праграмы   >
+Games     >	Гульні     >
+System    >	Сістэма    >
+Utilities >	Утыліты    >
+Lock screen	Заблакаваць экран
+Full-screen console	Кансоль на ўвесь экран
+Reboot	Перазапуск
+Shut down	Выключыць
+New folder	Новая папка
+New text file	Новы тэкставы файл
+Paste file	Уставіць файл
+Next wallpaper	Наступны фон
+Open	Адкрыць
+Rename	Перайменаваць
+Copy	Капіяваць
+Paste	Уставіць
+Delete (to trash)	Выдаліць (у сметніцу)
+Set as wallpaper	Зрабіць фонам
+Empty trash	Ачысціць сметніцу
+Are you sure?	Вы ўпэўнены?
+Yes	Так
+No	Не
+Moved to the trash	Перамешчана ў сметніцу
+Display	Экран
+Sound	Гук
+Language	Мова
+About	Пра сістэму
+Theme	Тэма
+Wallpaper	Фон
+Welcome	Вітаем
+On	Укл.
+Off	Выкл.
+Interface language:	Мова інтэрфейсу:
+Version	Версія
+Memory	Памяць
+Disk	Дыск
+Processor	Працэсар
+Screen	Экран
+Network	Сетка
+Mouse	Мыш
+Weather	Надвор'е
+City	Горад
+Update	Абнавіць
+Loading...	Загрузка...
+Search...	Пошук...
+Search: programs and files	Пошук: праграмы і файлы
+Search... (or just type)	Пошук... (або проста пішыце)
+Nothing found	Нічога не знойдзена
+Widgets	Віджэты
+Note	Нататка
+January	студзень
+February	люты
+March	сакавік
+April	красавік
+May	май
+June	чэрвень
+July	ліпень
+August	жнівень
+September	верасень
+October	кастрычнік
+November	лістапад
+December	снежань
+Monday	панядзелак
+Tuesday	аўторак
+Wednesday	серада
+Thursday	чацвер
+Friday	пятніца
+Saturday	субота
+Sunday	нядзеля
+Mo	Пн
+Tu	Аў
+We	Ср
+Th	Чц
+Fr	Пт
+Sa	Сб
+Su	Нд
+Save	Захаваць
+Cut	Выразаць
+Edit	Правіць
+New	Новы
+Refresh	Абнавіць
+Remove	Выдаліць
+Run	Запусціць
+Start	Пуск
+Stop	Стоп
+Undo	Адмяніць
+Pause	Паўза
+Find	Знайсці
+Notepad	Нататнік
+Mail	Пошта
+Taskbar	Панэль задач
+Runix login	Уваход у Runix
+User:	Карыстальнік:
+Password:	Пароль:
+Log in	Увайсці
+Wrong password.	Няправільны пароль.
+Timer	Таймер
+Stopwatch	Секундамер
+Alarm	Будзільнік
+Saved	Захавана
+Not found	Не знойдзена
+Close without saving?	Закрыць без захавання?
+Add	Дадаць
+Records	Рэкорды
+Downloads folder	Папка Спампоўкі
+Screenshot saved	Здымак экрана захаваны
+Keyboard: Ctrl+Space switches EN/RU	Клавіятура: Ctrl+Прабел пераключае EN/RU

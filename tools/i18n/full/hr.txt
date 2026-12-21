@@ -1,0 +1,524 @@
+Kalkulator
+Wi-Fi
+Čuvar zaslona
+Alati
+Dama
+Pasijans
+Tetris
+Pong
+Labirint
+Mine
+Zmija
+Zmija 2
+Blokovi
+Reket
+Križić-kružić
+Klavir
+Podaci o sustavu
+Čuvar zaslona
+Izbrisati sve iz smeća?
+Novo ime
+Nova mapa: ime
+Nova tekstna datoteka: ime
+Enter - U redu    Esc - odustani
+Postavljena nova pozadina
+Premješteno u mapu
+Ova slika se ne može koristiti
+Dodano u oznake
+Gašenje zaslona
+Tamni prozori
+nikad
+Spremljeno na disk.
+Miš: PS/2, spreman
+Miš: nije pronađen
+Vrijeme rada
+Jezgra
+Modul
+Veliki font
+Ruski
+Proba zvuka
+Zvučnik: PC beeper
+U konzoli: lang ru, uk, de, fr, es, en
+Naš vlastiti operacijski sustav
+Jezgra: C, 32-bitna, x86
+Nije Linux, nije Windows
+Napravljeno 2026.
+Naredba konzole: logo
+Sigurnosna kopija sada
+Kopija spremljena
+Izrađujem kopiju...
+Animacije
+Veličina zaslona
+Treba 64 MB memorije
+Krug
+Minute
+Sekunde
+Razmak - start/stop, L - krug
+Zvoni i kad je zatvoren.
+Mjerač vremena: vrijeme je isteklo!
+Reader - preglednik teksta
+Reader
+Čitaj tekst
+Reader: veliki tekstovi s pretraživanjem.
+Datoteke: desni klik na datoteku > Čitaj tekst
+ili u terminalu: read DATOTEKA
+(automatski)
+Osjećaj
+Vlažnost
+Vjetar
+Tlak
+ažurirano
+min prije
+Nema odgovora od wttr.in
+Nepoznat grad?
+Grad (prazno = automatski)
+Snimka zaslona nije uspjela
+Uredi bilješku
+Widgeti isključeni
+Desni klik: napišite bilješku
+Premješteno na radnu površinu
+Arkanoid
+Potapanje brodova
+Sokoban
+(promijenite u Postavkama)
+2 klika: otvori ^C ^V Del
+Pravo računalo (nije sandbox)
+Ne može se spremiti
+Oznaka se ne može spremiti
+Odaberite provjeru gore.
+Kliknite zadatak, zatim Završi zadatak (Del).
+Disk nije dostupan
+Prazno
+Enter=instaliraj
+Enter=u redu
+Idi
+Ovdje
+Domaćin radi na:
+ID  Ime              CPU
+U sandboxu (virtualno)
+Nema što spremiti
+Pritisnite Osvježi
+Vrati
+Zvoni svaki dan.
+Budilica je isključena.
+Jednobojno
+Domaćin nema Wi-Fi
+Popis je prazan.
+Žičana mreža radi.
+Ova stranica ne može u oznake
+Previše kartica (6)
+Pronađena Wi-Fi kartica na PCI,
+[..] gore
+i njegovi mjeseci
+bilo koja tipka zaustavlja
+ali Runix još nema upravljački program.
+ažuriraj!
+preko domaćina
+Provjeri
+Popravi
+BUDILICA!  Kliknite ovdje za zaustavljanje
+MJERAČ!  Kliknite ovdje za zaustavljanje
+Matrix
+Saturn
+CPU
+Zadaci:
+Slobodna memorija
+Prozori (Alt+Tab)
+Završi zadatak
+Uskladi vrijeme
+Runix je zaključan
+Upišite je i pritisnite Enter.
+Pregled
+Pokreni nakon
+ovaj popis
+o ovoj jezgri
+očisti zaslon
+spremi sve datoteke i postavke u /backups
+vrati datoteke iz kopije: restore IME
+čitaj veliki tekst u Readeru (traži: Ctrl+F)
+veličina zaslona radne površine: res auto | res 1280x720
+USB stick: usbdisk | ls MAPA | get DATOTEKA | put DATOTEKA
+USB kontroleri i uređaji (OHCI)
+procesori: smp | smp test (test brzine)
+Runix logo i podaci o sustavu
+jezik radne površine: lang ru|uk|de|fr|es|en
+prikaži obavijest na radnoj površini: notify TEKST
+izbriši korisničko ime i lozinku (prvo pita)
+ispiši tekst
+boja teksta (1..15)
+vrijeme i datum
+koliko dugo Runix radi
+veličina memorije
+broji prekide
+kalkulator: calc 2+3*4
+popis datoteka i mapa
+idi u mapu: cd docs, cd .., cd /
+prikaži trenutnu mapu
+napravi mapu
+prikaži datoteku: cat IME
+uredi (ili napravi) datoteku: edit IME
+izbriši (u smeće); rm -f - zauvijek
+smeće: trash | trash restore IME | trash empty
+kopiraj datoteku: cp ODAKLE KAMO
+preimenuj ili premjesti: mv STARO NOVO
+napravi arhivu: pack IME.pak DATOTEKE...
+raspakiraj arhivu: unpack IME.pak
+u međuspremnik: copy TEKST, ili ls | copy
+ispiši međuspremnik (i Ctrl+V)
+zauzeće diska
+RuniDesk, grafička radna površina
+kalendar ovog mjeseca
+proizvedi zvuk
+sviraj melodiju (bilo koja tipka zaustavlja)
+sound on | sound off
+igra: pogodi broj
+igra: zmija
+igra: padajući blokovi
+igra: reket i loptica
+igra: križić-kružić
+sviraj klavir
+promijeni lozinku
+instaliraj Runix na tvrdi disk
+u RuniDesku: pokreni program u vlastitom prozoru
+pokreni program: run /bin/hello
+upravitelj paketa: ruinst update|install IME
+tko sam ja
+popis korisnika
+dodaj korisnika: useradd IME (administrator)
+ukloni korisnika: userdel IME
+radi kao drugi korisnik: su IME
+daj datoteku korisniku: chown IME PUTANJA
+odjavi se i prijavi kao netko drugi
+popis pokrenutih zadataka
+pozadinski zadatak: bg clock|music|counter
+zaustavi zadatak: kill ID
+prikaži što je zadatak counter izbrojio
+mrežna adresa (DHCP)
+Wi-Fi mreže (preko računala domaćina)
+nadzor sustava: CPU, memorija, pohrana
+testiraj memoriju
+provjeri datotečni sustav: fsck | fsck repair
+diskovi i particije
+datum i vrijeme; clock sync - točno vrijeme s interneta
+budilica: alarm 7:30 | alarm off | alarm stop
+zaključaj zaslon (traži lozinku)
+čuvar zaslona sada: saver, saver matrix, saver saturn
+provjera HTTPS certifikata: tlscheck on | off
+web poslužitelj: httpd start | httpd stop
+preuzmi datoteku: get ADRESA [DATOTEKA]
+tekstni preglednik: web example.com
+pingaj računalo: ping example.com
+isto kao desk
+iz RuniDesk terminala u konzolu
+ponovno pokreni
+isključi
+Naredbe (strelice gore/dolje - prethodne naredbe):
+Nepoznata naredba. Upišite help.
+-- još (bilo koja tipka) --
+zapisnik sustava: log | log save | log clear
+Zapisnik sustava (vrijeme, vrijeme od pokretanja, događaj):
+(stariji događaji su odbačeni)
+log save - u /var/log.txt, log clear - isprazni
+reproduciraj WAV datoteku: wav DATOTEKA.wav
+Svirač - WAV zvukovi
+Svirač
+Otvorite .wav datoteku iz Datoteka
+ili u terminalu: wav DATOTEKA
+Sviraj
+(novi tekst)
+redak
+Spremi kao (ime datoteke)
+Tekst je prevelik (64 KB)
+Čavrljanje
+Novi prečac
+Prečac napravljen
+Prečac na radnoj površini
+Klasično
+Šuma
+Noć
+Zalazak
+USB stick
+novi Runix s vašeg Maca: update | update check
+Ponovno otvori prozore pri pokretanju
+Tablica
+(nova tablica)
+Spremljeno (i .csv za Excel)
+tekst PDF datoteke: pdf DATOTEKA.pdf
+Snimaj
+Zaustavi snim.
+Snimam...
+Snimljeno
+Skladatelj
+nota
+trajanje
+Spremi kao WAV (ime)
+Spremi melodiju (ime)
+Poštanski sandučić
+Provjeri
+Još nema pisama. A - sandučić, C - provjeri
+Najprije postavite sandučić (A)
+Povezivanje s
+Pogrešno ime ili lozinka
+pisama
+Spremljeno. C - provjeri poštu
+POP3 poslužitelj (npr. pop.gmail.com)
+Port: 995 (TLS) ili 110
+Korisničko ime (e-pošta)
+Lozinka (sprema se kao običan tekst!)
+pokreni program na drugom procesoru: cpu2 primes
+Ploča
+Dolje
+Gore
+Widgeti na radnoj površini:
+Računalo
+Vrijeme rada
+zadaci:
+Slobodno na disku
+Sakrij bilješku
+Widgetima treba veći zaslon
+Traži ili adresa
+Pokreni s radnom površinom
+Gore/Dolje - drugi korisnik
+Upišite lozinku, pritisnite Enter
+Bez lozinke: samo pritisnite Enter
+Krtice
+Rekordi - najbolji rezultati
+Najbolji rezultati svih igara
+Još nema rekorda - igrajte Zmiju, Tetris, Mine, Krtice!
+Gore/Dolje - pomicanje
+Nema obavijesti
+Očisti sve
+Zaslon za prijavu
+kao radna površina
+jednostavno
+Avatar
+Nema podsjetnika
+Del
+Podsjetnik: vrijeme i tekst
+Najprije napišite vrijeme, npr. 14:30 Zubar
+Podsjetnik spremljen
+Previše podsjetnika
+Podsjetnik
+Raspakiraj ovdje
+Zapakiraj u .pak
+datoteka zapakirano
+datoteka raspakirano u mapu
+Piši
+Još nema pisama. A - sandučić, C - provjeri, W - piši
+SMTP poslužitelj za slanje (npr. smtp.gmail.com)
+SMTP port: 465 (TLS), 587 (STARTTLS) ili 25
+Nema SMTP poslužitelja: pritisnite A
+Šaljem preko
+Prijava odbijena
+Nije poslano
+Poslano na
+Prima (adresa e-pošte)
+Predmet
+Tekst pisma
+Na ovoj stranici nema slika
+Učitavam sliku...
+Slika je prevelika (više od 4 MB)
+Ova slika se ne može prikazati
+<- -> slike  S spremi  W pozadina  Esc natrag
+Izreži:
+strelice, Shift+strelice, Enter
+Spremi sliku kao (ime)
+ID  Ime              CPU          Memorija Gdje
+CPU 1 zauzet:
+Zadaci:
+Programi:
+Kliknite zadatak (ili Gore/Dolje), zatim Završi zadatak (Del).
+Poravnaj ikone
+Lijevo
+Desno
+Slaba baterija:
+Spojite punjač!
+Nema baterije: napajanje iz utičnice
+Baterija:
+, puni se
+Pronađen Bluetooth adapter (USB)
+Bluetooth: nema adaptera (utaknite ga u USB)
+Mreža: spojeno, adresa
+Mreža: nije spojeno
+Glatka slova
+Spremljeno automatski
+Skica spremljena
+Nespremljeni tekst vraćen
+Noćni način: uključen (K - isključi)
+Noćni način: isključen
+Mapa oznaka (prazno - bez mape)
+u tekstu
+Ocean
+Bombon
+Grafit
+Vrijeme i valute
+Nema mreže?
+Kliknite za učitavanje
+Spremno
+F8 - izbornik Start
+Priloži datoteku (putanja; prazno - bez)
+Privitak spremljen
+Šaljem
+Nema takve datoteke
+Otvorite ovu datoteku iz Datoteka
+Razmak - pauza
+Razmak - sviraj
+Osvajači
+Nema odgovora prevoditelja
+Prevoditelj nije odgovorio
+Dnevno ograničenje besplatnog prevoditelja je potrošeno
+Preveden je početak (besplatno: 5000 slova dnevno)
+Preuzimanje u pozadini
+Drugo preuzimanje je u tijeku
+Preuzimanje se ne može pokrenuti
+Preuzimam
+Stranica će se otvoriti kad preuzimanje završi
+Dekodiram MP3...
+Spremljeno. Runix svira WAV i MP3 zvukove
+Otvorite .wav ili .mp3 datoteku iz Datoteka
+Svirač - WAV i MP3
+Auto
+Mjerilo
+Treba više memorije (ili video memorije)
+Noću (20-7)
+Tipka napajanja: gašenje...
+Utrka
+Utrka - izbjegavaj aute!
+Brzina miša
+Pogrešna lozinka. Pokušajte ponovno.
+Zvuk klika
+Zvučna kartica:
+PC zvučnik
+Internet:
+radi
+nema mreže
+Runix koristi Wi-Fi Maca
+Wi-Fi mreže Maca: nepoznato
+Da ih vidite, pokrenite pomoćnika na Macu:
+zatim pritisnite Osvježi.
+Živa pozadina
+Snimam zaslon... F9 - stop
+Spremam snimku...
+Snimka spremljena
+Snimanje nije uspjelo
+Snimanje zaslona: ovdje nije moguće
+Skok
+Skok - trči i skači!
+Wi-Fi lozinka
+Spajam Mac na
+Spojeno
+Pomoćnik na Macu ne radi (./repo.sh)
+Spremam promjene na USB stick...
+Traži
+Upišite za pretraživanje postavki
+Izreži
+Strelica
+Okvir
+Olovka
+Tekst
+Odustani
+Tekst na snimci zaslona
+Kopija kopirana na Mac
+Vijesti
+Bitcoin
+Commander
+Commander - dvije ploče
+Tab Enter Bksp  C kopiraj  M premjesti  N mapa  R preimenuj  D izbriši
+Kopirano
+Ne može se kopirati
+Premješteno
+Ne može se premjestiti
+Ne može se izbrisati
+Preimenovano
+Ne može se preimenovati
+Mapa napravljena
+Mapa se ne može napraviti
+Video
+Video treba 96 MB memorije.
+Pričekajte: preuzimanje je u tijeku.
+Datoteka se ne može pročitati.
+Runix reproducira samo H.264 (avc1) MP4 video.
+MP4: nema sličica videa.
+Otvorite MP4 video u Datotekama.
+Video se ne može preuzeti:
+Poslužitelj nije pronađen.
+Poslužitelj ne može slati dijelove datoteke.
+MP4: nema moov (nije za strujanje).
+Video je predug.
+Mrežna greška, pokušavam ponovno...
+Ovaj format videa još nije podržan.
+Tražim...
+Nema odgovora pretraživanja (sepiasearch.org).
+Strelice - odaberi, Enter - gledaj
+Ništa nije pronađeno.
+Otvaram video...
+Nema odgovora od
+Ovaj video nema datoteku koju Runix može reproducirati.
+Upišite riječi i pritisnite Enter za traženje na svim PeerTube poslužiteljima.
+Nema dovoljno memorije
+Video treba 96 MB memorije, ovo računalo ima
+U VirtualBoxu: Postavke - Sustav - Osnovna memorija: 128 MB ili više.
+Nema dovoljno memorije za ovaj video.
+Nema dovoljno memorije za ovaj video
+Runix reproducira video do 480p: odaberite manju veličinu.
+Nema dovoljno memorije: video je predug
+min
+Runix može reproducirati video do oko 25 minuta.
+Memoriju preglednika koristi video.
+Pritisnite tipku ili kliknite ovdje da vratite stranicu.
+Video je zaustavljen: pregledniku treba njegova memorija.
+Runix reproducira video do 720p: odaberite manju veličinu.
+Nastavak od
+od početka
+Strelice - odaberi, Enter - gledaj, Tab - odjeljak, Ctrl+O kanal, Ctrl+S pretplata, Ctrl+D preuzmi
+Pretplate
+Povijest
+(pretplaćeni)
+Ctrl+S - pretplati se
+Pretplaćeni ste:
+Pretplata otkazana:
+Još ništa niste gledali.
+Na ovom kanalu nema videa.
+Još nema pretplata: odaberite video i pritisnite Ctrl+S.
+Ništa novo.
+Preuzeto:
+Preuzimanje nije uspjelo:
+Preuzimanje je već u tijeku.
+Preuzimanja idu u dijeljenu mapu Maca (/mac): nije spojena.
+Preuzimam:
+Dekodiram M4A...
+Tenkovi
+Tenkovi - obrani svoju bazu!
+Jezgra: C, 64-bitna, x86-64
+Izdano
+autor
+Instaliraj
+instalirano
+Sve
+Instalirano
+Ažuriranja
+Ažuriraj sve
+je dostupan - kliknite za ažuriranje sustava
+Traži:
+Upišite za traženje. Tab - drugi popis. Enter - instaliraj, Del - ukloni.
+Svjetlina
+Dokument: prikazan je samo tekst
+Ovaj dokument se ne može pročitati
+Ova datoteka se ne može pročitati
+Uvezeno. Ctrl+S sprema .sheet i .csv
+VirtualBox: koju veličinu zaslona prozor želi
+zvučna kartica Intel HD Audio: proba
+Runix na USB sticku: spremi promjene na njega sada
+konzola u framebufferu (korak prema UEFI-ju): fbcon | fbcon off
+internetski radio: radio | radio 1 | radio stop
+otvori YouTube na Macu: youtube RIJEČI | youtube POVEZNICA
+otvori datoteku u njezinom programu: open picture.png
+gledaj MP4 video: video film.mp4 ili video https://.../film.mp4
+napunjenost baterije (u VirtualBoxu: baterija vašeg Maca)
+swap particija: programi idu na disk kad nema memorije
+pokreni skriptu: sh DATOTEKA (varijable, if, while, for)
+datum i vrijeme u jednom retku (za skripte)
+izvješće o hardveru: za što Runix ima upravljačke programe (hwinfo save)
+svjetlina zaslona: brightness 20..100
+prijava gosta bez lozinke: guest on / guest off
+Nema mreže.

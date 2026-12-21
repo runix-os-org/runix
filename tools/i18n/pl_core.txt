@@ -1,0 +1,131 @@
+Pliki
+Konsola
+Kosz
+Terminal
+Ustawienia
+Kalkulator
+Malowanie
+Kalendarz
+Zegar
+Przeglądarka
+Sklep
+Przeglądarka obrazów
+Muzyka
+System
+Monitor
+Zadania
+Szachy
+Konsola (terminal)
+Runix Web - przeglądarka
+Sklep - programy dla Runix
+Przeglądarka obrazów
+Menedżer zadań
+Monitor systemu
+Narzędzia
+Programy   >
+Gry        >
+System     >
+Narzędzia  >
+Zablokuj ekran
+Konsola pełnoekranowa
+Uruchom ponownie
+Wyłącz
+Nowy folder
+Nowy plik tekstowy
+Wklej plik
+Następna tapeta
+Otwórz
+Zmień nazwę
+Kopiuj
+Wklej
+Usuń (do kosza)
+Ustaw jako tapetę
+Opróżnij kosz
+Czy na pewno?
+Tak
+Nie
+Przeniesiono do kosza
+Ekran
+Dźwięk
+Język
+O systemie
+Motyw
+Tapeta
+Witaj
+Wł.
+Wył.
+Język interfejsu:
+Wersja
+Pamięć
+Dysk
+Procesor
+Ekran
+Sieć
+Mysz
+Pogoda
+Miasto
+Odśwież
+Ładowanie...
+Szukaj...
+Szukaj: programy i pliki
+Szukaj... (lub pisz)
+Nic nie znaleziono
+Widżety
+Notatka
+styczeń
+luty
+marzec
+kwiecień
+maj
+czerwiec
+lipiec
+sierpień
+wrzesień
+październik
+listopad
+grudzień
+poniedziałek
+wtorek
+środa
+czwartek
+piątek
+sobota
+niedziela
+Pn
+Wt
+Śr
+Cz
+Pt
+So
+Nd
+Zapisz
+Wytnij
+Edytuj
+Nowy
+Odśwież
+Usuń
+Uruchom
+Start
+Stop
+Cofnij
+Pauza
+Znajdź
+Notatnik
+Poczta
+Pasek zadań
+Logowanie do Runix
+Użytkownik:
+Hasło:
+Zaloguj
+Złe hasło.
+Minutnik
+Stoper
+Budzik
+Zapisano
+Nie znaleziono
+Zamknąć bez zapisywania?
+Dodaj
+Rekordy
+Folder Pobrane
+Zrzut ekranu zapisany
+Klawiatura: Ctrl+Spacja przełącza EN/RU

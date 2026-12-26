@@ -1,0 +1,40 @@
+# Бот: здоровается с автором нового вопроса или pull request и зовёт владельца.
+# Он НЕ скачивает и НЕ запускает присланный код: только пишет один ответ.
+name: Welcome bot
+on:
+  issues:
+    types: [opened]
+  pull_request_target:
+    types: [opened]
+permissions: {}
+jobs:
+  hello:
+    if: github.event.sender.type != 'Bot' && github.actor != github.repository_owner
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      issues: write
+      pull-requests: write
+    steps:
+      - uses: actions/github-script@v7
+        with:
+          script: |
+            const pr = context.payload.pull_request;
+            const item = pr || context.payload.issue;
+            const author = item.user.login, owner = context.repo.owner;
+            const what = pr
+              ? ['Спасибо за ваш код!', 'Проверка займёт много времени: автор Runix читает каждое изменение сам.',
+                 'Thank you for your code!', 'The review will take a long time: the author of Runix reads every change personally.']
+              : ['Спасибо за сообщение!', 'Проверка займёт много времени: автор Runix отвечает сам.',
+                 'Thank you for writing!', 'It will take a long time to check: the author of Runix answers personally.'];
+            const body = [
+              `Здравствуйте, @${author}! ${what[0]} ${what[1]}`,
+              'Я бот. Автор уже получил уведомление и ответит здесь.', '',
+              `Hello, @${author}! ${what[2]} ${what[3]}`,
+              'I am a bot. The author has been notified and will answer here.', '',
+              `cc @${owner}`].join('\n');
+            const at = { ...context.repo, issue_number: item.number };
+            await github.rest.issues.createComment({ ...at, body });
+            // назначить владельца: вопрос появится у него в списке и придёт уведомление
+            try { await github.rest.issues.addAssignees({ ...at, assignees: [owner] }); }
+            catch (e) { core.warning('assign: ' + e.message); }

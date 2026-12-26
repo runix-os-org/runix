@@ -1,17 +1,17 @@
 # Перевод интерфейса Runix: английский<TAB>грузинский (UTF-8). Сборка кладёт файл в /sys/ka.txt.
 Runix Setup	Runix-ის დაყენება
 Enter - continue    Esc - cancel	Enter - შემდეგი    Esc - გაუქმება
-Step 1 of 7: Welcome	ნაბიჯი 1 / 7: მოგესალმებით
+Step 1 of 8: Welcome	ნაბიჯი 1 / 8: მოგესალმებით
 This program will install Runix on your computer.	ეს პროგრამა Runix-ს დააყენებს თქვენს კომპიუტერზე.
 It will ask for your name and a password, look for network	ის იკითხავს სახელს და პაროლს, მოძებნის ქსელის მოწყობილობებს,
 devices, create a partition for Runix on the hard disk and	შექმნის Runix-ისთვის დანაყოფს მყარ დისკზე და
 copy the system there. Nothing is written before you confirm.	იქ გადაწერს სისტემას. თქვენი თანხმობის გარეშე არაფერი ჩაიწერება.
 Press Enter to continue, Esc to cancel.	Enter - გაგრძელება, Esc - გაუქმება.
-Step 2 of 7: User	ნაბიჯი 2 / 7: მომხმარებელი
+Step 3 of 8: User	ნაბიჯი 3 / 8: მომხმარებელი
 Choose a user name and a password (empty = no password).	აირჩიეთ სახელი და პაროლი (ცარიელი = უპაროლოდ).
 The password is stored as a 16-bit hash: it is NOT real protection.	პაროლი ინახება 16-ბიტიან ჰეშად: ეს ნამდვილი დაცვა არ არის.
 Passwords do not match, try again.	პაროლები არ ემთხვევა, სცადეთ ხელახლა.
-Step 3 of 7: Where are you?	ნაბიჯი 3 / 7: სად ხართ?
+Step 4 of 8: Where are you?	ნაბიჯი 4 / 8: სად ხართ?
 time	დრო
 Arrows or mouse - move, Enter or click - choose, L - list, Esc - back	ისრები ან თაგვი - გადაადგილება, Enter - არჩევა, L - სია, Esc - უკან
 Type the first letter of your country (Esc - back to the map).	აკრიფეთ თქვენი ქვეყნის პირველი ასო (Esc - რუკაზე დაბრუნება).
@@ -22,14 +22,14 @@ No summer time here.	აქ ზაფხულის დრო არ არი�
 Enter - continue, Esc - choose again.	Enter - შემდეგი, Esc - ხელახლა არჩევა.
 Interface language	ინტერფეისის ენა
 Use this language for Runix? (Y/N)	გამოვიყენოთ ეს ენა Runix-ში? (Y/N)
-Step 4 of 7: Network	ნაბიჯი 4 / 7: ქსელი
+Step 5 of 8: Network	ნაბიჯი 5 / 8: ქსელი
 The wired network is not connected.	სადენიანი ქსელი არ არის დაკავშირებული.
-Step 5 of 7: Install or try?	ნაბიჯი 5 / 7: დაყენება თუ ცდა?
+Step 6 of 8: Install or try?	ნაბიჯი 6 / 8: დაყენება თუ ცდა?
 You can install Runix on the hard disk now, or just try it:	შეგიძლიათ Runix ახლავე დააყენოთ მყარ დისკზე ან უბრალოდ სცადოთ:
 Runix keeps working from this floppy and nothing is written	Runix ამ დისკეტიდან იმუშავებს და მყარ დისკზე
 to the hard disk. You can run install again at any time.	არაფერი ჩაიწერება. დაყენება ნებისმიერ დროს შეიძლება.
 Left/Right - choose, Enter - OK, Esc - cancel	მარცხნივ/მარჯვნივ - არჩევა, Enter - კარგი, Esc - გაუქმება
-Step 6 of 7: Disk partitioning	ნაბიჯი 6 / 7: დისკის დაყოფა
+Step 7 of 8: Disk partitioning	ნაბიჯი 7 / 8: დისკის დაყოფა
 No hard disk found.	მყარი დისკი ვერ მოიძებნა.
 In VirtualBox: Settings > Storage > add a hard disk.	VirtualBox-ში: პარამეტრები > მეხსიერება > დაამატეთ მყარი დისკი.
 A - automatic: the whole disk for Runix	A - ავტომატურად: მთელი დისკი Runix-ს
@@ -37,7 +37,7 @@ M - manual: Runix + swap + Data (FAT, for Windows and Mac)	M - ხელით: 
 New partition table (MBR):	დანაყოფების ახალი ცხრილი (MBR):
 WARNING: everything on this hard disk will be erased!	ყურადღება: ამ მყარ დისკზე ყველაფერი წაიშლება!
 Install Runix now? (Y/N)	დავაყენოთ Runix ახლავე? (Y/N)
-Step 7 of 7: Installing	ნაბიჯი 7 / 7: მიმდინარეობს დაყენება
+Step 8 of 8: Installing	ნაბიჯი 8 / 8: მიმდინარეობს დაყენება
 Writing partition table (MBR)...	იწერება დანაყოფების ცხრილი (MBR)...
 Copying Runix and your files...	კოპირდება Runix და თქვენი ფაილები...
 Writing the UEFI boot partition...	იწერება UEFI ჩატვირთვის დანაყოფი...
@@ -180,4 +180,9 @@ Add	დამატება
 Records	რეკორდები
 Downloads folder	ჩამოტვირთვების საქაღალდე
 Screenshot saved	ეკრანის სურათი შენახულია
-Keyboard: Ctrl+Space switches EN/RU	კლავიატურა: Ctrl+Space ცვლის EN/RU
+Step 2 of 8: Keyboard layouts	ნაბიჯი 2 / 8: კლავიატურის განლაგებები
+Keyboard layouts	კლავიატურის განლაგებები
+Space - tick, Tab - test field	Space - მონიშვნა, Tab - საცდელი ველი
+Keyboard: Ctrl+Space switches layouts	კლავიატურა: Ctrl+Space ცვლის განლაგებას
+Keyboard test:	კლავიატურის შემოწმება:
+Add a layout...	განლაგების დამატება...

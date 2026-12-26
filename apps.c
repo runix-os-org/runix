@@ -153,8 +153,8 @@ static void files_open_item(int i)
         sound_fx(n < 0 ? 200 : 880, 60);
         return;
     }
-    if (strcmp(fs_cwd(), "/bin") == 0) {           /* программа — запустить в окне */
-        if (pwin_start(path, "") < 0) sound_fx(200, 150);
+    if (strcmp(fs_cwd(), "/bin") == 0 || (l > 4 && !strcmp(items[i].name + l - 4, ".rux"))) {   /* программа (и любой .rux) — запустить в окне */
+        if (parental_blocked(items[i].name) || pwin_start(path, "") < 0) sound_fx(200, 150);
         return;
     }
     notepad_open(path);                 /* текст — в окно Блокнота (полноэкранный редактор: команда edit) */
@@ -188,6 +188,9 @@ void files_click(int x, int y)
     } else {
         sel = i;
         last_click = timer_ticks();
+        u8 hd[260]; char path[FS_PATH_MAX + 2];        /* (4.5) .rux: что за программа — в строке внизу */
+        ksprintf(path, "%s%s%s", fs_cwd(), fs_cwd()[1] ? "/" : "", items[i].name);
+        if (rux_head(path, hd)) { hd[43] = hd[55] = hd[79] = 0; ksprintf_n(files_status, sizeof(files_status), "%s %s, %s, %d-bit", hd + 20, hd + 44, hd + 56, hd[6] & 2 ? 64 : 32); }
     }
     desk_redraw();
 }
@@ -673,7 +676,8 @@ int rec_key(int k)
 
 static const char *set_tabs[7] = { "Display", "Sound", "System", "Language", "About", "Panel", "Wi-Fi" };
 static const int tab_order[7] = { 0, 5, 6, 1, 2, 3, 4 };  /* в каком порядке вкладки стоят */
-static int set_tab;
+static int set_tab, kbd_page;                  /* kbd_page — в "Языке" открыт список раскладок (kbdlay.c) */
+void set_open_lang(void) { set_tab = 3; kbd_page = 1; desk_open(APP_SETTINGS); }
 static int tab_pos(void) { for (int i = 0; i < 7; i++) if (tab_order[i] == set_tab) return i; return 0; }
 void settings_wifi_tab(void)                        /* значок Wi-Fi на панели: Settings, вкладка Wi-Fi */
 {
@@ -737,6 +741,7 @@ void set_draw(int x, int y, int w, int h)
     }
     gfx_rect(x + 2, y + 16, w - 4, 1, WHITE);
     int ty = y + 24;
+    if (set_tab == 3 && kbd_page) { kbd_op(KBD_DRAW, x, ty); return; }
     if (set_tab == 7) { mytheme_draw(x, ty); return; }      /* (4.1) своя тема */
     if (set_tab == 0) {                                     /* Экран */
         static const char *tnames[14] = { "Runix 3.0", "Forest", "Night", "Sunset", "Windows 95", "Ocean", "Candy", "Graphite", "Classic", "Light", "Mine", "Sage", "Sand", "Slate" };
@@ -836,7 +841,7 @@ void set_draw(int x, int y, int w, int h)
             lang_name(i, nm);
             button(x + 6 + (i % 5) * 72, ty + 18 + (i / 5) * 16, 70, 14, nm, lang_cur() == i ? BLUE : DARKGRAY);   /* 40 языков: 5 x 8 */
         }
-        gfx_text(x + 6, ty + 152, T("Keyboard: Ctrl+Space switches EN/RU"), DARKGRAY);
+        button(x + 6, ty + 149, 180, 14, T("Keyboard layouts"), BLUE);   /* (4.5) */
         gfx_text(x + 6, ty + 166, T("In the console: lang CODE (lang - the list)"), DARKGRAY);
     } else if (set_tab == 5) {                              /* Панель и виджеты */
         int top = fs_setting_get(SET_PANEL_TOP);
@@ -866,7 +871,11 @@ void set_draw(int x, int y, int w, int h)
         gfx_text(x + 90, ty + 6, v, BLUE);
         gfx_text(x + 90, ty + 22, T("Our own operating system"), BLACK);
         gfx_text(x + 90, ty + 34, T(RUNIX_BITS[0] == '6' ? "Kernel: C, 64-bit, x86-64" : "Kernel: C, 32-bit, x86"), BLACK);
+        #ifdef DISTRO
+        gfx_text(x + 90, ty + 46, "Based on Runix " RUNIX_BASE, BLACK);   /* эту строку в своей системе оставляем */
+#else
         gfx_text(x + 90, ty + 46, T("Not Linux, not Windows"), BLACK);
+#endif
         char rel[64];
         ksprintf(rel, "%s " RUNIX_DATE ", %s " RUNIX_AUTHOR, T("Released"), T("author"));
         gfx_text(x + 90, ty + 62, rel, DARKGRAY);
@@ -1041,7 +1050,9 @@ void set_click(int x, int y)
                 fs_setting_set(SET_WIDGETS_OFF, v == 1 ? 0 : v);
             }
     } else if (set_tab == 3) {
-        for (int i = 0; i < LANG_N; i++)
+        if (kbd_page) kbd_page = kbd_op(KBD_CLICK, x, y - ty);
+        else if (inside(x, y, 6, ty + 149, 180, 14)) kbd_page = 1;
+        else for (int i = 0; i < LANG_N; i++)
             if (inside(x, y, 6 + (i % 5) * 72, ty + 18 + (i / 5) * 16, 70, 14)) lang_set(i);
     }
     sound_click(880, 40);
@@ -1052,11 +1063,12 @@ void set_click(int x, int y)
 int set_key(int k)
 {
     int p = tab_pos();
+    if (set_tab == 3 && kbd_page && kbd_op(KBD_TEST, k, 0)) { desk_redraw(); return 1; }
     if (k == KEY_LEFT && p > 0) set_tab = tab_order[p - 1];
     else if (k == KEY_RIGHT && p < 6) set_tab = tab_order[p + 1];
     else if (k >= '1' && k <= '7') set_tab = tab_order[k - '1'];
     else if (k == '\b') { if (sq_n) sq[--sq_n] = 0; set_search(); }
-    else if (((k >= 'a' && k <= 'z') || (k >= 'A' && k <= 'Z') || k == ' ' || k == '-' || cyr_index(k) >= 0) && sq_n < 18) { sq[sq_n++] = k; sq[sq_n] = 0; set_search(); }
+    else if (((k >= 'a' && k <= 'z') || (k >= 'A' && k <= 'Z') || k == ' ' || k == '-' || letter_key(k)) && sq_n < 18) { sq[sq_n++] = k; sq[sq_n] = 0; set_search(); }
     else return 0;                                  /* остальное — столу (стрелки вверх/вниз — указатель) */
     if (set_tab == 6 && wifi_count < 0) { desk_redraw(); desk_flush(); wifi_refresh(); }   /* Wi-Fi: спросить сети */
     desk_redraw();
@@ -1125,13 +1137,6 @@ void sys_draw(int x, int y, int w, int h)
    Wi-Fi: сети глазами компьютера-хозяина (в песочнице) или
    Wi-Fi-карты на шине PCI (на настоящем компьютере)
    ============================================================ */
-void wifi_draw_bars(int x, int y, int rssi, int known)
-{
-    int level = known ? wifi_bars(rssi) : 0;
-    for (int i = 1; i <= 4; i++)                    /* 4 палочки разной высоты */
-        gfx_rect(x + (i - 1) * 3, y + 8 - i * 2, 2, i * 2, i <= level ? GREEN : DARKGRAY);
-}
-
 void wifiw_draw(int x, int y, int w, int h)
 {
     (void)h;

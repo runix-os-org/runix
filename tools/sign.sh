@@ -1,7 +1,7 @@
 #!/bin/bash
 # ============================================================
 #  tools/sign.sh — (с 3.3) подпись пакетов и обновлений Runix.
-#  Секретный ключ: ~/Runix/keys/runix-sign.pem (НИКОМУ не давать,
+#  Секретный ключ: keys/sign.pem или $RUNIX_KEY (НИКОМУ не давать,
 #  не класть на сайт; потеряете — придётся выпускать новый ключ
 #  вместе с новой версией Runix). Открытый ключ — в ядре (signkey.inc).
 #    tools/sign.sh sums DIR      — DIR/SHA256SUMS (+ .sig): пакеты Магазина
@@ -9,7 +9,7 @@
 #    tools/sign.sh pubkey        — signkey.inc из ключа
 # ============================================================
 set -e
-KEY="$HOME/Runix/keys/runix-sign.pem"
+KEY="${RUNIX_KEY:-keys/sign.pem}"
 cd "$(dirname "$0")/.."
 if [ ! -f "$KEY" ]; then echo "    ВНИМАНИЕ: нет ключа $KEY - без подписи (Runix 3.3+ не поставит такие пакеты)"; exit 0; fi
 sign() { openssl dgst -sha256 -sign "$KEY" -out "$1.sig" "$1"; }

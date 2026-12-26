@@ -292,6 +292,7 @@ struct ath_rx_edma {
 	struct list_head rx_fifo;
 	struct list_head rx_buffers;
 	u32 rx_fifo_hwsize;
+	u32 depth;		/* (Runix) buffers owned by the hardware */
 };
 
 struct ath_rx {
@@ -327,6 +328,9 @@ int ath_txq_update(struct ath_softc *sc, int qnum,
 int ath_tx_start(struct net80211_device *dev, struct io_buffer *iob,
 		 struct ath_tx_control *txctl);
 void ath_tx_tasklet(struct ath_softc *sc);
+void ath_tx_edma_tasklet(struct ath_softc *sc);	/* (Runix) AR9300, AR9485 */
+#define ath_is_edma(sc) (AR_SREV_9300_20_OR_LATER((sc)->sc_ah))
+#define ATH_RXBUF_EDMA 48	/* 16 high priority + 32 low priority */
 
 /*******/
 /* ANI */

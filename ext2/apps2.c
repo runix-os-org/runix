@@ -97,7 +97,7 @@ static int ed_key(struct ed *e, int k)
         ed_ins(e, b, 1 + i); return 1;
     }
     if (k == '\t') { ed_ins(e, "    ", 4); return 1; }
-    if ((k >= 32 && k < 127) || cyr_index(k) >= 0) { char c = (char)k; ed_ins(e, &c, 1); return 1; }
+    if ((k >= 32 && k < 127) || letter_key(k)) { char c = (char)k; ed_ins(e, &c, 1); return 1; }
     return 0;
 }
 
@@ -609,7 +609,7 @@ static int fn_key(int k)
     else if (k == KEY_UP && fn_ch >= 48) fn_ch -= 16;
     else if (k == KEY_DOWN && fn_ch < 240) fn_ch += 16;
     else if (k == 19) fn_save();
-    else if ((k > 32 && k < 127) || cyr_index(k) >= 0) fn_ch = k;
+    else if ((k > 32 && k < 127) || letter_key(k)) fn_ch = k;
     else return 0;
     desk_redraw();
     return 1;

@@ -84,9 +84,16 @@ have_bpb:
     fatsz = w16(sec + 22) ? w16(sec + 22) : w32(sec + 36);
     rootclus = w32(sec + 44);
     u32 rootsecs = (rootent * 32 + 511) / 512;
+    /* (4.5) числа — с чужой флешки: проверить, иначе деление на ноль или запись мимо */
+    if (!spc || spc > 128 || (spc & (spc - 1)) || !nfats || nfats > 4 || !rsv || !fatsz || fatsz > 0x400000 || !total) { err = "the file system is damaged"; return 0; }
     first_data = rsv + nfats * fatsz + rootsecs;
+    if (first_data + spc > total) { err = "the file system is damaged"; return 0; }
     nclusters = (total - first_data) / spc;
     fat_type = nclusters < 4085 ? 12 : nclusters < 65525 ? 16 : 32;
+    u32 infat = fat_type == 12 ? fatsz * 1024 / 3 : fat_type == 16 ? fatsz * 256 : fatsz * 128;   /* на сколько кластеров хватает таблицы */
+    if (infat < 3) { err = "the file system is damaged"; return 0; }
+    if (nclusters > infat - 2) nclusters = infat - 2;
+    if (fat_type == 32 && (rootclus < 2 || rootclus >= nclusters + 2)) { err = "the file system is damaged"; return 0; }
     const u8 *lb = sec + (fat_type == 32 ? 71 : 43);
     memcpy(label, lb, 11); label[11] = 0;
     for (int i = 10; i >= 0 && label[i] == ' '; i--) label[i] = 0;
@@ -101,13 +108,14 @@ static u32 clus_lba(u32 c) { return first_data + (c - 2) * spc; }
 static int fat_load(u32 s)                      /* сектор FAT s (и следующий — для FAT12) */
 {
     if (s == fat_cached) return 1;
-    if (!rd(rsv + s, fatsec) || !rd(rsv + s + 1, fatsec + 512)) return 0;
+    if (s >= fatsz || !rd(rsv + s, fatsec) || (s + 1 < fatsz && !rd(rsv + s + 1, fatsec + 512))) { fat_cached = 0xFFFFFFFF; return 0; }
     fat_cached = s;
     return 1;
 }
 
 static u32 fat_get(u32 c)
 {
+    if (c < 2 || c >= nclusters + 2) return 0x0FFFFFFF;      /* (4.5) такого кластера нет: цепочке конец */
     u32 off = fat_type == 12 ? c + c / 2 : fat_type == 16 ? c * 2 : c * 4;
     if (!fat_load(off / 512)) return 0x0FFFFFFF;
     const u8 *p = fatsec + off % 512;
@@ -116,10 +124,11 @@ static u32 fat_get(u32 c)
     return w32(p) & 0x0FFFFFFF;
 }
 
-static int is_end(u32 c) { return c < 2 || c >= (fat_type == 12 ? 0xFF8u : fat_type == 16 ? 0xFFF8u : 0x0FFFFFF8u); }
+static int is_end(u32 c) { return c < 2 || c >= nclusters + 2; }   /* (4.5) и конец цепочки, и номер за краем диска */
 
 static int fat_set(u32 c, u32 v)                /* во все копии FAT */
 {
+    if (c < 2 || c >= nclusters + 2) return 0;
     u32 off = fat_type == 12 ? c + c / 2 : fat_type == 16 ? c * 2 : c * 4;
     if (!fat_load(off / 512)) return 0;
     u8 *p = fatsec + off % 512;
@@ -128,9 +137,9 @@ static int fat_set(u32 c, u32 v)                /* во все копии FAT */
         p[0] = nv; p[1] = nv >> 8;
     } else if (fat_type == 16) { p[0] = v; p[1] = v >> 8; }
     else { u32 o = w32(p) & 0xF0000000; v = (v & 0x0FFFFFFF) | o; p[0] = v; p[1] = v >> 8; p[2] = v >> 16; p[3] = v >> 24; }
-    for (u32 f = 0; f < nfats; f++) {
+    for (u32 f = 0; f < nfats; f++) {                    /* (4.5) за последний сектор таблицы не писать: там начало корневой папки */
         if (!wrs(rsv + f * fatsz + fat_cached, fatsec)) return 0;
-        if (fat_type == 12 && !wrs(rsv + f * fatsz + fat_cached + 1, fatsec + 512)) return 0;
+        if (fat_type == 12 && fat_cached + 1 < fatsz && !wrs(rsv + f * fatsz + fat_cached + 1, fatsec + 512)) return 0;
     }
     return 1;
 }
@@ -152,6 +161,8 @@ struct dent { char name[64]; u8 attr; u32 clus, size; u32 lba; int idx; };
 static u32 dir_sector(u32 cl, u32 i)
 {
     if (!cl) { u32 rs = (rootent * 32 + 511) / 512; return i < rs ? rsv + nfats * fatsz + i : 0; }
+    if (i > 65536 * 32 / 512) return 0;             /* (4.5) папка FAT — до 65536 записей: цепочка "по кругу" не бесконечна */
+    if (is_end(cl)) return 0;
     u32 skip = i / spc;
     while (skip--) { cl = fat_get(cl); if (is_end(cl)) return 0; }
     return clus_lba(cl) + i % spc;
@@ -300,6 +311,7 @@ static void cmd_getf(const char *path, const char *dest)
         name[n] = 0;
         dest = name;
     }
+    if (done < d.size) { kprintf("\nusbdisk: the file is damaged\n"); return; }
     if (!fs_write_file(dest, BUF, d.size)) { kprintf("\nusbdisk: %s: %s\n", dest, fs_error()); return; }
     shell_set_color(LIGHTGREEN);
     kprintf("\rCopied %s -> %s (%u bytes)\n", d.name, dest, d.size);
@@ -349,11 +361,7 @@ static int slot_rw(u32 cl, u32 slot, u8 *ent, int write)
 /* Наши буквы -> UCS-2 (для длинного имени) */
 static u16 to_ucs2(u8 c)
 {
-    int idx = cyr_index(c);
-    if (idx < 0) return c;
-    int small = idx >= 33, i = idx % 33;
-    if (i == 6) return small ? 0x451 : 0x401;
-    return 0x410 + (i > 6 ? i - 1 : i) + (small ? 0x20 : 0);
+    return letter_key(c) ? code_to_cp(c) : c;
 }
 
 static int needs_lfn(const char *n)
@@ -406,7 +414,8 @@ static u32 free_slots(u32 cl, int k)
     }
     if (!cl) return 0xFFFFFFFF;                         /* корень FAT12/16 не растёт */
     u32 last = cl;                                      /* папке — ещё один кластер */
-    while (!is_end(fat_get(last))) last = fat_get(last);
+    for (u32 n = 0; !is_end(fat_get(last)) && n < nclusters; n++) last = fat_get(last);
+    if (!is_end(fat_get(last))) return 0xFFFFFFFF;
     u32 nc = fat_alloc();
     if (!nc) return 0xFFFFFFFF;
     fat_set(nc, 0x0FFFFFFF); fat_set(last, nc);
@@ -472,7 +481,7 @@ static void kill_entry(const struct dent *d)
     wrs(d->lba, sec);
 }
 
-static void free_chain(u32 c) { while (c >= 2 && !is_end(c)) { u32 nx = fat_get(c); fat_set(c, 0); c = nx; } }
+static void free_chain(u32 c) { while (!is_end(c)) { u32 nx = fat_get(c); if (!nx || !fat_set(c, 0)) return; c = nx; } }
 
 /* Разделить путь: папка (где) и имя (последняя часть) */
 static int split(const char *path, u32 *dircl, const char **name)
@@ -482,7 +491,7 @@ static int split(const char *path, u32 *dircl, const char **name)
     for (const char *p = path; *p; p++) if (*p == '/') slash = p;
     *name = slash ? slash + 1 : path;
     int dl = slash ? slash - path : 0;
-    if (dl > 120) dl = 120;
+    if (dl > 120) { err = "path is too long"; return 0; }   /* (4.5) обрезанный путь — это другая папка */
     memcpy(dir, path, dl); dir[dl] = 0;
     struct dent d;
     if (!lookup(dir, &d)) return 0;
@@ -557,7 +566,7 @@ int usbfs_read(const char *path, void *buf, int max)
 {
     struct dent d;
     if (!mount() || !lookup(path, &d) || (d.attr & 0x10)) return -1;
-    if ((int)d.size > max) { err = "file is too big"; return -1; }
+    if (max < 0 || d.size > (u32)max) { err = "file is too big"; return -1; }
     static u8 tmp[512];
     u32 done = 0, c = d.clus;
     while (done < d.size && !is_end(c)) {
@@ -569,22 +578,31 @@ int usbfs_read(const char *path, void *buf, int max)
         }
         c = fat_get(c);
     }
+    if (done < d.size) { err = "the file is damaged"; return -1; }
     return d.size;
 }
 
 /* дописать в конец файла (create — новый, пустой): большие файлы из Store кусками (Freedoom 28 МБ) */
 static char ap_path[128];
+static int ap_dev;
 static u32 ap_last, ap_size;
 int usbfs_append(const char *path, const void *buf, int len, int create)
 {
     if (!mount()) return 0;
     if (create) {
         if (!usbfs_write(path, "", 0)) return 0;              /* пустой файл (старый — прочь) */
-        ksprintf(ap_path, "%s", path); ap_last = 0; ap_size = 0;
+        ksprintf(ap_path, "%s", path); ap_dev = dev; ap_last = 0; ap_size = 0;
     }
-    if (strcmp(ap_path, path)) { err = "append: file was not created first"; return 0; }
     struct dent d;
     if (!lookup(path, &d)) return 0;
+    if (d.attr & 0x10) { err = "this is a folder"; return 0; }
+    if (strcmp(ap_path, path) || ap_dev != dev || ap_size != d.size) {   /* (4.5) другой файл (или его меняли): найти его конец самим, а не писать в чужое место */
+        u32 n = 0;
+        ap_last = 0;
+        for (u32 c = d.clus; !is_end(c) && n <= nclusters; c = fat_get(c)) { ap_last = c; n++; }
+        if (n > nclusters || d.size > n * spc * 512 || (n && d.size + spc * 512 <= n * spc * 512)) { err = "the file is damaged"; ap_path[0] = 0; return 0; }
+        ksprintf(ap_path, "%s", path); ap_dev = dev; ap_size = d.size;
+    }
     const u8 *p = buf;
     u32 cb = spc * 512, done = 0;
     while (done < (u32)len) {
@@ -645,12 +663,19 @@ int usbfs_write(const char *path, const void *buf, int len)
     const char *name;
     if (!mount() || !split(path, &dircl, &name)) return 0;
     struct dent old;
-    if (lookup(path, &old)) {                           /* такой файл есть — заменим */
-        if (old.attr & 0x10) { err = "this is a folder"; return 0; }
+    if (len < 0) return 0;
+    ap_path[0] = 0;
+    u32 need = ((u32)len + spc * 512 - 1) / (spc * 512), room = 0;   /* (4.5) хватит ли места — до того, как стирать старый файл */
+    int was = lookup(path, &old);
+    if (was && (old.attr & 0x10)) { err = "this is a folder"; return 0; }
+    if (was) for (u32 c = old.clus; !is_end(c) && room < need; c = fat_get(c)) room++;
+    for (u32 k = 0; k < nclusters && room < need; k++) if (!fat_get(2 + (alloc_from - 2 + k) % nclusters)) room++;
+    if (room < need) { err = "the flash drive is full"; return 0; }
+    if (was) {                                          /* такой файл есть — заменим */
         free_chain(old.clus);
         kill_entry(&old);
     }
-    if (!write_data(buf, len, &first)) return 0;
+    if (!write_data(buf, len, &first)) { free_chain(first); return 0; }
     return add_entry(dircl, name, 0x20, first, len);
 }
 

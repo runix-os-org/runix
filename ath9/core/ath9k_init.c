@@ -447,6 +447,8 @@ static void ath9k_init_band_txpower(struct ath_softc *sc, int band)
 		if(chan->band != band)
 			continue;
 		ah->curchan = &ah->channels[chan->hw_value];
+		/* (Runix) set curchan->chan first: it was read as a null pointer below */
+		ath9k_cmn_update_ichannel(ah->curchan, chan);
 		ath9k_hw_set_txpowerlimit(ah, MAX_RATE_POWER, 1);
 		chan->maxpower = reg->max_power_level / 2;
 	}

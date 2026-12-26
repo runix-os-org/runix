@@ -970,7 +970,7 @@ static void ic_f_music(void) { gfx_disc(11, 18, 4, MAGENTA); gfx_disc(23, 15, 4,
 static void ic_f_archive(void) { gfx_rect(5, 4, 22, 18, BROWN); gfx_rect(5, 4, 22, 5, YELLOW); gfx_rect(14, 4, 4, 18, LIGHTGRAY); gfx_rect(13, 10, 6, 4, DARKGRAY); }
 static void ic_f_web(void) { gfx_disc(16, 12, 10, LIGHTBLUE); gfx_ellipse(16, 12, 4, 10, BLUE); gfx_rect(6, 12, 21, 1, BLUE); gfx_rect(8, 7, 17, 1, BLUE); gfx_rect(8, 17, 17, 1, BLUE); }
 
-/* (4.3) морской ёж — файл скачан с http-сайта: круглое тело и шипы во все стороны */
+/* (4.3) морской ёж — файл скачан с http-сайта: круглое тело и шипы во все стороны (рисунок автора Runix) */
 static void ic_f_urchin(void)
 {
     static const short ang[9] = { 0, 38, 82, 121, 158, 200, 238, 282, 322 };   /* шипы — чуть неровно, как живые */
@@ -1000,13 +1000,36 @@ static void (*file_icon_fn(const char *name, int is_dir))(void)
     if (ends(name, ".pak") || ends(name, ".zip")) return ic_f_archive;
     if (ends(name, ".html") || ends(name, ".htm")) return ic_f_web;
     if (ends(name, ".c") || ends(name, ".h") || ends(name, ".bas") || ends(name, ".asm")) return ic_f_code;
-    if (!strchr_(name, '.')) return ic_program;
+    if (!strchr_(name, '.') || ends(name, ".rux")) return ic_program;
     return ic_f_text;
 }
 
 /* Значок файла в прямоугольнике (для окна Files) */
+static const u8 *rux_ic;                            /* (4.5) значок из заголовка .rux: 16 цветов + точки 16x16 */
+static void ic_rux(void)
+{
+    if (rux_ic[7] == 2) {                           /* значок рисует система: цветной квадрат, первая буква имени */
+        u32 s = 0; for (const u8 *p = rux_ic + 20; *p; p++) s += *p;
+        static const u8 c[6][3] = { { 60, 120, 220 }, { 40, 160, 90 }, { 210, 90, 50 }, { 150, 70, 200 }, { 200, 150, 30 }, { 30, 150, 170 } };
+        const u8 *k = c[s % 6];
+        gfx_rrect(5, 1, 22, 22, 5, rgb_color(k[0], k[1], k[2]));
+        char t[2] = { rux_ic[20] >= 'a' && rux_ic[20] <= 'z' ? rux_ic[20] - 32 : rux_ic[20], 0 };
+        gfx_text(12, 8, t, WHITE);
+        return;
+    }
+    for (int i = 0; i < 256; i++) {
+        int v = rux_ic[132 + i / 2] >> (i & 1 ? 0 : 4) & 15, x = i & 15, y = i >> 4;
+        const u8 *p = rux_ic + 84 + v * 3;
+        if (v) gfx_rect(4 + x * 3 / 2, y * 3 / 2, (x + 1) * 3 / 2 - x * 3 / 2, (y + 1) * 3 / 2 - y * 3 / 2, rgb_color(p[0], p[1], p[2]));
+    }
+}
 void desk_file_icon(const char *name, int is_dir, int x, int y, int w, int h)
 {
+    if (!is_dir && ends(name, ".rux")) {
+        char path[FS_PATH_MAX + 2]; u8 hd[260];
+        ksprintf(path, "%s%s%s", fs_cwd(), fs_cwd()[1] ? "/" : "", name);
+        if (rux_head(path, hd) && hd[7]) { rux_ic = hd; small_icon(ic_rux, x, y, w, h); return; }
+    }
     small_icon(file_icon_fn(name, is_dir), x, y, w, h);
 }
 
@@ -1241,11 +1264,12 @@ static void battery_poll(void)                      /* раз в несколь�
     }
     if (c || p > 25) bat_warned = 0;
 }
-static void net_icon(int x, int y)                  /* проводная сеть: экранчик с "проводом" */
+static void net_icon(int x, int y)                  /* сеть: по проводу — экранчик, иначе (4.5) — веер Wi-Fi, как у всех */
 {
-    u16 c = net_up() ? GREEN : DARKGRAY;
+    if (!net_up() || (wifi_connected && !machine_is_virtual())) { wifi_draw_bars(x, y - 1, wifi_current.rssi, wifi_connected); return; }
+    u16 c = GREEN;
     gfx_rect(x, y, 10, 6, c);
-    gfx_rect(x + 1, y + 1, 8, 4, net_up() ? LIGHTGREEN : GRAY2);
+    gfx_rect(x + 1, y + 1, 8, 4, LIGHTGREEN);
     gfx_rect(x + 4, y + 6, 2, 2, c);
     gfx_rect(x + 1, y + 8, 8, 1, c);
 }
@@ -1387,7 +1411,7 @@ static void draw_vpanel(void)
     gfx_rect(gfx_xshift ? SCREEN_W - 1 : X, 0, 1, H, WHITE);     /* край к столу */
     gfx_rect(X + 2, 2, 60, 12, ui_button());
     logo_draw(X + 4, 2, 11);
-    gfx_text(X + 17, 4, "Runix", WHITE);
+    gfx_text_fit(X + 17, 4, "Runix", WHITE, 41, 0);
     for (int i = 0; i < nwins && i < vbuttons(); i++) {
         int by = 18 + i * 14, active = (i == nwins - 1) && !wins[i].minimized;
         gfx_rect(X + 2, by, 60, 12, wins[i].minimized ? BLACK : active ? ui_title() : DARKGRAY);
@@ -1404,15 +1428,15 @@ static void draw_vpanel(void)
         char d[2] = { '1' + n, 0 };
         gfx_text(bx + 3, H - 60, d, n == cur_ws ? WHITE : ws_n[n] ? LIGHTGRAY : DARKGRAY);
     }
-    gfx_rect(X + 2, H - 46, 22, 11, kbd_russian() ? RED : DARKGRAY);
-    gfx_text(X + 5, H - 44, kbd_russian() ? "RU" : "EN", WHITE);
+    gfx_rect(X + 2, H - 46, 22, 11, kbd_name() ? RED : DARKGRAY);
+    gfx_text(X + 5, H - 44, kbd_name() ? kbd_name() : "EN", WHITE);
     bell_draw(X + 32, H - 46);
     net_icon(X + 4, H - 78);
     bt_icon(X + 20, H - 78);
     vol_icon(X + 34, H - 79);                                   /* (4.4) громкость и яркость */
     sun_icon(X + 50, H - 79);
     bat_icon(X + 2, H - 94, 1);
-    wifi_draw_bars(X + 6, H - 30, wifi_current.rssi, wifi_connected);
+    if (machine_is_virtual() && net_up()) wifi_draw_bars(X + 6, H - 30, wifi_current.rssi, wifi_connected);
     struct datetime t;
     rtc_read(&t);
     char clock[8];
@@ -1422,6 +1446,8 @@ static void draw_vpanel(void)
 }
 
 static void notes_center(void);
+void set_open_lang(void);
+static void kbd_menu(int x, int y) { if (kbd_op(KBD_POPUP, x, y)) set_open_lang(); }   /* (4.5) табличка раскладок */
 static void vpanel_click(int x, int y)                  /* x — от левого края панели */
 {
     int H = SCREEN_H;
@@ -1434,7 +1460,7 @@ static void vpanel_click(int x, int y)                  /* x — от левог
             return;
         }
     for (int n = 0; n < WORKSPACES; n++) if (inside(x, y, 2 + n * 15, H - 62, 14, 11)) { switch_ws(n); return; }
-    if (inside(x, y, 2, H - 46, 22, 11)) { kbd_set_russian(!kbd_russian()); return; }
+    if (inside(x, y, 2, H - 46, 22, 11)) { kbd_menu(WORK_W - 180, H - 120); return; }
     if (inside(x, y, 30, H - 47, 24, 13)) { notes_center(); return; }
     if (inside(x, y, 2, H - 80, 14, 12)) { net_click(); return; }
     if (inside(x, y, 18, H - 80, 12, 12)) { bt_click(); return; }
@@ -1774,7 +1800,7 @@ static void render(void)
     gfx_rect(0, TASKBAR_Y, SCREEN_W, 1, WHITE);
     gfx_round(2, TASKBAR_Y + 2, 56, 13, 3, ui_button());
     logo_draw(4, TASKBAR_Y + 3, 11);
-    gfx_text(16, TASKBAR_Y + 5, "Runix", WHITE);
+    gfx_text_fit(16, TASKBAR_Y + 5, "Runix", WHITE, 41, 0);      /* имя своей системы бывает длиннее */
     search_field(search_q, search_typing);                      /* (4.5) поле поиска */
     for (int i = 0; i < nwins && i < TASK_BUTTONS; i++) {       /* кнопки окон */
         int bx = TASK_X0 + i * 49;
@@ -1795,8 +1821,13 @@ static void render(void)
         int tc = cpu_temp_cached();
         if (tc > 0) {
             char tb[8];
-            ksprintf(tb, "%dC", tc);
-            gfx_text(SCREEN_W - 318, TASKBAR_Y + 5, tb, tc >= cpu_temp_max() - 10 ? RED : tc >= 70 ? YELLOW : LIGHTGRAY);
+            ksprintf(tb, "%d", tc);
+            int tx = SCREEN_W - 321, dx = tx + strlen(tb) * 8, dy = TASKBAR_Y + 5;
+            u16 col = tc >= cpu_temp_max() - 10 ? RED : tc >= 70 ? YELLOW : LIGHTGRAY;
+            gfx_text(tx, dy, tb, col);
+            gfx_rect(dx + 1, dy, 2, 1, col); gfx_rect(dx + 1, dy + 3, 2, 1, col);      /* (4.5) знак градуса: в шрифте его нет */
+            gfx_rect(dx, dy + 1, 1, 2, col); gfx_rect(dx + 3, dy + 1, 1, 2, col);
+            gfx_text(dx + 5, dy, "C", col);
         }
     }
     if (sensors_on()) {                                         /* (4.3) пакет «Датчики»: процессор, память, видеокарта */
@@ -1823,8 +1854,8 @@ static void render(void)
     bt_icon(SCREEN_W - 242, TASKBAR_Y + 4);
     bat_icon(SCREEN_W - 228, TASKBAR_Y + 4, 1);
     bell_draw(SCREEN_W - 166, TASKBAR_Y + 2);                       /* колокольчик: центр уведомлений */
-    gfx_round(SCREEN_W - 144, TASKBAR_Y + 2, 22, 13, 3, kbd_russian() ? RED : DARKGRAY);   /* раскладка: EN / RU */
-    gfx_text(SCREEN_W - 141, TASKBAR_Y + 5, kbd_russian() ? "RU" : "EN", WHITE);
+    gfx_round(SCREEN_W - 144, TASKBAR_Y + 2, 22, 13, 3, kbd_name() ? RED : DARKGRAY);   /* раскладка: EN / RU */
+    gfx_text(SCREEN_W - 141, TASKBAR_Y + 5, kbd_name() ? kbd_name() : "EN", WHITE);
     for (int n = 0; n < WORKSPACES; n++) {                      /* кнопки рабочих столов 1..4 */
         int bx = SCREEN_W - 118 + n * 12;
         gfx_round(bx, TASKBAR_Y + 2, 11, 13, 3, n == cur_ws ? gfx_accent : ws_n[n] ? DARKGRAY : GRAY2);
@@ -1836,7 +1867,7 @@ static void render(void)
     char clock[8];
     ksprintf(clock, "%02d:%02d", t.hour, t.min);
     gfx_text(SCREEN_W - 44, TASKBAR_Y + 5, clock, ui_panel() == DARKGRAY ? WHITE : BLACK);
-    wifi_draw_bars(SCREEN_W - 66, TASKBAR_Y + 4, wifi_current.rssi, wifi_connected);  /* Wi-Fi */
+    if (machine_is_virtual() && net_up()) wifi_draw_bars(SCREEN_W - 66, TASKBAR_Y + 3, wifi_current.rssi, wifi_connected);  /* Wi-Fi */
     last_minute = t.min;
 panel_done:
 
@@ -1875,7 +1906,8 @@ static int menu_typing, menu_typed;          /* меню Runix: буква на 
    (папа просил). menu_parent — что рисовать позади; щелчок по нему — desk_menu
    вернёт -4 и номер пункта в menu_parent_hit. menu_sel0 — с какого пункта начать. */
 static struct { const char **items; int n, x, y, sel; void (*const *icons)(void); } menu_parent;
-static int menu_parent_hit = -1, menu_sel0;
+static int menu_parent_hit = -1;
+int menu_sel0;
 static void menu_geom(const char **items, int n, int icons, int *x, int *y, int *w, int *h, int *rh, int *tx)
 {
     *rh = big_ui() ? 18 : icons ? 16 : 13; *tx = icons ? 22 : 6;
@@ -1928,7 +1960,7 @@ int desk_menu(const char **items, int n, int x, int y)
                 if (has_p && (k == KEY_ESC || k == KEY_LEFT)) { dirty = 1; return -5; }   /* назад в главное меню */
                 if (k == KEY_ESC) { dirty = 1; return -1; }
                 if (k == '\n' || k == ' ' || (!has_p && k == KEY_RIGHT && items[sel][strlen(items[sel]) - 1] == '>')) { dirty = 1; return sel; }
-                if (typing && ((k > ' ' && k < 127) || cyr_index(k) >= 0)) { menu_typed = k; dirty = 1; return -3; }   /* буква — поиск */
+                if (typing && ((k > ' ' && k < 127) || letter_key(k))) { menu_typed = k; dirty = 1; return -3; }   /* буква — поиск */
                 if (k == KEY_UP) sel = (sel + n - 1) % n;
                 if (k == KEY_DOWN) sel = (sel + 1) % n;
                 break;
@@ -2070,7 +2102,7 @@ int desk_prompt(const char *title, char *buf, int max)
         if (k == KEY_ESC) { dirty = 1; return 0; }
         if (k == '\n') { dirty = 1; desk_prompt_enter = 1; return n > 0; }
         if (k == '\b') { if (n) buf[--n] = 0; }
-        else if (((k >= ' ' && k < 127) || cyr_index(k) >= 0) && n < max) { buf[n++] = k; buf[n] = 0; }   /* любые буквы, пробел, / */
+        else if (((k >= ' ' && k < 127) || letter_key(k)) && n < max) { buf[n++] = k; buf[n] = 0; }   /* любые буквы, пробел, / */
     }
 }
 
@@ -2202,7 +2234,7 @@ static int panel_query(char *q, int max)       /* 1 — Enter с текстом,
         if (k == KEY_ESC) r = 0;
         else if (k == '\n') r = n > 0;
         else if (k == '\b') { if (n) q[--n] = 0; }
-        else if (((k >= ' ' && k < 127) || cyr_index(k) >= 0) && n < max) { q[n++] = k; q[n] = 0; }
+        else if (((k >= ' ' && k < 127) || letter_key(k)) && n < max) { q[n++] = k; q[n] = 0; }
         ksprintf(search_q, "%s", q);
     }
     search_typing = 0; search_q[0] = 0; dirty = 1;
@@ -2508,7 +2540,7 @@ static void on_press(int px, int py)
                 else to_front(i);
                 break;
             }
-        if (inside(px, py, SCREEN_W - 144, TASKBAR_Y, 22, PANEL_H)) { kbd_set_russian(!kbd_russian()); return; }
+        if (inside(px, py, SCREEN_W - 144, TASKBAR_Y, 22, PANEL_H)) { kbd_menu(px - 60, py); return; }
         if (inside(px, py, SCREEN_W - 168, TASKBAR_Y, 22, PANEL_H)) { notes_center(); return; }
         if (inside(px, py, SCREEN_W - 292, TASKBAR_Y, 15, PANEL_H)) { level_popup(1, SCREEN_W - 292 - 80, TASKBAR_Y - 40); return; }   /* (4.4) */
         if (inside(px, py, SCREEN_W - 276, TASKBAR_Y, 14, PANEL_H)) { level_popup(2, SCREEN_W - 276 - 80, TASKBAR_Y - 40); return; }
@@ -2798,7 +2830,7 @@ static void on_key(int k, int px, int py)
         return;
     }          /* Ctrl+R — меню Runix */
     if (k == KEY_PRTSC) { shot_editor(); return; }               /* снимок — сразу в редактор */
-    if (k == KEY_REC || k == KEY_REC_GIF) { if (!gifrec_active()) rec_as_gif = k == KEY_REC_GIF; rec_toggle(); return; }
+    if (k == KEY_REC) { if (!gifrec_active()) rec_as_gif = kbd_held[0x2A] || kbd_held[0x36]; rec_toggle(); return; }
     if (k == KEY_VOICE) {                                    /* (3.4) F6: голос — сначала показать "говорите", потом слушать */
         render();                                            /* плашка рисуется сразу (уведомления выезжают по кадрам) */
         {
@@ -2989,6 +3021,9 @@ again:
         char f[FS_PATH_MAX], path[FS_PATH_MAX];
         wall_path_file(f);
         int n = fs_read_file(f, path, FS_PATH_MAX - 1);
+#ifdef DISTRO
+        if (n <= 0) { ksprintf(path, "/sys/wall.img"); n = strlen(path); }     /* обои автора системы */
+#endif
         if (n > 0) { path[n] = 0; wall_set_picture(path); }
         if (!wall_has_picture()) wallpaper = 0;
     }

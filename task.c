@@ -42,6 +42,7 @@ int task_limit(void) { return 1024 + BOOT_MEM_KB >= 128 * 1024 ? MAX_TASKS : 16;
 static int current;
 static u32 cur_cr3;
 #define IDLE 1
+#define STK_MARK 0x5AFE57ACu
 
 /* Переключить память и стек ядра на задачу id */
 static void activate(int id)
@@ -50,6 +51,9 @@ static void activate(int id)
     u32 c = t->cr3 ? t->cr3 : paging_kernel_dir();
     if (c != cur_cr3) { paging_switch(c); cur_cr3 = c; }
     if (t->esp0) gdt_set_esp0(t->esp0);
+#ifdef __x86_64__
+    if (lx_fs[id]) __asm__ volatile("wrmsr" : : "c"(0xC0000100u), "a"((u32)lx_fs[id]), "d"((u32)(lx_fs[id] >> 32)));   /* (4.5) TLS программы Linux */
+#endif
 }
 
 void task_set_cr3(u32 cr3)
@@ -84,9 +88,9 @@ static void task_start(void)
 
 int task_create(const char *name, void (*func)(void))
 {
+    int lim = task_limit();
     irq_off();
     int id = -1;
-    int lim = task_limit();
     for (int i = 1; i < lim; i++) if (!tasks[i].used) { id = i; break; }
     if (id < 0) { irq_on(); return -1; }
     struct task *t = &tasks[id];
@@ -96,6 +100,7 @@ int task_create(const char *name, void (*func)(void))
     t->func = func;
     /* Готовим стек так, будто задачу прервали прямо перед task_start:
        сверху — сохранённые регистры, как их кладёт isr_common */
+    *(u32 *)STACK_OF(id) = STK_MARK;                    /* метка на дне стека */
     struct regs *r = (struct regs *)(STACK_OF(id) + STACK_SIZE - sizeof(struct regs) - 16);
     memset(r, 0, sizeof(*r));
 #ifdef __x86_64__
@@ -111,6 +116,7 @@ int task_create(const char *name, void (*func)(void))
     r->eflags = 0x202;          /* бит 9 — прерывания включены */
 #endif
     t->esp = (u32)r;
+    prog_task_fresh(id);                                /* (4.5) права и пометки прошлой задачи с этим номером — прочь */
     t->used = 1;
     irq_on();
     return id;
@@ -128,7 +134,8 @@ static int runnable(struct task *t)
 /* Выбрать следующую задачу (по кругу); если все ждут — idle */
 /* Сопроцессор: у каждой задачи свои дробные регистры, иначе две задачи с float портят друг другу числа */
 #ifdef __x86_64__
-static void fpu_out(struct task *t) { __asm__ volatile("fxsave %0" : "=m"(t->fpu)); t->fpu_ok = 1; }
+/* (4.5) их сохранил isr_common под struct regs (сейчас в регистрах уже числа самого ядра) */
+static void fpu_out(struct task *t) { memcpy(t->fpu, (void *)(((unsigned long)t->esp - 512) & ~15UL), 512); t->fpu_ok = 1; }
 #else
 static void fpu_out(struct task *t) { __asm__ volatile("fnsave %0" : "=m"(t->fpu)); t->fpu_ok = 1; }
 #endif
@@ -141,8 +148,42 @@ static void fpu_in(struct task *t)
 #endif
     else __asm__ volatile("fninit");
 }
+/* (4.5) программа может включить "ошибки" дробных чисел (MXCSR, слово x87) — тогда первое же деление
+   в самом ядре дало бы исключение, а это паника. В системном вызове — всё выключено, потом — как было */
+void fpu_kernel(u32 *was)
+{
+    u16 cw, ok = 0x37F;
+    __asm__ volatile("fnstcw %0" : "=m"(cw));
+    was[0] = cw; was[1] = 0x1F80;
+    if ((cw & 0x3F) != 0x3F) __asm__ volatile("fnclex; fldcw %0" : : "m"(ok));
+#ifdef __x86_64__
+    u32 mx, okm = 0x1F80;
+    __asm__ volatile("stmxcsr %0" : "=m"(mx));
+    was[1] = mx;
+    if ((mx & 0x1F80) != 0x1F80) __asm__ volatile("ldmxcsr %0" : : "m"(okm));
+#endif
+}
+void fpu_user(const u32 *was)
+{
+    u16 cw = was[0];
+    if ((cw & 0x3F) != 0x3F) __asm__ volatile("fldcw %0" : : "m"(cw));
+#ifdef __x86_64__
+    u32 mx = was[1];
+    if ((mx & 0x1F80) != 0x1F80) __asm__ volatile("ldmxcsr %0" : : "m"(mx));
+#endif
+}
 static u32 pick_next(struct regs *r)
 {
+    if (current > IDLE) {                               /* (4.5) стек задачи переполнился? Поймать сразу, пока не испорчена чужая память */
+        unsigned long lo = (unsigned long)STACK_OF(current), at = (unsigned long)r;
+        if ((at < lo && at > lo - 4 * STACK_SIZE) || *(u32 *)lo != STK_MARK) stack_panic(r, tasks[current].name);
+    }
+#ifndef __x86_64__
+    else if (current == 0) {                            /* стол и консоль: их стек — от 0x3FF000 вниз до переменных ядра */
+        extern char __bss_end[];
+        if ((u32)r < (u32)__bss_end + 2048 && (u32)r > (u32)__bss_end - 0x40000) stack_panic(r, tasks[0].name);
+    }
+#endif
     tasks[current].esp = (u32)r;
     fpu_out(&tasks[current]);
     int next = current;
@@ -197,7 +238,18 @@ void task_exit(void)
 int task_kill(int id)
 {
     if (id <= IDLE || id >= MAX_TASKS || !tasks[id].used || id == current) return 0;
+    /* (4.5) задача пишет файл — дать ей закончить (до 5 секунд): убитая посередине портила таблицу диска */
+    for (u32 t0 = timer_ticks(); ; ) {
+        irq_off();
+        if (!tasks[id].used) { irq_on(); return 0; }
+        if (!fs_task_busy(id) || timer_ticks() - t0 > 5 * TIMER_HZ) break;
+        irq_on();
+        sleep_ms(1);
+    }
     tasks[id].used = 0;
+    fs_task_gone(id);
+    net_task_gone(id);
+    irq_on();
     prog_forget(id);            /* её память для программ — свободна */
     tcp_task_gone(id);          /* (3.5) держала сетевой замок — отпустить (номер задачи достанется другой) */
     return 1;

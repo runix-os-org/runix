@@ -1,17 +1,17 @@
 # Перевод интерфейса Runix: английский<TAB>шведский (UTF-8). Сборка кладёт файл в /sys/sv.txt.
 Runix Setup	Installation av Runix
 Enter - continue    Esc - cancel	Enter - nästa    Esc - avbryt
-Step 1 of 7: Welcome	Steg 1 av 7: Välkommen
+Step 1 of 8: Welcome	Steg 1 av 8: Välkommen
 This program will install Runix on your computer.	Det här programmet installerar Runix på din dator.
 It will ask for your name and a password, look for network	Det frågar efter ditt namn och ett lösenord, söker efter
 devices, create a partition for Runix on the hard disk and	nätverksenheter, skapar en partition för Runix på hårddisken och
 copy the system there. Nothing is written before you confirm.	kopierar dit systemet. Inget skrivs innan du har godkänt.
 Press Enter to continue, Esc to cancel.	Enter - fortsätt, Esc - avbryt.
-Step 2 of 7: User	Steg 2 av 7: Användare
+Step 3 of 8: User	Steg 3 av 8: Användare
 Choose a user name and a password (empty = no password).	Välj ett användarnamn och lösenord (tomt = inget lösenord).
 The password is stored as a 16-bit hash: it is NOT real protection.	Lösenordet sparas som en 16-bitars hash: det är INGET riktigt skydd.
 Passwords do not match, try again.	Lösenorden stämmer inte, försök igen.
-Step 3 of 7: Where are you?	Steg 3 av 7: Var är du?
+Step 4 of 8: Where are you?	Steg 4 av 8: Var är du?
 time	tid
 Arrows or mouse - move, Enter or click - choose, L - list, Esc - back	Pilar eller mus - flytta, Enter - välj, L - lista, Esc - tillbaka
 Type the first letter of your country (Esc - back to the map).	Skriv första bokstaven i ditt land (Esc - tillbaka till kartan).
@@ -22,14 +22,14 @@ No summer time here.	Här finns ingen sommartid.
 Enter - continue, Esc - choose again.	Enter - nästa, Esc - välj igen.
 Interface language	Gränssnittets språk
 Use this language for Runix? (Y/N)	Använda det här språket i Runix? (Y/N)
-Step 4 of 7: Network	Steg 4 av 7: Nätverk
+Step 5 of 8: Network	Steg 5 av 8: Nätverk
 The wired network is not connected.	Det trådbundna nätverket är inte anslutet.
-Step 5 of 7: Install or try?	Steg 5 av 7: Installera eller prova?
+Step 6 of 8: Install or try?	Steg 6 av 8: Installera eller prova?
 You can install Runix on the hard disk now, or just try it:	Du kan installera Runix på hårddisken nu eller bara prova det:
 Runix keeps working from this floppy and nothing is written	Runix fortsätter att köras från den här disketten och inget
 to the hard disk. You can run install again at any time.	skrivs till hårddisken. Du kan installera senare när du vill.
 Left/Right - choose, Enter - OK, Esc - cancel	Vänster/Höger - välj, Enter - OK, Esc - avbryt
-Step 6 of 7: Disk partitioning	Steg 6 av 7: Partitionering
+Step 7 of 8: Disk partitioning	Steg 7 av 8: Partitionering
 No hard disk found.	Ingen hårddisk hittades.
 In VirtualBox: Settings > Storage > add a hard disk.	I VirtualBox: Inställningar > Lagring > lägg till en hårddisk.
 A - automatic: the whole disk for Runix	A - automatiskt: hela disken till Runix
@@ -37,7 +37,7 @@ M - manual: Runix + swap + Data (FAT, for Windows and Mac)	M - manuellt: Runix +
 New partition table (MBR):	Ny partitionstabell (MBR):
 WARNING: everything on this hard disk will be erased!	VARNING: allt på den här hårddisken raderas!
 Install Runix now? (Y/N)	Installera Runix nu? (Y/N)
-Step 7 of 7: Installing	Steg 7 av 7: Installerar
+Step 8 of 8: Installing	Steg 8 av 8: Installerar
 Writing partition table (MBR)...	Skriver partitionstabellen (MBR)...
 Copying Runix and your files...	Kopierar Runix och dina filer...
 Writing the UEFI boot partition...	Skriver UEFI-startpartitionen...
@@ -180,4 +180,9 @@ Add	Lägg till
 Records	Rekord
 Downloads folder	Mappen Hämtade filer
 Screenshot saved	Skärmbild sparad
-Keyboard: Ctrl+Space switches EN/RU	Tangentbord: Ctrl+Mellanslag byter EN/RU
+Step 2 of 8: Keyboard layouts	Steg 2 av 8: Tangentbordslayouter
+Keyboard layouts	Tangentbordslayouter
+Space - tick, Tab - test field	Mellanslag - markera, Tab - testfält
+Keyboard: Ctrl+Space switches layouts	Tangentbord: Ctrl+Mellanslag byter layout
+Keyboard test:	Tangentbordstest:
+Add a layout...	Lägg till layout...

@@ -1,17 +1,17 @@
 # Перевод интерфейса Runix: английский<TAB>амхарский (UTF-8). Сборка кладёт файл в /sys/am.txt.
 Runix Setup	Runix መጫኛ
 Enter - continue    Esc - cancel	Enter - ቀጣይ    Esc - ሰርዝ
-Step 1 of 7: Welcome	ደረጃ 1 ከ 7፦ እንኳን ደህና መጡ
+Step 1 of 8: Welcome	ደረጃ 1 ከ 8፦ እንኳን ደህና መጡ
 This program will install Runix on your computer.	ይህ ፕሮግራም Runix በኮምፒውተርዎ ላይ ይጭናል።
 It will ask for your name and a password, look for network	ስምዎን እና የይለፍ ቃል ይጠይቃል፣ የአውታረ መረብ መሣሪያዎችን ይፈልጋል፣
 devices, create a partition for Runix on the hard disk and	በሃርድ ዲስክ ላይ ለRunix ክፍል ይፈጥራል እና
 copy the system there. Nothing is written before you confirm.	ሥርዓቱን ወደዚያ ይቀዳል። ያለ እርስዎ ፈቃድ ምንም አይጻፍም።
 Press Enter to continue, Esc to cancel.	Enter - ቀጥል፣ Esc - ሰርዝ።
-Step 2 of 7: User	ደረጃ 2 ከ 7፦ ተጠቃሚ
+Step 3 of 8: User	ደረጃ 3 ከ 8፦ ተጠቃሚ
 Choose a user name and a password (empty = no password).	ስም እና የይለፍ ቃል ይምረጡ (ባዶ = ያለ የይለፍ ቃል)።
 The password is stored as a 16-bit hash: it is NOT real protection.	የይለፍ ቃሉ በ16-ቢት ሃሽ ይቀመጣል፦ እውነተኛ ጥበቃ አይደለም።
 Passwords do not match, try again.	የይለፍ ቃሎቹ አይመሳሰሉም፣ እንደገና ይሞክሩ።
-Step 3 of 7: Where are you?	ደረጃ 3 ከ 7፦ የት ነዎት?
+Step 4 of 8: Where are you?	ደረጃ 4 ከ 8፦ የት ነዎት?
 time	ሰዓት
 Arrows or mouse - move, Enter or click - choose, L - list, Esc - back	ቀስቶች ወይም አይጥ - አንቀሳቅስ፣ Enter - ምረጥ፣ L - ዝርዝር፣ Esc - ተመለስ
 Type the first letter of your country (Esc - back to the map).	የሀገርዎን የመጀመሪያ ፊደል ይጻፉ (Esc - ወደ ካርታ ይመለሱ)።
@@ -22,14 +22,14 @@ No summer time here.	እዚህ የበጋ ሰዓት የለም።
 Enter - continue, Esc - choose again.	Enter - ቀጣይ፣ Esc - እንደገና ምረጥ።
 Interface language	የገጽታ ቋንቋ
 Use this language for Runix? (Y/N)	ይህን ቋንቋ በRunix ውስጥ ልጠቀም? (Y/N)
-Step 4 of 7: Network	ደረጃ 4 ከ 7፦ አውታረ መረብ
+Step 5 of 8: Network	ደረጃ 5 ከ 8፦ አውታረ መረብ
 The wired network is not connected.	የገመድ አውታረ መረብ አልተገናኘም።
-Step 5 of 7: Install or try?	ደረጃ 5 ከ 7፦ ልጫን ወይስ ልሞክር?
+Step 6 of 8: Install or try?	ደረጃ 6 ከ 8፦ ልጫን ወይስ ልሞክር?
 You can install Runix on the hard disk now, or just try it:	Runix ን አሁን በሃርድ ዲስክ ላይ መጫን ወይም መሞከር ብቻ ይችላሉ፦
 Runix keeps working from this floppy and nothing is written	Runix ከዚህ ፍሎፒ መሥራቱን ይቀጥላል፣ በሃርድ ዲስኩ ላይ
 to the hard disk. You can run install again at any time.	ምንም አይጻፍም። በማንኛውም ጊዜ መጫን ይችላሉ።
 Left/Right - choose, Enter - OK, Esc - cancel	ግራ/ቀኝ - ምረጥ፣ Enter - እሺ፣ Esc - ሰርዝ
-Step 6 of 7: Disk partitioning	ደረጃ 6 ከ 7፦ የዲስክ ክፍፍል
+Step 7 of 8: Disk partitioning	ደረጃ 7 ከ 8፦ የዲስክ ክፍፍል
 No hard disk found.	ሃርድ ዲስክ አልተገኘም።
 In VirtualBox: Settings > Storage > add a hard disk.	በVirtualBox፦ ቅንብሮች > ማከማቻ > ሃርድ ዲስክ ያክሉ።
 A - automatic: the whole disk for Runix	A - በራስ-ሰር፦ ሙሉው ዲስክ ለRunix
@@ -37,7 +37,7 @@ M - manual: Runix + swap + Data (FAT, for Windows and Mac)	M - በእጅ፦ Runi
 New partition table (MBR):	አዲስ የክፍፍል ሰንጠረዥ (MBR)፦
 WARNING: everything on this hard disk will be erased!	ማስጠንቀቂያ፦ በዚህ ሃርድ ዲስክ ላይ ያለው ሁሉ ይሰረዛል!
 Install Runix now? (Y/N)	Runix ን አሁን ልጫን? (Y/N)
-Step 7 of 7: Installing	ደረጃ 7 ከ 7፦ በመጫን ላይ
+Step 8 of 8: Installing	ደረጃ 8 ከ 8፦ በመጫን ላይ
 Writing partition table (MBR)...	የክፍፍል ሰንጠረዥ (MBR) በመጻፍ ላይ...
 Copying Runix and your files...	Runix እና ፋይሎችዎ በመቅዳት ላይ...
 Writing the UEFI boot partition...	የUEFI ማስነሻ ክፍል በመጻፍ ላይ...
@@ -180,4 +180,9 @@ Add	አክል
 Records	ሪከርዶች
 Downloads folder	የውርዶች አቃፊ
 Screenshot saved	የማያ ገጽ ምስል ተቀምጧል
-Keyboard: Ctrl+Space switches EN/RU	የቁልፍ ሰሌዳ፦ Ctrl+Space EN/RU ይቀይራል
+Step 2 of 8: Keyboard layouts	ደረጃ 2 ከ 8፦ የቁልፍ ሰሌዳ አቀማመጦች
+Keyboard layouts	የቁልፍ ሰሌዳ አቀማመጦች
+Space - tick, Tab - test field	Space - ምልክት, Tab - የሙከራ ሳጥን
+Keyboard: Ctrl+Space switches layouts	የቁልፍ ሰሌዳ፦ Ctrl+Space አቀማመጥ ይቀይራል
+Keyboard test:	የቁልፍ ሰሌዳ ሙከራ፦
+Add a layout...	አቀማመጥ ጨምር...

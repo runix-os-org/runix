@@ -52,7 +52,8 @@ def parse(cert):
 
 pem = subprocess.run(['security', 'find-certificate', '-a', '-p',
                       '/System/Library/Keychains/SystemRootCertificates.keychain'],
-                     capture_output=True, text=True).stdout
+                     capture_output=True, text=True).stdout if sys.platform == 'darwin' else \
+      open('/etc/ssl/certs/ca-certificates.crt', encoding='ascii', errors='ignore').read()   # Linux: пакет ca-certificates
 certs = []
 for block in pem.split('-----END CERTIFICATE-----'):
     if '-----BEGIN CERTIFICATE-----' in block:

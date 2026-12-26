@@ -353,6 +353,11 @@ void ath9k_tasklet(struct ath_softc *sc)
 
 	rxmask = (ATH9K_INT_RX | ATH9K_INT_RXEOL | ATH9K_INT_RXORN);
 
+	if (ath_is_edma(sc)) {		/* (Runix) ath9k_poll() reads the rings itself */
+		ath9k_hw_enable_interrupts(ah);
+		return;
+	}
+
 	if (status & rxmask) {
 		ath_rx_tasklet(sc, 0, 0);
 	}
@@ -626,6 +631,8 @@ static int ath9k_start(struct net80211_device *dev)
 		    ATH9K_INT_GLOBAL;
 
 	ah->imask |= ATH9K_INT_RX;
+	if (ath_is_edma(sc))
+		ah->imask |= ATH9K_INT_RXHP | ATH9K_INT_RXLP;
 
 	sc->sc_flags &= ~SC_OP_INVALID;
 	sc->sc_ah->is_monitoring = 0;
@@ -895,7 +902,18 @@ static void ath9k_bss_info_changed(struct net80211_device *dev,
 
 static void ath9k_poll(struct net80211_device *dev)
 {
+	struct ath_softc *sc = dev->priv;
+
 	ath_isr(dev);
+	/*
+	 * (Runix) AR9003 writes everything to memory, so the rings are read on
+	 * each poll: no need to wait for the (delayed) interrupt bits.
+	 */
+	if (ath_is_edma(sc) && !(sc->sc_flags & SC_OP_INVALID)) {
+		ath_rx_tasklet(sc, 0, 1);
+		ath_rx_tasklet(sc, 0, 0);
+		ath_tx_edma_tasklet(sc);
+	}
 }
 
 static void ath9k_irq(struct net80211_device *dev, int enable)

@@ -16,7 +16,19 @@
 #include "runix.h"
 
 static char index_text[4096];
-static u8 *copy_buf = (u8 *)BIG(10);
+static u8 *copy_buf = (u8 *)BIG(1);     /* (4.5) было BIG(10) — там же веб-сервер готовит ответы: в копию мог попасть чужой кусок */
+static volatile int bl_own = -1;
+void big_lock(void)
+{
+    for (;;) {
+        irq_off();
+        int o = bl_own, me = task_current();
+        if (o < 0 || o == me || !task_alive(o)) { bl_own = me; irq_on(); return; }   /* хозяина могли убить */
+        irq_on();
+        sleep_ms(10);
+    }
+}
+void big_unlock(void) { bl_own = -1; }
 
 /* Папка корзины текущего пользователя (создаём, если её нет) */
 static void trash_dir(char *out)
@@ -258,9 +270,10 @@ int file_copy(const char *from, const char *to)
     if (fs_stat(from, &sz) != 1) return 0;
     if (fs_stat(to, &sz) == 2) ksprintf(target, "%s/%s", strcmp(to, "/") ? to : "", base_name(from));   /* в папку */
     else ksprintf(target, "%s", to);
-    int n = fs_read_file(from, copy_buf, FILE_MAX);
-    if (n < 0) return 0;
-    if (!fs_write_file(target, copy_buf, n)) return 0;
+    big_lock();
+    int n = fs_read_file(from, copy_buf, FILE_MAX), ok = n >= 0 && fs_write_file(target, copy_buf, n);
+    big_unlock();
+    if (!ok) return 0;
     if (fs_web_marked(from)) fs_web_mark(target);      /* (4.3) морской ёж переходит на копию */
     return 1;
 }

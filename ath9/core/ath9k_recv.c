@@ -66,6 +66,96 @@ static void ath_rx_buf_link(struct ath_softc *sc, struct ath_buf *bf)
 	sc->rx.rxlink = &ds->ds_link;
 }
 
+/*
+ * (Runix) EDMA receive for AR9003 (AR9300, AR9485), after Linux 3.0 ath9k.
+ * There is no descriptor chain: the address of each buffer is pushed to the
+ * high or low priority FIFO, and the card writes the status (rx_status_len
+ * bytes) followed by the frame into the same buffer.
+ */
+static int ath_rx_edma_buf_link(struct ath_softc *sc, int qtype)
+{
+	struct ath_hw *ah = sc->sc_ah;
+	struct ath_rx_edma *q = &sc->rx.rx_edma[qtype];
+	struct ath_buf *bf;
+
+	if (list_empty(&sc->rx.rxbuf) || q->depth >= q->rx_fifo_hwsize)
+		return 0;
+
+	bf = list_first_entry(&sc->rx.rxbuf, struct ath_buf, list);
+	list_del(&bf->list);
+	ATH_RXBUF_RESET(bf);
+	/* the done bit must be clear before the card gets the buffer */
+	memset(bf->bf_mpdu->data, 0, ah->caps.rx_status_len);
+	list_add_tail(&bf->list, &q->rx_fifo);
+	q->depth++;
+	wmb();
+	ath9k_hw_addrxbuf_edma(ah, bf->bf_buf_addr, qtype);
+	return 1;
+}
+
+static void ath_rx_edma_requeue(struct ath_softc *sc, struct ath_buf *bf, int qtype)
+{
+	list_add_tail(&bf->list, &sc->rx.rxbuf);
+	ath_rx_edma_buf_link(sc, qtype);
+}
+
+/* Take the first finished buffer off the FIFO; the caller requeues it */
+static struct ath_buf *ath_edma_get_next_rx_buf(struct ath_softc *sc,
+						struct ath_rx_status *rs, int qtype)
+{
+	struct ath_rx_edma *q = &sc->rx.rx_edma[qtype];
+	struct ath_buf *bf;
+	int ret;
+
+	while (!list_empty(&q->rx_fifo)) {
+		bf = list_first_entry(&q->rx_fifo, struct ath_buf, list);
+		ret = ath9k_hw_process_rxdesc_edma(sc->sc_ah, rs, bf->bf_mpdu->data);
+		if (ret == -EINPROGRESS) {
+			struct ath_buf *next;
+
+			/*
+			 * Buffers are filled in order. If the next one is done, the
+			 * status of this one is either just being written (look
+			 * again) or lost (take the buffer back).
+			 */
+			if (list_is_last(&bf->list, &q->rx_fifo))
+				return NULL;
+			next = list_entry(bf->list.next, struct ath_buf, list);
+			if (ath9k_hw_process_rxdesc_edma(sc->sc_ah, NULL,
+						next->bf_mpdu->data) == -EINPROGRESS)
+				return NULL;
+			rmb();
+			ret = ath9k_hw_process_rxdesc_edma(sc->sc_ah, rs, bf->bf_mpdu->data);
+		}
+
+		list_del(&bf->list);
+		q->depth--;
+		if (ret == 0)
+			return bf;
+
+		/* corrupt or lost status: only this buffer goes back */
+		ath_rx_edma_requeue(sc, bf, qtype);
+	}
+	return NULL;
+}
+
+/* The DMA engine is stopped: all buffers belong to us again */
+static void ath_edma_stop_recv(struct ath_softc *sc)
+{
+	int i;
+
+	for (i = 0; i < ATH9K_RX_QUEUE_MAX; i++) {
+		struct ath_rx_edma *q = &sc->rx.rx_edma[i];
+
+		while (!list_empty(&q->rx_fifo)) {
+			struct ath_buf *bf = list_first_entry(&q->rx_fifo, struct ath_buf, list);
+			list_del(&bf->list);
+			list_add_tail(&bf->list, &sc->rx.rxbuf);
+		}
+		q->depth = 0;
+	}
+}
+
 static void ath_setdefantenna(struct ath_softc *sc, u32 antenna)
 {
 	/* XXX block beacon interrupts */
@@ -104,6 +194,16 @@ int ath_rx_init(struct ath_softc *sc, int nbufs)
 	int error = 0;
 
 	sc->sc_flags &= ~SC_OP_RXFLUSH;
+
+	/* (Runix) */
+	INIT_LIST_HEAD(&sc->rx.rx_edma[ATH9K_RX_QUEUE_HP].rx_fifo);
+	INIT_LIST_HEAD(&sc->rx.rx_edma[ATH9K_RX_QUEUE_LP].rx_fifo);
+	sc->rx.rx_edma[ATH9K_RX_QUEUE_HP].depth = 0;
+	sc->rx.rx_edma[ATH9K_RX_QUEUE_LP].depth = 0;
+	sc->rx.rx_edma[ATH9K_RX_QUEUE_HP].rx_fifo_hwsize = sc->sc_ah->caps.rx_hp_qdepth;
+	sc->rx.rx_edma[ATH9K_RX_QUEUE_LP].rx_fifo_hwsize = sc->sc_ah->caps.rx_lp_qdepth;
+	if (ath_is_edma(sc))
+		nbufs = ATH_RXBUF_EDMA;
 
 	common->rx_bufsize = IEEE80211_MAX_MPDU_LEN / 2 +
 			     sc->sc_ah->caps.rx_status_len;
@@ -198,6 +298,13 @@ int ath_startrecv(struct ath_softc *sc)
 	struct ath_hw *ah = sc->sc_ah;
 	struct ath_buf *bf, *tbf;
 
+	if (ath_is_edma(sc)) {	/* (Runix) */
+		ath9k_hw_rxena(ah);
+		while (ath_rx_edma_buf_link(sc, ATH9K_RX_QUEUE_HP));
+		while (ath_rx_edma_buf_link(sc, ATH9K_RX_QUEUE_LP));
+		goto start_recv;
+	}
+
 	if (list_empty(&sc->rx.rxbuf))
 		goto start_recv;
 
@@ -229,6 +336,8 @@ int ath_stoprecv(struct ath_softc *sc)
 	ath9k_hw_abortpcurecv(ah);
 	ath9k_hw_setrxfilter(ah, 0);
 	stopped = ath9k_hw_stopdmarecv(ah, &reset);
+	if (ath_is_edma(sc))
+		ath_edma_stop_recv(sc);
 
 	sc->rx.rxlink = NULL;
 
@@ -243,6 +352,8 @@ int ath_stoprecv(struct ath_softc *sc)
 
 void ath_flushrecv(struct ath_softc *sc)
 {
+	if (ath_is_edma(sc))	/* ath_stoprecv() has already taken the buffers back */
+		return;
 	sc->sc_flags |= SC_OP_RXFLUSH;
 	ath_rx_tasklet(sc, 1, 0);
 	sc->sc_flags &= ~SC_OP_RXFLUSH;
@@ -431,7 +542,7 @@ static int ath9k_rx_iob_preprocess(struct ath_common *common,
 	return 0;
 }
 
-int ath_rx_tasklet(struct ath_softc *sc, int flush, int hp __unused)
+int ath_rx_tasklet(struct ath_softc *sc, int flush, int hp)
 {
 	struct ath_buf *bf;
 	struct io_buffer *iob = NULL, *requeue_iob;
@@ -447,6 +558,7 @@ int ath_rx_tasklet(struct ath_softc *sc, int flush, int hp __unused)
 	int decrypt_error = 0;
 	struct ath_rx_status rs;
 	int rix = 0;
+	int edma = ath_is_edma(sc), qtype = hp ? ATH9K_RX_QUEUE_HP : ATH9K_RX_QUEUE_LP;
 
 	do {
 		/* If handling rx interrupt and flush is in progress => exit */
@@ -454,7 +566,10 @@ int ath_rx_tasklet(struct ath_softc *sc, int flush, int hp __unused)
 			break;
 
 		memset(&rs, 0, sizeof(rs));
-		bf = ath_get_next_rx_buf(sc, &rs);
+		if (edma)
+			bf = ath_edma_get_next_rx_buf(sc, &rs, qtype);
+		else
+			bf = ath_get_next_rx_buf(sc, &rs);
 
 		if (!bf)
 			break;
@@ -468,6 +583,10 @@ int ath_rx_tasklet(struct ath_softc *sc, int flush, int hp __unused)
 		 * chain it back at the queue without processing it.
 		 */
 		if (flush)
+			goto requeue_drop_frag;
+
+		/* a frame longer than one buffer: we never ask for those */
+		if (edma && rs.rs_more)
 			goto requeue_drop_frag;
 
 		retval = ath9k_rx_iob_preprocess(common, dev, &rs,
@@ -513,6 +632,10 @@ int ath_rx_tasklet(struct ath_softc *sc, int flush, int hp __unused)
 				sc->rates[rix].bitrate);
 
 requeue_drop_frag:
+		if (edma) {
+			ath_rx_edma_requeue(sc, bf, qtype);
+			continue;
+		}
 		list_del(&bf->list);
 		list_add_tail(&bf->list, &sc->rx.rxbuf);
 		ath_rx_buf_link(sc, bf);

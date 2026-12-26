@@ -43,6 +43,8 @@ static void page(const char *step)
     line_y = 4;
 }
 
+void install_page(const char *step) { page(step); }            /* для kbdlay.c */
+void install_text(int x, int y, const char *s, u8 attr) { put_text(x, y, s, attr); }
 static void say(const char *s) { put_text(4, line_y++, s, BG); }
 
 /* Enter — дальше (1), Esc — отмена (0) */
@@ -310,7 +312,7 @@ static int map_pick(int cur)
     int py = dy0 < 0 ? 0 : dy0 >= MAP_H ? MAP_H - 1 : dy0;        /* строка точек 0..MAP_H-1 */
     int mx0 = -1, my0 = -1, mb0 = 0, pick = 0, forced = cur;      /* forced: город, на который поставили курсор */
     for (;;) {
-        page(T("Step 3 of 7: Where are you?"));
+        page(T("Step 4 of 8: Where are you?"));
         map_draw();
         int la = MAP_LAT0 * 10 - (py * 2 + 1) * (MAP_LAT0 - MAP_LAT1) * 10 / (MAP_H * 2);
         int lo = -1800 + (cx * 2 + 1) * 1800 / MAP_W;
@@ -364,7 +366,7 @@ static int map_pick(int cur)
 static int list_pick(int cur)
 {
     for (;;) {
-        page(T("Step 3 of 7: Where are you?"));
+        page(T("Step 4 of 8: Where are you?"));
         say(T("Type the first letter of your country (Esc - back to the map)."));
         int L = getkey();
         if (L == KEY_ESC) return -1;
@@ -385,14 +387,14 @@ static int list_pick(int cur)
                 int f = first[b]; first[b] = first[b - 1]; first[b - 1] = f;
                 if (sel == b) sel = b - 1; else if (sel == b - 1) sel = b;
             }
-        page(T("Step 3 of 7: Where are you?"));
+        page(T("Step 4 of 8: Where are you?"));
         int k = pick(names, n, sel);
         if (k < 0) continue;
         static const char *cn[28]; int idx[28], m = 0, cs = 0;
         for (int i = 0; i < city_count && m < 28; i++)
             if (!strcmp(cities[i].country, names[k])) { if (i == cur) cs = m; idx[m] = i; cn[m++] = cities[i].name; }
         if (m == 1) return idx[0];
-        page(T("Step 3 of 7: Where are you?"));
+        page(T("Step 4 of 8: Where are you?"));
         int j = pick(cn, m, cs);
         if (j >= 0) return idx[j];
     }
@@ -409,7 +411,7 @@ static int choose_city(void)
         clock_set_city(c);
         int l = lang_find(cities[c].lang);          /* язык этой страны — предложить */
         if (l > 0 && l != lang_cur()) {
-            page(T("Step 3 of 7: Where are you?"));
+            page(T("Step 4 of 8: Where are you?"));
             char nm[48]; lang_name_text(l, nm);
             char t[90]; ksprintf(t, "%s: %s", T("Interface language"), nm);
             say(t);
@@ -417,7 +419,7 @@ static int choose_city(void)
             for (;;) { int k = getkey(); if (k == 'y' || k == 'Y') { lang_set(l); break; } if (k == 'n' || k == 'N' || k == KEY_ESC || k == '\n') break; }
         }
         if (net_up()) clock_sync();                 /* точное время из интернета (на настоящем компьютере) */
-        page(T("Step 3 of 7: Where are you?"));
+        page(T("Step 4 of 8: Where are you?"));
         const struct city *ct = &cities[c];
         char t[100];
         int q = ct->q < 0 ? -ct->q : ct->q;
@@ -447,7 +449,7 @@ static int choose_city(void)
 static int install_usb(void)
 {
     static u8 buf[512 * 8];
-    page("Step 7 of 7: Writing Runix to the USB flash drive");
+    page("Step 8 of 8: Writing Runix to the USB flash drive");
     if (!disk_read(0, buf)) return 0;
     memset(buf + 446, 0, 64);
     part_entry(buf + 446, 1, 0x7E, 1, LAST_SECTOR);
@@ -518,7 +520,7 @@ static int install_side(void)                       /* 1 — установле�
 {
     u8 *m = (u8 *)0x1B42000, *buf = m + 512, *nm = m + 1024;      /* (рабочая память hwtest/установщика: 27 МБ) */
     char s[90];
-    page("Step 6 of 7: Next to another system");
+    page("Step 7 of 8: Next to another system");
     if (!ata_read(0, m) || m[510] != 0x55 || m[511] != 0xAA) { say("This disk has no partition table - use A (the whole disk)."); next_or_cancel(); return 0; }
     for (int i = 0; i < 4; i++) if (m[446 + i * 16 + 4] == 0xEE) {
         say("This disk uses GPT (new computers with UEFI).");
@@ -561,7 +563,7 @@ static int install_side(void)                       /* 1 — установле�
     say("Put Runix next to the other system now? (Y/N)");
     for (;;) { int k = getkey(); if (k == 'y' || k == 'Y') break; if (k == 'n' || k == 'N' || k == KEY_ESC) return 0; }
 
-    page("Step 7 of 7: Installing");
+    page("Step 8 of 8: Installing");
     u32 S = best_a, B = S + 8;
     put_text(4, 6, "Saving the old start sector...", BG);
     if (!ata_write(S + 1, m) || !ata_read(S + 1, buf) || memcmp(buf, m, 512)) { put_text(4, 13, "Disk error. Nothing was changed.", LIGHTRED | (BLUE << 4)); getkey(); return 0; }
@@ -623,6 +625,7 @@ void cmd_install(char *arg)
     int g = vga_is_graphics();      /* из окна Terminal — на время текст */
     if (g) desk_leave_graphics();
     screen_cursor_visible(0);
+    kbd_text_font(1);                               /* (4.5) ü ç ğ ... — буквами, а не рамками */
 
     {                                               /* (с 2.9) сначала — язык */
         static char title[80];
@@ -655,7 +658,7 @@ void cmd_install(char *arg)
         }
         lang_set(l);
     }
-    page("Step 1 of 7: Welcome");
+    page("Step 1 of 8: Welcome");
     say("This program will install Runix on your computer.");
     say("");
     say("It will ask for your name and a password, look for network");
@@ -663,7 +666,9 @@ void cmd_install(char *arg)
     say("copy the system there. Nothing is written before you confirm.");
     if (!next_or_cancel()) goto cancel;
 
-    page("Step 2 of 7: User");
+    if (!kbd_install_step()) goto cancel;           /* (4.5) раскладки клавиатуры и проверка */
+
+    page("Step 3 of 8: User");
     say("Choose a user name and a password (empty = no password).");
     say("Then, if you want, a second password: Runix will ask for both.");
     line_y++;
@@ -711,7 +716,7 @@ void cmd_install(char *arg)
 
     if (!choose_city()) goto cancel;
 
-    page("Step 4 of 7: Network");
+    page("Step 5 of 8: Network");
     say("Devices on the PCI bus (vendor:device  type):");
     line_y++;
     int wifi = 0;
@@ -740,14 +745,14 @@ void cmd_install(char *arg)
         u8 mac[6]; u32 ip, gw, mask, dns;
         net_info(mac, &ip, &gw, &mask, &dns);
         ip_to_str(ip, ipstr);
-        char line[60];
+        char line[96];
         ksprintf(line, "Wired network works: Runix got address %s (DHCP).", ipstr);
         say(line);
     } else say("The wired network is not connected.");
     if (!next_or_cancel()) goto cancel;
 
     /* ---- Установить или попробовать (как в Ubuntu: Install / Try) ---- */
-    page("Step 5 of 7: Install or try?");
+    page("Step 6 of 8: Install or try?");
     say("You can install Runix on the hard disk now, or just try it:");
     say("Runix keeps working from this floppy and nothing is written");
     say("to the hard disk. You can run install again at any time.");
@@ -767,6 +772,7 @@ void cmd_install(char *arg)
             else if (k == '\n') break;
         }
         if (choice == 1) {
+            kbd_text_font(0);
             screen_cursor_visible(1);
             set_color(LIGHTGRAY, BLACK);
             screen_clear();
@@ -779,7 +785,7 @@ void cmd_install(char *arg)
         }
     }
 
-    page("Step 6 of 7: Disk partitioning");
+    page("Step 7 of 8: Disk partitioning");
     if (usb_disk_present() && usb_disk_sectors() >= LAST_SECTOR + 1) {   /* флешка вставлена — можно на неё */
         char us[80];
         ksprintf(us, "USB flash drive found: %u MB.", usb_disk_sectors() / 2048);
@@ -804,7 +810,7 @@ void cmd_install(char *arg)
                 goto done;
             }
         }
-        page("Step 6 of 7: Disk partitioning");
+        page("Step 7 of 8: Disk partitioning");
     }
     if (fs_on_hard_disk()) {
         say("Runix is already running from the hard disk.");
@@ -857,7 +863,7 @@ void cmd_install(char *arg)
         if (runix_size + swap_size > total) swap_size = total - runix_size;
         if (runix_size + swap_size + data_size > total) data_size = total - runix_size - swap_size;
     }
-    page("Step 6 of 7: Disk partitioning");
+    page("Step 7 of 8: Disk partitioning");
     say("New partition table (MBR):");
     ksprintf(s, "  #1  Runix   sectors 1..%u  (%u MB)   active", runix_size, runix_size / 2048);
     say(s);
@@ -874,7 +880,7 @@ void cmd_install(char *arg)
         if (k == 'n' || k == 'N' || k == KEY_ESC) goto cancel;
     }
 
-    page("Step 7 of 7: Installing");
+    page("Step 8 of 8: Installing");
     if (!copy_all()) {
         put_text(4, 13, "Disk error! Installation failed. Press any key.", LIGHTRED | (BLUE << 4));
         if (fail_sec) { char e[60]; ksprintf(e, "(%s sector %u)", fail_what, fail_sec); put_text(4, 14, e, LIGHTRED | (BLUE << 4)); }
@@ -896,6 +902,7 @@ void cmd_install(char *arg)
     goto done;
 
 cancel:
+    kbd_text_font(0);
     screen_cursor_visible(1);
     set_color(LIGHTGRAY, BLACK);
     screen_clear();
@@ -903,6 +910,7 @@ cancel:
     if (g) desk_return_graphics();
     return;
 done:
+    kbd_text_font(0);
     screen_cursor_visible(1);
     set_color(LIGHTGRAY, BLACK);
     screen_clear();

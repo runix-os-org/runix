@@ -144,3 +144,52 @@ int boot_menu(int asked)
     screen_clear();
     return safe;
 }
+
+/* (4.5) ядро на диске не совпало с подписью автора (kguard.c): вместо обычного запуска — этот экран.
+   1 — в безопасном режиме */
+int kguard_menu(void)
+{
+    static const char *names[3] = { "  Normal mode        ", "  Restore the kernel ", "  Recovery           " };
+    static const char *hints[3] = { "start as usual (not safe)", "put back the spare copy and restart", "repair the disk, restore a backup" };
+    const u8 bg = WHITE | (RED << 4), dim = LIGHTGRAY | (RED << 4);
+    int sel = 1;                                    /* сразу выбрано "восстановить": Enter не глядя не запустит испорченное ядро */
+    for (;;) {
+        while (key_ready()) getkey();
+        screen_cursor_visible(0);
+        fill(bg);
+        put(4, 2, "Warning: your kernel may be corrupted or replaced!", YELLOW | (RED << 4));
+        put(4, 4, "The kernel on the disk does not match the signature of the Runix author.", bg);
+        put(4, 5, "A disk error, a virus or another system could have changed it.", bg);
+        put(4, 16, "Up / Down - choose,  Enter - OK", dim);
+        int k;
+        do {
+            for (int i = 0; i < 3; i++) {
+                put(8, 8 + i * 2, names[i], i == sel ? (BLACK | (LIGHTGRAY << 4)) : (WHITE | (BLUE << 4)));
+                put(31, 8 + i * 2, hints[i], i == sel ? bg : dim);
+            }
+            k = getkey();
+            if (k == KEY_UP) sel = (sel + 2) % 3;
+            if (k == KEY_DOWN) sel = (sel + 1) % 3;
+        } while (k != '\n');
+        if (sel == 1) {
+            put(4, 18, "Restoring the kernel...", YELLOW | (RED << 4));
+            if (kbd_op(KBD_KRESTORE, 0, 0)) { put(4, 19, "Done. Restarting...", bg); sleep_ms(2000); reboot(); }
+            put(4, 19, "There is no good spare copy. Start from a Runix USB stick and", bg);
+            put(4, 20, "type update, or install Runix again. Press a key.", bg);
+            getkey();
+            continue;
+        }
+        if (sel == 0) {
+            put(4, 18, "Are you sure? A changed kernel can be dangerous.", YELLOW | (RED << 4));
+            put(4, 19, "Y - start anyway, any other key - back", bg);
+            k = getkey();
+            if (k != 'y' && k != 'Y') continue;
+            klog("kernel: started with a changed kernel (the user chose so)");
+        }
+        int safe = sel == 2 ? recovery_menu() : 0;
+        screen_cursor_visible(1);
+        set_color(LIGHTGRAY, BLACK);
+        screen_clear();
+        return safe;
+    }
+}

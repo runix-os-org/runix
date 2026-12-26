@@ -87,7 +87,6 @@ On	An
 Off	Aus
 never	nie
 Interface language:	Sprache der Oberfläche:
-Keyboard: Ctrl+Space switches EN/RU	Tastatur: Strg+Leertaste wechselt EN/RU
 Saved on the disk.	Auf der Platte gespeichert.
 Mouse: PS/2, ready	Maus: PS/2, bereit
 Mouse: not found	Maus: nicht gefunden
@@ -527,17 +526,17 @@ Released	Veröffentlicht
 author	Autor
 Runix Setup	Runix-Installation
 Enter - continue    Esc - cancel	Enter - weiter    Esc - abbrechen
-Step 1 of 7: Welcome	Schritt 1 von 7: Willkommen
+Step 1 of 8: Welcome	Schritt 1 von 8: Willkommen
 This program will install Runix on your computer.	Dieses Programm installiert Runix auf Ihrem Computer.
 It will ask for your name and a password, look for network	Es fragt nach Ihrem Namen und einem Passwort, sucht Netzwerk-
 devices, create a partition for Runix on the hard disk and	geräte, legt eine Partition für Runix auf der Festplatte an und
 copy the system there. Nothing is written before you confirm.	kopiert das System dorthin. Ohne Ihre Zustimmung wird nichts geschrieben.
 Press Enter to continue, Esc to cancel.	Enter - weiter, Esc - abbrechen.
-Step 2 of 7: User	Schritt 2 von 7: Benutzer
+Step 3 of 8: User	Schritt 3 von 8: Benutzer
 Choose a user name and a password (empty = no password).	Wählen Sie Namen und Passwort (leer = kein Passwort).
 The password is stored as a 16-bit hash: it is NOT real protection.	Das Passwort wird als 16-Bit-Hash gespeichert: KEIN echter Schutz.
 Passwords do not match, try again.	Die Passwörter stimmen nicht überein, bitte noch einmal.
-Step 3 of 7: Where are you?	Schritt 3 von 7: Wo sind Sie?
+Step 4 of 8: Where are you?	Schritt 4 von 8: Wo sind Sie?
 time	Uhrzeit
 Arrows or mouse - move, Enter or click - choose, L - list, Esc - back	Pfeile oder Maus - bewegen, Enter/Klick - wählen, L - Liste, Esc - zurück
 Type the first letter of your country (Esc - back to the map).	Tippen Sie den ersten Buchstaben Ihres Landes (Esc - zur Karte).
@@ -548,14 +547,14 @@ No summer time here.	Hier gibt es keine Sommerzeit.
 Enter - continue, Esc - choose again.	Enter - weiter, Esc - neu wählen.
 Interface language	Sprache der Oberfläche
 Use this language for Runix? (Y/N)	Diese Sprache für Runix verwenden? (Y/N)
-Step 4 of 7: Network	Schritt 4 von 7: Netzwerk
+Step 5 of 8: Network	Schritt 5 von 8: Netzwerk
 The wired network is not connected.	Das Kabelnetz ist nicht verbunden.
-Step 5 of 7: Install or try?	Schritt 5 von 7: Installieren oder ausprobieren?
+Step 6 of 8: Install or try?	Schritt 6 von 8: Installieren oder ausprobieren?
 You can install Runix on the hard disk now, or just try it:	Sie können Runix jetzt auf der Festplatte installieren oder nur testen:
 Runix keeps working from this floppy and nothing is written	Runix läuft weiter von dieser Diskette, auf die Festplatte
 to the hard disk. You can run install again at any time.	wird nichts geschrieben. Die Installation geht jederzeit später.
 Left/Right - choose, Enter - OK, Esc - cancel	Links/Rechts - wählen, Enter - OK, Esc - abbrechen
-Step 6 of 7: Disk partitioning	Schritt 6 von 7: Festplatte aufteilen
+Step 7 of 8: Disk partitioning	Schritt 7 von 8: Festplatte aufteilen
 No hard disk found.	Keine Festplatte gefunden.
 In VirtualBox: Settings > Storage > add a hard disk.	In VirtualBox: Ändern > Massenspeicher > Festplatte hinzufügen.
 A - automatic: the whole disk for Runix	A - automatisch: die ganze Festplatte für Runix
@@ -563,7 +562,7 @@ M - manual: Runix + swap + Data (FAT, for Windows and Mac)	M - manuell: Runix + 
 New partition table (MBR):	Neue Partitionstabelle (MBR):
 WARNING: everything on this hard disk will be erased!	ACHTUNG: Alles auf dieser Festplatte wird gelöscht!
 Install Runix now? (Y/N)	Runix jetzt installieren? (Y/N)
-Step 7 of 7: Installing	Schritt 7 von 7: Installation
+Step 8 of 8: Installing	Schritt 8 von 8: Installation
 Writing partition table (MBR)...	Partitionstabelle (MBR) wird geschrieben...
 Copying Runix and your files...	Runix und Ihre Dateien werden kopiert...
 Writing the UEFI boot partition...	UEFI-Startpartition wird geschrieben...
@@ -584,3 +583,9 @@ No mouse: hold right Alt + arrows, Enter = click	Keine Maus: rechte Alt + Pfeile
 Too many mistakes. Wait	Zu viele Fehler. Warten
 Code from the phone:	Code vom Telefon:
 Leave for the text console?	Zur Textkonsole wechseln?
+Step 2 of 8: Keyboard layouts	Schritt 2 von 8: Tastaturbelegungen
+Keyboard layouts	Tastaturbelegungen
+Space - tick, Tab - test field	Leertaste - ankreuzen, Tab - Testfeld
+Keyboard: Ctrl+Space switches layouts	Tastatur: Strg+Leertaste wechselt die Belegung
+Keyboard test:	Tastaturtest:
+Add a layout...	Belegung hinzufügen...

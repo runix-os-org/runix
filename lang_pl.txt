@@ -1,17 +1,17 @@
 # Перевод интерфейса Runix: английский<TAB>польский (UTF-8). Сборка кладёт файл в /sys/pl.txt.
 Runix Setup	Instalacja Runix
 Enter - continue    Esc - cancel	Enter - dalej    Esc - anuluj
-Step 1 of 7: Welcome	Krok 1 z 7: Witaj
+Step 1 of 8: Welcome	Krok 1 z 8: Witaj
 This program will install Runix on your computer.	Ten program zainstaluje Runix na Twoim komputerze.
 It will ask for your name and a password, look for network	Zapyta o Twoje imię i hasło, poszuka urządzeń
 devices, create a partition for Runix on the hard disk and	sieciowych, utworzy partycję dla Runix na dysku twardym i
 copy the system there. Nothing is written before you confirm.	skopiuje tam system. Nic nie zostanie zapisane bez Twojej zgody.
 Press Enter to continue, Esc to cancel.	Enter - dalej, Esc - anuluj.
-Step 2 of 7: User	Krok 2 z 7: Użytkownik
+Step 3 of 8: User	Krok 3 z 8: Użytkownik
 Choose a user name and a password (empty = no password).	Wybierz nazwę i hasło (puste = bez hasła).
 The password is stored as a 16-bit hash: it is NOT real protection.	Hasło jest zapisane jako 16-bitowy skrót: to NIE jest prawdziwa ochrona.
 Passwords do not match, try again.	Hasła się nie zgadzają, spróbuj ponownie.
-Step 3 of 7: Where are you?	Krok 3 z 7: Gdzie jesteś?
+Step 4 of 8: Where are you?	Krok 4 z 8: Gdzie jesteś?
 time	godzina
 Arrows or mouse - move, Enter or click - choose, L - list, Esc - back	Strzałki lub mysz - ruch, Enter lub klik - wybór, L - lista, Esc - wstecz
 Type the first letter of your country (Esc - back to the map).	Wpisz pierwszą literę swojego kraju (Esc - powrót do mapy).
@@ -22,14 +22,14 @@ No summer time here.	Tutaj nie ma czasu letniego.
 Enter - continue, Esc - choose again.	Enter - dalej, Esc - wybierz ponownie.
 Interface language	Język interfejsu
 Use this language for Runix? (Y/N)	Używać tego języka w Runix? (Y/N)
-Step 4 of 7: Network	Krok 4 z 7: Sieć
+Step 5 of 8: Network	Krok 5 z 8: Sieć
 The wired network is not connected.	Sieć przewodowa nie jest podłączona.
-Step 5 of 7: Install or try?	Krok 5 z 7: Zainstalować czy wypróbować?
+Step 6 of 8: Install or try?	Krok 6 z 8: Zainstalować czy wypróbować?
 You can install Runix on the hard disk now, or just try it:	Możesz teraz zainstalować Runix na dysku twardym albo go wypróbować:
 Runix keeps working from this floppy and nothing is written	Runix dalej działa z tej dyskietki i nic nie zostanie
 to the hard disk. You can run install again at any time.	zapisane na dysku. Instalację można uruchomić w każdej chwili.
 Left/Right - choose, Enter - OK, Esc - cancel	Lewo/Prawo - wybór, Enter - OK, Esc - anuluj
-Step 6 of 7: Disk partitioning	Krok 6 z 7: Partycje dysku
+Step 7 of 8: Disk partitioning	Krok 7 z 8: Partycje dysku
 No hard disk found.	Nie znaleziono dysku twardego.
 In VirtualBox: Settings > Storage > add a hard disk.	W VirtualBox: Ustawienia > Pamięć > dodaj dysk twardy.
 A - automatic: the whole disk for Runix	A - automatycznie: cały dysk dla Runix
@@ -37,7 +37,7 @@ M - manual: Runix + swap + Data (FAT, for Windows and Mac)	M - ręcznie: Runix +
 New partition table (MBR):	Nowa tablica partycji (MBR):
 WARNING: everything on this hard disk will be erased!	UWAGA: wszystko na tym dysku twardym zostanie usunięte!
 Install Runix now? (Y/N)	Zainstalować Runix teraz? (Y/N)
-Step 7 of 7: Installing	Krok 7 z 7: Instalacja
+Step 8 of 8: Installing	Krok 8 z 8: Instalacja
 Writing partition table (MBR)...	Zapisywanie tablicy partycji (MBR)...
 Copying Runix and your files...	Kopiowanie Runix i Twoich plików...
 Writing the UEFI boot partition...	Zapisywanie partycji rozruchowej UEFI...
@@ -180,4 +180,9 @@ Add	Dodaj
 Records	Rekordy
 Downloads folder	Folder Pobrane
 Screenshot saved	Zrzut ekranu zapisany
-Keyboard: Ctrl+Space switches EN/RU	Klawiatura: Ctrl+Spacja przełącza EN/RU
+Step 2 of 8: Keyboard layouts	Krok 2 z 8: Układy klawiatury
+Keyboard layouts	Układy klawiatury
+Space - tick, Tab - test field	Spacja - zaznacz, Tab - pole testu
+Keyboard: Ctrl+Space switches layouts	Klawiatura: Ctrl+Spacja przełącza układy
+Keyboard test:	Test klawiatury:
+Add a layout...	Dodaj układ...

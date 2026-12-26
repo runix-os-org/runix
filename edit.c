@@ -235,7 +235,7 @@ static void ask_find(const char *name)
         if (k == KEY_ESC) { message = 0; return; }
         if (k == '\n') break;
         if (k == '\b') { if (n) t[--n] = 0; continue; }
-        if (((k >= ' ' && k < 127) || cyr_index(k) >= 0) && n < 30) { t[n++] = k; t[n] = 0; }
+        if (((k >= ' ' && k < 127) || letter_key(k)) && n < 30) { t[n++] = k; t[n] = 0; }
     }
     if (n) memcpy(find_text, t, n + 1);
     find_next();
@@ -314,7 +314,7 @@ void edit_file(const char *path)
         else if (k == '\b') { if (!delete_selection() && pos > 0) { pos--; delete_range(pos, pos + 1); } }
         else if (k == KEY_DELETE) { if (!delete_selection()) delete_range(pos, pos + 1); }
         else if (k == '\t') { delete_selection(); for (int i = 0; i < 4; i++) insert(' '); }
-        else if ((k >= ' ' && k < 127) || cyr_index(k) >= 0) { delete_selection(); insert((char)k); }
+        else if ((k >= ' ' && k < 127) || letter_key(k)) { delete_selection(); insert((char)k); }
         if (k != 3 && k != 6 && k != 7 && k != 1) anchor = -1;
     }
     screen_clear();

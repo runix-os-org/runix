@@ -103,16 +103,17 @@ void cyr_init(void)
    Для них у шрифта BIOS нет глифов: берём 30 свободных кодов и строим буквы из обычных
    (значок сверху — в строках 0..1; заглавные сдвигаем на строку вниз). */
 #define NEXT 30
-static const u8 ext_code[NEXT] = { 0xB0, 0xB1, 0xB2, 0xB3, 0xB4, 0xB5, 0xB6, 0xB7, 0xB8, 0xB9, 0xBA, 0xBB, 0xBC, 0xC8, 0xC9,
+const u8 ext_code[NEXT] = { 0xB0, 0xB1, 0xB2, 0xB3, 0xB4, 0xB5, 0xB6, 0xB7, 0xB8, 0xB9, 0xBA, 0xBB, 0xBC, 0xC8, 0xC9,
                                    0xCA, 0xCB, 0xCC, 0xCD, 0xD4, 0xD5, 0xD6, 0xD7, 0xD8, 0xD9, 0xDA, 0xDB, 0xDC, 0xDD, 0xFA };
-static const u16 ext_cp[NEXT]    = { 0xE4, 0xF6, 0xFC, 0xDF, 0xE9, 0xE8, 0xEA, 0xE0, 0xE2, 0xE7, 0xEE, 0xEF, 0xF4, 0xFB, 0xF9,
+u16 ext_cp[NEXT] = { 0xE4, 0xF6, 0xFC, 0xDF, 0xE9, 0xE8, 0xEA, 0xE0, 0xE2, 0xE7, 0xEE, 0xEF, 0xF4, 0xFB, 0xF9,
                                      0xE1, 0xED, 0xF3, 0xFA, 0xF1, 0xBF, 0xA1, 0xC4, 0xD6, 0xDC, 0xC9, 0x454, 0x404, 0xCF, 0xEB };
 /* основа и значок: d diaeresis, a acute, g grave, c circumflex, t tilde, s cedilla, 0 — свой рисунок */
 static const char ext_base[NEXT] = { 'a', 'o', 'u', 0, 'e', 'e', 'e', 'a', 'a', 'c', 'i', 'i', 'o', 'u', 'u',
                                      'a', 'i', 'o', 'u', 'n', 0, 0, 'A', 'O', 'U', 'E', 0, 0, 'I', 'e' };
 static const char ext_acc[NEXT]  = { 'd', 'd', 'd', 0, 'a', 'g', 'c', 'g', 'c', 's', 'c', 'd', 'c', 'c', 'g',
                                      'a', 'a', 'a', 'a', 't', 0, 0, 'd', 'd', 'd', 'a', 0, 0, 'd', 'd' };
-static u8 ext[NEXT][8];
+u8 ext_glyph[NEXT][8];                   /* (4.5) места букв меняет kbdlay.c: под выбранные раскладки */
+#define ext ext_glyph
 
 static void ext_init(void)
 {
@@ -156,11 +157,9 @@ static int ext_index(u8 ch)
     return -1;
 }
 
-/* Один символ Юникода -> наш код (кириллица, латиница с акцентами или обычный ASCII) */
-int cp_to_code(unsigned cp)
+/* Символ, которому нет места в наших кодах -> похожий (без значка) */
+static int cp_near(unsigned cp)
 {
-    if (cp < 128) return (int)cp;
-    for (int i = 0; i < NEXT; i++) if (ext_cp[i] == cp) return ext_code[i];
     if (cp == 0xA0 || cp == 0x202F || (cp >= 0x2000 && cp <= 0x200A)) return ' ';                 /* (4.3) пробелы, тире, кавычки — на похожие */
     if (cp == 0x2010 || cp == 0x2011 || cp == 0x2012 || cp == 0x2013 || cp == 0x2014 || cp == 0x2015 || cp == 0x2212) return '-';
     if (cp == 0x2018 || cp == 0x2019 || cp == 0x201A || cp == 0x2032) return '\'';
@@ -180,8 +179,10 @@ int cp_to_code(unsigned cp)
         for (unsigned k = 0; k < sizeof(kz) / sizeof(kz[0]); k++) if (cp == kz[k].a) { cp = kz[k].b; break; }
         if (cp == 0x456) return 'i';                /* і */
         if (cp == 0x406) return 'I';                /* І */
-        if (cp == 0x457) return 0xBB;               /* ї */
-        if (cp == 0x407) return 0xDD;               /* Ї */
+        if (cp == 0x457) return cp_to_code(0xEF);   /* ї */
+        if (cp == 0x407) return cp_to_code(0xCF);   /* Ї */
+        if (cp == 0x454) cp = 0x435;                /* є */
+        if (cp == 0x404) cp = 0x415;                /* Є */
         if (cp == 0x491) cp = 0x433;                /* ґ -> г */
         if (cp == 0x490) cp = 0x413;                /* Ґ -> Г */
         return cyr_from_utf8(cp < 0x440 ? 0xD0 : 0xD1, 0x80 | (cp & 0x3F));
@@ -197,23 +198,23 @@ int cp_to_code(unsigned cp)
     return '?';
 }
 
+/* Один символ Юникода -> наш код (кириллица, латиница с акцентами или обычный ASCII) */
+int cp_to_code(unsigned cp)
+{
+    if (cp < 128) return (int)cp;
+    for (int i = 0; i < NEXT; i++) if (ext_cp[i] == cp) return ext_code[i];
+    return cp_near(cp);
+}
+
 /* Буква со значком (ä é ñ ...) -> такая же без значка: в шрифте текстового режима VGA
-   на этих кодах — рамки и блоки (их рисуют консольные игры), наших рисунков там нет */
+   на этих кодах — рамки и блоки (их рисуют консольные игры). Установщик ставит туда буквы: vga_ext_on */
+int vga_ext_on;
 int code_plain(int c)
 {
-    c &= 255;
-    if (ext_index(c) < 0) return c;
-    int cp = code_to_cp(c);
-    if (cp >= 0xC0 && cp <= 0xFF) {
-        static const char plain[] = "AAAAAAACEEEEIIIIDNOOOOO*OUUUUYTsaaaaaaaceeeeiiiidnooooo/ouuuuyty";
-        char p = plain[cp - 0xC0];
-        return p == '*' || p == '/' ? '?' : p;
-    }
-    if (cp == 0x454) return 0xDE + 5;                    /* є -> е */
-    if (cp == 0x404) return 0xA5;                        /* Є -> Е */
-    if (cp == 0xBF) return '?';
-    if (cp == 0xA1) return '!';
-    return c;
+    int i = ext_index((u8)c);
+    if (i < 0 || vga_ext_on) return c & 255;
+    int cp = ext_cp[i];
+    return cp == 0xEF ? 'i' : cp == 0xCF ? 'I' : cp == 0xBF ? '?' : cp == 0xA1 ? '!' : cp_near(cp);
 }
 
 /* Наш код буквы -> символ Юникода (нужен шрифтам сайтов: в них буквы по Юникоду) */

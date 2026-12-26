@@ -77,8 +77,7 @@ static void fill(char *out, int max, const char *tpl, const char *q, int zz, int
         } else if (p[0] == '{' && p[1] == 'q' && p[2] == '}') {   /* запрос: UTF-8 и %XX */
             static const char hx[] = "0123456789ABCDEF";
             for (const u8 *s = (const u8 *)q; *s && o < max - 8; s++) {
-                int idx = cyr_index(*s), cp = -1;
-                if (idx >= 0) { int small = idx >= 33, i = idx % 33; cp = i == 6 ? (small ? 0x451 : 0x401) : 0x410 + (i > 6 ? i - 1 : i) + (small ? 0x20 : 0); }
+                int cp = letter_key(*s) ? code_to_cp(*s) : -1;
                 if (cp >= 0) {
                     u8 b1 = 0xC0 | (cp >> 6), b2 = 0x80 | (cp & 0x3F);
                     out[o++] = '%'; out[o++] = hx[b1 >> 4]; out[o++] = hx[b1 & 15];

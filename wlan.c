@@ -134,7 +134,8 @@ static u8 *to_eth(u8 *f, int hl, int n, int *el)
     return e;
 }
 
-static void send_eapol(const u8 *e, int n);
+static void send_eapol(const u8 *e, int n, int encrypt);
+static u32 d_one, d_all, d_bad, d_nokey, d_out, d_again;   /* (4.5) для wifi debug: расшифровано нам / всем, не вышло, нет общего ключа, отправлено, повторы рукопожатия */
 /* Принять один кадр из эфира. Если это данные для нас — *eth указывает на кадр Ethernet (внутри f), длина */
 static int handle(u8 *f, int n, int rssi, u8 **eth)
 {
@@ -156,13 +157,16 @@ static int handle(u8 *f, int n, int rssi, u8 **eth)
     if (memcmp(f + 10, cur.bssid, 6)) return 0;
     int group = f[4] & 1;
     if (!group && memcmp(f + 4, radio->mac, 6)) return 0;
+    if (f[0] & 0x40) return 0;                      /* пустой кадр (без данных) */
     int hl = (f[0] & 0x80) ? 26 : 24;               /* QoS — ещё 2 байта */
+    int enc = f[1] & 0x40;
     if (f[1] & 0x40) {                              /* зашифровано */
         if (state < 3) return 0;
         const u8 *key = group ? sta.gtk : sta.ptk + 32;
-        if (group && !sta.have_gtk) return 0;
+        if (group && !sta.have_gtk) { d_nokey++; return 0; }
         int dl = ccmp_decrypt(key, f, n, hl, 0);
-        if (dl < 0) return 0;
+        if (dl < 0) { d_bad++; return 0; }
+        if (group) d_all++; else d_one++;
         memmove(f + hl, f + hl + 8, dl);            /* убрать CCMP-заголовок */
         n = hl + dl;
     } else if (state == 4 && !open_net) {
@@ -175,7 +179,10 @@ static int handle(u8 *f, int n, int rssi, u8 **eth)
     if (el >= 14 && e[12] == 0x88 && e[13] == 0x8E) {         /* EAPOL: рукопожатие */
         static u8 rep[256];
         int rl = wpa_eapol_rx(&sta, e + 14, el - 14, rep);
-        if (rl) send_eapol(rep, rl);
+        /* (4.5) роутер не услышал наше последнее сообщение и повторил своё открыто — значит, ключей у него ещё нет:
+           отвечать тоже открыто, иначе он не поймёт */
+        if (state == 4 && !enc) d_again++;
+        if (rl) send_eapol(rep, rl, enc != 0);
         if (sta.state == 2 && state == 3) { state = 4; tx_pn = 1; }
         if (sta.error) why = sta.error;
         return 0;
@@ -197,13 +204,14 @@ static int send_data(const u8 *dst, u16 type, const u8 *pl, int n, int encrypt)
     memcpy(txb, h, 24); memmove(txb + 24, plain, n + 8);
     return radio->tx(txb, 24 + n + 8);
 }
-static void send_eapol(const u8 *e, int n) { send_data(cur.bssid, 0x888E, e, n, state == 4 && !open_net); }   /* после подключения — только шифрованно */
+static void send_eapol(const u8 *e, int n, int encrypt) { send_data(cur.bssid, 0x888E, e, n, encrypt); }   /* как пришло, так и отвечаем */
 
 /* для net.c: отправить кадр Ethernet (dst 6, src 6, тип 2, данные) */
 static int eth_send(const void *fr, int len)
 {
     const u8 *e = fr;
     if (state != 4 || len < 14) return 0;
+    d_out++;
     return send_data(e, e[12] << 8 | e[13], e + 14, len - 14, !open_net);
 }
 /* для net.c: принять кадр Ethernet */
@@ -301,7 +309,7 @@ static int card_call(int op, int n, char *buf)      /* драйвер той к�
 {
     if (!use9) return ath_call(op, n, buf);
     if (op == 0) ath_call(9, 0, 0);                 /* кнопка Wi-Fi ноутбука (ACPI) — в ath.bin */
-    return ath9_load() ? a9_api(op, n, buf) : -1;
+    return ath9_load() ? deep_call(a9_api, op, n, buf) : -1;
 }
 static int hears(u32 *o) { o[0] = o[1] = o[2] = o[3] = 0; return radio && radio->channel && card_call(8, 0, (char *)o) > 0; }
 static void scan2(void)                                             /* поиск; карта молчит — включить радио заново и ещё раз */
@@ -429,6 +437,7 @@ static int ap_mic_ok(u8 *e, int fl)                 /* e — наш буфер: 
     memcpy(e + 81, m, 16);
     return !memcmp(h, m, 16);
 }
+static int sim_bad;
 static void ap_got_eapol(u8 *e, int fl)
 {
     if (fl < 99) return;
@@ -439,6 +448,7 @@ static void ap_got_eapol(u8 *e, int fl)
         ap.st = 3;
         ev_put(EV_M3);
     } else if (ap.st == 3 && (info & (1 << 9))) {                             /* 4-е */
+        if (sim_bad >= 100) { sim_bad -= 100; ev_put(EV_M3); return; }          /* 4-е потерялось: роутер повторяет 3-е */
         if (ap_mic_ok(e, fl)) { ap.st = 4; ap.pn = ap.gpn = 1; }
     }
 }
@@ -480,6 +490,7 @@ static int sim_tx(const u8 *cf, int n)
     net_raw_send(eth, 12 + dl - 6);
     return 1;
 }
+static int sim_bad;                                 /* (4.5) wifi sim bad: сколько ещё потерять — как настоящий роутер вдали */
 static int sim_rx(u8 *f, int max, int *rssi)
 {
     static const u8 nb1[6] = { 0x02, 0x11, 0x22, 0x33, 0x44, 0x55 }, nb2[6] = { 0x02, 0x66, 0x77, 0x88, 0x99, 0xAA };
@@ -517,6 +528,7 @@ static int sim_rx(u8 *f, int max, int *rssi)
     u8 *eth = f + 32 + 6 - 12;
     int n = net_raw_recv(eth, max - 26 - 16);
     if (n < 14 || (!(eth[0] & 1) && memcmp(eth, ap.sta, 6))) return 0;
+    if (sim_bad && n > 300) { sim_bad--; return 0; }                /* ответ с адресом потерялся */
     u8 h[24], da[6], sa[6];
     memcpy(da, eth, 6); memcpy(sa, eth + 6, 6);
     ap_hdr(h, 0x08, 0x02, da, sa);
@@ -736,6 +748,7 @@ void wlan_cmd(char *a)
     }
     if (busy && strncmp(a, "debug", 5) && strncmp(a, "status", 6)) { kprintf("Wi-Fi is busy connecting, try again in a few seconds.\n"); return; }
     if (!strncmp(a, "sim", 3)) {
+        sim_bad = !strncmp(a, "sim bad", 7) ? 102 : 0;
         if (!sim_on()) { kprintf("wifi sim needs a network card for the way out.\n"); return; }
         kprintf("Virtual radio is on. A virtual router \"" SIM_SSID "\" (password " SIM_PASS ")\n"
                 "is nearby; it lets you out to the internet through the cable.\n"
@@ -744,6 +757,7 @@ void wlan_cmd(char *a)
     }
     if (!strncmp(a, "debug", 5)) {                                  /* (4.4) что с картой Atheros */
         if (!card_line[0]) find_cards();
+        kprintf("Data: in %u + %u for all, not decrypted %u, no group key %u, out %u, handshake repeats %u, state %d\n", d_one, d_all, d_bad, d_nokey, d_out, d_again, state);
         if (card_call(1, 0, 0) < 0) kprintf("The Wi-Fi driver (/sys/%s) is not loaded. See: log\n", use9 ? "ath9.bin" : "ath.bin");
         return;
     }

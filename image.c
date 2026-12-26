@@ -52,8 +52,9 @@ static int decode_png(const u8 *d, int n, int *w, int *h)
     for (int pos = 8; pos + 12 <= n; ) {
         u32 len = be32(d + pos);
         const u8 *type = d + pos + 4, *body = d + pos + 8;
-        if (pos + 12 + (int)len > n) break;
+        if (len > (u32)(n - pos - 12)) break;                /* (4.5) длина блока — из файла: без знака и не дальше конца */
         if (!memcmp(type, "IHDR", 4)) {
+            if (len < 13) return fail_i("broken PNG");
             W = be32(body); H = be32(body + 4); depth = body[8]; ctype = body[9]; interlace = body[12];
         } else if (!memcmp(type, "PLTE", 4)) {
             for (u32 i = 0; i < len / 3 && i < 256; i++) { pal[i][0] = body[i * 3]; pal[i][1] = body[i * 3 + 1]; pal[i][2] = body[i * 3 + 2]; }
@@ -68,9 +69,9 @@ static int decode_png(const u8 *d, int n, int *w, int *h)
     }
     if (!W || !H) return fail_i("this PNG has no header");
     if (interlace) return fail_i("interlaced PNG is not supported");
-    if (W > 4096 || H > 4096 || (u32)W * H > MAX_PIXELS) return fail_i("picture is too big");
+    if (W < 1 || H < 1 || W > 4096 || H > 4096 || (u32)W * H > MAX_PIXELS) return fail_i("picture is too big");
     static const u8 chans[7] = { 1, 0, 3, 1, 2, 0, 4 };
-    if (ctype > 6 || !chans[ctype] || (depth != 8 && depth != 16 && !(depth < 8 && (ctype == 0 || ctype == 3))))
+    if (ctype > 6 || !chans[ctype] || (depth != 8 && depth != 16 && !((depth == 1 || depth == 2 || depth == 4) && (ctype == 0 || ctype == 3))))
         return fail_i("this kind of PNG is not supported");
     int ch = chans[ctype], bpp_bits = ch * depth, stride = (W * bpp_bits + 7) / 8, bpp = (bpp_bits + 7) / 8;
     if (idat_len < 2) return fail_i("broken PNG");
@@ -155,6 +156,7 @@ static int jbit(void)
 static int jreceive(int n)
 {
     int v = 0;
+    if (n > 16) n = 16;
     for (int i = 0; i < n; i++) v = (v << 1) | jbit();
     return v;
 }
@@ -206,6 +208,7 @@ static int decode_block(int c, u8 *out, int stride)
     for (int i = 0; i < 64; i++) blk[i] = 0;
     int t = jdecode(&jdc[comp[c].td]);
     if (t < 0) return 0;
+    if (t > 16) return 0;
     int diff = t ? jextend(jreceive(t), t) : 0;
     comp[c].pred += diff;
     blk[0] = comp[c].pred * qt[comp[c].tq][0];
@@ -237,7 +240,7 @@ static int dc_scan(int c, short *b, int ah, int al)
 {
     if (!ah) {
         int t = jdecode(&jdc[comp[c].td]);
-        if (t < 0) return 0;
+        if (t < 0 || t > 16) return 0;
         comp[c].pred += t ? jextend(jreceive(t), t) : 0;
         b[0] = (short)(comp[c].pred * (1 << al));
     } else if (jbit()) b[0] |= (short)(1 << al);
@@ -371,7 +374,7 @@ static void jpeg_rgb(void)
 
 static int decode_jpeg(const u8 *d, int n, int *w, int *h)
 {
-    int pos = 2, ready = 0;
+    int pos = 2, ready = 0, scans = 0;
     ncomp = 0; restart_int = 0; jw = jh = 0; progressive = 0;
     idct_init();
     while (pos + 4 <= n) {
@@ -381,14 +384,17 @@ static int decode_jpeg(const u8 *d, int n, int *w, int *h)
         if (m == 0xD9) break;
         int len = d[pos + 2] << 8 | d[pos + 3];
         const u8 *s = d + pos + 4;
-        if (pos + 2 + len > n) break;
+        if (len < 2 || pos + 2 + len > n) break;
+        const int sl = len - 2;                                          /* (4.5) сколько байт в s: дальше не читаем */
         if (m == 0xDB) {                                                 /* таблицы квантования */
-            for (int k = 0; k < len - 2; ) {
+            for (int k = 0; k < sl; ) {
                 int pq = s[k] >> 4, tq = s[k] & 3;
                 k++;
+                if (k + (pq ? 128 : 64) > sl) return fail_i("broken JPEG");
                 for (int i = 0; i < 64; i++) { qt[tq][i] = pq ? (s[k] << 8 | s[k + 1]) : s[k]; k += pq ? 2 : 1; }
             }
         } else if (m == 0xC0 || m == 0xC1 || m == 0xC2) {                /* размер и компоненты */
+            if (ncomp || sl < 6 || sl < 6 + s[5] * 3) return fail_i("broken JPEG");   /* второй заголовок размера — обман: память уже размечена */
             progressive = m == 0xC2;
             jh = s[1] << 8 | s[2]; jw = s[3] << 8 | s[4]; ncomp = s[5];
             if (ncomp != 1 && ncomp != 3) return fail_i("this kind of JPEG is not supported");
@@ -402,13 +408,13 @@ static int decode_jpeg(const u8 *d, int n, int *w, int *h)
         } else if (m == 0xC3 || (m >= 0xC5 && m <= 0xCF && m != 0xC8 && m != 0xCC)) {
             return fail_i("this kind of JPEG is not supported");
         } else if (m == 0xC4) {                                          /* таблицы Хаффмана */
-            for (int k = 0; k < len - 2; ) {
+            for (int k = 0; k + 17 <= sl; ) {
                 int tc = s[k] >> 4, th = s[k] & 3;
                 struct jhuff *hf = tc ? &jac[th] : &jdc[th];
                 const u8 *cnt = s + k + 1;
                 int total = 0;
                 for (int i = 0; i < 16; i++) total += cnt[i];
-                if (total > 256) return fail_i("broken JPEG");
+                if (total > 256 || k + 17 + total > sl) return fail_i("broken JPEG");
                 memcpy(hf->vals, s + k + 17, total);
                 int code = 0, idx = 0;
                 for (int l = 1; l <= 16; l++) {
@@ -423,6 +429,7 @@ static int decode_jpeg(const u8 *d, int n, int *w, int *h)
                 k += 17 + total;
             }
         } else if (m == 0xDD) {
+            if (sl < 2) return fail_i("broken JPEG");
             restart_int = s[0] << 8 | s[1];
         } else if (m == 0xDA) {                                          /* начало данных */
             if (!jw || !jh) return fail_i("broken JPEG");
@@ -442,11 +449,14 @@ static int decode_jpeg(const u8 *d, int n, int *w, int *h)
                 if (progressive) memset(coef[0], 0, mem - (u8 *)coef[0]);
                 ready = 1;
             }
-            int ns = s[0], ci[3] = { 0, 0, 0 };
-            if (ns < 1 || ns > ncomp) return fail_i("broken JPEG");
-            for (int i = 0; i < ns; i++)
+            int ns = sl ? s[0] : 0, ci[3] = { 0, 0, 0 };
+            if (ns < 1 || ns > ncomp || sl < 4 + ns * 2 || ++scans > 200) return fail_i("broken JPEG");
+            for (int i = 0; i < ns; i++) {
+                int have = 0;
                 for (int c = 0; c < ncomp; c++)
-                    if (comp[c].id == s[1 + i * 2]) { comp[c].td = s[2 + i * 2] >> 4; comp[c].ta = s[2 + i * 2] & 15; ci[i] = c; }
+                    if (comp[c].id == s[1 + i * 2]) { comp[c].td = (s[2 + i * 2] >> 4) & 3; comp[c].ta = s[2 + i * 2] & 3; ci[i] = c; have = 1; }   /* таблиц — по 4 */
+                if (!have) return fail_i("broken JPEG");
+            }
             jp = d; jlen = n; jpos = pos + 2 + len; jcnt = 0; jmarker = 0;
             if (progressive) {
                 int ss = s[1 + ns * 2], se = s[2 + ns * 2], ah = s[3 + ns * 2] >> 4, al = s[3 + ns * 2] & 15;
@@ -525,7 +535,7 @@ static int gif_frames(const u8 *d, int n, int *w, int *h, int (*cb)(int w, int h
             int ix = d[pos] | d[pos + 1] << 8, iy = d[pos + 2] | d[pos + 3] << 8;
             int iw = d[pos + 4] | d[pos + 5] << 8, ih = d[pos + 6] | d[pos + 7] << 8, fl = d[pos + 8];
             pos += 9;
-            if (pdisp == 2 || pdisp == 3)                                /* прошлый кадр — стереть до фона */
+            if ((pdisp == 2 || pdisp == 3) && prx < W)                                /* прошлый кадр — стереть до фона */
                 for (int yy = pry; yy < pry + prh && yy < H; yy++)
                     memset(IMG_RGB + (yy * W + prx) * 3, 255, (prx + prw > W ? W - prx : prw) * 3);
             const u8 *ct = gct;
@@ -571,6 +581,7 @@ static int gif_frames(const u8 *d, int n, int *w, int *h, int (*cb)(int w, int h
                 }
                 old = in;
             }
+            const u8 *ctend = d + n;
             int interlace = fl & 0x40, row = 0, pass = 0;
             static const int istart[4] = { 0, 4, 2, 1 }, istep[4] = { 8, 8, 4, 2 };
             for (int r = 0; r < ih; r++) {
@@ -585,7 +596,7 @@ static int gif_frames(const u8 *d, int n, int *w, int *h, int (*cb)(int w, int h
                     int k = r * iw + x;
                     if (k >= outn) break;
                     int c = idx[k];
-                    if (c == transp) continue;
+                    if (c == transp || ct + c * 3 + 3 > ctend) continue;
                     u8 *o = IMG_RGB + ((iy + y) * W + ix + x) * 3;
                     o[0] = ct[c * 3]; o[1] = ct[c * 3 + 1]; o[2] = ct[c * 3 + 2];
                 }

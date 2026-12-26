@@ -180,7 +180,7 @@ void term_draw(int x, int y, int w, int h)
 }
 static void term_draw_inner(int x, int y, int w, int h)
 {
-    int big = fs_setting_get(SET_BIGFONT), lh = big ? 16 : 9;
+    int big = fs_setting_get(SET_BIGFONT), lh = big ? 16 : sysfont_on() ? 12 : 9;   /* (4.5) сглаженные буквы выше: при 9 строки налезали */
     gfx_rect(x, y, w, h, BLACK);
     sysfont_mono = 0;                           /* полоска вкладок: 1, 2, 3, 4 и "+" */
     gfx_rect(x, y, w, BAR, DARKGRAY);
@@ -298,7 +298,7 @@ int term_key(int k)
         if (input_len) clip_set(input, input_len);
     } else if (k == '\b') {
         if (input_len > 0) { input_len--; puts("\b \b"); }
-    } else if (((k >= ' ' && k < 127) || cyr_index(k) >= 0) && input_len < 250) {
+    } else if (((k >= ' ' && k < 127) || letter_key(k)) && input_len < 250) {
         input[input_len++] = (char)k;
         putch((char)k);
     } else {

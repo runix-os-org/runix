@@ -267,22 +267,24 @@ void aes128_init(struct aes128 *a, const u8 key[16])
     }
 }
 
+/* (4.5) столбец — одним 32-битным числом (было побайтно, в несколько раз медленнее) */
 void aes128_encrypt(const struct aes128 *a, const u8 in[16], u8 out[16])
 {
-    u8 s[16];
-    for (int i = 0; i < 16; i++) s[i] = in[i] ^ a->rk[i];
+    u32 s[4], t[4], k[4];
+    memcpy(s, in, 16); memcpy(k, a->rk, 16);
+    for (int i = 0; i < 4; i++) s[i] ^= k[i];
     for (int r = 1; r <= 10; r++) {
-        u8 t[16];
-        for (int i = 0; i < 16; i++) t[i] = sbox[s[i]];                      /* SubBytes */
-        for (int c = 0; c < 4; c++)                                         /* ShiftRows */
-            for (int row = 0; row < 4; row++) s[c * 4 + row] = t[((c + row) % 4) * 4 + row];
-        if (r != 10)
-            for (int c = 0; c < 4; c++) {                                   /* MixColumns */
-                u8 *col = s + c * 4, a0 = col[0], a1 = col[1], a2 = col[2], a3 = col[3], all = a0 ^ a1 ^ a2 ^ a3;
-                col[0] ^= all ^ xtime(a0 ^ a1); col[1] ^= all ^ xtime(a1 ^ a2);
-                col[2] ^= all ^ xtime(a2 ^ a3); col[3] ^= all ^ xtime(a3 ^ a0);
+        memcpy(k, a->rk + r * 16, 16);
+        for (int c = 0; c < 4; c++) {                                       /* SubBytes + ShiftRows */
+            u32 w = sbox[s[c] & 255] | (u32)sbox[s[(c + 1) & 3] >> 8 & 255] << 8 |
+                    (u32)sbox[s[(c + 2) & 3] >> 16 & 255] << 16 | (u32)sbox[s[(c + 3) & 3] >> 24] << 24;
+            if (r != 10) {                                                  /* MixColumns: сразу четыре байта */
+                u32 x2 = ((w & 0x7f7f7f7f) << 1) ^ ((w >> 7 & 0x01010101) * 0x1b), x3 = x2 ^ w;
+                w = x2 ^ (x3 >> 8 | x3 << 24) ^ (w >> 16 | w << 16) ^ (w >> 24 | w << 8);
             }
-        for (int i = 0; i < 16; i++) s[i] ^= a->rk[r * 16 + i];             /* AddRoundKey */
+            t[c] = w ^ k[c];                                                /* AddRoundKey */
+        }
+        memcpy(s, t, 16);
     }
     memcpy(out, s, 16);
 }
@@ -313,27 +315,38 @@ void aes128_decrypt(const struct aes128 *a, const u8 in[16], u8 out[16])
 
 /* ---------------- GCM ---------------- */
 /* Умножение в поле GF(2^128) — основа "печати" GHASH */
-static void gf_mul(u8 x[16], const u8 h[16])
+/* (4.5) по 4 бита, с таблицей 16 x 16 байт на ключ (способ Шоупа); было по одному биту — в десятки раз медленнее */
+static void gf_table(u32 m[16][4], const u8 h[16])
 {
-    u8 z[16], v[16];
-    memset(z, 0, 16);
-    memcpy(v, h, 16);
-    for (int i = 0; i < 128; i++) {
-        if (x[i / 8] & (0x80 >> (i % 8))) for (int k = 0; k < 16; k++) z[k] ^= v[k];
-        int lsb = v[15] & 1;
-        for (int k = 15; k > 0; k--) v[k] = (v[k] >> 1) | (v[k - 1] << 7);
-        v[0] >>= 1;
-        if (lsb) v[0] ^= 0xe1;
+    memset(m, 0, 256);
+    for (int i = 0; i < 4; i++) m[8][i] = (u32)h[i * 4] << 24 | h[i * 4 + 1] << 16 | h[i * 4 + 2] << 8 | h[i * 4 + 3];
+    for (int n = 4; n; n >>= 1) {                    /* сдвиг на бит = умножение на x */
+        u32 *v = m[n * 2], *o = m[n], c = v[3] & 1;
+        o[3] = v[3] >> 1 | v[2] << 31; o[2] = v[2] >> 1 | v[1] << 31; o[1] = v[1] >> 1 | v[0] << 31;
+        o[0] = v[0] >> 1 ^ (c ? 0xe1000000 : 0);
     }
-    memcpy(x, z, 16);
+    for (int n = 2; n < 16; n <<= 1) for (int i = 1; i < n; i++) for (int k = 0; k < 4; k++) m[n + i][k] = m[n][k] ^ m[i][k];
+}
+static void gf_mul(u8 x[16], u32 m[16][4])
+{
+    static const u16 rem[16] = { 0x0000, 0x1c20, 0x3840, 0x2460, 0x7080, 0x6ca0, 0x48c0, 0x54e0, 0xe100, 0xfd20, 0xd940, 0xc560, 0x9180, 0x8da0, 0xa9c0, 0xb5e0 };
+    u32 a = 0, b = 0, c = 0, d = 0;
+    for (int i = 31; i >= 0; i--) {
+        const u32 *t = m[i & 1 ? x[i / 2] & 15 : x[i / 2] >> 4];
+        u32 r = d & 15;
+        d = (d >> 4 | c << 28) ^ t[3]; c = (c >> 4 | b << 28) ^ t[2]; b = (b >> 4 | a << 28) ^ t[1];
+        a = a >> 4 ^ (u32)rem[r] << 16 ^ t[0];
+    }
+    u32 z[4] = { a, b, c, d };
+    for (int i = 0; i < 16; i++) x[i] = z[i / 4] >> (24 - i % 4 * 8);
 }
 
-static void ghash_blocks(u8 y[16], const u8 h[16], const u8 *d, int len)
+static void ghash_blocks(u8 y[16], u32 m[16][4], const u8 *d, int len)
 {
     for (int i = 0; i < len; i += 16) {
         int n = len - i < 16 ? len - i : 16;
         for (int k = 0; k < n; k++) y[k] ^= d[i + k];
-        gf_mul(y, h);
+        gf_mul(y, m);
     }
 }
 
@@ -345,10 +358,12 @@ int aes_gcm(const struct aes128 *a, const u8 iv[12], const u8 *aad, int alen,
     u8 h[16], j[16], ek[16], y[16], zero[16];
     memset(zero, 0, 16);
     aes128_encrypt(a, zero, h);
+    u32 m[16][4];
+    gf_table(m, h);
     memcpy(j, iv, 12); j[12] = 0; j[13] = 0; j[14] = 0; j[15] = 1;
     memset(y, 0, 16);
-    ghash_blocks(y, h, aad, alen);
-    if (!enc) ghash_blocks(y, h, in, len);
+    ghash_blocks(y, m, aad, alen);
+    if (!enc) ghash_blocks(y, m, in, len);
     u8 ctr[16];
     memcpy(ctr, j, 16);
     for (int i = 0; i < len; i += 16) {                 /* режим счётчика (CTR) */
@@ -357,14 +372,14 @@ int aes_gcm(const struct aes128 *a, const u8 iv[12], const u8 *aad, int alen,
         int n = len - i < 16 ? len - i : 16;
         for (int k = 0; k < n; k++) out[i + k] = in[i + k] ^ ek[k];
     }
-    if (enc) ghash_blocks(y, h, out, len);
+    if (enc) ghash_blocks(y, m, out, len);
     u8 lens[16];
     u32 ab = alen * 8, cb = len * 8;
     memset(lens, 0, 16);
     lens[4] = ab >> 24; lens[5] = ab >> 16; lens[6] = ab >> 8; lens[7] = ab;
     lens[12] = cb >> 24; lens[13] = cb >> 16; lens[14] = cb >> 8; lens[15] = cb;
     for (int k = 0; k < 16; k++) y[k] ^= lens[k];
-    gf_mul(y, h);
+    gf_mul(y, m);
     aes128_encrypt(a, j, ek);
     u8 t[16];
     for (int k = 0; k < 16; k++) t[k] = y[k] ^ ek[k];
@@ -386,7 +401,17 @@ void random_bytes(u8 *out, int len)
         __asm__ volatile("rdtsc" : "=a"(lo), "=d"(hi));
         struct datetime t;
         rtc_read(&t);
-        u32 mix[8] = { lo, hi, timer_ticks(), counter++, t.sec, t.min, t.hour, (u32)out };
+        /* (4.5) ещё — генератор процессора (RDRAND, если есть) и дрожание времени обращений к часам */
+        u32 mix[12] = { lo, hi, timer_ticks(), counter++, t.sec, t.min, t.hour, (u32)(unsigned long)out };
+        u32 ca, cb, cc, cd;
+        __asm__ volatile("cpuid" : "=a"(ca), "=b"(cb), "=c"(cc), "=d"(cd) : "a"(1), "c"(0));
+        for (int i = 0; i < 4; i++) {
+            u32 v = 0;
+            if (cc & (1u << 30)) __asm__ volatile(".byte 0x0F, 0xC7, 0xF0" : "=a"(v) : : "cc");   /* rdrand eax */
+            inb(0x61);
+            __asm__ volatile("rdtsc" : "=a"(lo), "=d"(hi));
+            mix[8 + i] = v ^ lo;
+        }
         struct sha256 c;
         sha256_init(&c);
         sha256_update(&c, pool, 32);

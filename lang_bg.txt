@@ -1,17 +1,17 @@
 # Перевод интерфейса Runix: английский<TAB>болгарский (UTF-8). Сборка кладёт файл в /sys/bg.txt.
 Runix Setup	Инсталиране на Runix
 Enter - continue    Esc - cancel	Enter - напред    Esc - отказ
-Step 1 of 7: Welcome	Стъпка 1 от 7: Добре дошли
+Step 1 of 8: Welcome	Стъпка 1 от 8: Добре дошли
 This program will install Runix on your computer.	Тази програма ще инсталира Runix на вашия компютър.
 It will ask for your name and a password, look for network	Тя ще попита за име и парола, ще потърси мрежови
 devices, create a partition for Runix on the hard disk and	устройства, ще създаде дял за Runix на твърдия диск и
 copy the system there. Nothing is written before you confirm.	ще копира системата там. Без вашето съгласие нищо не се записва.
 Press Enter to continue, Esc to cancel.	Enter - продължи, Esc - отказ.
-Step 2 of 7: User	Стъпка 2 от 7: Потребител
+Step 3 of 8: User	Стъпка 3 от 8: Потребител
 Choose a user name and a password (empty = no password).	Изберете име и парола (празна = без парола).
 The password is stored as a 16-bit hash: it is NOT real protection.	Паролата се пази като 16-битов хеш: това НЕ е истинска защита.
 Passwords do not match, try again.	Паролите не съвпадат, опитайте отново.
-Step 3 of 7: Where are you?	Стъпка 3 от 7: Къде се намирате?
+Step 4 of 8: Where are you?	Стъпка 4 от 8: Къде се намирате?
 time	час
 Arrows or mouse - move, Enter or click - choose, L - list, Esc - back	Стрелки или мишка - мести, Enter - избери, L - списък, Esc - назад
 Type the first letter of your country (Esc - back to the map).	Напишете първата буква на страната (Esc - назад към картата).
@@ -22,14 +22,14 @@ No summer time here.	Тук няма лятно часово време.
 Enter - continue, Esc - choose again.	Enter - напред, Esc - избери отново.
 Interface language	Език на интерфейса
 Use this language for Runix? (Y/N)	Да използвам ли този език в Runix? (Y/N)
-Step 4 of 7: Network	Стъпка 4 от 7: Мрежа
+Step 5 of 8: Network	Стъпка 5 от 8: Мрежа
 The wired network is not connected.	Кабелната мрежа не е свързана.
-Step 5 of 7: Install or try?	Стъпка 5 от 7: Инсталиране или пробване?
+Step 6 of 8: Install or try?	Стъпка 6 от 8: Инсталиране или пробване?
 You can install Runix on the hard disk now, or just try it:	Може да инсталирате Runix на твърдия диск сега или само да го пробвате:
 Runix keeps working from this floppy and nothing is written	Runix продължава да работи от тази дискета и нищо не се
 to the hard disk. You can run install again at any time.	записва на твърдия диск. Инсталирането може да стане по всяко време.
 Left/Right - choose, Enter - OK, Esc - cancel	Наляво/надясно - избор, Enter - OK, Esc - отказ
-Step 6 of 7: Disk partitioning	Стъпка 6 от 7: Разделяне на диска
+Step 7 of 8: Disk partitioning	Стъпка 7 от 8: Разделяне на диска
 No hard disk found.	Не е намерен твърд диск.
 In VirtualBox: Settings > Storage > add a hard disk.	Във VirtualBox: Настройки > Хранилище > добавете твърд диск.
 A - automatic: the whole disk for Runix	A - автоматично: целият диск за Runix
@@ -37,7 +37,7 @@ M - manual: Runix + swap + Data (FAT, for Windows and Mac)	M - ръчно: Runix
 New partition table (MBR):	Нова таблица на дяловете (MBR):
 WARNING: everything on this hard disk will be erased!	ВНИМАНИЕ: всичко на този твърд диск ще бъде изтрито!
 Install Runix now? (Y/N)	Да инсталирам ли Runix сега? (Y/N)
-Step 7 of 7: Installing	Стъпка 7 от 7: Инсталиране
+Step 8 of 8: Installing	Стъпка 8 от 8: Инсталиране
 Writing partition table (MBR)...	Записване на таблицата на дяловете (MBR)...
 Copying Runix and your files...	Копиране на Runix и вашите файлове...
 Writing the UEFI boot partition...	Записване на стартовия дял UEFI...
@@ -180,4 +180,9 @@ Add	Добави
 Records	Рекорди
 Downloads folder	Папка Изтегляния
 Screenshot saved	Екранната снимка е запазена
-Keyboard: Ctrl+Space switches EN/RU	Клавиатура: Ctrl+Интервал сменя EN/RU
+Step 2 of 8: Keyboard layouts	Стъпка 2 от 8: Клавиатурни подредби
+Keyboard layouts	Клавиатурни подредби
+Space - tick, Tab - test field	Интервал - отметка, Tab - поле за проба
+Keyboard: Ctrl+Space switches layouts	Клавиатура: Ctrl+Интервал сменя подредбите
+Keyboard test:	Проба на клавиатурата:
+Add a layout...	Добави подредба...

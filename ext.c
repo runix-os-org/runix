@@ -34,6 +34,7 @@ int ext_load(void)
     if (h->bss_end > EXT_BASE + EXT_MAX || h->bss_start < EXT_BASE) { why = "/sys/ext.bin is too big"; return 0; }
     memset((void *)h->bss_start, 0, h->bss_end - h->bss_start);
     E = h->api;
+    kbd_op(KBD_LOAD, 0, 0);
     return n;
 }
 
@@ -111,6 +112,8 @@ void home_unlock(const char *n, const char *p)                                  
 void home_rewrap(const char *n, const char *p)         { if (E) E->home_rewrap(n, p); }
 void cmd_voice(char *a)                                { if (E) E->cmd_voice(a); else missing(); }   /* (3.4) */
 void voice_hotkey(void)                                { if (E) E->voice_hotkey(); else notify("Voice is in /sys/ext.bin"); }
+void wifi_draw_bars(int x, int y, int rssi, int known) { if (E) E->wifi_fan(x, y, known ? wifi_bars(rssi) : 0); }   /* (4.5) */
+void cmd_fan(char *a)                                  { if (E) E->cmd_fan(a); else missing(); }   /* (4.5) */
 void cmd_print(char *a)                                { if (E) E->cmd_print(a); else missing(); }
 void store_draw(int x, int y, int w, int h)            { if (E) E->store_draw(x, y, w, h); else gfx_text(x + 6, y + 6, "Needs /sys/ext.bin", RED); }
 void store_click(int x, int y)                         { if (E) E->store_click(x, y); }
@@ -297,3 +300,4 @@ void runi_draw(int x, int y, int w, int h)             { if (E) E->runi_draw(x, 
 void runi_click(int x, int y)                          { if (E) E->runi_click(x, y); }
 int  runi_key(int k)                                   { return E ? E->runi_key(k) : 0; }
 #endif
+long kbd_op(int op, long a, long b)                     { return E ? E->kbd_do(op, a, b) : op == KBD_KEY ? -1 : 0; }   /* (4.5) раскладки: kbdlay.c */

@@ -1,17 +1,17 @@
 # Перевод интерфейса Runix: английский<TAB>чешский (UTF-8). Сборка кладёт файл в /sys/cs.txt.
 Runix Setup	Instalace Runix
 Enter - continue    Esc - cancel	Enter - dál    Esc - zrušit
-Step 1 of 7: Welcome	Krok 1 ze 7: Vítejte
+Step 1 of 8: Welcome	Krok 1 ze 8: Vítejte
 This program will install Runix on your computer.	Tento program nainstaluje Runix do vašeho počítače.
 It will ask for your name and a password, look for network	Zeptá se na vaše jméno a heslo, vyhledá síťová
 devices, create a partition for Runix on the hard disk and	zařízení, vytvoří oddíl pro Runix na pevném disku a
 copy the system there. Nothing is written before you confirm.	zkopíruje tam systém. Bez vašeho souhlasu se nic nezapíše.
 Press Enter to continue, Esc to cancel.	Enter - pokračovat, Esc - zrušit.
-Step 2 of 7: User	Krok 2 ze 7: Uživatel
+Step 3 of 8: User	Krok 3 ze 8: Uživatel
 Choose a user name and a password (empty = no password).	Zvolte jméno a heslo (prázdné = bez hesla).
 The password is stored as a 16-bit hash: it is NOT real protection.	Heslo se ukládá jako 16bitový hash: NENÍ to skutečná ochrana.
 Passwords do not match, try again.	Hesla se neshodují, zkuste to znovu.
-Step 3 of 7: Where are you?	Krok 3 ze 7: Kde jste?
+Step 4 of 8: Where are you?	Krok 4 ze 8: Kde jste?
 time	čas
 Arrows or mouse - move, Enter or click - choose, L - list, Esc - back	Šipky nebo myš - pohyb, Enter nebo klik - výběr, L - seznam, Esc - zpět
 Type the first letter of your country (Esc - back to the map).	Napište první písmeno své země (Esc - zpět na mapu).
@@ -22,14 +22,14 @@ No summer time here.	Zde není letní čas.
 Enter - continue, Esc - choose again.	Enter - dál, Esc - vybrat znovu.
 Interface language	Jazyk rozhraní
 Use this language for Runix? (Y/N)	Použít tento jazyk v Runix? (Y/N)
-Step 4 of 7: Network	Krok 4 ze 7: Síť
+Step 5 of 8: Network	Krok 5 ze 8: Síť
 The wired network is not connected.	Kabelová síť není připojena.
-Step 5 of 7: Install or try?	Krok 5 ze 7: Nainstalovat, nebo vyzkoušet?
+Step 6 of 8: Install or try?	Krok 6 ze 8: Nainstalovat, nebo vyzkoušet?
 You can install Runix on the hard disk now, or just try it:	Runix můžete nainstalovat na pevný disk hned, nebo jen vyzkoušet:
 Runix keeps working from this floppy and nothing is written	Runix poběží dál z této diskety a na pevný disk se
 to the hard disk. You can run install again at any time.	nic nezapíše. Instalaci lze spustit kdykoli později.
 Left/Right - choose, Enter - OK, Esc - cancel	Vlevo/Vpravo - výběr, Enter - OK, Esc - zrušit
-Step 6 of 7: Disk partitioning	Krok 6 ze 7: Rozdělení disku
+Step 7 of 8: Disk partitioning	Krok 7 ze 8: Rozdělení disku
 No hard disk found.	Pevný disk nebyl nalezen.
 In VirtualBox: Settings > Storage > add a hard disk.	Ve VirtualBoxu: Nastavení > Úložiště > přidejte pevný disk.
 A - automatic: the whole disk for Runix	A - automaticky: celý disk pro Runix
@@ -37,7 +37,7 @@ M - manual: Runix + swap + Data (FAT, for Windows and Mac)	M - ručně: Runix + 
 New partition table (MBR):	Nová tabulka oddílů (MBR):
 WARNING: everything on this hard disk will be erased!	POZOR: vše na tomto pevném disku bude smazáno!
 Install Runix now? (Y/N)	Nainstalovat Runix nyní? (Y/N)
-Step 7 of 7: Installing	Krok 7 ze 7: Instalace
+Step 8 of 8: Installing	Krok 8 ze 8: Instalace
 Writing partition table (MBR)...	Zápis tabulky oddílů (MBR)...
 Copying Runix and your files...	Kopírování Runix a vašich souborů...
 Writing the UEFI boot partition...	Zápis spouštěcího oddílu UEFI...
@@ -180,4 +180,9 @@ Add	Přidat
 Records	Rekordy
 Downloads folder	Složka Stažené
 Screenshot saved	Snímek obrazovky uložen
-Keyboard: Ctrl+Space switches EN/RU	Klávesnice: Ctrl+Mezerník přepíná EN/RU
+Step 2 of 8: Keyboard layouts	Krok 2 ze 8: Rozložení klávesnice
+Keyboard layouts	Rozložení klávesnice
+Space - tick, Tab - test field	Mezerník - zaškrtnout, Tab - pole pro test
+Keyboard: Ctrl+Space switches layouts	Klávesnice: Ctrl+Mezerník přepíná rozložení
+Keyboard test:	Test klávesnice:
+Add a layout...	Přidat rozložení...

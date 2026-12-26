@@ -1,0 +1,34 @@
+# tools/env.sh — общее для make*.sh: размер файла, работа в несколько потоков, компиляторы.
+#   macOS: i386-elf-gcc, i386-elf-binutils, x86_64-elf-binutils (MacPorts или Homebrew).
+#   Linux: если их нет, берём обычные gcc -m32 и binutils — делаем для них обёртки в build/bin.
+fsize() { echo $(($(wc -c < "$1"))); }
+JOBS=${JOBS:-$(getconf _NPROCESSORS_ONLN 2>/dev/null || echo 2)}
+each() {                    # each ФУНКЦИЯ файлы... — выполнить для каждого файла, до JOBS сразу; ошибка останавливает сборку
+    local fn=$1 k=0 f p pids=""; shift
+    for f in "$@"; do
+        { "$fn" "$f" || { echo "ОШИБКА / ERROR: $f"; exit 1; }; } &
+        pids="$pids $!"; k=$((k + 1))
+        if [ $k -ge $JOBS ]; then for p in $pids; do wait $p || exit 1; done; pids=""; k=0; fi
+    done
+    for p in $pids; do wait $p || exit 1; done
+}
+mkdir -p build
+wrap() {                    # wrap ИМЯ команда... — обёртка, если такой программы нет
+    local n=$1; shift
+    command -v $n >/dev/null && return 0
+    mkdir -p build/bin; printf '#!/bin/sh\nexec %s "$@"\n' "$*" > build/bin/$n; chmod +x build/bin/$n
+}
+if [ "$(uname)" = Linux ]; then
+    export PATH="$PWD/build/bin:$PATH"
+    wrap i386-elf-gcc gcc -m32 -fno-pie -fcf-protection=none -fno-asynchronous-unwind-tables
+    wrap i386-elf-ld ld -m elf_i386
+    wrap i386-elf-objcopy objcopy
+    wrap i386-elf-nm nm
+    wrap x86_64-elf-ld ld -m elf_x86_64
+    wrap x86_64-elf-objcopy objcopy
+    wrap x86_64-elf-nm nm
+fi
+for t in nasm python3 openssl clang i386-elf-gcc i386-elf-ld x86_64-elf-ld; do
+    command -v $t >/dev/null || { echo "Нет программы / missing tool: $t  (см. README)"; exit 1; }
+done
+python3 -c 'import PIL' 2>/dev/null || { echo "Нет Pillow / missing Pillow: python3 -m pip install pillow"; exit 1; }

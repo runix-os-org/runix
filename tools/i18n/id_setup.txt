@@ -1,16 +1,16 @@
 Instalasi Runix
 Enter - lanjut    Esc - batal
-Langkah 1 dari 7: Selamat datang
+Langkah 1 dari 8: Selamat datang
 Program ini akan memasang Runix di komputer Anda.
 Program akan menanyakan nama dan kata sandi, mencari perangkat
 jaringan, membuat partisi untuk Runix di hard disk, lalu
 menyalin sistem ke sana. Tidak ada yang ditulis tanpa persetujuan Anda.
 Enter - lanjut, Esc - batal.
-Langkah 2 dari 7: Pengguna
+Langkah 3 dari 8: Pengguna
 Pilih nama pengguna dan kata sandi (kosong = tanpa kata sandi).
 Kata sandi disimpan sebagai hash 16-bit: ini BUKAN perlindungan nyata.
 Kata sandi tidak cocok, coba lagi.
-Langkah 3 dari 7: Di mana Anda?
+Langkah 4 dari 8: Di mana Anda?
 waktu
 Panah atau tetikus - geser, Enter - pilih, L - daftar, Esc - kembali
 Ketik huruf pertama negara Anda (Esc - kembali ke peta).
@@ -21,14 +21,14 @@ Di sini tidak ada waktu musim panas.
 Enter - lanjut, Esc - pilih lagi.
 Bahasa antarmuka
 Gunakan bahasa ini di Runix? (Y/N)
-Langkah 4 dari 7: Jaringan
+Langkah 5 dari 8: Jaringan
 Jaringan kabel tidak terhubung.
-Langkah 5 dari 7: Pasang atau coba?
+Langkah 6 dari 8: Pasang atau coba?
 Anda bisa memasang Runix di hard disk sekarang atau sekadar mencobanya:
 Runix tetap berjalan dari disket ini dan tidak ada yang
 ditulis ke hard disk. Anda bisa memasang nanti kapan saja.
 Kiri/Kanan - pilih, Enter - OK, Esc - batal
-Langkah 6 dari 7: Partisi disk
+Langkah 7 dari 8: Partisi disk
 Hard disk tidak ditemukan.
 Di VirtualBox: Pengaturan > Penyimpanan > tambahkan hard disk.
 A - otomatis: seluruh disk untuk Runix
@@ -36,7 +36,7 @@ M - manual: Runix + swap + Data (FAT, untuk Windows dan Mac)
 Tabel partisi baru (MBR):
 PERINGATAN: semua isi hard disk ini akan dihapus!
 Pasang Runix sekarang? (Y/N)
-Langkah 7 dari 7: Memasang
+Langkah 8 dari 8: Memasang
 Menulis tabel partisi (MBR)...
 Menyalin Runix dan berkas Anda...
 Menulis partisi boot UEFI...
@@ -49,3 +49,9 @@ Runix sudah berjalan dari hard disk.
 Nama dan kata sandi Anda tersimpan.
 Nama dan kata sandi Anda tersimpan di disket ini.
 Di konsol: lang KODE (lang - daftar)
+Langkah 2 dari 8: Tata letak keyboard
+Tata letak keyboard
+Spasi - centang, Tab - kolom uji
+Keyboard: Ctrl+Spasi mengganti tata letak
+Uji keyboard:
+Tambah tata letak...

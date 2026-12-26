@@ -58,8 +58,10 @@ static void detect(void)
 }
 
 /* температура процессора в °C или -1 (датчика нет) */
+static int show_as;                                     /* temp show N: показать число N (проверка надписи там, где датчика нет) */
 int cpu_temp(void)
 {
+    if (show_as) return show_as;
     if (kind < 0) detect();
     if (kind == 1) {
         u32 v = rdmsr_lo(0x19C);
@@ -79,6 +81,7 @@ int cpu_temp_max(void) { if (kind < 0) detect(); return kind == 1 ? tjmax : kind
 /* команда temp: температура сейчас (и temp watch — каждую секунду, Esc — стоп) */
 void cmd_temp(char *arg)
 {
+    if (arg && !strncmp(arg, "show ", 5)) { int ok; show_as = atoi(arg + 5, &ok); return; }
     int t = cpu_temp();
     if (t < 0) {
         kprintf("%s\n", T("This processor does not show its temperature. Maybe you are in a virtual machine."));
@@ -98,12 +101,39 @@ void cmd_temp(char *arg)
     }
 }
 
+/* (4.5) вентилятор (сама команда — в модуле, ext_api.c): fan | fan bios | fan acpi. Выбор хранится в /etc/fan.cfg и включается при входе на стол */
+#define FAN_FILE "/etc/fan.cfg"
+int fan_set;
+static void fan_restore(void)
+{
+    char c = 0;
+    if (fan_set++) return;
+    if (fs_read_file(FAN_FILE, &c, 1) != 1) return;
+    if (c == 'w') cmd_acpi("wake");
+    if (c == 'b') klog(acpi_mode(0) == 0 ? "fan: controlled by the BIOS" : "fan: could not give the fan back to the BIOS");
+}
+
+/* (4.5) последняя защита: с 92 градусов процессор работает вполсилы (IA32_CLOCK_MODULATION), пока не остынет до 82 —
+   иначе на 100 компьютер выключится сам */
+static void cool_down(int t)
+{
+    static int slow;
+    if (kind != 1 || t <= 0 || show_as) return;
+    int want = slow ? t > tjmax - 18 : t >= tjmax - 8;
+    if (want == slow) return;
+    u32 a, b, c, d; cpuid(1, &a, &b, &c, &d);
+    if (!(d & (1u << 22))) return;                          /* регистра нет */
+    slow = want;
+    __asm__ volatile("wrmsr" : : "c"(0x19A), "a"(slow ? 0x18 : 0), "d"(0));
+    klog(slow ? "thermal: too hot, the processor works at half speed" : "thermal: cooled down, full speed again");
+}
+
 /* цифра на панели стола: «45°» (раз в 2 секунды; без датчика — ничего) */
 static int shown = -2;
 static u32 shown_at;
 int cpu_temp_cached(void)
 {
-    if (shown == -2 || timer_ticks() - shown_at >= 2 * TIMER_HZ) { shown = cpu_temp(); shown_at = timer_ticks(); }
+    if (shown == -2 || timer_ticks() - shown_at >= 2 * TIMER_HZ) { fan_restore(); shown = cpu_temp(); shown_at = timer_ticks(); cool_down(shown); }
     return shown;
 }
 

@@ -17,13 +17,30 @@ typedef unsigned short u16;
 typedef unsigned int   u32;
 typedef signed int     i32;
 
-#define RUNIX_VERSION "4.5"
+#ifdef DISTRO                             /* своя система на базе Runix: distro.conf -> tools/distro.py -> distro.h */
+#include "distro.h"
+#endif
+#define RUNIX_BASE    "4.5"               /* версия самого Runix */
+#ifndef RUNIX_VERSION
+#define RUNIX_VERSION RUNIX_BASE
 #define RUNIX_DATE    "20.12.2026"        /* дата выпуска */
 /* (с 3.3) у каждой версии — имя химического элемента: номер версии без точки = атомный номер
    (3.3 — 33 мышьяк, 3.4 — 34 селен ... 11.8 — 118 оганесон). Перевод — в lang_ru.txt */
 #define RUNIX_ELEMENT "Rhodium"
 #define RUNIX_SYMBOL  "Rh"
 #define RUNIX_AUTHOR  "Runix"
+#endif
+#ifndef DISTRO_UPDATE_URL
+#define DISTRO_UPDATE_URL "https://runix-os.org/repo/"
+#endif
+#ifndef DISTRO_HOST
+#define DISTRO_HOST "runix"               /* имя компьютера и приглашение консоли */
+#endif
+#ifdef DISTRO_OWN_KEY
+int sign_check_store(const void *data, int len, const unsigned char *sig, int slen);
+#else
+#define sign_check_store sign_check
+#endif
 #ifdef __x86_64__
 #define RUNIX_BITS    "64-bit"
 #else
@@ -168,12 +185,12 @@ void sleep_ms(u32 ms);
 void kbd_inject(u8 k);     /* переключили раскладку (Ctrl+Пробел) */
 #define KEY_WS1    0x8A     /* F1..F4 — рабочий стол 1..4, F5 — перенести окно на следующий */
 #define KEY_WS5    0x8E
-#define KEY_NOTES  0xB0     /* F12: центр уведомлений (0xB0 — не русская буква) */
-#define KEY_F8     0xB1     /* F8 при загрузке: меню восстановления */
-#define KEY_REC    0xB2     /* F9: запись экрана в MP4 (gifrec.c, h264enc.c) */
-#define KEY_REC_GIF 0xB3    /* Shift+F9: запись экрана в GIF */
-#define KEY_CLIPHIST 0xB5   /* (4.3) Win+V: история буфера обмена */
-#define KEY_SAY    0xB4     /* (3.6) F7: Руни читает вслух текст из буфера обмена */
+#define KEY_NOTES  0x1C     /* F12: центр уведомлений (0xB0 — не русская буква) */
+#define KEY_F8     0x1D     /* F8 при загрузке: меню восстановления */
+#define KEY_REC    0x1E     /* F9: запись экрана в MP4 (gifrec.c, h264enc.c) */
+/* (Shift+F9 — запись в GIF: Shift проверяет desk.c; коды 0xA0..0xFF — все буквы) */
+#define KEY_CLIPHIST 0x7F   /* (4.3) Win+V: история буфера обмена */
+#define KEY_SAY    0x1F     /* (3.6) F7: Руни читает вслух текст из буфера обмена */
 #define KEY_VOICE  0x98     /* (3.4) F6: голосовая команда (0x98 — не буква и не Shift+клавиша) */
 #define KEY_MENU   0x89     /* F10 или клавиша меню: "правая кнопка мыши" */
 #define KEY_SHIFT  0x10     /* стрелка с Shift: KEY_UP | KEY_SHIFT = 0x90 */
@@ -205,6 +222,7 @@ int  file_copy(const char *from, const char *to);
 void cmd_cp(char *arg);
 void cmd_paste(char *arg);
 #define KEY_ESC    27
+#define letter_key(k) ((unsigned)(k) - 0xA0u < 0x60u)   /* (4.5) буква не из ASCII: кириллица или со значком */
 void keyboard_init(void);
 int  getkey(void);          /* ждать клавишу */
 int  key_ready(void);       /* есть ли нажатая клавиша */
@@ -279,9 +297,25 @@ int  floppy_write(u32 lba, const void *buf);
 #define BIG_BASE    0x800000
 #define BIG_SIZE    0x44000
 #define BIG(n)      (BIG_BASE + (n) * BIG_SIZE)
+void big_lock(void); void big_unlock(void);      /* trash.c (4.5): BIG(0), BIG(1) — архив и копирование по очереди */
 #define BIG_END     (BIG_BASE + 14 * BIG_SIZE)
-/* занятые: 0,1 archive; 2 edit; 3 shell (и Руни); 4,5 каналы; 6 shell; 7 ruinst/Руни/Bluetooth; 8 xhci; 9 tcp; 10 копирование, httpd;
-   11 web; 12 файл Просмотра картинок; 13: 0 lang, +0x10000 needs_window, +0x20000 превью Галереи */
+/* занятые: 0,1 archive; 2 edit; 3 shell (и Руни); 4,5 каналы; 6 shell; 7 ruinst/Руни/Bluetooth; 8 xhci; 9 tcp; 10 httpd, tlss (копирование с 4.5 — в 1);
+   11 web; 12 файл Просмотра картинок; 13: 0 lang, +0x10000 needs_window, +0x18000 аргументы для linux.c, +0x20000 превью Галереи */
+/* (4.5) «клетка» (kguard.c): программа неизвестного автора и программы Linux видят только свою папку
+   /home/ИМЯ/apps/ПРОГРАММА и файлы, которые им дали в команде; интернет — если человек разрешил.
+   Её память — сразу за BIG_END (16 КБ, проверка памяти их не трогает) */
+struct cage { u8 on, net, rights; char name[29]; char args[220]; };
+enum { CR_VAR = 1, CR_FILES = 2, CR_NET = 4, CR_ALL = 0x80 };   /* права (tools/ruxsign.py) */
+#define CAGE       ((struct cage *)BIG_END)          /* по задаче (TASK_MAX) */
+#define CAGE_ASK   ((char *)BIG_END + 0x2000)        /* разрешение перед запуском: путь (128) и байт «интернет» */
+#define CAGE_LIST  ((u8 *)BIG_END + 0x2100)          /* /sys/rux.sig: подписанный список встроенных программ (до 2 КБ) */
+#define CAGE_SCR   ((u8 *)BIG_END + 0x2900)          /* 4 КБ: черновик для хеша .rux */
+#define CAGE_CWD(t) ((char *)BIG_END + 0x4000 + (t) * FS_PATH_MAX)   /* (4.5) из какой папки запустили: от неё считаем файлы, названные в команде */
+#define CAGE_MEM   0x5000                            /* дальше — WEB_IMG_FILE (web.c, 256 КБ) до 0xC00000 */
+int  rux_warn(const char *path);                 /* prog.c: перед запуском — 0, если человек отказался */
+int  rux_signed(const char *path);               /* kguard.c (модуль) */
+int  cage_ok(int t, const char *path, int write);
+int  cage_dir(int t, char *out);
 #define FS_PATH_MAX 128
 struct fs_item { char name[48]; u32 size; int is_dir; int owner; };   /* имя — до 47 букв (с 2.7) */
 #define OWNER_SYSTEM 0
@@ -347,7 +381,7 @@ struct ttf_face {
     u32 cmap_len, hmtx_len, loca_len, glyf_len;
     int upem, locfmt, nglyphs, nhm, asc, desc, cmapfmt;
 };
-struct ttf_gent { u32 off; u16 xs; u8 px, fid, code, w, h; signed char left, top; };   /* готовая буква в кэше */
+struct ttf_gent { u32 off; u16 xs, code; u8 px, fid, w, h; signed char left, top; };   /* (4.5) code — символ Юникода */   /* готовая буква в кэше */
 struct ttf_cache { struct ttf_gent *tab; u8 *pool, *work; u32 size, used; };
 int  ttf_take(struct ttf_face *f, u32 tag, const u8 *p, u32 len);
 int  ttf_finish(struct ttf_face *f);
@@ -829,6 +863,8 @@ int  net_app_recv(u32 *src, void *buf, int max);         /* пакет из оч
 
 /* ---- tcp.c ---- */
 void tcp_input(u32 src, u8 *seg, int len);
+int  tcp_sum_ok(u32 src, u32 dst, const u8 *seg, int len);   /* (4.5) контрольная сумма */
+void tcp_tick(void);                            /* (4.5) повторить потерянное (зовёт net_poll) */
 int  http_get(u32 ip, u16 port, const char *path, u8 *buf, int max);
 #define HTTP_TRUNC 1                /* большой ответ — взять начало */
 #define HTTP_TLS   2                /* https:// — через шифрование */
@@ -919,6 +955,7 @@ void net_use_link(const char *name, const u8 mac[6], int (*s)(const void *, int)
 int  aes_gcm(const struct aes128 *a, const u8 iv[12], const u8 *aad, int alen,
              const u8 *in, u8 *out, int len, u8 tag[16], int enc);
 void random_bytes(u8 *out, int len);
+void net_random(void *out, int len);               /* (4.5) net.c: то же из ядра */
 void sha512_384(const void *data, int len, u8 *out, int is384);
 int  hash_any(int kind, const void *d, int len, u8 *out);
 int  rsa_verify_pkcs1(const u8 *n, int nlen, const u8 *e, int elen, const u8 *sig, int slen, int hash_kind, const u8 *hash);
@@ -1077,6 +1114,8 @@ struct ext_api {
     int (*web_mem_lent_get)(void);
     void (*cmd_git)(char *);                    /* (с 3.1) git.c */
     void (*cmd_print)(char *);                  /* (с 3.1) print.c */
+    void (*cmd_fan)(char *);                    /* (4.5) ext_api.c */
+    void (*wifi_fan)(int, int, int);
     void (*cmd_wpatest)(char *);                /* (с 3.3) wpa.c */
     void (*wlan_cmd)(char *);                   /* (с 3.3) wlan.c: wifi scan/connect/... */
     void (*bt_cmd)(char *);                     /* (с 3.3) bt.c: Bluetooth */
@@ -1101,6 +1140,7 @@ struct ext_api {
     int  (*runi_installed)(void); const char *(*runi_path)(void);
     void (*runi_open)(void), (*runi_win_open)(void), (*runi_draw)(int, int, int, int), (*runi_click)(int, int);
     int  (*runi_key)(int);
+    long (*kbd_do)(int, long, long);                                                      /* (4.5) kbdlay.c */
 };
 void cmd_zip(char *a); void cmd_unzip(char *a);
 int  zip_extract(const char *archive, const char *dest, int list_only, int verbose);   /* (4.4) archive.c: число файлов или -1 (pak_error) */
@@ -1123,6 +1163,12 @@ int  server_mode(void);
 void pwin_desk_tick(void);                     /* (3.6) pwin.c: просьбы окон программ — в задаче стола */
 int  kids_mode(void);                           /* (3.6) образ Runix Kids: отметка /kids.on (vcs.c) */
 int  retro_mode(void);                          /* (3.6) образ Runix Retro: отметка /retro.on — без модуля ext2 */
+void fs_task_fresh(int task);                   /* (4.5) номер получила новая задача: чужих прав у неё нет */
+int  fs_task_busy(int t);                       /* (4.5) задача сейчас внутри файловой системы (убивать нельзя) */
+void fs_task_gone(int t);                       /* (4.5) задачу убили: её замки — свободны */
+int  fs_abs(const char *path, char *out);       /* (4.5) полный путь (FS_PATH_MAX); 0 — слишком длинный */
+void prog_task_fresh(int t);                    /* (4.5) prog.c: номер задачи начинают заново */
+void net_task_gone(int t);                      /* (4.5) net.c: замки сети убитой задачи */
 void fs_system_task(int task);                  /* (3.5) fs.c: у этой задачи — права системы (server.c) */
 extern int login_cleared;
 void cmd_server(char *a);
@@ -1148,6 +1194,29 @@ const u8 *wav_listen_stop(int *n);
 void runi_voice(const char *utf8, int on_desk);  /* (3.4) runi.c: фраза, узнанная голосом — Руни */
 int  web_fetch_big(const char *u, u8 **data);   /* модуль: скачать (http/https) — длина или -1 */
 int  update_check(char *ver);                   /* модуль: на Mac есть Runix новее? (тихо) */
+/* (4.5) раскладки клавиатуры: kbdlay.c (модуль) */
+enum { KBD_KEY, KBD_NEXT, KBD_NAME, KBD_LOAD, KBD_POPUP, KBD_DRAW, KBD_CLICK, KBD_TEST, KBD_KRESTORE, KBD_LXLOAD, KBD_LXSYS, KBD_RUXOK, KBD_CAGEOK, KBD_CAGEDIR, KBD_TASKGONE };   /* KBD_KRESTORE — (4.5) не раскладка: kguard_restore в модуле */
+long kbd_op(int op, long a, long b);
+const char *pw_bytes(const char *pass);
+const char *rux_path(const char *path, char *buf);   /* (4.5) .rux — программа Runix */
+int rux_head(const char *path, u8 *h);
+void rux_tidy(void);
+extern int kernel_unlock, kernel_check;            /* (4.5) замок ядра: fs.c, kguard.c (0 не проверяли, 1 подпись верна, 2 ядро изменено, 3 подписи нет) */
+int  paging_smep(void);
+int  kguard_menu(void);
+void kguard_boot(void);
+extern u32 lx_stack; extern u8 lx_on[]; extern unsigned long lx_fs[];   /* (4.5) программы Linux: prog.c + linux.c */
+int  linux_trap(struct regs *r);
+void prog_leave(int code);
+long linux_load(const char *path, const char *args);
+void linux_sys(struct regs *r);
+int  kguard_restore(void);                             /* recovery.c: экран "ядро, возможно, подменили" */          /* pwhash.c: пароль для отпечатка (буквы со значками — UTF-8) */
+#define kbd_name() ((const char *)kbd_op(KBD_NAME, 0, 0))   /* "RU", "UK"...; 0 — английская */
+long kbd_do(int op, long a, long b);
+int  kbd_install_step(void);
+void kbd_text_font(int on);
+void install_page(const char *step);
+void install_text(int x, int y, const char *s, u8 attr);
 struct ext_header { u32 magic, build_id; unsigned long bss_start, bss_end; const struct ext_api *api; };
 int  ext_load(void);
 int  ext_ready(void);
@@ -1277,6 +1346,7 @@ extern int panic_last;                            /* (4.4) крышка ноут
 void cmd_acpi(char *arg);  /* power.c: заряд батареи (VirtualBox: батарея Mac) */
 int  usb_bluetooth(void);
 void settings_wifi_tab(void);        /* apps.c: открыть Settings на вкладке Wi-Fi */
+void cmd_fan(char *arg); int acpi_mode(int on);  /* (4.5) */
 void cmd_battery(char *arg);                    /* usb.c: вставлен адаптер Bluetooth */ /* desk.c: панель — куда сказано в настройках (SET_PANEL_TOP: 0 низ, 1 верх, 2 лево, 3 право) */
 int  desk_widget_on(int k);  /* desk.c: 0 часы, 1 календарь, 2 заметка, 3 "компьютер" */        /* gfx.c: на сколько строк "прокрутить" кадр (панель сверху) */
 int  disk_write(u32 lba, const void *buf);   /* shot.c: картинка -> PNG */
@@ -1355,6 +1425,8 @@ u32  task_yield_switch(struct regs *r);
 void task_sleep_until(u32 tick);
 void task_wait_key(void);
 u32  syscall(struct regs *r);
+void fpu_kernel(u32 *was);                       /* (4.5) task.c: дробные числа ядра — без ошибок, что бы ни настроила программа */
+void fpu_user(const u32 *was);
 void task_exit(void);
 int  task_kill(int id);
 void tcp_task_gone(int id);                      /* (3.5) tcp.c: убитая задача держала сетевой замок */
@@ -1542,8 +1614,6 @@ int  desk_close_app(int app);                  /* (3.3) 1 — окно было 
 int  pwin_held(int i, int sc);
 void mouse_usb(int dx, int dy, int b, int wheel, int abs, int ax, int ay);
 extern void (*timer_hook)(void);
-int  kbd_russian(void);                      /* keyboard.c: 1 — включена русская раскладка */
-void kbd_set_russian(int on);
 void vga_font_cyrillic(void);                /* vga.c: буквы — в шрифт текстового режима */
 #define PWIN_COUNT 6
 extern char pwin_title[PWIN_COUNT][24];
@@ -1591,6 +1661,9 @@ int  prog_task_info(int t, int *cpu2);   /* диспетчер задач: пр�
    Нули — при запуске (kernel.c). Свободно ещё ~1.9 МБ: с 0x210000. */
 extern unsigned long big_stack_lo;           /* prog.c: (4.5) вёрстка браузера — на стеке 128 КБ */
 int  big_stack_run(int (*fn)(const char *), const char *arg);
+#define DEEP 0x100
+int  deep_call(int (*fn)(int, int, char *), int op, int n, char *buf);   /* wifi.c */
+void stack_panic(void *regs, const char *task);                          /* idt.c */
 extern char web_arena[48 * 1024];             /* uni.c: для браузера */
 #define KBUF         0x3400000
 #define KBUF_SIZE    0x400000

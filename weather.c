@@ -66,11 +66,8 @@ static void url_city(char *out)
 {
     int n = 0;
     for (const u8 *p = (const u8 *)city; *p && n < 150; p++) {
-        int idx = cyr_index(*p);
-        if (idx >= 0) {
-            int small = idx >= 33, i = idx % 33, cp;
-            if (i == 6) cp = small ? 0x451 : 0x401;
-            else cp = 0x410 + (i > 6 ? i - 1 : i) + (small ? 0x20 : 0);
+        if (letter_key(*p)) {
+            int cp = code_to_cp(*p);
             static const char hx[] = "0123456789ABCDEF";
             u8 b1 = 0xC0 | (cp >> 6), b2 = 0x80 | (cp & 0x3F);
             out[n++] = '%'; out[n++] = hx[b1 >> 4]; out[n++] = hx[b1 & 15];

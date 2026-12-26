@@ -247,11 +247,8 @@ void runix_to_utf8(const char *in, char *out, int max)   /* (3.3) общая: и
     const unsigned char *p = (const unsigned char *)in;
     int n = 0, utf = valid_utf8(p);
     for (; *p && n < max - 3; p++) {
-        int i = utf ? -1 : cyr_index(*p);
-        if (i < 0) { out[n++] = *p; continue; }
-        int small = i >= 33, k = small ? i - 33 : i;
-        unsigned cp = k == 6 ? 0x401 : 0x410 + (k > 6 ? k - 1 : k);
-        if (small) cp = cp == 0x401 ? 0x451 : cp + 0x20;
+        if (utf || !letter_key(*p)) { out[n++] = *p; continue; }
+        unsigned cp = code_to_cp(*p);
         out[n++] = 0xC0 | (cp >> 6);
         out[n++] = 0x80 | (cp & 63);
     }

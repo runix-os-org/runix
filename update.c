@@ -27,7 +27,7 @@ int web_fetch_big(const char *u, u8 **data);
 #define UPD "update/"
 #endif
 /* (с 3.0) откуда: сначала Mac (разработка), потом сайт Runix */
-static const char *const bases[2] = { "http://mac:8000/" UPD, "https://runix-os.org/repo/" UPD };
+static const char *const bases[2] = { "http://mac:8000/" UPD, DISTRO_UPDATE_URL UPD };
 static int base_i;
 #define BASE bases[base_i]
 static char manifest[12288];   /* манифест ~5,5 КБ; (3.6) было 16 КБ — место модулю */
@@ -42,7 +42,8 @@ static int fetch(const char *name, u8 **d)
 /* найти, где лежит обновление: manifest.txt */
 static int fetch_manifest(u8 **d)
 {
-    for (base_i = 0; base_i < 2; base_i++) { int n = fetch("manifest.txt", d); if (n > 0) return n; }
+    for (base_i = 0; base_i < (DISTRO_UPDATE_URL[0] ? 2 : 1); base_i++) {   /* своя система без UPDATE_URL: только свой Mac */
+        int n = fetch("manifest.txt", d); if (n > 0) return n; }
     base_i = 0;
     return -1;
 }
@@ -86,7 +87,14 @@ int update_get(const char *name, u8 **out)
     return n;
 }
 
-void cmd_update(char *arg)
+static void update_do(char *arg);
+void cmd_update(char *arg)                          /* (4.5) сектора и файлы ядра открыты только на время обновления */
+{
+    kernel_unlock = 1;
+    update_do(arg);
+    kernel_unlock = 0;
+}
+static void update_do(char *arg)
 {
     int check_only = !strcmp(arg, "check");
     if (ramdisk_active()) { kprintf("update: Runix runs from a CD (Live CD) - install it first (install).\n"); return; }
@@ -170,4 +178,19 @@ void cmd_update(char *arg)
     char l[60];
     ksprintf(l, "Updated to build %u", build);
     klog(l);
+}
+
+/* (4.5) после обновления в /bin лежат и старая "chess", и новая "chess.rux": старую — убрать (при загрузке) */
+void rux_tidy(void)
+{
+    struct fs_item *it = (struct fs_item *)(BIG(13) + 0x10000);
+    int n = fs_list("/bin", it, 600);
+    for (int i = 0; i < n; i++) {
+        int l = strlen(it[i].name);
+        if (it[i].is_dir || l < 5 || strcmp(it[i].name + l - 4, ".rux")) continue;
+        char p[FS_PATH_MAX]; u8 h[8]; u32 s;
+        ksprintf(p, "/bin/%s", it[i].name);
+        p[5 + l - 4] = 0;
+        if (fs_stat(p, &s) == 1 && (fs_read_at(p, 0, h, 8) < 4 || memcmp(h, "RUX1", 4))) fs_remove(p);
+    }
 }

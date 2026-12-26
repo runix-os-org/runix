@@ -44,7 +44,7 @@ static void wc_put(const char *u, const char *final, int flag, const u8 *data, i
    Сначала страница показывается текстом, потом браузер скачивает
    до 6 картинок, уменьшает их и раскладывает страницу заново:
    под каждой картинкой оставлены пустые строки — там она и рисуется. */
-#define WEB_IMG_FILE ((u8 *)BIG_END)        /* 272 КБ сразу за буферами BIG: скачанный файл */
+#define WEB_IMG_FILE ((u8 *)BIG_END + CAGE_MEM)   /* 256 КБ за таблицей «клетки»: скачанный файл ((4.5) было прямо поверх неё: картинка с сайта стирала, кто заперт) */
 #define WEB_PIX      ((u16 *)(himem_ok() ? 0x4400000 : 0x1F40000))    /* готовые точки: 8 МБ в верхней памяти (68..76 МБ) или 768 КБ после буферов экрана */
 #define WEB_PIX_MAX  (himem_ok() ? 0x800000 / 2 : 0xC0000 / 2)
 #define MAX_IMGS 24
@@ -99,7 +99,6 @@ static int gif_cb(const u8 *rgb, int w, int h, int delay)
 }
 /* Значок сайта .ico: внутри PNG или BMP. Берём самый большой до 64 точек.
    -> точки нашей палитры в dst (уменьшив до maxw x maxh). 1 — получилось */
-static u8 ico_rgb[64 * 64 * 3];
 static int ico_decode(const u8 *d, int n, u16 *dst, int maxw, int maxh, int *pw, int *ph)
 {
     if (n < 22 || d[0] || d[1] || d[2] != 1 || d[3]) return 0;
@@ -124,28 +123,26 @@ static int ico_decode(const u8 *d, int n, u16 *dst, int maxw, int maxh, int *pw,
     int stride = (w * bpp + 31) / 32 * 4, mstride = (w + 31) / 32 * 4;
     const u8 *mask = px + stride * h;
     if (px + stride * h > p + size) return 0;
-    for (int y = 0; y < h; y++) {
-        const u8 *row = px + (h - 1 - y) * stride, *mrow = mask + (h - 1 - y) * mstride;
-        for (int x = 0; x < w; x++) {
-            int r, g, b, a = 255;
-            if (bpp == 32) { b = row[x * 4]; g = row[x * 4 + 1]; r = row[x * 4 + 2]; a = row[x * 4 + 3]; }
-            else if (bpp == 24) { b = row[x * 3]; g = row[x * 3 + 1]; r = row[x * 3 + 2]; }
-            else if (bpp <= 8) {
-                int idx = bpp == 8 ? row[x] : bpp == 4 ? (row[x / 2] >> (x & 1 ? 0 : 4)) & 15 : (row[x / 8] >> (7 - (x & 7))) & 1;
-                b = pal[idx * 4]; g = pal[idx * 4 + 1]; r = pal[idx * 4 + 2];
-            } else return 0;
-            if (bpp != 32 && mask + mstride * h <= p + size && (mrow[x / 8] >> (7 - (x & 7)) & 1)) a = 0;
-            u8 *o = ico_rgb + (y * w + x) * 3;                      /* прозрачное — на белом */
-            o[0] = (r * a + 255 * (255 - a)) / 255; o[1] = (g * a + 255 * (255 - a)) / 255; o[2] = (b * a + 255 * (255 - a)) / 255;
-        }
-    }
+    if (bpp != 32 && bpp != 24 && bpp > 8) return 0;
+    int mok = bpp != 32 && mask + mstride * h <= p + size;
     int ow = w, oh = h;
     if (ow > maxw) { oh = oh * maxw / ow; ow = maxw; }
     if (oh > maxh) { ow = ow * maxh / oh; oh = maxh; }
     if (ow < 1) ow = 1;
     if (oh < 1) oh = 1;
     for (int y = 0; y < oh; y++)
-        for (int x = 0; x < ow; x++) { const u8 *q = ico_rgb + ((y * h / oh) * w + x * w / ow) * 3; dst[y * ow + x] = rgb_dither(q[0], q[1], q[2], x, y); }
+        for (int x = 0; x < ow; x++) {                    /* (4.5) точку значка считаем сразу (без буфера 12 КБ — место модулю) */
+            int sx = x * w / ow, sy = y * h / oh, r, g, b, a = 255;
+            const u8 *row = px + (h - 1 - sy) * stride, *mrow = mask + (h - 1 - sy) * mstride;
+            if (bpp == 32) { b = row[sx * 4]; g = row[sx * 4 + 1]; r = row[sx * 4 + 2]; a = row[sx * 4 + 3]; }
+            else if (bpp == 24) { b = row[sx * 3]; g = row[sx * 3 + 1]; r = row[sx * 3 + 2]; }
+            else {
+                int idx = bpp == 8 ? row[sx] : bpp == 4 ? (row[sx / 2] >> (sx & 1 ? 0 : 4)) & 15 : (row[sx / 8] >> (7 - (sx & 7))) & 1;
+                b = pal[idx * 4]; g = pal[idx * 4 + 1]; r = pal[idx * 4 + 2];
+            }
+            if (mok && (mrow[sx / 8] >> (7 - (sx & 7)) & 1)) a = 0;   /* прозрачное — на белом */
+            dst[y * ow + x] = rgb_dither((r * a + 255 * (255 - a)) / 255, (g * a + 255 * (255 - a)) / 255, (b * a + 255 * (255 - a)) / 255, x, y);
+        }
     *pw = ow; *ph = oh;
     return 1;
 }
@@ -2242,7 +2239,7 @@ static int dt_key(int k)
     else if (dt_mode == 1) return 0;               /* в дереве остальные клавиши — браузеру */
     else if (k == '\n') { if (dt_ilen) { dt_eval(); dt_ilen = 0; dt_in[0] = 0; } }
     else if (k == '\b') { if (dt_ilen) dt_in[--dt_ilen] = 0; }
-    else if (((k >= ' ' && k < 127) || cyr_index(k) >= 0) && dt_ilen < (int)sizeof(dt_in) - 1) { dt_in[dt_ilen++] = (char)k; dt_in[dt_ilen] = 0; }
+    else if (((k >= ' ' && k < 127) || letter_key(k)) && dt_ilen < (int)sizeof(dt_in) - 1) { dt_in[dt_ilen++] = (char)k; dt_in[dt_ilen] = 0; }
     else return 0;
     desk_redraw();
     return 1;
@@ -2429,10 +2426,8 @@ static int url_put(char *out, int n, int max, const char *v)
 {
     static const char hx[] = "0123456789ABCDEF";
     for (const u8 *p = (const u8 *)v; *p && n < max - 7; p++) {
-        int idx = cyr_index(*p);
-        if (idx >= 0) {
-            int small = idx >= 33, i = idx % 33;
-            int cp = i == 6 ? (small ? 0x451 : 0x401) : 0x410 + (i > 6 ? i - 1 : i) + (small ? 0x20 : 0);
+        if (letter_key(*p)) {
+            int cp = code_to_cp(*p);
             u8 b1 = 0xC0 | (cp >> 6), b2 = 0x80 | (cp & 0x3F);
             out[n++] = '%'; out[n++] = hx[b1 >> 4]; out[n++] = hx[b1 & 15];
             out[n++] = '%'; out[n++] = hx[b2 >> 4]; out[n++] = hx[b2 & 15];
@@ -2742,7 +2737,7 @@ int webw_key(int k)
         else if (k == 1) gtyping = 2;                       /* Ctrl+A — выделить всё */
         else if (k == KEY_RIGHT || k == KEY_END) gtyping = 1;
         else if (k == '\b') { if (gtyping == 2) gaddr[0] = 0; else if (l) gaddr[l - 1] = 0; gtyping = 1; sug_update(); }
-        else if (((k >= ' ' && k < 127) || (k >= 128 && k < 256 && cyr_index(k) >= 0)) && (l < 120 || gtyping == 2)) { if (gtyping == 2) l = 0; gtyping = 1; gaddr[l] = k; gaddr[l + 1] = 0; sug_update(); }
+        else if (((k >= ' ' && k < 127) || letter_key(k)) && (l < 120 || gtyping == 2)) { if (gtyping == 2) l = 0; gtyping = 1; gaddr[l] = k; gaddr[l + 1] = 0; sug_update(); }
         else return 0;
         desk_redraw();
         return 1;

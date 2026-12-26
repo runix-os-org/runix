@@ -62,7 +62,7 @@ static void read_line(char *line)
             else memcpy(line, history[h % HISTORY], LINE_MAX + 1);
             len = strlen(line);
             puts(line);
-        } else if (((k >= ' ' && k < 127) || cyr_index(k) >= 0) && len < LINE_MAX) {
+        } else if (((k >= ' ' && k < 127) || letter_key(k)) && len < LINE_MAX) {
             line[len++] = (char)k;
             line[len] = 0;
             putch((char)k);
@@ -82,7 +82,7 @@ void shell_read_line(char *line, int max, int secret)
         if (k == '\n') break;
         int ch = 0;
         if (k == '\b') { if (len > 0) ch = -1; }
-        else if (((k >= ' ' && k < 127) || cyr_index(k) >= 0) && len < max) ch = 1;
+        else if (((k >= ' ' && k < 127) || letter_key(k)) && len < max) ch = 1;
         if (!ch) continue;
         for (; shown > 0; shown--) puts("\b \b");          /* стереть прошлую надпись уровня */
         if (ch < 0) { len--; puts("\b \b"); }
@@ -141,7 +141,11 @@ static void cmd_about(char *arg)
 {
     (void)arg;
     kprintf("Runix %s \"%s\" (%s) - kernel written in C.\n", RUNIX_VERSION, T(RUNIX_ELEMENT), RUNIX_BITS);
+#ifdef DISTRO
+    kprintf("Based on Runix " RUNIX_BASE ". Source code: github.com/runix-os-org/runix\n");
+#else
     kprintf("%s\n", T("Each version is named after a chemical element: 4.5 = element 45, Rhodium (Rh)."));
+#endif
     kprintf("Released " RUNIX_DATE ". Author: " RUNIX_AUTHOR ".\n");
     kprintf("Own drivers for the screen, disks, network, sound,\n");
     kprintf("keyboard, timer and clock. No BIOS after boot.\n");
@@ -629,7 +633,12 @@ int find_program(const char *name, char *path)
     u32 size;
     if (name[0] == '/') { ksprintf(path, "%s", name); return fs_stat(path, &size) == 1; }
     static const char *dirs[] = { "/bin", "/data/bin", "/usb/bin", "/mac/bin", 0 };
-    for (int i = 0; dirs[i]; i++) { ksprintf(path, "%s/%s", dirs[i], name); if (fs_stat(path, &size) == 1) return 1; }
+    for (int i = 0; dirs[i]; i++) {
+        ksprintf(path, "%s/%s", dirs[i], name); if (fs_stat(path, &size) == 1) return 1;
+        ksprintf(path, "%s/%s.rux", dirs[i], name); if (fs_stat(path, &size) == 1) return 1;   /* (4.5) chess -> chess.rux */
+    }
+    ksprintf(path, "%s%s%s", fs_cwd(), fs_cwd()[1] ? "/" : "", name);    /* игра.rux в текущей папке */
+    { int l = strlen(name); if (l > 4 && !strcmp(name + l - 4, ".rux") && fs_stat(path, &size) == 1) return 1; }
     ksprintf(path, "/bin/%s", name);
     return 0;
 }
@@ -640,6 +649,9 @@ static int needs_window(const char *path)
     enum { BSZ = 40000 };
     static const char tag[] = "@@RUNIX-WINDOW-APP@@";
     u32 size = 0;
+    char rp[FS_PATH_MAX + 4];
+    path = rux_path(path, rp);
+    if (rux_head(path, (u8 *)b)) return b[6] & 1;   /* (4.5) .rux: "нужно окно" записано в заголовке */
     fs_stat(path, &size);
     for (u32 off = 0; off < size && off < 0x800000; off += BSZ - 32) {   /* кусками (большие программы — сотни КБ) */
         int n = fs_read_at(path, off, b, BSZ);
@@ -652,9 +664,11 @@ static int needs_window(const char *path)
 
 static void run_program(const char *path, const char *args)
 {
+    if (!rux_warn(path)) { kprintf("Not started.\n"); return; }   /* (4.5) неизвестный автор — человек отказался */
     if (putch_hook && needs_window(path)) {          /* Terminal на рабочем столе + графическая игра — сразу в окне */
         int r = pwin_start(path, args);
-        if (r == -6) error("Too many program windows.");
+        if (r == -7) kprintf("Not started.\n");
+        else if (r == -6) error("Too many program windows.");
         else if (r == -4) error("No free memory for one more program.");
         else if (r < 0) error("Too many tasks.");
         else kprintf("Opened in a window.\n");
@@ -754,7 +768,8 @@ static void cmd_win(char *arg)
     (void)size;
     if (!find_program(arg, path)) { error("Program not found."); return; }
     int r = pwin_start(path, args);
-    if (r == -6) error("Too many program windows (3 max).");
+    if (r == -7) kprintf("Not started.\n");
+    else if (r == -6) error("Too many program windows (3 max).");
     else if (r == -4) error("No free memory for one more program.");
     else if (r < 0) error("Too many tasks.");
 }
@@ -926,6 +941,7 @@ static const struct command commands[] = {
     { "web",      cmd_web,      "text web browser: web example.com" },
     { "ping",     cmd_ping,     "ping a computer: ping example.com" },
     { "temp",     cmd_temp,     "processor temperature: temp | temp watch" },
+    { "fan",      cmd_fan,      "who controls the fan: fan | fan bios | fan acpi" },
     { "runidesk", cmd_desk,     "the same as desk" },
     { "cnsl",     cmd_cnsl,     "from RuniDesk Terminal to the console" },
     { "reboot",   cmd_reboot,   "restart" },
@@ -1002,7 +1018,7 @@ void shell_run(void)
         }
         if (safe_mode) { set_color(LIGHTRED, BLACK); puts("[safe] "); }
         set_color(YELLOW, BLACK);
-        puts("runix");
+        puts(DISTRO_HOST);
         if (fs_ready()) { set_color(LIGHTBLUE, BLACK); kprintf(":%s", fs_cwd()); }
         set_color(YELLOW, BLACK);
         puts("> ");
@@ -1178,6 +1194,13 @@ static void exec_one(char *line)
         if (*arg) *arg++ = 0;
         while (*arg == ' ') arg++;
         for (char *p = line; *p; p++) if (*p == 5) *p = ' ';   /* пробелы из кавычек скрипта */
+#ifdef __x86_64__
+        {   /* программе Linux нужны слова как были в кавычках: копия с метками (BIG(13)+0x18000, linux.c) */
+            char *q = (char *)BIG(13) + 0x18000;
+            int k = strlen(arg); if (k > 255) k = 255;
+            memcpy(q, arg, k); q[k] = 0;
+        }
+#endif
         for (char *p = arg; *p; p++) if (*p == 5) *p = ' ';
         if (!line[0]) return;
         if (background && !strcmp(line, "cpu2")) {      /* cpu2 ПРОГРАММА & — на втором процессоре, в фоне */

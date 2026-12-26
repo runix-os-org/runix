@@ -593,6 +593,10 @@ u32 ath_regd_get_band_ctl(struct ath_regulatory *reg,
 //		return SD_NO_CTL;
 //	}
 
+	/* (Runix) the country table is not filled in: use the lowest of all limits, as Linux does */
+	if (!reg->regpair)
+		return SD_NO_CTL;
+
 	switch (band) {
 	case NET80211_BAND_2GHZ:
 		return reg->regpair->reg_2ghz_ctl;

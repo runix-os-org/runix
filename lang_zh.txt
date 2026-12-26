@@ -1,17 +1,17 @@
 # Перевод интерфейса Runix: английский<TAB>китайский (UTF-8). Сборка кладёт файл в /sys/zh.txt.
 Runix Setup	安装 Runix
 Enter - continue    Esc - cancel	Enter - 继续    Esc - 取消
-Step 1 of 7: Welcome	第 1 步，共 7 步：欢迎
+Step 1 of 8: Welcome	第 1 步，共 8 步：欢迎
 This program will install Runix on your computer.	本程序将把 Runix 安装到您的电脑上。
 It will ask for your name and a password, look for network	它会询问您的名字和密码，查找网络设备，
 devices, create a partition for Runix on the hard disk and	在硬盘上为 Runix 创建分区，
 copy the system there. Nothing is written before you confirm.	并把系统复制过去。在您确认之前不会写入任何内容。
 Press Enter to continue, Esc to cancel.	按 Enter 继续，按 Esc 取消。
-Step 2 of 7: User	第 2 步，共 7 步：用户
+Step 3 of 8: User	第 3 步，共 8 步：用户
 Choose a user name and a password (empty = no password).	请选择用户名和密码（空 = 无密码）。
 The password is stored as a 16-bit hash: it is NOT real protection.	密码以 16 位哈希保存：这不是真正的保护。
 Passwords do not match, try again.	两次密码不一致，请重试。
-Step 3 of 7: Where are you?	第 3 步，共 7 步：您在哪里？
+Step 4 of 8: Where are you?	第 4 步，共 8 步：您在哪里？
 time	时间
 Arrows or mouse - move, Enter or click - choose, L - list, Esc - back	方向键或鼠标 - 移动，Enter - 选择，L - 列表，Esc - 返回
 Type the first letter of your country (Esc - back to the map).	输入您所在国家的首字母（Esc - 回到地图）。
@@ -22,14 +22,14 @@ No summer time here.	这里没有夏令时。
 Enter - continue, Esc - choose again.	Enter - 继续，Esc - 重新选择。
 Interface language	界面语言
 Use this language for Runix? (Y/N)	在 Runix 中使用这种语言吗？(Y/N)
-Step 4 of 7: Network	第 4 步，共 7 步：网络
+Step 5 of 8: Network	第 5 步，共 8 步：网络
 The wired network is not connected.	有线网络未连接。
-Step 5 of 7: Install or try?	第 5 步，共 7 步：安装还是试用？
+Step 6 of 8: Install or try?	第 6 步，共 8 步：安装还是试用？
 You can install Runix on the hard disk now, or just try it:	您可以现在把 Runix 安装到硬盘，也可以只是试用：
 Runix keeps working from this floppy and nothing is written	Runix 会继续从这张软盘运行，
 to the hard disk. You can run install again at any time.	不会向硬盘写入任何内容。以后随时可以安装。
 Left/Right - choose, Enter - OK, Esc - cancel	左/右 - 选择，Enter - 确定，Esc - 取消
-Step 6 of 7: Disk partitioning	第 6 步，共 7 步：磁盘分区
+Step 7 of 8: Disk partitioning	第 7 步，共 8 步：磁盘分区
 No hard disk found.	未找到硬盘。
 In VirtualBox: Settings > Storage > add a hard disk.	在 VirtualBox 中：设置 > 存储 > 添加硬盘。
 A - automatic: the whole disk for Runix	A - 自动：整个磁盘给 Runix
@@ -37,7 +37,7 @@ M - manual: Runix + swap + Data (FAT, for Windows and Mac)	M - 手动：Runix + 
 New partition table (MBR):	新分区表（MBR）：
 WARNING: everything on this hard disk will be erased!	警告：此硬盘上的所有内容都将被清除！
 Install Runix now? (Y/N)	现在安装 Runix 吗？(Y/N)
-Step 7 of 7: Installing	第 7 步，共 7 步：正在安装
+Step 8 of 8: Installing	第 8 步，共 8 步：正在安装
 Writing partition table (MBR)...	正在写入分区表（MBR）...
 Copying Runix and your files...	正在复制 Runix 和您的文件...
 Writing the UEFI boot partition...	正在写入 UEFI 启动分区...
@@ -180,4 +180,9 @@ Add	添加
 Records	记录
 Downloads folder	下载文件夹
 Screenshot saved	截图已保存
-Keyboard: Ctrl+Space switches EN/RU	键盘：Ctrl+空格 切换 EN/RU
+Step 2 of 8: Keyboard layouts	第 2 步，共 8 步：键盘布局
+Keyboard layouts	键盘布局
+Space - tick, Tab - test field	空格 - 勾选，Tab - 测试框
+Keyboard: Ctrl+Space switches layouts	键盘：Ctrl+空格 切换布局
+Keyboard test:	键盘测试：
+Add a layout...	添加布局...

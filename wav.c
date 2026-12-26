@@ -223,9 +223,10 @@ static int parse(int n)
     const u8 *b = WAV_BUF;
     if (n < 44 || memcmp(b, "RIFF", 4) || memcmp(b + 8, "WAVE", 4)) { ksprintf(err, "not a WAV file"); return 0; }
     int p = 12, fmt = 0;
-    while (p + 8 <= n) {
+    while (p + 8 <= n) {                        /* (4.5) len — из файла: дальше конца не верим (иначе p уходит в минус и цикл вечный) */
         u32 len = b[p + 4] | b[p + 5] << 8 | b[p + 6] << 16 | (u32)b[p + 7] << 24;
         if (!memcmp(b + p, "fmt ", 4)) {
+            if (len < 16 || p + 24 > n) break;
             int tag = b[p + 8] | b[p + 9] << 8;
             chans = b[p + 10] | b[p + 11] << 8;
             rate = b[p + 12] | b[p + 13] << 8 | b[p + 14] << 16 | (u32)b[p + 15] << 24;
@@ -236,10 +237,11 @@ static int parse(int n)
         } else if (!memcmp(b + p, "data", 4) && fmt) {
             pcm = b + p + 8;
             pcm_len = len;
-            if (p + 8 + pcm_len > (u32)n) pcm_len = n - p - 8;
+            if (pcm_len > (u32)(n - p - 8)) pcm_len = n - p - 8;
             frames = pcm_len / (chans * bits / 8);
             return 1;
         }
+        if (len > (u32)(n - p - 8)) break;
         p += 8 + len + (len & 1);
     }
     ksprintf(err, "no sound data in the file");
@@ -300,7 +302,7 @@ static int open_m4a(const char *path)
     while (step < 4 && total / step > WAV_MAX) step++;
     u32 out = 0, k = 0;
     for (int i = 0; i < m.a.n && out < WAV_MAX; i++) {
-        if (m.a.off[i] + m.a.size[i] > (u32)n) break;          /* файл обрезан */
+        if (m.a.off[i] > (u32)n || m.a.size[i] > (u32)n - m.a.off[i]) break;          /* файл обрезан */
         int got = aac_decode(&m4a_aac, in + m.a.off[i], m.a.size[i], m4a_pcm);
         if (got < 0) continue;
         for (int j = 0; j < got && out < WAV_MAX; j++, k++) {

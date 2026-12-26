@@ -7,6 +7,7 @@
    управление консоли.
    ============================================================ */
 #include "runix.h"
+int kernel_check;                       /* (4.5) kguard.c: подпись ядра на диске (runix.h) */
 
 extern char __kernel_end[], __image_end[], __bss_start[], __text_start[];
 
@@ -62,7 +63,7 @@ void kmain(void)
     kprintf("Runix %s - kernel in C, %s (" RUNIX_DATE ", by " RUNIX_AUTHOR ")\n\n", RUNIX_VERSION, RUNIX_BITS);
     set_color(LIGHTGRAY, BLACK);
 
-    if (vga_vesa) { char sc[60]; ksprintf(sc, "Screen: %dx%d framebuffer, VESA or UEFI (text drawn by Runix)", vga_vesa_w(), vga_vesa_h()); ok(sc); }
+    if (vga_vesa) { char sc[96]; ksprintf(sc, "Screen: %dx%d framebuffer, VESA or UEFI (text drawn by Runix)", vga_vesa_w(), vga_vesa_h()); ok(sc); }
     else ok("Screen: VGA text 80x25 (memory 0xB8000)");
 
     gdt_init();
@@ -133,6 +134,9 @@ void kmain(void)
         char line[70];
         if (n) { ksprintf(line, "Module /sys/ext.bin loaded (%d KB)", n / 1024); ok(line); }
         else fail("Module /sys/ext.bin: not loaded (browser, HTTPS, games are off)");
+        ksprintf(line, "Kernel lock: read-only code%s%s, %s", paging_nx() ? ", NX" : "", paging_smep() ? ", SMEP" : "",
+                 kernel_check == 1 ? "signature OK" : kernel_check == 2 ? "CHANGED!" : "not signed");
+        if (kernel_check == 2) fail(line); else ok(line);
     }
 
     /* Прошлый раз выключили неправильно? Спросить, как запускаться */
@@ -147,7 +151,8 @@ void kmain(void)
         if (f8) splash_stop();              /* меню запуска — в тексте */
         if (!splash_active()) kprintf("\r                                                            \r");
         set_color(LIGHTGRAY, BLACK);
-        if (fs_setting_get(SET_DIRTY) == 1 || f8) safe_mode = boot_menu(f8 && fs_setting_get(SET_DIRTY) != 1);
+        if (kernel_check == 2) { splash_stop(); safe_mode = kguard_menu(); }   /* (4.5) ядро на диске изменено */
+        else if (fs_setting_get(SET_DIRTY) == 1 || f8) safe_mode = boot_menu(f8 && fs_setting_get(SET_DIRTY) != 1);
         fs_setting_set(SET_DIRTY, 1);       /* "работаю"; reboot и shutdown снимут отметку */
     }
     if (safe_mode) {

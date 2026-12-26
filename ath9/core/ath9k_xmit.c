@@ -189,6 +189,20 @@ void ath_draintxq(struct ath_softc *sc, struct ath_txq *txq, int retry_tx __unus
 	memset(&ts, 0, sizeof(ts));
 	INIT_LIST_HEAD(&bf_head);
 
+	/* (Runix) AR9003: first the frames that were in the hardware FIFO */
+	if (ath_is_edma(sc)) {
+		while (!list_empty(&txq->txq_fifo[txq->txq_tailidx])) {
+			bf = list_first_entry(&txq->txq_fifo[txq->txq_tailidx],
+					      struct ath_buf, list);
+			INCR(txq->txq_tailidx, ATH_TXFIFO_DEPTH);
+			list_del(&bf->list);
+			list_add_tail(&bf->list, &bf_head);
+			txq->axq_depth--;
+			ath_tx_complete_buf(sc, bf, txq, &bf_head, &ts, 0, 0);
+		}
+		txq->txq_headidx = txq->txq_tailidx = 0;
+	}
+
 	for (;;) {
 		if (list_empty(&txq->axq_q)) {
 			txq->axq_link = NULL;
@@ -337,6 +351,23 @@ static void ath_tx_txqaddbuf(struct ath_softc *sc, struct ath_txq *txq,
 		return;
 
 	bf = list_first_entry(head, struct ath_buf, list);
+
+	/*
+	 * (Runix) AR9003: every TXDP write goes to a FIFO of 8 entries.
+	 * One frame per entry; frames that do not fit wait in axq_q.
+	 */
+	if (ath_is_edma(sc)) {
+		if (!list_empty(&txq->axq_q) || !list_empty(&txq->txq_fifo[txq->txq_headidx])) {
+			list_splice_tail_init(head, &txq->axq_q);
+		} else {
+			list_splice_tail_init(head, &txq->txq_fifo[txq->txq_headidx]);
+			INCR(txq->txq_headidx, ATH_TXFIFO_DEPTH);
+			wmb();
+			ath9k_hw_puttxbuf(ah, txq->axq_qnum, bf->bf_daddr);
+		}
+		txq->axq_depth++;
+		return;
+	}
 
 	DBGIO("ath9k: "
 		"qnum: %d, txq depth: %d\n", txq->axq_qnum, txq->axq_depth);
@@ -783,6 +814,59 @@ void ath_tx_tasklet(struct ath_softc *sc)
 	}
 }
 
+/*
+ * (Runix) AR9003: the card reports finished frames in one status ring
+ * shared by all queues. Frames of a queue finish in the order of its FIFO.
+ */
+void ath_tx_edma_tasklet(struct ath_softc *sc)
+{
+	struct ath_hw *ah = sc->sc_ah;
+	struct ath_tx_status ts;
+	struct ath_txq *txq;
+	struct ath_buf *bf;
+	struct list_head bf_head;
+	int n, status;
+
+	for (n = 0; n < ATH_TXSTATUS_RING_SIZE; n++) {
+		memset(&ts, 0, sizeof(ts));
+		status = ath9k_hw_txprocdesc(ah, NULL, &ts);
+		if (status == -EINPROGRESS)
+			break;
+		if (status) {	/* a broken entry: we no longer know which frame is done */
+			DBG("ath9k: bad TX status, resetting the chip\n");
+			ath_reset(sc, 1);
+			return;
+		}
+		if (ts.qid >= ATH9K_NUM_TX_QUEUES || !ATH_TXQ_SETUP(sc, ts.qid))
+			continue;
+		txq = &sc->tx.txq[ts.qid];
+		if (list_empty(&txq->txq_fifo[txq->txq_tailidx]))
+			continue;
+
+		bf = list_first_entry(&txq->txq_fifo[txq->txq_tailidx], struct ath_buf, list);
+		INCR(txq->txq_tailidx, ATH_TXFIFO_DEPTH);
+		INIT_LIST_HEAD(&bf_head);
+		list_del(&bf->list);
+		list_add_tail(&bf->list, &bf_head);
+		txq->axq_depth--;
+		txq->axq_tx_inprogress = 0;
+		if (ts.ts_status & ATH9K_TXERR_XRETRY)
+			bf->bf_state.bf_type |= BUF_XRETRY;
+		ath_tx_complete_buf(sc, bf, txq, &bf_head, &ts,
+				    !(ts.ts_status & ATH9K_TXERR_MASK), 0);
+
+		/* a FIFO entry is free: push the next waiting frame */
+		if (!list_empty(&txq->axq_q)) {
+			bf = list_first_entry(&txq->axq_q, struct ath_buf, list);
+			list_del(&bf->list);
+			list_add_tail(&bf->list, &txq->txq_fifo[txq->txq_headidx]);
+			INCR(txq->txq_headidx, ATH_TXFIFO_DEPTH);
+			wmb();
+			ath9k_hw_puttxbuf(ah, txq->axq_qnum, bf->bf_daddr);
+		}
+	}
+}
+
 /*****************/
 /* Init, Cleanup */
 /*****************/
@@ -797,6 +881,18 @@ int ath_tx_init(struct ath_softc *sc, int nbufs)
 		DBG("ath9k: "
 			"Failed to allocate tx descriptors: %d\n", error);
 		goto err;
+	}
+
+	if (ath_is_edma(sc)) {	/* (Runix) */
+		int len = ATH_TXSTATUS_RING_SIZE * sc->sc_ah->caps.txs_len;
+		void *ring = malloc_phys(len, 16);
+		if (!ring) {
+			error = -ENOMEM;
+			goto err;
+		}
+		memset(ring, 0, len);
+		ath9k_hw_setup_statusring(sc->sc_ah, ring, virt_to_bus(ring),
+					  ATH_TXSTATUS_RING_SIZE);
 	}
 
 	sc->tx_complete_work = ath_tx_complete_poll_work;

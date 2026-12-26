@@ -186,6 +186,8 @@ isr129:
     push qword 0x81
     jmp isr_common
 
+align 4
+isr_mxcsr: dd 0x1F80                ; дробные числа ядра: без ошибок-исключений
 ; порядок — как struct regs (runix.h, ветка __x86_64__): r15 первым (ниже всех)
 isr_common:
     push rax
@@ -204,8 +206,20 @@ isr_common:
     push r14
     push r15
     cld
+    ; (4.5) дробные регистры (x87 и SSE) прерванной программы — сразу под struct regs: ядро само считает в SSE,
+    ; и раньше любое прерывание портило программе числа. При смене задачи task.c (fpu_out) берёт их отсюда
     mov rdi, rsp
+    mov rbx, rsp
+    sub rsp, 512
+    and rsp, -16
+    fxsave [rsp]
+    fninit
+    ldmxcsr [rel isr_mxcsr]
     call isr_handler                ; вернёт, чей стек продолжать (адрес ниже 4 ГБ)
+    cmp eax, ebx
+    jne .other                      ; другая задача: её регистры уже поставил fpu_in
+    fxrstor [rsp]
+.other:
     mov esp, eax                    ; (старшие 32 бита RSP обнуляются — адреса у нас ниже 4 ГБ)
     test byte [rsp + 18 * 8], 3     ; (4.5) возвращаемся в программу (CS: кольцо 3)? iretq не восстанавливает DS/ES:
     jz .kern                        ; другая программа закончилась (leave_user: DS = 0x10) — и эта получила бы

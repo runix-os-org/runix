@@ -28,6 +28,8 @@ struct cert {
     const u8 *k2; int k2_len;              /* RSA: e */
     int sig_alg;                           /* hash_kind + 10 * (1 RSA PKCS#1, 2 ECDSA) */
     const u8 *sig; int sig_len;
+    int ca;                                /* (4.5) basicConstraints CA:TRUE — может подписывать другие сертификаты */
+    int no_sign;                           /* keyUsage есть, а права подписывать сертификаты в нём нет */
     const u8 *san; int san_len;            /* альтернативные имена (DNS) */
     char not_before[16], not_after[16];
 };
@@ -67,6 +69,7 @@ static const u8 OID_ECDSA512[8] = { 0x2A,0x86,0x48,0xCE,0x3D,0x04,0x03,0x04 };
 static const u8 OID_P256[8] = { 0x2A,0x86,0x48,0xCE,0x3D,0x03,0x01,0x07 };
 static const u8 OID_P384[5] = { 0x2B,0x81,0x04,0x00,0x22 };
 static const u8 OID_SAN[3] = { 0x55,0x1D,0x11 };
+static const u8 OID_BC[3] = { 0x55,0x1D,0x13 }, OID_KU[3] = { 0x55,0x1D,0x0F };
 
 static int sig_alg_of(const u8 *c, int len)
 {
@@ -165,12 +168,16 @@ static int parse(const u8 *d, int len, struct cert *x)
             if (!e) break;
             int ot, ol, vt, vl;
             const u8 *oc, *vc, *nx = der(xc, xc + xl, &ot, &oc, &ol);
-            if (!nx || !oid_is(oc, ol, OID_SAN, 3)) continue;
+            int is_bc = nx && oid_is(oc, ol, OID_BC, 3), is_ku = nx && oid_is(oc, ol, OID_KU, 3);
+            if (!nx || !(is_bc || is_ku || oid_is(oc, ol, OID_SAN, 3))) continue;
             if (nx < xc + xl && nx[0] == 0x01) nx = der(nx, xc + xl, &vt, &vc, &vl);   /* "критичное" */
             if (nx && der(nx, xc + xl, &vt, &vc, &vl) && vt == 0x04) {
                 int st, sl;
                 const u8 *sc;
-                if (der(vc, vc + vl, &st, &sc, &sl)) { x->san = sc; x->san_len = sl; }
+                if (!der(vc, vc + vl, &st, &sc, &sl)) continue;
+                if (is_bc) { int bt, bl; const u8 *bc; if (st == 0x30 && sl && der(sc, sc + sl, &bt, &bc, &bl) && bt == 0x01 && bl == 1 && bc[0]) x->ca = 1; }
+                else if (is_ku) { if (st != 0x03 || sl < 2 || !(sc[1] & 0x04)) x->no_sign = 1; }   /* бит 5 — keyCertSign */
+                else { x->san = sc; x->san_len = sl; }
             }
         }
         (void)was;
@@ -298,6 +305,7 @@ int x509_verify(const u8 **certs, const int *lens, int n, const char *host)
             if (i != cur && chain[i].subject_len == x->issuer_len && !memcmp(chain[i].subject, x->issuer, x->issuer_len)) { next = i; break; }
         if (next < 0) return xfail("the issuer is not trusted");
         struct cert *p = &chain[next];
+        if (!p->ca || p->no_sign) return xfail("a certificate in the chain may not sign others");   /* (4.5) иначе владелец любого сайта выдал бы себя за чужой */
         if (!check_sig(p->key, p->k1, p->k1_len, p->k2, p->k2_len, x->sig_alg, x->tbs, x->tbs_len, x->sig, x->sig_len))
             return xfail("a signature in the chain is wrong");
         cur = next;

@@ -233,11 +233,12 @@ static const u8 *chunk_ptr(struct src *S, int c)
 /* данные файла источника S [off, off+len): указатель или 0 (ещё не скачано) */
 static const u8 *data_at(struct src *S, u32 off, u32 len, u8 *tmp, int tmax)
 {
+    if (off + len < off) return 0;                      /* (4.5) место и размер — из файла: сумма не должна переполниться */
     if (mse) {
         int k = S == &SRC[1];
         if (!len || off + len > mse_len[k] || mse_len[k] - off > mse_cap[k]) return 0;   /* ещё не пришло / уже затёрто */
         if (off % mse_cap[k] + len <= mse_cap[k]) return mse_base[k] + off % mse_cap[k];
-        if ((int)len > tmax) return 0;
+        if (len > (u32)tmax) return 0;
         mse_copy(k, off, len, tmp);
         return tmp;
     }
@@ -247,7 +248,7 @@ static const u8 *data_at(struct src *S, u32 off, u32 len, u8 *tmp, int tmax)
     const u8 *p = chunk_ptr(S, c0);
     if (!p) return 0;
     if (c0 == c1) return p + off % CH;
-    if ((int)len > tmax) return 0;
+    if (len > (u32)tmax) return 0;
     for (int c = c0; c <= c1; c++) if (!chunk_ptr(S, c)) return 0;
     u32 done = 0;
     for (int c = c0; c <= c1; c++) {
@@ -734,8 +735,8 @@ static int start_play(u32 avail)
 {
     if (mp4.v.kind != 'v' || memcmp(mp4.v.codec, "avc1", 4) || !mp4.v.cfg_len) { ksprintf(err, "%s", T("Runix plays only H.264 (avc1) MP4 videos.")); return 0; }
     if (!hls) {
-        for (int i = 0; i < mp4.v.n; i++) if (mp4.v.off[i] + mp4.v.size[i] > avail) { mp4.v.n = i; break; }   /* файл обрезан */
-        for (int i = 0; i < AT->n; i++) if (AT->off[i] + AT->size[i] > avail) { AT->n = i; break; }
+        for (int i = 0; i < mp4.v.n; i++) if (mp4.v.off[i] > avail || mp4.v.size[i] > avail - mp4.v.off[i]) { mp4.v.n = i; break; }   /* файл обрезан */
+        for (int i = 0; i < AT->n; i++) if (AT->off[i] > avail || AT->size[i] > avail - AT->off[i]) { AT->n = i; break; }
         if (!mp4.v.n) { ksprintf(err, "%s", T("MP4: no video frames.")); return 0; }
         u32 per = mp4.v.duration / mp4.v.n, ts = mp4.v.timescale ? mp4.v.timescale : 1;
         us_per = ts >= 1000 ? per * 1000 / (ts / 1000) : per * 1000000 / ts;

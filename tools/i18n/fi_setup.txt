@@ -1,16 +1,16 @@
 Runixin asennus
 Enter - seuraava    Esc - peruuta
-Vaihe 1/7: Tervetuloa
+Vaihe 1/8: Tervetuloa
 Tämä ohjelma asentaa Runixin tietokoneellesi.
 Se kysyy nimesi ja salasanan, etsii verkkolaitteet,
 tekee Runixille osion kiintolevylle ja
 kopioi järjestelmän sinne. Mitään ei kirjoiteta ennen hyväksyntääsi.
 Enter - jatka, Esc - peruuta.
-Vaihe 2/7: Käyttäjä
+Vaihe 3/8: Käyttäjä
 Valitse käyttäjänimi ja salasana (tyhjä = ei salasanaa).
 Salasana tallennetaan 16-bittisenä tiivisteenä: se EI ole oikea suojaus.
 Salasanat eivät täsmää, yritä uudelleen.
-Vaihe 3/7: Missä olet?
+Vaihe 4/8: Missä olet?
 aika
 Nuolet tai hiiri - liikuta, Enter - valitse, L - lista, Esc - takaisin
 Kirjoita maasi ensimmäinen kirjain (Esc - takaisin karttaan).
@@ -21,14 +21,14 @@ Täällä ei ole kesäaikaa.
 Enter - seuraava, Esc - valitse uudelleen.
 Käyttöliittymän kieli
 Käytetäänkö tätä kieltä Runixissa? (Y/N)
-Vaihe 4/7: Verkko
+Vaihe 5/8: Verkko
 Langallista verkkoa ei ole kytketty.
-Vaihe 5/7: Asennetaanko vai kokeillaanko?
+Vaihe 6/8: Asennetaanko vai kokeillaanko?
 Voit asentaa Runixin kiintolevylle nyt tai vain kokeilla sitä:
 Runix toimii edelleen tältä levykkeeltä eikä kiintolevylle
 kirjoiteta mitään. Voit asentaa myöhemmin milloin vain.
 Vasen/Oikea - valitse, Enter - OK, Esc - peruuta
-Vaihe 6/7: Levyn osiointi
+Vaihe 7/8: Levyn osiointi
 Kiintolevyä ei löytynyt.
 VirtualBoxissa: Asetukset > Tallennus > lisää kiintolevy.
 A - automaattinen: koko levy Runixille
@@ -36,7 +36,7 @@ M - käsin: Runix + swap + Data (FAT, Windowsille ja Macille)
 Uusi osiotaulu (MBR):
 VAROITUS: kaikki tämän kiintolevyn tiedot poistetaan!
 Asennetaanko Runix nyt? (Y/N)
-Vaihe 7/7: Asennetaan
+Vaihe 8/8: Asennetaan
 Kirjoitetaan osiotaulua (MBR)...
 Kopioidaan Runix ja tiedostosi...
 Kirjoitetaan UEFI-käynnistysosiota...
@@ -49,3 +49,9 @@ Runix toimii jo kiintolevyltä.
 Nimesi ja salasanasi on tallennettu.
 Nimesi ja salasanasi on tallennettu tälle levykkeelle.
 Konsolissa: lang KOODI (lang - luettelo)
+Vaihe 2/8: Näppäimistöasettelut
+Näppäimistöasettelut
+Välilyönti - valitse, Tab - testikenttä
+Näppäimistö: Ctrl+Välilyönti vaihtaa asettelua
+Näppäimistötesti:
+Lisää asettelu...

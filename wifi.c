@@ -241,14 +241,25 @@ int ath5k_known(u32 ven, u32 dev)
     if (ven != 0x168C) return 0;
     return dev == 0x0007 || dev == 0x0207 || dev == 0x1014 || (dev >= 0x0011 && dev <= 0x001D);
 }
-/* (4.5) карты для /sys/ath9.bin: 1 — Atheros (ath9/, ath9k; 0030 AR9300 и 0032 AR9485 он пока не умеет), 2 — Realtek (rtl/, rtl818x) */
+/* (4.5) карты для /sys/ath9.bin: 1 — Atheros (ath9/, ath9k; 0030 AR9300, 0032 AR9485), 2 — Realtek (rtl/, rtl818x) */
 int ath9k_known(u32 ven, u32 dev)
 {
     u32 id = ven << 16 | dev;
     if (id == 0x10EC8180 || id == 0x10EC8185 || id == 0x11863300 || id == 0x17996001 || id == 0x17996020 || id == 0x1799700F || id == 0x1799701F) return 2;
-    return ven == 0x168C && (dev == 0x0023 || dev == 0x0024 || dev == 0x0027 || (dev >= 0x0029 && dev <= 0x002E));
+    return ven == 0x168C && (dev == 0x0023 || dev == 0x0024 || dev == 0x0027 || (dev >= 0x0029 && dev <= 0x002E) || dev == 0x0030 || dev == 0x0032);
 }
 static int (*ath_api)(int, int, char *);
+/* (4.5) драйвер и ACPI — на стеке 128 КБ: 16 КБ стека задачи им мало (паника на Acer 5315) */
+struct deep { int (*fn)(int, int, char *); int op, n; char *buf; };
+static int deep_go(const char *a) { const struct deep *d = (const struct deep *)a; 
+    unsigned long at = (unsigned long)__builtin_frame_address(0), was = (unsigned long)a;
+    return d->fn(d->op | (at > was || was - at > 4096 ? DEEP : 0), d->n, d->buf);   /* DEEP — стек сменили: под нами почти 128 КБ */
+}
+int deep_call(int (*fn)(int, int, char *), int op, int n, char *buf)
+{
+    struct deep d = { fn, op, n, buf };
+    return big_stack_run(deep_go, (const char *)&d);
+}
 int ath_call(int op, int n, char *buf)
 {
     if (!ath_api) {
@@ -269,7 +280,7 @@ int ath_call(int op, int n, char *buf)
         ath_api = (int (*)(int, int, char *))(void *)h->api;
         klog("wifi: Atheros driver loaded (/sys/ath.bin)");
     }
-    return ath_api(op, n, buf);
+    return deep_call(ath_api, op, n, buf);
 }
 /* (4.4) ACPI (батарея, клавиши Fn) — тоже в модуле ath.bin: ядру тесно */
 int aml_battery(int *pct, int *charging)

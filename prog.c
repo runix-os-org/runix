@@ -55,6 +55,16 @@ static int running[TASK_MAX];       /* в задаче сейчас работа
 static int in_bg[TASK_MAX];         /* программа работает в фоне (без клавиатуры) */
 static u8 is_svc[TASK_MAX];         /* (4.3) служба сервера (её запустил server) */
 int prog_task_bg(void) { int t = task_current(); return t >= 0 && t < TASK_MAX && in_bg[t]; }
+/* (4.5) номер задачи t начинают заново (task_create): права службы, клетка, "стоп" прошлой задачи — не ей */
+static int spawn_depth[TASK_MAX];
+void prog_task_fresh(int t)
+{
+    if (t < 0 || t >= TASK_MAX) return;
+    is_svc[t] = 0; in_bg[t] = 0; running[t] = 0; stop_req[t] = 0; spawn_depth[t] = 0;
+    CAGE[t].on = 0;
+    user_task_as(t, 0);
+    fs_task_fresh(t);
+}
 void prog_service(int t) { if (t >= 0 && t < TASK_MAX) is_svc[t] = 1; fs_system_task(t); }
 static int win_of[TASK_MAX];        /* в окне RuniDesk: номер окна + 1 (0 — нет) */
 
@@ -105,7 +115,7 @@ static int cpu2_id_of(int t);
 static int owner(int t);
 static int sys_thread(u32 entry, u32 stack);
 static int sys_join(int k);
-static int sys_spawn(const char *ucmd); static int spawn_depth[TASK_MAX];
+static int sys_spawn(const char *ucmd);
 /* (4.3) SYS_SPAWN — на своём стеке ядра 32 КБ: служба (ssh, веб-консоль) запускает команду,
    а та — свои системные вызовы, файлы, сеть; 16 КБ стека задачи на всё это не хватало.
    16 стеков в верхней памяти (124 МБ + 3,5 МБ); нет памяти или все заняты — как раньше. */
@@ -217,7 +227,7 @@ static int slot_take(void)
     }
     irq_on();
     if (!swap_on() || swap_busy) return -1;         /* все слоты заняты: выгрузить кого-нибудь на диск */
-    swap_busy = 1;
+    swap_busy = task_current() + 1;
     int s = -1;
     for (int tries = 0; tries < 60 && (s = victim()) < 0; tries++) sleep_ms(50);   /* все только что вернулись — подождать */
     if (s >= 0 && swap_out_slot(s)) slot_task[s] = task_current(); else s = -1;
@@ -235,7 +245,7 @@ int prog_swap_fault(struct regs *r)
     if (a < PROG_BASE || a >= PROG_TOP) return 0;
     irq_on();                                       /* диск — долгий, пусть другие задачи работают */
     while (swap_busy) sleep_ms(10);
-    swap_busy = 1;
+    swap_busy = task_current() + 1;
     int s = -1;
     for (int k = 1; k < SLOTS && s < 0; k++)        /* свободный слот (кроме 0)? */
         if ((slot_task[k] < 0 || !task_alive(slot_task[k])) && slot_usable(k) && !slot_hold[k]) s = k;
@@ -277,7 +287,8 @@ void cmd_swap(char *arg)
    ------------------------------------------------------------ */
 static int user_ok(u32 p, u32 len);
 static int user_str_ok(u32 p);
-static int blocked(u32 path, int write);
+static int upath(u32 p, char *full, int write);
+static volatile int fetching = -1;              /* (4.3) общий буфер загрузки: программы — по очереди */
 static int user_str_ok(u32 p);
 static u8 chain_on[PWIN_COUNT];                 /* (4.3) SYS_CHAIN: что запустить после выхода программы (по окну) */
 static char chain_run[200], chain_back[120];      /* одна общая ячейка: последний SYS_CHAIN */
@@ -292,6 +303,10 @@ static void net_release(int task)
 static int sys_net(int op, u32 b, u32 c)
 {
     int me = owner(task_current());
+    if (CAGE[me].on && CAGE[me].net != 1 && op != 5) {   /* (4.5) клетка: в сеть — только с разрешения человека */
+        if (!CAGE[me].net) { CAGE[me].net = 2; kprintf("\nRunix: %s is in the cage - no internet (you did not allow it)\n", CAGE[me].name); }
+        return 0;
+    }
     switch (op) {
     case 0: {                                   /* подключиться: b — адрес (строка), c — порт */
         if (!user_str_ok(b)) return 0;
@@ -325,7 +340,6 @@ static int sys_net(int op, u32 b, u32 c)
         u32 ub = bm[0], um = bm[1];
         if (!user_ok(ub, um)) return -1;
         if (!net_up() && !net_init()) return -1;
-        static volatile int fetching = -1;          /* (4.3) общий буфер загрузки: программы — по очереди */
         for (;;) { irq_off(); if (fetching < 0 || !task_alive(fetching)) { fetching = task_current(); irq_on(); break; } irq_on(); sleep_ms(20); }
         u8 *data;
         int n = web_fetch_big((const char *)b, &data);
@@ -341,7 +355,8 @@ static int sys_net(int op, u32 b, u32 c)
         if (!net_local()) return 0;                 /* нет DHCP — локальный адрес 169.254.x.y */
         udp_owner = me; net_app_bind((u16)b); return 1;
     case 10: {                                  /* отправить: b -> { адрес, порт, данные... }, c — длина данных */
-        if ((udp_owner != me && udp_owner >= 0 && task_alive(udp_owner) && (u16)((u32 *)b)[1] == net_app_port()) || c > 512 || !user_ok(b, 8 + c)) return 0;   /* (4.3) слать можно и без своего порта (wake), но не на чужой занятый */
+        if (c > 512 || !user_ok(b, 8 + c)) return 0;   /* (4.5) сначала — наш ли это адрес, потом читать по нему */
+        if (udp_owner != me && udp_owner >= 0 && task_alive(udp_owner) && (u16)((u32 *)b)[1] == net_app_port()) return 0;   /* (4.3) слать можно и без своего порта (wake), но не на чужой занятый */
         u32 *h = (u32 *)b;
         return net_app_send(h[0], (u16)h[1], (const u8 *)b + 8, c);
     }
@@ -350,7 +365,7 @@ static int sys_net(int op, u32 b, u32 c)
         return users_net_check(tcp_peer_ip(), (const char *)b, (const char *)c, 1);
     case 22: {                                  /* (4.3) сырой HTTP(S): b -> { хост, порт, tls, запрос, длина, ответ, размер } */
         if (!user_ok(b, 28)) return -1;
-        u32 *a = (u32 *)b;
+        u32 a[7]; memcpy(a, (const void *)b, 28);   /* (4.5) копия: другой поток программы мог поменять числа после проверки */
         if (!user_str_ok(a[0]) || !user_ok(a[3], a[4]) || !user_ok(a[5], a[6]) || a[6] < 64) return -1;
         if (!net_up() && !net_init()) return -1;
         return http_raw((const char *)a[0], (u16)a[1], a[2], (const u8 *)a[3], a[4], (u8 *)a[5], a[6]);
@@ -390,10 +405,11 @@ static int sys_net(int op, u32 b, u32 c)
     case 25: return in_bg[task_current()] && spawn_depth[task_current()] > 0;   /* (4.3) запущена из ssh/веб-консоли (want_stop: сразу «стоп») */
     case 18: return in_bg[task_current()] && !spawn_depth[task_current()];   /* (4.3) запущенная из ssh/веб-консоли — не служба: Esc её останавливает */      /* (4.3) я в фоне? (службы сервера молчат) */
     case 17: {                                  /* (4.3) дописать в конец файла (/data, /usb, /mac): b — путь, c -> { данные, длина, создать } */
-        if (!user_str_ok(b) || !user_ok(c, 12) || blocked(b, 1)) return 0;
-        u32 *h = (u32 *)c;
-        if (!user_ok(h[0], h[1])) return 0;
-        return fs_append((const char *)b, (const void *)(unsigned long)h[0], (int)h[1], (int)h[2]);
+        char p[FS_PATH_MAX];
+        if (!user_ok(c, 12) || !upath(b, p, 1)) return 0;
+        u32 h[3]; memcpy(h, (const void *)c, 12);
+        if (h[1] > 0x7FFFFFFF || !user_ok(h[0], h[1])) return 0;
+        return fs_append(p, (const void *)(unsigned long)h[0], (int)h[1], (int)h[2]);
     }
     case 11: {                                  /* принять: b -> { адрес отправителя, данные... }, c — сколько влезает (с адресом) */
         if (udp_owner != me || c < 8 || !user_ok(b, c)) return 0;
@@ -407,13 +423,19 @@ static int sys_net(int op, u32 b, u32 c)
 }
 
 static int cpu2_id[TASK_MAX] = { [0 ... TASK_MAX - 1] = -1 };   /* какая программа второго процессора у задачи-посредника */
+static void prog_killed(int task);
 void prog_forget(int task)
 {
-    if (task >= 0 && task < TASK_MAX && cpu2_id[task] >= 0) { smp_kill_user(cpu2_id[task]); cpu2_id[task] = -1; }   /* kill — снять и со второго процессора */
+    if (task < 0 || task >= TASK_MAX) return;
+    if (cpu2_id[task] >= 0) { smp_kill_user(cpu2_id[task]); cpu2_id[task] = -1; }   /* kill — снять и со второго процессора */
     net_release(task);
-    for (int s = 0; s < SLOTS; s++) if (slot_task[s] == task) slot_task[s] = -1;
-    if (task >= 0 && task < TASK_MAX) swapped[task] = 0;
-    if (task >= 0 && task < TASK_MAX) { running[task] = in_bg[task] = win_of[task] = 0; is_svc[task] = 0; user_task_as(task, 0); spawn_stk_free(task); }
+    kbd_op(KBD_TASKGONE, task, 0);
+    prog_killed(task);                               /* (4.5) потоки, файлы, звук, большая память */
+    if (fetching == task) fetching = -1;
+    if (swap_busy == task + 1) swap_busy = 0;
+    for (int s = 0; s < SLOTS; s++) if (slot_task[s] == task) { slot_task[s] = -1; slot_hold[s] = 0; }
+    swapped[task] = 0;
+    running[task] = in_bg[task] = win_of[task] = 0; is_svc[task] = 0; user_task_as(task, 0); spawn_stk_free(task);
 }
 
 /* Для диспетчера задач: задача t выполняет программу? (1 — да; *cpu2 — на втором процессоре) */
@@ -458,10 +480,10 @@ static const char *exception_name(int n)
 #define BIG_WBUF   ((u8 *)(BIG_PHYS + BIGP_SIZE))   /* 512 КБ: что программа пишет в файл (до close) */
 #define BIG_WMAX   0x80000
 int prog_big_active;                         /* память браузера сейчас у большой программы */
-static int big_task = -1;
+static int big_task = -1, big_who = -1;      /* (4.5) big_who — чья она, даже пока работает дочерняя */
 int prog_big_busy(void)                      /* занята? (если программу убили — освободить) */
 {
-    if (prog_big_active && big_task >= 0 && !task_alive(big_task)) { prog_big_active = 0; big_task = -1; web_mem_lend(0); }
+    if (prog_big_active && big_who >= 0 && !task_alive(big_who)) { prog_big_active = 0; big_task = big_who = -1; web_mem_lend(0); }
     return prog_big_active;
 }
 /* ---------- потоки (с 2.8): у "большой" программы может быть до 8 потоков ----------
@@ -509,9 +531,9 @@ static int user_str_ok(u32 p)
 
 /* ---------- файлы по номерам (open/read/write/lseek/close) — для библиотеки C ---------- */
 #define NFD 8
-struct fdesc { int used, task, wr; u32 pos, size, flushed; char path[FS_PATH_MAX]; };   /* flushed — уже дописано на диск (большие файлы, с 2.8) */
+struct fdesc { int used, task, wr, depth; u32 pos, size, flushed; char path[FS_PATH_MAX]; };   /* flushed — уже дописано на диск (большие файлы, с 2.8) */
 static struct fdesc fds[NFD];
-static int wbuf_owner = -1;                  /* какой fd пишет в BIG_WBUF */
+static volatile int wbuf_owner = -1;                  /* какой fd пишет в BIG_WBUF */
 static int fd_get(int fd) { fd -= 3; return fd >= 0 && fd < NFD && fds[fd].used && fds[fd].task == owner(task_current()) ? fd : -1; }
 
 /* (3.3) Системные файлы — не для программ. Даже если программу запустил администратор,
@@ -520,8 +542,9 @@ static int fd_get(int fd) { fd -= 3; return fd >= 0 && fd < NFD && fds[fd].used 
    Менять их могут только сама система (update, ruinst) и команды в терминале. */
 int sys_path_protected(const char *path, int write)
 {
-    char full[FS_PATH_MAX * 2], parts[8][48];
+    char full[FS_PATH_MAX * 3], parts[8][48];
     int n = 0, np = 0;
+    if (strlen(path) + FS_PATH_MAX + 2 > sizeof(full)) return 1;   /* (4.5) раньше длинный хвост отрезали и проверяли не тот путь */
     if (path[0] != '/') { const char *c = fs_cwd(); while (*c && n < FS_PATH_MAX) full[n++] = *c++; full[n++] = '/'; }
     for (const char *p = path; *p && n < (int)sizeof(full) - 1; p++) full[n++] = *p;
     full[n] = 0;
@@ -532,48 +555,67 @@ int sys_path_protected(const char *path, int write)
         int l = p - st;
         if (!l || (l == 1 && st[0] == '.')) continue;
         if (l == 2 && st[0] == '.' && st[1] == '.') { if (np) np--; continue; }
-        if (np < 8) { int k = l < 47 ? l : 47; for (int i = 0; i < k; i++) parts[np][i] = st[i] >= 'A' && st[i] <= 'Z' ? st[i] + 32 : st[i]; parts[np][k] = 0; np++; }
+        if (np >= 8) np++;                                  /* глубже восьмой папки имена не нужны, но ".." считать надо */
+        else { int k = l < 47 ? l : 47; for (int i = 0; i < k; i++) parts[np][i] = st[i] >= 'A' && st[i] <= 'Z' ? st[i] + 32 : st[i]; parts[np][k] = 0; np++; }
     }
     if (!np) return write;                              /* сам корень */
     if (!write) return np >= 2 && !strcmp(parts[0], "etc") && !memcmp(parts[1], "shadow", 6);   /* shadow и shadow2 */
     if (!strcmp(parts[0], "sys") || !strcmp(parts[0], "etc") || !strcmp(parts[0], "bin") || !strcmp(parts[0], "boot")) return 1;
+    if (!strcmp(parts[0], "var") && np == 1) return write > 1;   /* (4.5) переименовать или удалить всю /var — нельзя */
     if (!strcmp(parts[0], "var") && np >= 2 && (!strcmp(parts[1], "ruinst") || !strcmp(parts[1], "bt.dat") || !strcmp(parts[1], "log.txt"))) return 1;
     return 0;
 }
-static int blocked(u32 path, int write)                 /* 1 — нельзя (и сказать один раз) */
+static int blocked(const char *path, int write)         /* 1 — нельзя (и сказать один раз); write 2 — удалить, переименовать */
 {
-    if (!user_str_ok(path) || !sys_path_protected((const char *)path, write)) return 0;
-    static int told[TASK_MAX];
-    int t = task_current();
-    if (!told[t]) { told[t] = 1; kprintf("\nRunix: blocked - may not %s %s\n", write ? "change" : "read", (const char *)path); }
-    char l[160]; ksprintf(l, "Security: a program tried to %s %s - blocked", write ? "change" : "read", (const char *)path); klog(l);
+    static u8 told[TASK_MAX];
+    int t = task_current(), o = owner(t);
+    if (CAGE[o].on && kbd_op(KBD_CAGEOK, (long)path, (write != 0) | o << 1) != 1) {   /* (4.5) клетка */
+        if (!told[t]) { told[t] = 1; kprintf("\nRunix: %s is in the cage - it may not touch %s\n", CAGE[o].name, path); }
+        return 1;
+    }
+    if (!sys_path_protected(path, write)) return 0;
+    if (!told[t]) { told[t] = 1; kprintf("\nRunix: blocked - may not %s %s\n", write ? "change" : "read", path); }
+    char l[160]; ksprintf(l, "Security: a program tried to %s %s - blocked", write ? "change" : "read", path); klog(l);
     return 1;
+}
+/* (4.5) Путь от программы -> полный путь в памяти ядра (full — FS_PATH_MAX) и можно ли туда. Проверяем и открываем
+   одну и ту же копию: длинный путь раньше проверяли целиком, а открывали обрезанным до 127 букв (так читался /etc/shadow),
+   а другой поток программы мог подменить буквы между проверкой и открытием. 1 — можно */
+static int upath(u32 p, char *full, int write)
+{
+    if (!user_str_ok(p)) return 0;
+    char t[FS_PATH_MAX * 2];
+    const volatile char *s = (const volatile char *)p;
+    u32 n = 0;
+    while (n < sizeof(t) - 1 && (t[n] = s[n])) n++;
+    if (n == sizeof(t) - 1) return 0;
+    t[n] = 0;
+    return fs_abs(t, full) && !blocked(full, write);
 }
 
 static int sys_open(const char *path, int flags)
 {
-    int k = -1;
+    int k = -1, me_ = owner(task_current()), wr = (flags & 3) != 0;
+    if (wr && !is_big(task_current())) return -1;           /* писать файлы кусками — только большим программам */
+    irq_off();                                              /* (4.5) место занять сразу: две программы могли получить одно и то же */
     for (int i = 0; i < NFD; i++) if (!fds[i].used) { k = i; break; }
-    if (k < 0) return -1;
+    if (k < 0 || (wr && wbuf_owner >= 0)) { irq_on(); return -1; }
     struct fdesc *f = &fds[k];
     memset(f, 0, sizeof(*f));
+    f->task = me_; f->depth = spawn_depth[me_]; f->wr = wr;
+    f->used = 1;
+    if (wr) wbuf_owner = k;
+    irq_on();
     ksprintf(f->path, "%s", path);
     u32 sz = 0;
-    int t = fs_stat(path, &sz);
-    if (flags & 3) {                         /* 1 — записать заново, 2 — дописать в конец */
-        if (!is_big(task_current()) || wbuf_owner >= 0) return -1;   /* писать файлы кусками — только большим программам */
-        if (t == 2) return -1;
-        f->wr = 1;
-        f->size = 0;
-        if ((flags & 3) == 2 && t == 1 && sz <= BIG_WMAX) { int n = fs_read_file(path, BIG_WBUF, BIG_WMAX); f->size = n > 0 ? n : 0; f->pos = f->size; }
-        wbuf_owner = k;
-    } else {
-        if (t != 1) return -1;
-        f->size = sz;
+    int t = fs_stat(path, &sz), ok = wr ? t != 2 : t == 1;
+    if (ok && !wr) f->size = sz;
+    if (ok && (flags & 3) == 2 && t == 1) {                 /* 1 — записать заново, 2 — дописать в конец */
+        if (sz <= BIG_WMAX) { int n = fs_read_file(path, BIG_WBUF, BIG_WMAX); if (n < 0) ok = 0; else f->pos = f->size = n; }
+        else f->flushed = sz;                               /* (4.5) больше 512 КБ: старое остаётся на диске, новое — в конец (раньше старое пропадало) */
     }
-    f->used = 1;
-    f->task = owner(task_current());
-    return k + 3;                            /* 0, 1, 2 — ввод, вывод, ошибки */
+    if (!ok) { if (wr) wbuf_owner = -1; f->used = 0; return -1; }
+    return k + 3;                                           /* 0, 1, 2 — ввод, вывод, ошибки */
 }
 static int sys_close(int fd)
 {
@@ -588,7 +630,7 @@ static int sys_close(int fd)
     fds[k].used = 0;
     return ok ? 0 : -1;
 }
-static void fd_close_all(int t) { for (int i = 0; i < NFD; i++) if (fds[i].used && fds[i].task == t) sys_close(i + 3); }
+static void fd_close_all(int t) { for (int i = 0; i < NFD; i++) if (fds[i].used && fds[i].task == t && fds[i].depth >= spawn_depth[t]) sys_close(i + 3); }   /* файлы родителя (SYS_SPAWN) — не трогать */
 static int sys_read(int fd, u8 *buf, u32 n)
 {
     if (fd == 0) return getkey();            /* (ввод с клавиатуры — по букве; библиотека C сама собирает строку) */
@@ -617,6 +659,7 @@ static int sys_write(int fd, const u8 *buf, u32 n, int w)
             if (f->pos != f->size || !fs_append(f->path, BIG_WBUF, f->size, f->flushed == 0)) return done ? (int)done : -1;
             f->flushed += f->size; f->pos = f->size = 0;
         }
+        if (f->pos > f->size) memset(BIG_WBUF + f->size, 0, f->pos - f->size);   /* (4.5) пропуск (lseek вперёд) — нули, а не чужой прошлый файл */
         u32 k2 = n - done; if (k2 > BIG_WMAX - f->pos) k2 = BIG_WMAX - f->pos;
         memcpy(BIG_WBUF + f->pos, buf + done, k2);
         f->pos += k2; done += k2;
@@ -678,8 +721,9 @@ static int sys_rec(u32 buf, u32 max)
 static int sys_listdir(const char *path, char *out, u32 max)
 {
     static struct fs_item it[64];
+    static volatile int busy = -1;                       /* (4.5) список один на всех: программы — по очереди */
+    for (;;) { irq_off(); if (busy < 0 || busy == task_current() || !task_alive(busy)) { busy = task_current(); irq_on(); break; } irq_on(); sleep_ms(2); }
     int n = fs_list(path, it, 64), o = 0;
-    if (n < 0) return -1;
     for (int i = 0; i < n; i++) {
         int l = strlen(it[i].name);
         if ((u32)(o + l + 3) > max) break;
@@ -687,8 +731,9 @@ static int sys_listdir(const char *path, char *out, u32 max)
         if (it[i].is_dir) out[o++] = '/';
         out[o++] = '\n';
     }
-    if ((u32)o < max) out[o] = 0;
-    return o;
+    if (n >= 0 && (u32)o < max) out[o] = 0;
+    busy = -1;
+    return n < 0 ? -1 : o;
 }
 
 enum {
@@ -739,7 +784,7 @@ static int win_syscall(int w, struct regs *r)
     case SYS_GFX_TEXT: if (user_str_ok(b)) pwin_text(w, a & 0xFFFF, a >> 16, (const char *)b, c); return 1;
     case SYS_FB: {                                   /* кадр: буфер (байт — номер цвета), w | h << 16, палитра RGB 768 байт или 0 */
         u32 fw = b & 0xFFFF, fh = b >> 16;
-        if (!is_big(task_current()) || !fw || !fh || fw > 640 || fh > 480 || !user_ok(a, fw * fh) || (c && !user_ok(c, 768))) { r->eax = (u32)-1; return 1; }
+        if (!is_big(task_current()) || !fw || !fh || fw > 640 || fh > 480 || a < BIGV || a + fw * fh > BIGV + BIGP_SIZE || !user_ok(a, fw * fh) || (c && !user_ok(c, 768))) { r->eax = (u32)-1; return 1; }
         pwin_fb(w, BIG_PHYS + (a - BIGV), fw, fh, c ? (const u8 *)c : 0);
         r->eax = 0;
         return 1; }
@@ -748,8 +793,18 @@ static int win_syscall(int w, struct regs *r)
 }
 
 /* int 0x80 из программы */
+static u32 syscall_in(struct regs *r);
 u32 syscall(struct regs *r)
 {
+    u32 fpu[2];
+    fpu_kernel(fpu);
+    u32 ret = syscall_in(r);
+    fpu_user(fpu);
+    return ret;
+}
+static u32 syscall_in(struct regs *r)
+{
+    char p1[FS_PATH_MAX], p2[FS_PATH_MAX];  /* (4.5) пути — копиями в ядре (upath) */
     irq_on();                           /* пока ядро работает на программу, прерывания идут */
     if (stop_req[task_current()] && running[task_current()] && cpu2_id_of(task_current()) < 0) {   /* Ctrl+C в окне Terminal (посредника второго процессора останавливает run_cpu2) */
         int t = task_current();
@@ -793,30 +848,30 @@ u32 syscall(struct regs *r)
         break;
     case SYS_BEEP:  sound_fx(a, b); break;
     case SYS_READ_FILE:                 /* путь, буфер, размер буфера */
-        r->eax = (user_str_ok(a) && user_ok(b, c) && !blocked(a, 0)) ? (u32)fs_read_file((char *)a, (void *)b, c) : (u32)-1;
+        r->eax = (user_ok(b, c) && upath(a, p1, 0)) ? (u32)fs_read_file(p1, (void *)b, c) : (u32)-1;
         break;
     case SYS_WRITE_FILE:
         { u32 sz; if (user_str_ok(a) && !strncmp((const char *)a, "/var/", 5) && fs_stat("/var", &sz) != 2) fs_mkdir("/var"); }   /* на чистой системе её ещё нет: рекорды игр терялись */
-        r->eax = (user_str_ok(a) && user_ok(b, c) && !blocked(a, 1)) ? (u32)fs_write_file((char *)a, (void *)b, c) : 0;
+        r->eax = (user_ok(b, c) && upath(a, p1, 1)) ? (u32)fs_write_file(p1, (void *)b, c) : 0;
         break;
     case SYS_TIME:                      /* часы, минуты, секунды в одном числе */
         { struct datetime t; rtc_read(&t); r->eax = t.hour * 10000 + t.min * 100 + t.sec; }
         break;
-    case SYS_OPEN:   r->eax = user_str_ok(a) && !blocked(a, (b & 3) != 0) ? (u32)sys_open((const char *)a, b) : (u32)-1; break;
+    case SYS_OPEN:   r->eax = upath(a, p1, (b & 3) != 0) ? (u32)sys_open(p1, b) : (u32)-1; break;
     case SYS_CLOSE:  r->eax = (u32)sys_close(a); break;
     case SYS_READ:   r->eax = a == 0 ? (in_bg[task_current()] ? (u32)-1 : (u32)getkey()) : user_ok(b, c) ? (u32)sys_read(a, (u8 *)b, c) : (u32)-1; break;   /* fd 0 — клавиатура, по букве */
     case SYS_WRITE:  r->eax = user_ok(b, c) ? (u32)sys_write(a, (const u8 *)b, c, win_of[owner(task_current())]) : (u32)-1; break;
     case SYS_LSEEK:  r->eax = (u32)sys_lseek(a, (int)b, c); break;
-    case SYS_STAT:   { u32 sz = 0; int t = user_str_ok(a) ? fs_stat((const char *)a, &sz) : 0; if (b && user_ok(b, 4)) *(u32 *)b = sz; r->eax = t; } break;   /* 0 нет, 1 файл, 2 папка */
-    case SYS_UNLINK: r->eax = user_str_ok(a) && !blocked(a, 1) && fs_remove((const char *)a) ? 0 : (u32)-1; break;
-    case SYS_MKDIR:  r->eax = user_str_ok(a) && !blocked(a, 1) && fs_mkdir((const char *)a) ? 0 : (u32)-1; break;
-    case SYS_RENAME: r->eax = user_str_ok(a) && user_str_ok(b) && !blocked(a, 1) && !blocked(b, 1) && fs_rename((const char *)a, (const char *)b) ? 0 : (u32)-1; break;
+    case SYS_STAT:   { u32 sz = 0; int t = upath(a, p1, 0) ? fs_stat(p1, &sz) : 0; if (b && user_ok(b, 4)) *(u32 *)b = sz; r->eax = t; } break;   /* 0 нет, 1 файл, 2 папка */
+    case SYS_UNLINK: r->eax = upath(a, p1, 2) && fs_remove(p1) ? 0 : (u32)-1; break;
+    case SYS_MKDIR:  r->eax = upath(a, p1, 1) && fs_mkdir(p1) ? 0 : (u32)-1; break;
+    case SYS_RENAME: r->eax = upath(a, p1, 2) && upath(b, p2, 1) && fs_rename(p1, p2) ? 0 : (u32)-1; break;
     case SYS_MS:     r->eax = timer_ticks() * (1000 / TIMER_HZ); break;
     case SYS_MEMTOP:                    /* a: 0 — верх памяти, 1/2 — начало/конец памяти выше 4 ГБ (с 3.1; 0 — нет) */
         if (a == 1 || a == 2) r->eax = is_big(task_current()) && hi_bytes() ? (a == 1 ? HI_V : HI_V + hi_bytes()) : 0;
         else r->eax = is_big(task_current()) ? BIGV + BIGP_SIZE : PROG_TOP;
         break;
-    case SYS_LISTDIR: r->eax = user_str_ok(a) && user_ok(b, c) ? (u32)sys_listdir((const char *)a, (char *)b, c) : (u32)-1; break;
+    case SYS_LISTDIR: r->eax = user_ok(b, c) && upath(a, p1, 0) ? (u32)sys_listdir(p1, (char *)b, c) : (u32)-1; break;
     case SYS_FB:     r->eax = (u32)-1; break;   /* кадр — только в окне рабочего стола */
     case SYS_PCM:    r->eax = (u32)sys_pcm(a, b); break;
     case SYS_REC:    r->eax = (u32)sys_rec(a, b); break;
@@ -824,7 +879,8 @@ u32 syscall(struct regs *r)
     case SYS_JOIN:   r->eax = (u32)sys_join((int)a); break;
     case SYS_LANG:   r->eax = fs_setting_get(SET_LANG); break;
     case SYS_CRYPTO: {                  /* a — что, b -> 10 чисел: адреса (проверяем каждый) и длины */
-        u32 *A = (u32 *)(unsigned long)b, ok = user_ok(b, 40);
+        u32 A[10], ok = user_ok(b, 40);
+        if (ok) memcpy(A, (const void *)(unsigned long)b, 40);   /* (4.5) копия: проверяем и берём одни и те же числа */
         if (ok) switch (a) {
         case 0: ok = A[1] <= 4096 && user_ok(A[0], A[1]); break;
         case 1: ok = user_ok(A[0], A[1]) && user_ok(A[2], 32); break;
@@ -842,7 +898,7 @@ u32 syscall(struct regs *r)
     } break;
     case SYS_CHAIN: {
         int wi = win_of[owner(task_current())] - 1;
-        if (!user_str_ok(a) || !user_str_ok(b) || wi < 0 || wi >= PWIN_COUNT || strlen((const char *)a) >= 200 || strlen((const char *)b) >= 120) { r->eax = (u32)-1; break; }
+        if (CAGE[owner(task_current())].on || !user_str_ok(a) || !user_str_ok(b) || wi < 0 || wi >= PWIN_COUNT || strlen((const char *)a) >= 200 || strlen((const char *)b) >= 120) { r->eax = (u32)-1; break; }
         memset(chain_on, 0, sizeof chain_on);
         memcpy(chain_run, (const char *)a, strlen((const char *)a) + 1);
         memcpy(chain_back, (const char *)b, strlen((const char *)b) + 1);
@@ -850,7 +906,7 @@ u32 syscall(struct regs *r)
         r->eax = 0;
     } break;
     case SYS_CHARMAP: r->eax = a & 0x80000000u ? (u32)cp_to_code(a & 0xFFFF) : (u32)code_to_cp(a); break;
-    case SYS_SPAWN:  r->eax = user_str_ok(a) ? (u32)spawn_on_big_stack((const char *)a) : (u32)-1; break;
+    case SYS_SPAWN:  r->eax = user_str_ok(a) && !CAGE[owner(task_current())].on ? (u32)spawn_on_big_stack((const char *)a) : (u32)-1; break;
     case SYS_TERMSIZE: r->eax = putch_hook ? (u32)term_size() : (79u | 25u << 16); break;
     case SYS_DATE:   { struct datetime t; rtc_read(&t);
                        int y = t.year, m = t.month, d = t.day;          /* дни с 1970 (формула "days from civil") */
@@ -864,11 +920,34 @@ u32 syscall(struct regs *r)
     return (u32)r;
 }
 
+#ifdef __x86_64__
+/* (4.5) программы Linux: команда syscall выключена (EFER.SCE = 0) — процессор даёт ошибку 6 "неизвестная команда".
+   Это наш вход: linux.c выполняет просьбу программы, дальше — следующая команда */
+u32 lx_stack;
+u8 lx_on[TASK_MAX];
+unsigned long lx_fs[TASK_MAX];
+int linux_trap(struct regs *r)
+{
+    int t = task_current();
+    if ((r->cs & 3) != 3 || !lx_on[t] || !running[t] || r->eip < PROG_BASE || r->eip + 2 > PROG_TOP || *(u16 *)r->eip != 0x050F) return 0;
+    irq_on();
+    if (stop_req[t]) { stop_req[t] = 0; running[t] = 0; leave_user(-5, kesp[t]); }
+    u32 fpu[2];
+    fpu_kernel(fpu);
+    kbd_op(KBD_LXSYS, (long)r, 0);
+    fpu_user(fpu);
+    r->eip += 2;
+    return 1;
+}
+void prog_leave(int code) { int t = task_current(); running[t] = 0; leave_user(code, kesp[t]); }
+#endif
+
 /* Ошибка процессора в программе: останавливаем только её */
 int prog_fault(struct regs *r)
 {
     int t = task_current();
     if ((r->cs & 3) != 3 || !running[t]) return 0; /* это ошибка ядра */
+    { u32 fpu[2]; fpu_kernel(fpu); }
     set_color(LIGHTRED, BLACK);
     kprintf("\nProgram crashed: %s at %08x", exception_name(r->int_no), r->eip);
     if (r->int_no == 14) {
@@ -942,6 +1021,7 @@ static void thread_main(void)
     thr_new.busy = 0;
     thr_of[t] = k; thr[k].task = t;
     int p = thr[k].parent;
+    if (!task_alive(p) || !running[p] || !is_big(t)) { thr_of[t] = -1; thr[k].ret = -1; thr[k].done = 1; return; }   /* (4.5) программу уже убили */
     task_set_cr3(prog_dir[p]);
     running[t] = 1; stop_req[t] = 0;
     int code;
@@ -960,12 +1040,12 @@ static int sys_thread(u32 entry, u32 stack)
 {
     int p = owner(task_current());
     if (!is_big(p) || !user_ok(stack - 16, 16) || entry < BIGV || entry >= BIGV + BIGP_SIZE) return -1;
-    while (thr_new.busy) sleep_ms(1);
+    for (;;) { irq_off(); if (!thr_new.busy) { thr_new.busy = 1; irq_on(); break; } irq_on(); sleep_ms(1); }   /* (4.5) два потока сразу — по очереди */
     int k = -1;
     for (int i = 0; i < NTHR; i++) if (!thr[i].used) { k = i; break; }
-    if (k < 0) return -1;
+    if (k < 0) { thr_new.busy = 0; return -1; }
     thr[k].used = 1; thr[k].done = 0; thr[k].parent = p; thr[k].task = -1; thr[k].ret = 0;
-    thr_new.busy = 1; thr_new.entry = entry; thr_new.stack = stack; thr_new.k = k;
+    thr_new.entry = entry; thr_new.stack = stack; thr_new.k = k;
     if (task_create("thread", thread_main) < 0) { thr_new.busy = 0; thr[k].used = 0; return -1; }
     return k;
 }
@@ -977,6 +1057,21 @@ static int sys_join(int k)
     int r = thr[k].ret;
     thr[k].used = 0;
     return r;
+}
+/* (4.5) задачу убили (kill): её потоки, открытые файлы, звук и большая память — свободны */
+static void prog_killed(int task)
+{
+    int k = thr_of[task];
+    if (k >= 0) { thr_of[task] = -1; thr[k].ret = -1; thr[k].done = 1; }   /* это был поток: кто его ждёт — дождался */
+    for (int i = 0; i < NTHR; i++) {
+        if (!thr[i].used || thr[i].parent != task) continue;
+        int tk = thr[i].task;
+        if (!thr[i].done && tk >= 0 && tk != task) task_kill(tk);
+        thr[i].used = 0;
+    }
+    for (int i = 0; i < NFD; i++) if (fds[i].used && fds[i].task == task) { if (wbuf_owner == i) wbuf_owner = -1; fds[i].used = 0; }
+    pcm_release(task);
+    if (prog_big_active && big_who == task) { prog_big_active = 0; big_task = big_who = -1; web_mem_lend(0); }
 }
 /* программа закончилась — её потоки тоже */
 static void threads_stop(int p)
@@ -993,11 +1088,111 @@ static void threads_stop(int p)
     }
 }
 
+/* (4.5) Файл .rux — программа Runix (как .exe): заголовок 260 байт (tools/mkrux.py), дальше код, сжатый или нет */
+const char *rux_path(const char *path, char *buf)  /* "/bin/chess" -> "/bin/chess.rux", если без .rux файла нет */
+{
+    u32 s;
+    if (fs_stat(path, &s) == 1) return path;
+    ksprintf(buf, "%s.rux", path);
+    return fs_stat(buf, &s) == 1 ? buf : path;
+}
+int rux_head(const char *path, u8 *h)              /* 1 — это .rux (заголовок в h, до 260 байт) */
+{
+    return fs_read_at(path, 0, h, 260) >= 84 && !memcmp(h, "RUX1", 4);
+}
+static int rux_open(u8 *b, int n)                  /* заголовок снять, код распаковать на место; размер кода или -1 */
+{
+    u32 zs, raw, sum, h = 2166136261u, hs = b[4] | b[5] << 8;
+    memcpy(&zs, b + 8, 4); memcpy(&raw, b + 12, 4); memcpy(&sum, b + 16, 4);
+    if (hs < 84 || hs > 260 || hs > (u32)n || zs > (u32)n - hs || raw > 0x80000) goto bad;
+    b += hs;
+    for (u32 i = 0; i < zs; i++) h = (h ^ b[i]) * 16777619u;
+    b -= hs;
+    if (h != sum) goto bad;
+    if (b[6] & 4) {
+        u8 *z = (u8 *)(PROG_BASE + 0x200000);
+        memcpy(z, b + hs, zs);
+        memset(b, 0, 0x80000);
+        int r = inflate(z, zs, b, 0x80000) == (int)raw;
+        memset(z, 0, zs);
+        if (!r) goto bad;
+        return raw;
+    }
+    memmove(b, b + hs, zs);
+    return zs;
+bad:
+    kprintf("The program file (.rux) is damaged.\n");
+    return -1;
+}
+
 /* Загрузить и запустить программу. Код выхода или -1 */
 static int prog_run_big(const char *path, const char *args, u32 size);
+/* (4.5) клетка для этого запуска. Доверяем: .rux из подписанного списка Runix и старым программам в /bin
+   (их ставит только система и Магазин). Остальное (чужой .rux, программа Linux, программа не из /bin) — в клетке.
+   Программа в клетке, запущенная из клетки, остаётся в той же клетке (с теми же файлами). 1 — уже была клетка */
+static int cage_setup(int t, const char *path, const char *args, int elf, int rux)
+{
+    struct cage *c = &CAGE[t];
+    if (c->on && running[t]) return 1;
+    int sig = elf || !rux ? 0 : (int)kbd_op(KBD_RUXOK, (long)path, 0);   /* 0x100 | права — встроенная программа */
+    int trusted = (sig & CR_ALL) || (!elf && !rux && !strncmp(path, "/bin/", 5));   /* старые программы в /bin ставит только Магазин */
+    memset(c, 0, sizeof(*c));
+    if (!trusted) {
+        const char *nm = path;
+        for (const char *p = path; *p; p++) if (*p == '/') nm = p + 1;
+        int l = strlen(nm);
+        if (l > 4 && !strcmp(nm + l - 4, ".rux")) l -= 4;
+        if (l > 28) l = 28;
+        memcpy(c->name, nm, l);
+        l = strlen(args); if (l > 219) l = 219;
+        memcpy(c->args, args, l);
+        c->rights = sig & 0xFF;
+        c->net = (sig & CR_NET) || (!strcmp(CAGE_ASK, path) && CAGE_ASK[200] == 1);
+        memcpy(CAGE_CWD(t), fs_cwd(), FS_PATH_MAX);
+        c->on = 1;
+        if (!sig) kbd_op(KBD_CAGEDIR, 0, t);        /* своя папка — у программ неизвестного автора (встроенным хватает их прав) */
+    }
+    CAGE_ASK[0] = 0;
+    return 0;
+}
+
+static int rux_ask(const char *q, const char *shortq, const char *yes)   /* на столе — окном, в консоли и Терминале — y/n */
+{
+    if (vga_is_graphics() && !putch_hook) return desk_ask(Tt("Unknown author"), shortq, yes, Tt("Cancel"), 1);
+    set_color(YELLOW, BLACK); kprintf("%s", q); set_color(LIGHTGRAY, BLACK); kprintf(" (y/n) ");
+    int k;
+    do k = getkey(); while (k != 'y' && k != 'Y' && k != 'n' && k != 'N' && k != '\n' && k != KEY_ESC);
+    kprintf("%s\n", k == 'y' || k == 'Y' ? "yes" : "no");
+    return k == 'y' || k == 'Y';
+}
+
+/* (4.5) перед запуском .rux неизвестного автора: предупредить и спросить. 0 — человек отказался */
+int rux_warn(const char *path)
+{
+    char rp[FS_PATH_MAX + 4];
+    u8 h[264];
+    path = rux_path(path, rp);
+    if (!strcmp(CAGE_ASK, path)) return 1;          /* только что спросили (консоль -> окно) */
+    CAGE_ASK[0] = 0;
+    if (!rux_head(path, h) || kbd_op(KBD_RUXOK, (long)path, 0)) return 1;   /* встроенная (подписанная) — без вопросов */
+    char q[240], sq[120], nm[25];
+    memcpy(nm, h + 20, 24); nm[24] = 0;
+    ksprintf(q, Tt("%s is not signed by Runix: unknown author. It will run in a cage: it sees only its own folder and the files you name. Run it?"), nm);
+    ksprintf(sq, Tt("%s: not signed by Runix. Run in a cage?"), nm);
+    if (!rux_ask(q, sq, Tt("Run"))) return 0;
+    int net = 0;
+    if (h[6] & 8) { ksprintf(q, Tt("%s wants to use the internet. Allow it?"), nm); net = rux_ask(q, q, Tt("Allow")); }
+    int l = strlen(path); if (l > 190) l = 190;
+    memcpy(CAGE_ASK, path, l); CAGE_ASK[l] = 0;
+    CAGE_ASK[200] = (char)net;
+    return 1;
+}
+
 int prog_run(const char *path, const char *args)
 {
     u32 size;
+    char rp[FS_PATH_MAX + 4];
+    path = rux_path(path, rp);
     if (fs_stat(path, &size) != 1) return -2;
     char head[8];
     int hn = fs_read_at(path, 0, head, 8);
@@ -1009,16 +1204,21 @@ int prog_run(const char *path, const char *args)
         kprintf("This is a 64-bit program: it needs Runix 64-bit.\n"); return 1;
 #endif
     }
-    if (size > 0x80000) return -3;
+    int elf = hn == 8 && !memcmp(head, "\x7f" "ELF", 4);   /* (4.5) программа Linux (linux.c) */
+#ifndef __x86_64__
+    if (elf) { kprintf("This is a Linux program: it needs Runix 64-bit.\n"); return 1; }
+#endif
+    if (size > 0x80000 && !elf) return -3;
     int slot = slot_take();
     if (slot < 0) return -4;                         /* все слоты заняты */
     int t = task_current();
+    int caged_before = cage_setup(t, path, args, elf, hn == 8 && !memcmp(head, "RUX1", 4));   /* (4.5) */
     int cpu2 = (prog_cpu2 || want_cpu2[t]) && cpu_count() > 1;
     prog_cpu2 = 0; want_cpu2[t] = 0;
     u32 dir = paging_slot_dir(t, slot_phys(slot));
     task_set_cr3(dir);                               /* теперь 4..8 МБ — память слота */
     memset((void *)PROG_BASE, 0, PROG_TOP - PROG_BASE);   /* (4.3) все 4 МБ: переменные выше 512 КБ тоже с нуля (раньше там был мусор прошлой программы) */
-    int n = fs_read_file(path, (void *)PROG_BASE, 0x80000);
+    int n = elf ? 0 : fs_read_file(path, (void *)PROG_BASE, 0x80000);
     if (n >= 12 && !memcmp((void *)PROG_BASE, "RXZ1", 4)) {      /* (4.1) сжатая программа (пакет Магазина): распаковать на место */
         u8 *z = (u8 *)(PROG_BASE + 0x200000);
         u32 raw; memcpy(&raw, (void *)(PROG_BASE + 4), 4);
@@ -1027,7 +1227,23 @@ int prog_run(const char *path, const char *args)
         n = raw <= 0x80000 && inflate(z + 10, n - 10, (u8 *)PROG_BASE, 0x80000) == (int)raw ? (int)raw : -1;
         memset(z, 0, 0x80000);
     }
+    if (n >= 84 && !memcmp((void *)PROG_BASE, "RUX1", 4)) n = rux_open((u8 *)PROG_BASE, n);
     int code = -3;
+#ifdef __x86_64__
+    if (elf) {                                       /* linux.c разложит программу по памяти и соберёт стек (lx_stack) */
+        char cwd[FS_PATH_MAX];                       /* программа может сделать cd — консоли вернём её папку */
+        memcpy(cwd, fs_cwd(), FS_PATH_MAX); cwd[FS_PATH_MAX - 1] = 0;
+        long e = kbd_op(KBD_LXLOAD, (long)path, (long)args);
+        code = 1;
+        if (e > 0) {
+            lx_on[t] = 1; running[t] = 1; stop_req[t] = 0;
+            code = enter_user64((u32)e, lx_stack, &kesp[t]);
+            running[t] = 0;
+        }
+        fs_chdir(cwd);
+        lx_on[t] = 0; lx_fs[t] = 0;
+    }
+#endif
     int is64 = n >= 8 && memcmp((void *)PROG_BASE, "RUN6", 4) == 0;      /* (с 3.0) 64-битная программа */
 #ifndef __x86_64__
     if (is64) { kprintf("This is a 64-bit program: it needs Runix 64-bit.\n"); code = 1; }
@@ -1059,6 +1275,9 @@ int prog_run(const char *path, const char *args)
     for (int s = 0; s < SLOTS; s++) if (slot_task[s] == t && !slot_hold[s]) slot_task[s] = -1;   /* слот мог смениться (подкачка); слот родителя — не трогать */
     swapped[t] = 0;
     if (!in_bg[t]) set_color(LIGHTGRAY, BLACK);
+    if (!caged_before) CAGE[t].on = 0;
+    fd_close_all(t);                                 /* (4.5) незакрытые файлы: мест всего 8 на всех */
+    pcm_release(t);
     return code;
 }
 
@@ -1070,9 +1289,9 @@ static int prog_run_big(const char *path, const char *args, u32 size)
     if (prog_big_busy() || web_mem_lent_get()) { kprintf("Memory is busy (big program or 720p video).\n"); return -5; }
     if (size > BIGP_SIZE - 0x100000) return -3;
     web_mem_lend(1);                                 /* браузер отдаёт свою память (потом загрузит страницу заново) */
-    prog_big_active = 1; big_task = t;
+    prog_big_active = 1; big_task = big_who = t;
     int slot = slot_take();
-    if (slot < 0) { prog_big_active = 0; big_task = -1; web_mem_lend(0); return -4; }
+    if (slot < 0) { prog_big_active = 0; big_task = big_who = -1; web_mem_lend(0); return -4; }
     u32 dir = paging_slot_dir(t, slot_phys(slot));
     paging_big_map(t, BIG_PHYS, BIGP_SIZE + BIG_WMAX);
 #ifdef __x86_64__
@@ -1084,7 +1303,7 @@ static int prog_run_big(const char *path, const char *args, u32 size)
     if (n >= 12 && !memcmp((void *)BIG_PHYS, "RXZB", 4)) {      /* (4.3) сжатая большая программа (пакет Магазина) */
         u32 raw; memcpy(&raw, (void *)(BIG_PHYS + 4), 4);
         u32 zat = (BIGP_SIZE - 0x100000 - (u32)n) & ~0xFFFu;        /* сжатое — наверх, распаковываем вниз */
-        if (raw + 0x1000 > zat) n = -1;
+        if (zat < 0x1000 || raw > zat - 0x1000) n = -1;          /* (4.5) raw от 0xFFFFF000 "переворачивался" через ноль и проходил */
         else {
             memmove((void *)(BIG_PHYS + zat), (void *)BIG_PHYS, n);
             memset((void *)BIG_PHYS, 0, zat);
@@ -1120,7 +1339,7 @@ static int prog_run_big(const char *path, const char *args, u32 size)
     task_set_cr3(0);
     paging_big_map(t, 0, 0);
     for (int s = 0; s < SLOTS; s++) if (slot_task[s] == t) slot_task[s] = -1;
-    prog_big_active = 0; big_task = -1;
+    prog_big_active = 0; big_task = big_who = -1;
     web_mem_lend(0);                                 /* память — снова браузеру */
     if (!in_bg[t]) set_color(LIGHTGRAY, BLACK);
     return code;
@@ -1171,6 +1390,8 @@ static void bg_entry(void)
 int prog_start(const char *path, const char *args, int win)
 {
     u32 size;
+    char rp[FS_PATH_MAX + 4];
+    path = rux_path(path, rp);
     if (fs_stat(path, &size) != 1) return -2;
     { int us = 0; for (int k = 1; k < SLOTS; k++) us += slot_usable(k); if (prog_slots_used() >= us && !swap_on()) return -4; }   /* один слот — для обычного запуска (с подкачкой — можно больше) */
     while (pend) sleep_ms(10);
@@ -1186,7 +1407,8 @@ int prog_start(const char *path, const char *args, int win)
     for (const char *p = path; *p; p++) if (*p == '/') name = p + 1;
     int id = task_create(name, bg_entry);
     if (id < 0) { pend = 0; return -5; }
-    while (pend) sleep_ms(10);                       /* ждём, пока задача заберёт путь */
+    while (pend && task_alive(id)) sleep_ms(10);     /* ждём, пока задача заберёт путь */
+    pend = 0;
     return id;
 }
 
@@ -1198,7 +1420,6 @@ int prog_start(const char *path, const char *args, int win)
    та же клавиатура), но в своём слоте памяти; слот родителя на
    это время "держим", потом возвращаем ему его память.
    ------------------------------------------------------------ */
-static int spawn_depth[TASK_MAX];
 int prog_in_spawn(void) { int t = task_current(); return t >= 0 && t < TASK_MAX && spawn_depth[t] > 0; }
 static int sys_spawn(const char *ucmd)
 {

@@ -196,7 +196,7 @@ static int load_sums(int s)
     if (n <= 0 || !looks_like_sums(SUMS, n)) return 0;
     static u8 sig[600];
     int sl = src_get(s, "SHA256SUMS.sig", sig, sizeof sig);
-    if (sl <= 0 || !sign_check(SUMS, n, sig, sl)) { sums_state = -1; return -1; }
+    if (sl <= 0 || !sign_check_store(SUMS, n, sig, sl)) { sums_state = -1; return -1; }
     sums_len = n; sums_state = 1;
     return 1;
 }

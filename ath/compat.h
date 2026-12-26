@@ -35,6 +35,11 @@ typedef unsigned long physaddr_t;
 #define rmb() mb()
 #define barrier() mb()
 #define assert(x) do { } while (0)
+/* порядок байт процессора. Без этих строк "#if __BYTE_ORDER == __BIG_ENDIAN" было 0 == 0, то есть верно,
+   и карты Atheros читали дескрипторы задом наперёд (нашлось 2026-12-21) */
+#define __LITTLE_ENDIAN 1234
+#define __BIG_ENDIAN 4321
+#define __BYTE_ORDER __LITTLE_ENDIAN
 #define cpu_to_le32(x) (x)
 #define le32_to_cpu(x) (x)
 #define cpu_to_le16(x) (x)

@@ -410,7 +410,7 @@ int sheet_key(int k)
     else if (k == KEY_DELETE || k == '\b') { cell[cr][cc][0] = 0; modified = 1; }
     else if (k == 19) save();
     else if (k == 16) print_sheet();                   /* Ctrl+P */
-    else if ((k > ' ' && k < 127) || cyr_index(k) >= 0) edit_cell(k);   /* начали печатать — сразу правка */
+    else if ((k > ' ' && k < 127) || letter_key(k)) edit_cell(k);   /* начали печатать — сразу правка */
     else return 0;
     desk_redraw();
     return 1;

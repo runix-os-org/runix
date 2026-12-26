@@ -1,17 +1,17 @@
 # Перевод интерфейса Runix: английский<TAB>иврит (UTF-8). Сборка кладёт файл в /sys/he.txt.
 Runix Setup	התקנת Runix
 Enter - continue    Esc - cancel	Enter - הבא    Esc - ביטול
-Step 1 of 7: Welcome	שלב 1 מתוך 7: ברוכים הבאים
+Step 1 of 8: Welcome	שלב 1 מתוך 8: ברוכים הבאים
 This program will install Runix on your computer.	תוכנה זו תתקין את Runix במחשב שלך.
 It will ask for your name and a password, look for network	היא תשאל את שמך וסיסמה, תחפש התקני רשת,
 devices, create a partition for Runix on the hard disk and	תיצור מחיצה ל-Runix בדיסק הקשיח ו
 copy the system there. Nothing is written before you confirm.	תעתיק לשם את המערכת. דבר לא נכתב בלי אישורך.
 Press Enter to continue, Esc to cancel.	Enter - המשך, Esc - ביטול.
-Step 2 of 7: User	שלב 2 מתוך 7: משתמש
+Step 3 of 8: User	שלב 3 מתוך 8: משתמש
 Choose a user name and a password (empty = no password).	בחר שם משתמש וסיסמה (ריק = בלי סיסמה).
 The password is stored as a 16-bit hash: it is NOT real protection.	הסיסמה נשמרת כגיבוב של 16 סיביות: זו אינה הגנה אמיתית.
 Passwords do not match, try again.	הסיסמאות אינן תואמות, נסה שוב.
-Step 3 of 7: Where are you?	שלב 3 מתוך 7: איפה אתה?
+Step 4 of 8: Where are you?	שלב 4 מתוך 8: איפה אתה?
 time	שעה
 Arrows or mouse - move, Enter or click - choose, L - list, Esc - back	חצים או עכבר - הזזה, Enter - בחירה, L - רשימה, Esc - חזרה
 Type the first letter of your country (Esc - back to the map).	הקלד את האות הראשונה של המדינה שלך (Esc - חזרה למפה).
@@ -22,14 +22,14 @@ No summer time here.	אין כאן שעון קיץ.
 Enter - continue, Esc - choose again.	Enter - הבא, Esc - בחירה מחדש.
 Interface language	שפת הממשק
 Use this language for Runix? (Y/N)	להשתמש בשפה זו ב-Runix? (Y/N)
-Step 4 of 7: Network	שלב 4 מתוך 7: רשת
+Step 5 of 8: Network	שלב 5 מתוך 8: רשת
 The wired network is not connected.	הרשת החוטית אינה מחוברת.
-Step 5 of 7: Install or try?	שלב 5 מתוך 7: להתקין או לנסות?
+Step 6 of 8: Install or try?	שלב 6 מתוך 8: להתקין או לנסות?
 You can install Runix on the hard disk now, or just try it:	אפשר להתקין את Runix בדיסק הקשיח עכשיו או רק לנסות:
 Runix keeps working from this floppy and nothing is written	Runix ימשיך לעבוד מהתקליטון הזה ודבר לא ייכתב
 to the hard disk. You can run install again at any time.	לדיסק הקשיח. אפשר להתקין מאוחר יותר בכל זמן.
 Left/Right - choose, Enter - OK, Esc - cancel	שמאלה/ימינה - בחירה, Enter - אישור, Esc - ביטול
-Step 6 of 7: Disk partitioning	שלב 6 מתוך 7: חלוקת הדיסק
+Step 7 of 8: Disk partitioning	שלב 7 מתוך 8: חלוקת הדיסק
 No hard disk found.	לא נמצא דיסק קשיח.
 In VirtualBox: Settings > Storage > add a hard disk.	ב-VirtualBox: הגדרות > אחסון > הוסף דיסק קשיח.
 A - automatic: the whole disk for Runix	A - אוטומטי: כל הדיסק ל-Runix
@@ -37,7 +37,7 @@ M - manual: Runix + swap + Data (FAT, for Windows and Mac)	M - ידני: Runix +
 New partition table (MBR):	טבלת מחיצות חדשה (MBR):
 WARNING: everything on this hard disk will be erased!	אזהרה: כל מה שבדיסק הקשיח הזה יימחק!
 Install Runix now? (Y/N)	להתקין את Runix עכשיו? (Y/N)
-Step 7 of 7: Installing	שלב 7 מתוך 7: מתקין
+Step 8 of 8: Installing	שלב 8 מתוך 8: מתקין
 Writing partition table (MBR)...	כותב את טבלת המחיצות (MBR)...
 Copying Runix and your files...	מעתיק את Runix ואת הקבצים שלך...
 Writing the UEFI boot partition...	כותב את מחיצת האתחול UEFI...
@@ -180,4 +180,9 @@ Add	הוספה
 Records	שיאים
 Downloads folder	תיקיית הורדות
 Screenshot saved	צילום המסך נשמר
-Keyboard: Ctrl+Space switches EN/RU	מקלדת: Ctrl+רווח מחליף EN/RU
+Step 2 of 8: Keyboard layouts	שלב 2 מתוך 8: פריסות מקלדת
+Keyboard layouts	פריסות מקלדת
+Space - tick, Tab - test field	רווח - סימון, Tab - שדה בדיקה
+Keyboard: Ctrl+Space switches layouts	מקלדת: Ctrl+רווח מחליף פריסה
+Keyboard test:	בדיקת מקלדת:
+Add a layout...	הוספת פריסה...

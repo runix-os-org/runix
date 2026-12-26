@@ -420,12 +420,18 @@ static void PE(const char *s, int n)                   /* с заменой < > 
 {
     for (int i = 0; i < n && s[i]; i++) {
         char c = s[i];
-        if (c == '<') P("&lt;"); else if (c == '>') P("&gt;"); else if (c == '&') P("&amp;");
+        if (c == '<') P("&lt;"); else if (c == '>') P("&gt;"); else if (c == '&') P("&amp;"); else if (c == '"') P("&quot;");
         else if (pl < PAGE_MAX - 2) pg[pl++] = c;
     }
 }
 static void Pf(const char *fmt, const char *a) { char b[300]; ksprintf(b, fmt, a); P(b); }
 
+static const char *form_key(void)                     /* (4.5) случайный, новый после каждого включения */
+{
+    static char k[17];
+    if (!k[0]) { u8 r[8]; random_bytes(r, 8); for (int i = 0; i < 8; i++) { k[i * 2] = "0123456789abcdef"[r[i] >> 4]; k[i * 2 + 1] = "0123456789abcdef"[r[i] & 15]; } }
+    return k;
+}
 /* поле формы a=b&c=d (application/x-www-form-urlencoded) */
 static int form_get(const char *body, int len, const char *name, char *out, int max)
 {
@@ -550,7 +556,12 @@ void server_admin_page(int post)
         int bl;
         const char *body = httpd_body(&bl);
         char act[24];
-        form_get(body, bl, "do", act, sizeof act);
+        act[0] = 0;
+        form_get(body, bl, "t", act, sizeof act);
+        int mine = !strcmp(act, form_key());        /* (4.5) форма — с нашей страницы, а не с чужого сайта */
+        act[0] = 0;
+        if (mine) form_get(body, bl, "do", act, sizeof act);
+        else { msg = S("Страница устарела — нажмите ещё раз.", "The page is out of date - press again."); server_log("admin page: a form without the page key was refused"); }
         if (!strcmp(act, "backup")) { pending = P_BACKUP; msg = S("Резервная копия началась — обновите страницу через минуту.", "Backup started - reload the page in a minute."); server_log("admin page: backup requested"); }
         else if (!strcmp(act, "mirror")) { pending = P_MIRROR; msg = S("Зеркало Магазина обновляется — это займёт несколько минут.", "Updating the store mirror - it takes a few minutes."); }
         else if (!strcmp(act, "reboot")) { pending = P_REBOOT; msg = S("Сервер перезагружается…", "The server is rebooting…"); }
@@ -604,7 +615,8 @@ void server_admin_page(int post)
     if (last_result[0]) { P(S("<p>Последнее дело: ", "<p>Last job: ")); PE(last_result, 200); P("</p>"); }
 
     P(S("<h2>Действия</h2>", "<h2>Actions</h2>"));
-    const char *f = "<form method=\"post\" action=\"/admin\"><input type=\"hidden\" name=\"do\" value=\"%s\">";
+    char f[160];                                    /* (4.5) t — секрет этой страницы: чужой сайт его не знает и нажать кнопку за вас не может */
+    ksprintf(f, "<form method=\"post\" action=\"/admin\"><input type=\"hidden\" name=\"t\" value=\"%s\"><input type=\"hidden\" name=\"do\" value=\"%%s\">", form_key());
     Pf(f, "backup"); P(S("<button>Резервная копия сейчас</button></form>", "<button>Backup now</button></form>"));
     if (cf.store) { Pf(f, "mirror"); P(S("<button>Обновить зеркало Магазина</button></form>", "<button>Update the store mirror</button></form>")); Pf(f, "store_off"); P(S("<button>Выключить зеркало</button></form>", "<button>Turn the mirror off</button></form>")); }
     else { Pf(f, "store_on"); P(S("<button>Включить зеркало Магазина</button></form>", "<button>Turn the store mirror on</button></form>")); }
@@ -612,7 +624,8 @@ void server_admin_page(int post)
     Pf(f, "reboot"); P(S("<button onclick=\"return confirm('Перезагрузить сервер?')\">Перезагрузить</button></form>", "<button onclick=\"return confirm('Reboot the server?')\">Reboot</button></form>"));
 
     P(S("<h2>Команда</h2>", "<h2>Command</h2>"));
-    P("<form method=\"post\" action=\"/admin\"><input type=\"hidden\" name=\"do\" value=\"cmd\"><input name=\"c\" size=\"40\" placeholder=\"ls /www\" value=\"");
+    Pf("<form method=\"post\" action=\"/admin\"><input type=\"hidden\" name=\"t\" value=\"%s\">", form_key());
+    P("<input type=\"hidden\" name=\"do\" value=\"cmd\"><input name=\"c\" size=\"40\" placeholder=\"ls /www\" value=\"");
     PE(cmd_line, sizeof cmd_line);
     P(S("\"><button>Выполнить</button></form>", "\"><button>Run</button></form>"));
     if (ran) {
@@ -638,8 +651,8 @@ void server_admin_page(int post)
         }
     }
     P("</pre><p style=\"color:#888\">");
-    P(S("Пароль идёт по сети открытым текстом — открывайте эту страницу только в своей домашней сети.",
-        "The password travels over the network in plain text — open this page only on your home network."));
+    P(S("Открывайте эту страницу по https:// — тогда пароль идёт зашифрованным. По http:// — только в своей домашней сети.",
+        "Open this page with https:// - then the password is encrypted. With http:// - only on your home network."));
     P("</p></body></html>");
     send_page();
 }

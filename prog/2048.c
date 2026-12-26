@@ -1,8 +1,9 @@
+/* RUNIX-RIGHTS: var   (4.5) права в песочнице: tools/ruxsign.py -> /sys/rux.sig */
 /* 2048 в окне RuniDesk.
    Стрелки (или WASD) сдвигают все плитки. Две одинаковые
    плитки при столкновении складываются: 2+2=4, 4+4=8...
    Собери плитку 2048! N — новая игра, Q — выход.
-   Лучший счёт хранится в файле /tmp/2048.best */
+   Лучший счёт хранится в файле /var/2048.best */
 #include "app.h"
 RUNIX_WINDOW_APP;
 
@@ -30,7 +31,7 @@ static void add_tile(void)
 static void load_best(void)
 {
     char s[12];
-    int n = read_file("/tmp/2048.best", s, 11);
+    int n = read_file("/var/2048.best", s, 11);
     best = 0;
     for (int i = 0; i < n && s[i] >= '0' && s[i] <= '9'; i++) best = best * 10 + s[i] - '0';
 }
@@ -41,7 +42,7 @@ static void save_best(void)
     char t[12]; int k = 0;
     do { t[k++] = '0' + v % 10; v /= 10; } while (v);
     while (k) s[n++] = t[--k];
-    write_file("/tmp/2048.best", s, n);
+    write_file("/var/2048.best", s, n);
 }
 
 static void new_game(void)

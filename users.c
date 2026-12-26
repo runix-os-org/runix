@@ -206,10 +206,15 @@ static struct user *find_user(const char *name)
 /* (4.3) свой пользователь у задачи (SSH): имя, номер, администратор ли */
 static struct { char name[16]; int uid, admin, set, sudo_was; } tu[TASK_MAX];
 static int tu_on(void) { int t = task_current(); return t >= 0 && t < TASK_MAX && tu[t].set ? t : -1; }
+static int sudo_was = -1, sudo_task = -1;
 int user_task_as(int t, const char *name)          /* name 0 — снять */
 {
     if (t < 0 || t >= TASK_MAX) return 0;
-    if (!name) { tu[t].set = 0; fs_task_user(t, -1, 0); return 1; }
+    if (!name) {
+        tu[t].set = 0; fs_task_user(t, -1, 0);
+        if (sudo_was >= 0 && sudo_task == t) { me.admin = sudo_was; sudo_was = -1; fs_set_user(me.uid, me.admin); }   /* (4.5) задачу убили посреди sudo: права администратора не остаются */
+        return 1;
+    }
     load();
     struct user *u = find_user(name);
     if (!u && (!name[0] || !strcmp(name, "admin"))) for (int i = 0; i < user_n; i++) if (users[i].uid == 1) u = &users[i];
@@ -222,7 +227,6 @@ const char *user_name(void) { int t = tu_on(); return t >= 0 ? tu[t].name : me.n
 int user_uid(void) { int t = tu_on(); return t >= 0 ? tu[t].uid : me.uid; }
 int user_is_admin(void) { int t = tu_on(); return t >= 0 ? tu[t].admin : me.admin; }
 /* (4.3) sudo: на время команды — права администратора */
-static int sudo_was = -1;
 void user_sudo(int on)
 {
     int t = tu_on();
@@ -232,7 +236,7 @@ void user_sudo(int on)
         fs_task_user(t, tu[t].uid, tu[t].admin);
         return;
     }
-    if (on) { if (sudo_was < 0) sudo_was = me.admin; me.admin = 1; }
+    if (on) { if (sudo_was < 0) { sudo_was = me.admin; sudo_task = task_current(); } me.admin = 1; }
     else if (sudo_was >= 0) { me.admin = sudo_was; sudo_was = -1; }
     fs_set_user(me.uid, me.admin);
 }

@@ -31,9 +31,12 @@ static int add(const char *path, const char *inner, int depth, int verbose)
     if (type == 0) { pak_err = "not found"; return 0; }
     if (type == 2) {                                    /* папка — всё, что в ней */
         if (depth > 4) { pak_err = "folders are too deep"; return 0; }
-        struct fs_item items[48];
-        int n = fs_list(path, items, 48);
+        /* (4.5) списки имён — в запасе за буферами архива (по 16 КБ): на стеке 6 вложенных папок не помещались */
+        struct fs_item *items = (struct fs_item *)(BIG(depth / 3) + FILE_MAX + depth % 3 * 0x1500);
+        int n = fs_list(path, items, 0x1500 / (int)sizeof(*items));
+        if (n >= 0x1500 / (int)sizeof(*items)) { pak_err = "too many files in one folder"; return 0; }
         for (int i = 0; i < n; i++) {
+            if (strlen(path) + strlen(items[i].name) + 2 > FS_PATH_MAX || strlen(inner) + strlen(items[i].name) + 2 > NAME_LEN) { pak_err = "a name is too long"; return 0; }
             char p[FS_PATH_MAX + 32], in[NAME_LEN + 32];
             ksprintf(p, "%s/%s", strcmp(path, "/") ? path : "", items[i].name);
             ksprintf(in, "%s%s%s", inner, inner[0] ? "/" : "", items[i].name);
@@ -65,7 +68,7 @@ static const char *base_name(const char *p)
     return b;
 }
 
-void cmd_pack(char *arg)
+static void cmd_pack0(char *arg)
 {
     char *words[12];
     int n = 0;
@@ -95,8 +98,10 @@ void cmd_pack(char *arg)
     shell_set_color(0);
 }
 
+void cmd_pack(char *arg) { big_lock(); cmd_pack0(arg); big_unlock(); }
+
 /* Упаковать один файл или папку (для Files): число файлов или -1 */
-int pak_create(const char *archive, const char *path)
+static int pak_create0(const char *archive, const char *path)
 {
     pak_len = 8; pak_count = 0;
     memcpy(pak, "RPAK", 4);
@@ -114,9 +119,9 @@ int pak_create(const char *archive, const char *path)
 /* Создать папки на пути к файлу: "out/docs/a.txt" -> out, out/docs */
 static void make_dirs(const char *path)
 {
-    char p[FS_PATH_MAX + NAME_LEN];
-    int l = strlen(path);
-    memcpy(p, path, l + 1);
+    char p[FS_PATH_MAX + 170];
+    ksprintf(p, "%s", path);
+    int l = strlen(p);
     for (int i = 1; i < l; i++) {
         if (p[i] != '/') continue;
         p[i] = 0;
@@ -127,7 +132,7 @@ static void make_dirs(const char *path)
 }
 
 /* Извлечь архив в папку dest. Число файлов или -1 (ошибка в pak_err) */
-int pak_extract(const char *archive, const char *dest, int list_only, int verbose)
+static int pak_extract0(const char *archive, const char *dest, int list_only, int verbose)
 {
     int len = fs_read_file(archive, pak, FILE_MAX);
     if (len < 8 || memcmp(pak, "RPAK", 4) != 0) { pak_err = len < 0 ? "can not read the archive" : "this is not a .pak archive"; return -1; }
@@ -142,7 +147,7 @@ int pak_extract(const char *archive, const char *dest, int list_only, int verbos
         memcpy(&h, pak + pos, sizeof(h));
         pos += sizeof(h);
         h.name[NAME_LEN - 1] = 0;
-        if ((int)h.size < 0 || pos + (int)h.size > len) { pak_err = "the archive is broken"; return -1; }
+        if (h.size > (u32)(len - pos)) { pak_err = "the archive is broken"; return -1; }
         int bad = h.name[0] == '/' || !h.name[0];          /* не даём выйти из папки ("../") */
         for (int k = 0; h.name[k]; k++) if (h.name[k] == '.' && h.name[k + 1] == '.') bad = 1;
         if (bad) { pos += h.size; continue; }
@@ -160,11 +165,16 @@ int pak_extract(const char *archive, const char *dest, int list_only, int verbos
     return done;
 }
 
+/* (4.5) буферы архива — общие с копированием файлов (trash.c): по очереди */
+int pak_create(const char *archive, const char *path) { big_lock(); int r = pak_create0(archive, path); big_unlock(); return r; }
+int pak_extract(const char *archive, const char *dest, int list_only, int verbose) { big_lock(); int r = pak_extract0(archive, dest, list_only, verbose); big_unlock(); return r; }
+
 /* Папка по умолчанию: "docs.pak" -> "docs" (рядом с архивом) */
-void pak_default_dest(const char *archive, char *dest)
+void pak_default_dest(const char *archive, char *dest)    /* dest — FS_PATH_MAX */
 {
     int l = strlen(archive);
-    memcpy(dest, archive, l + 1);
+    if (l > FS_PATH_MAX - 8) l = FS_PATH_MAX - 8;           /* (4.5) длинный путь не влезал в dest */
+    memcpy(dest, archive, l); dest[l] = 0;
     if (l > 4 && strcmp(dest + l - 4, ".pak") == 0) dest[l - 4] = 0;
     else { memcpy(dest + l, "_files", 7); }
 }
@@ -239,7 +249,7 @@ int zip_extract(const char *archive, const char *dest, int list_only, int verbos
     for (int i = tl - 22; i >= 0; i--) if (r32(ZA + i) == 0x06054b50) { e = i; break; }
     if (e < 0) { pak_err = "this is not a .zip archive"; return -1; }
     u32 cnt = r16(ZA + e + 10), cds = r32(ZA + e + 12), cdo = r32(ZA + e + 16);
-    if (cds > 0x100000 || cdo + cds > fsz || fs_read_at(archive, cdo, ZA, cds) != (int)cds) { pak_err = "the archive is broken"; return -1; }
+    if (cds > 0x100000 || cdo > fsz || cds > fsz - cdo || fs_read_at(archive, cdo, ZA, cds) != (int)cds) { pak_err = "the archive is broken"; return -1; }
     u32 sz;
     if (!list_only && !fs_stat(dest, &sz) && !fs_mkdir(dest)) { pak_err = fs_error(); return -1; }
     u32 p = 0;
@@ -289,10 +299,10 @@ static int zadd(const char *path, const char *inner, int depth)
     if (type == 0) { pak_err = "not found"; return 0; }
     if (type == 2) {
         if (depth > 5) { pak_err = "folders are too deep"; return 0; }
-        struct fs_item items[48];
-        int n = fs_list(path, items, 48);
+        struct fs_item *items = (struct fs_item *)(0x5710000 + depth * 0x8000);   /* (4.5) на каждый уровень — 500 имён в памяти архива: на стеке вложенные папки не помещались */
+        int n = fs_list(path, items, 500);
         for (int i = 0; i < n; i++) {
-            char p[FS_PATH_MAX + 32], in[FS_PATH_MAX + 32];
+            char p[FS_PATH_MAX + 60], in[FS_PATH_MAX + 60];
             ksprintf(p, "%s/%s", strcmp(path, "/") ? path : "", items[i].name);
             ksprintf(in, "%s%s%s", inner, inner[0] ? "/" : "", items[i].name);
             if (!zadd(p, in, depth + 1)) return 0;
@@ -304,6 +314,7 @@ static int zadd(const char *path, const char *inner, int depth)
     struct zent *e = &ZENT[zn];
     runix_to_utf8(inner, e->name, sizeof e->name);
     e->nl = strlen(e->name);
+    if (e->nl > sizeof e->name - 3) { pak_err = "a name is too long"; return 0; }   /* (4.5) обрезанные имена стали бы одинаковыми */
     int len = fs_read_file(path, ZF, ZF_MAX);
     if (len < 0) { pak_err = "can not read a file"; return 0; }
     u8 *h = ZA + zlen, *dp = h + 30 + e->nl;
@@ -336,6 +347,7 @@ int zip_create(const char *archive, const char **paths, int np)
         char name[FS_PATH_MAX];
         int l = strlen(b);
         if (l && b[l - 1] == '/') l--;
+        if (l >= (int)sizeof name) { pak_err = "a name is too long"; return -1; }
         memcpy(name, b, l); name[l] = 0;
         if (!strcmp(paths[i], "/")) name[0] = 0;
         if (!zadd(paths[i], name, 0)) return -1;
@@ -381,10 +393,11 @@ void cmd_zip(char *arg)
     shell_set_color(0);
     if (zskip) kprintf("%d files were bigger than 3 MB - not packed.\n", zskip);
 }
-void zip_default_dest(const char *archive, char *dest)
+void zip_default_dest(const char *archive, char *dest)    /* dest — FS_PATH_MAX */
 {
     int l = strlen(archive);
-    memcpy(dest, archive, l + 1);
+    if (l > FS_PATH_MAX - 8) l = FS_PATH_MAX - 8;
+    memcpy(dest, archive, l); dest[l] = 0;
     if (l > 4 && !strcmp(dest + l - 4, ".zip")) dest[l - 4] = 0;
     else memcpy(dest + l, "_files", 7);
 }

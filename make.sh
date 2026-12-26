@@ -20,15 +20,18 @@
 
 set -e
 cd "$(dirname "$0")"
+. tools/env.sh              # инструменты: macOS и Linux
 
 CC=i386-elf-gcc
 LD=i386-elf-ld
 OBJCOPY=i386-elf-objcopy
 BUILD_ID=$(date +%s)        # ядро и модуль /sys/ext.bin должны быть из одной сборки
 CFLAGS="-m32 -ffreestanding -fno-pic -fstack-protector-strong -mstack-protector-guard=global -nostdlib \
-        -fno-builtin -O2 -Wall -Wextra -std=gnu99 -DBUILD_ID=$BUILD_ID"
+        -fno-builtin -O2 -fno-defer-pop -Wall -Wextra -std=gnu99 -DBUILD_ID=$BUILD_ID $CPPFLAGS_OS"
+# -fno-defer-pop (4.5): без него GCC 12 в цикле заставки "Матрица" забывал убирать параметры из стека —
+# 32 байта на кадр, через 4 минуты стек ядра портил переменные (паника). Проверка: tests/espflow.py
 # эти части ядра живут в модуле /sys/ext.bin (в ядре для них только заглушки — ext.c)
-EXT_SRC="server.c tlss.c voice.c sign.c bt.c wpa.c wlan.c print.c git.c office.c web.c tls.c crypto.c pubkey.c x509.c image.c games.c install.c weather.c shot.c usbdisk.c sdhci.c ehci.c uhci.c xhci.c rtl.c wav.c notepad.c update.c macfs.c sheet.c pdf.c composer.c mail.c svg.c webp.c webpl.c brotli.c mp3.c ruinst.c calc.c httpd.c archive.c gifrec.c h264enc.c paint.c viewer.c radio.c cmdr.c h264.c mp4.c aac.c video.c tube.c homelock.c runi.c ext_api.c"
+EXT_SRC="server.c tlss.c voice.c sign.c bt.c wpa.c wlan.c print.c kguard.c linux.c git.c office.c web.c tls.c crypto.c pubkey.c x509.c image.c games.c install.c weather.c shot.c usbdisk.c sdhci.c ehci.c uhci.c xhci.c rtl.c wav.c notepad.c update.c macfs.c sheet.c pdf.c composer.c mail.c svg.c webp.c webpl.c brotli.c mp3.c ruinst.c calc.c httpd.c archive.c gifrec.c h264enc.c paint.c viewer.c radio.c cmdr.c h264.c mp4.c aac.c video.c tube.c homelock.c kbdlay.c runi.c ext_api.c"
 
 FAST_SRC="tls.c crypto.c pubkey.c x509.c image.c webp.c webpl.c brotli.c ehci.c xhci.c mp3.c h264.c aac.c h264enc.c"
 mkdir -p build
@@ -51,15 +54,15 @@ mkdir -p build/lang                                            # (с 3.0) пер
 python3 -I tools/mkfont.py build/lang/uni.raw uni_ar.inc > /dev/null
 python3 tools/rxz.py build/lang/uni.raw build/lang/uni.fnt
 for f in lang_*.txt; do l=${f#lang_}; python3 tools/rxz.py $f build/lang/${l%.txt}.txt; done
-for f in *.c; do     # (только ядро; программы — ниже)
-    echo "    $f"
-    case " $FAST_SRC " in        # быстрому коду (шифрование, картинки) нужен -O2, остальному модулю — меньший размер: на дискете тесно
-        *" $f "*) $CC $CFLAGS -c "$f" -o "build/${f%.c}.o" ;;
-        *" "*)    case " $EXT_SRC " in
-                      *" $f "*) $CC ${CFLAGS/-O2/-Os} -c "$f" -o "build/${f%.c}.o" ;;
-                      *)        $CC $CFLAGS -c "$f" -o "build/${f%.c}.o" ;;
-                  esac ;;
+cc_one() {           # один файл ядра: быстрому коду -O2, остальному модулю и редким частям ядра — короче (-Os)
+    local f=$1 O=$CFLAGS
+    case " $FAST_SRC " in *" $f "*) ;; *)
+        case " $EXT_SRC recovery.c script.c backup.c selftest.c reader.c vmmdev.c hwinfo.c hwtest.c parental.c trash.c users.c " in *" $f "*) O=${CFLAGS/-O2/-Os} ;; esac ;;
     esac
+    $CC $O -c "$f" -o "build/${f%.c}.o"
+}
+each cc_one *.c
+for f in *.c; do
     case " $EXT_SRC " in
         *" $f "*) EXT_OBJS="$EXT_OBJS build/${f%.c}.o" ;;
         *)        OBJS="$OBJS build/${f%.c}.o" ;;
@@ -69,8 +72,8 @@ done
 # с 2.7 ядро хранится сжатым: build/kernel.bin = распаковщик (stub/, на 0x10000) + размер + сжатое ядро (deflate)
 mkstub() {    # $1 — сырое ядро, $2 — куда, $3 — папка сборки
     nasm -f elf32 $STUB_FLAGS stub/stub.asm -o $3/stub_asm.o
-    i386-elf-gcc -m32 -ffreestanding -fno-pic -fno-stack-protector -nostdlib -fno-builtin -Os -std=gnu99 -I. -c stub/stub_c.c -o $3/stub_c.o
-    i386-elf-gcc -m32 -ffreestanding -fno-pic -fno-stack-protector -nostdlib -fno-builtin -Os -std=gnu99 -I. -c inflate.c -o $3/stub_inflate.o
+    i386-elf-gcc -m32 -ffreestanding -fno-pic -fno-stack-protector -nostdlib -fno-builtin -Os -fno-defer-pop -std=gnu99 -I. -c stub/stub_c.c -o $3/stub_c.o
+    i386-elf-gcc -m32 -ffreestanding -fno-pic -fno-stack-protector -nostdlib -fno-builtin -Os -fno-defer-pop -std=gnu99 -I. -c inflate.c -o $3/stub_inflate.o
     i386-elf-ld -T stub/stub.ld -o $3/stub.elf $3/stub_asm.o $3/stub_c.o $3/stub_inflate.o
     i386-elf-objcopy -O binary $3/stub.elf $3/stub.bin
     python3 - "$3/stub.bin" "$1" "$2" <<'PY'
@@ -87,6 +90,7 @@ $LD -T link.ld -o build/kernel.elf $OBJS
 mkdir -p elf-archive; cp build/kernel.elf elf-archive/kernel-$BUILD_ID-32.elf   # (4.4) по фото паники (build N, EIP) найти функцию
 $OBJCOPY -O binary build/kernel.elf build/kernel_raw.bin
 mkstub build/kernel_raw.bin build/kernel.bin build
+tools/ksign.sh build/kernel.bin build/runix-kernel.sig     # (4.5) подпись ядра для замка (kguard.c)
 # модуль: компонуем по адресу 29 МБ, функции ядра берём по их адресам из kernel.elf
 #   (кроме заглушек из ext.c: у модуля свои настоящие функции с теми же именами)
 i386-elf-nm -g --defined-only build/ext.o | awk '{print $3}' > build/ext_stubs.txt
@@ -94,7 +98,7 @@ i386-elf-nm -g --defined-only build/kernel.elf | awk '{print $3" = 0x"$1";"}' | 
     grep -v -w -F -f build/ext_stubs.txt > build/kernel_syms.ld
 $LD -T ext.ld -T build/kernel_syms.ld -o build/ext.elf $EXT_OBJS
 $OBJCOPY -O binary build/ext.elf build/ext.bin
-echo "    ext.bin (модуль): $(stat -f%z build/ext.bin) байт"
+echo "    ext.bin (модуль): $(fsize build/ext.bin) байт"
 EXT_END=$(i386-elf-nm build/ext.elf | awk '$3=="__ext_bss_end"{print $1}')
 if [ $((16#$EXT_END)) -gt $((0x1E00000)) ]; then     # модуль с переменными — не больше 2 МБ (28..30 МБ)
     echo "ОШИБКА: модуль с переменными больше 2 МБ (до 0x$EXT_END) — залезет в экранные буферы"
@@ -104,11 +108,9 @@ echo "    модуль с переменными: до 0x$EXT_END (свобод�
 # (3.6) второй модуль /sys/ext2.bin — JavaScript для браузера (ext2/*.c): с 128 МБ,
 #   функции ядра и первого модуля — по их адресам из kernel.elf и ext.elf
 EXT2_OBJS=""
-for f in ext2/*.c; do
-    o="build/e2_$(basename "${f%.c}").o"
-    $CC $CFLAGS -Wno-unused-parameter -Wno-sign-compare -Wno-missing-field-initializers -c "$f" -o "$o" || exit 1
-    EXT2_OBJS="$EXT2_OBJS $o"
-done
+cc_e2() { $CC $CFLAGS -Wno-unused-parameter -Wno-sign-compare -Wno-missing-field-initializers -c "$1" -o "build/e2_$(basename "${1%.c}").o"; }
+each cc_e2 ext2/*.c
+for f in ext2/*.c; do EXT2_OBJS="$EXT2_OBJS build/e2_$(basename "${f%.c}").o"; done
 i386-elf-nm -g --defined-only $EXT2_OBJS | awk 'NF==3{print $3}' | sort -u > build/ext2_own.txt
 grep -v -w -F -f build/ext2_own.txt build/kernel_syms.ld > build/e2_kernel_syms.ld
 i386-elf-nm -g --defined-only build/ext.elf | awk '$2 ~ /^[TDBRtdbr]$/ {print $3" = 0x"$1";"}' | grep -v -w -F -f build/ext2_own.txt > build/e2_ext_syms.ld
@@ -117,7 +119,7 @@ $OBJCOPY -O binary build/ext2.elf build/ext2.bin
 E2_END=$(i386-elf-nm build/ext2.elf | awk '$3=="__e2_bss_end"{print $1}')
 if [ $((16#$E2_END)) -gt $((0x8400000)) ]; then echo "ОШИБКА: модуль JavaScript больше 4 МБ (до 0x$E2_END)"; exit 1; fi
 python3 -c "import zlib,struct; d=open('build/ext2.bin','rb').read(); open('build/ext2.rxz','wb').write(b'RXZ1'+struct.pack('<I',len(d))+zlib.compress(d,9))"
-echo "    ext2.bin (JavaScript): $(stat -f%z build/ext2.bin) байт, сжатый $(stat -f%z build/ext2.rxz), с переменными до 0x$E2_END"
+echo "    ext2.bin (JavaScript): $(fsize build/ext2.bin) байт, сжатый $(fsize build/ext2.rxz), с переменными до 0x$E2_END"
 # (4.4) модуль /sys/ath.bin — Wi-Fi Atheros (ath/*.c: ath5k из iPXE), с 0x4F40000, до 128 КБ
 ATH_OBJS=""
 for f in ath/*.c; do
@@ -132,7 +134,7 @@ $OBJCOPY -O binary build/ath.elf build/ath.bin
 ATH_END=$(i386-elf-nm build/ath.elf | awk '$3=="__ath_bss_end"{print $1}')
 if [ $((16#$ATH_END)) -gt $((0x4F60000)) ]; then echo "ОШИБКА: модуль Wi-Fi больше 128 КБ (до 0x$ATH_END)"; exit 1; fi
 python3 -c "import zlib,struct; d=open('build/ath.bin','rb').read(); open('build/ath.rxz','wb').write(b'RXZ1'+struct.pack('<I',len(d))+zlib.compress(d,9))"
-echo "    ath.bin (Wi-Fi Atheros): $(stat -f%z build/ath.bin) байт, сжатый $(stat -f%z build/ath.rxz), до 0x$ATH_END"
+echo "    ath.bin (Wi-Fi Atheros): $(fsize build/ath.bin) байт, сжатый $(fsize build/ath.rxz), до 0x$ATH_END"
 # (4.5) модуль /sys/ath9.bin — Wi-Fi Atheros 802.11n и Realtek (ath9/, rtl/: ath9k и rtl818x из iPXE), с 0xA000000, до 512 КБ
 mkdir -p build/a9; rm -f build/a9/*
 ls ath9/*.c ath9/core/*.c rtl/*.c | A9CC="$CC ${CFLAGS/-O2/-Os} -w -I. -Iath -Iath9 -Iath9/core" xargs -P3 -n1 sh -c '$A9CC -c "$0" -o build/a9/$(basename "${0%.c}").o || { echo "ОШИБКА: $0"; touch build/a9/fail; }'
@@ -144,21 +146,19 @@ $OBJCOPY -O binary build/ath9.elf build/ath9.bin
 A9_END=$(i386-elf-nm build/ath9.elf | awk '$3=="__ath9_bss_end"{print $1}')
 [ $((16#$A9_END)) -le $((0xA080000)) ] || { echo "ОШИБКА: модуль ath9 больше 512 КБ"; exit 1; }
 python3 -c "import zlib,struct; d=open('build/ath9.bin','rb').read(); open('build/ath9.rxz','wb').write(b'RXZ1'+struct.pack('<I',len(d))+zlib.compress(d,9))"
-echo "    ath9.bin (Wi-Fi Atheros 802.11n): $(stat -f%z build/ath9.bin) байт, сжатый $(stat -f%z build/ath9.rxz), до 0x$A9_END"
+echo "    ath9.bin (Wi-Fi Atheros 802.11n): $(fsize build/ath9.bin) байт, сжатый $(fsize build/ath9.rxz), до 0x$A9_END"
 BSS_END=$(i386-elf-nm build/kernel.elf | awk '$3=="__bss_end"{print $1}')
 if [ $((16#$BSS_END)) -gt $((0x3F0000)) ]; then     # выше — стек ядра (0x3FF000) и память программ (4 МБ)
     echo "ОШИБКА: переменные ядра до 0x$BSS_END — залезут в стек (0x3F0000 и выше). Большие буферы — в свободную память"
     exit 1
 fi
 echo "    переменные ядра: до 0x$BSS_END (свободно $(( (0x3F0000 - 16#$BSS_END) / 1024 )) КБ до стека)"
-SIZE=$(stat -f%z build/kernel.bin)
+SIZE=$(fsize build/kernel.bin)
 echo "    kernel.bin: $SIZE байт"
 if [ "$SIZE" -gt 357376 ]; then
     echo "ОШИБКА: сжатое ядро больше 349 КБ — места на дискете больше нет"
     exit 1
 fi
-
-echo "--- 5. останавливаем виртуальную машину ---"
 
 echo "--- 6. дискета runix32.img ---"
 if [ ! -f runix32.img ]; then
@@ -188,7 +188,6 @@ for f in prog/*.c; do
     $CC $CFLAGS -c "$f" -o "build/p_$name.o"
     $LD -T prog/prog.ld -o "build/$name.elf" build/crt0.o "build/p_$name.o"
     $OBJCOPY -O binary "build/$name.elf" "build/$name.bin"
-    python3 tools/fsput.py runix32.img "/bin/$name" "build/$name.bin" || echo "ВНИМАНИЕ: на тестовой дискете runix32.img нет места для /bin/$name"
 done
 # (с 3.0) 64-битные программы (prog64/*.c, подпись RUN6): работают в Runix 64
 nasm -f elf64 prog/crt0_64.asm -o build/crt0_64.o
@@ -197,7 +196,15 @@ for f in prog64/*.c; do
     clang -target x86_64-unknown-none-elf -ffreestanding -fno-builtin -nostdlib -fno-pic -fno-pie -mno-red-zone -mcmodel=small -fstack-protector-strong -mstack-protector-guard=global -fno-asynchronous-unwind-tables -O2 -Wno-everything -c "$f" -o "build/p64_$name.o"
     x86_64-elf-ld -T prog/prog.ld -o "build/$name.elf" build/crt0_64.o "build/p64_$name.o"
     x86_64-elf-objcopy -O binary "build/$name.elf" "build/$name.bin"
-    python3 tools/fsput.py runix32.img "/bin/$name" "build/$name.bin"
+done
+# (4.5) программы — файлами .rux (как .exe у Windows): заголовок, значок, сжатие, проверка (tools/mkrux.py)
+python3 tools/mkrux.py --many build prog/*.c prog64/*.c || exit 1
+python3 tools/ruxsign.py build/rux.sig $(for f in prog/*.c prog64/*.c; do n=$(basename "${f%.c}"); echo "build/$n.rux"; done) || exit 1   # (4.5) подписанный список (клетка, kguard.c)
+[ -f build/rux.sig ] && { python3 tools/fsput.py runix32.img /sys/rux.sig build/rux.sig || echo "ВНИМАНИЕ: на тестовой дискете runix32.img нет места для /sys/rux.sig"; }
+for f in prog/*.c prog64/*.c; do
+    name=$(basename "${f%.c}")
+    python3 tools/fsput.py runix32.img "/bin/$name" - >/dev/null 2>&1     # старая программа без .rux
+    python3 tools/fsput.py runix32.img "/bin/$name.rux" "build/$name.rux" || echo "ВНИМАНИЕ: на тестовой дискете runix32.img нет места для /bin/$name.rux"
 done
 
 echo "--- 7b. примеры на BASIC (examples/*.bas) -> /docs/basic ---"
@@ -239,6 +246,8 @@ echo "--- 7c. обновление для команды update (repo/update, р
 mkdir -p repo/update/bin
 rm -f repo/update/bin/* repo/update/kernel.bin
 cp build/kernel.bin repo/update/kernel4.bin
+rm -f repo/update/runix-kernel.sig; [ -f build/runix-kernel.sig ] && cp build/runix-kernel.sig repo/update/runix-kernel.sig
+rm -f repo/update/rux.sig; [ -f build/rux.sig ] && cp build/rux.sig repo/update/rux.sig
 cp build/boot.bin repo/update/boot.bin
 cp build/ext.rxz repo/update/ext.bin            # сжатый модуль (новое ядро приезжает вместе с ним и умеет распаковать)
 cp build/ext2.rxz repo/update/ext2.bin          # (3.6) модуль JavaScript
@@ -249,7 +258,7 @@ cp fonts/DejaVuSans.ttf repo/update/font.ttf; cp fonts/DejaVuSans-Bold.ttf repo/
 cp build/roots.bin repo/update/roots.bin
 {
     echo "build $BUILD_ID"
-    echo "version $(grep 'define RUNIX_VERSION' runix.h | cut -d'"' -f2)"
+    echo "version $(cat distro.h runix.h 2>/dev/null | grep -E 'define RUNIX_(VERSION|BASE) +"' | head -1 | cut -d'"' -f2)"
     echo "kernel kernel4.bin"
     echo "boot boot.bin"
     echo "put /sys/ext.bin ext.bin"
@@ -258,16 +267,17 @@ cp build/roots.bin repo/update/roots.bin
     echo "put /sys/ath9.bin ath9.bin"                # (4.5) Wi-Fi Atheros 802.11n
     for f in build/lang/*.txt build/lang/uni.fnt; do echo "put /sys/$(basename $f) $(basename $f)"; done
     echo "put /sys/font.ttf font.ttf"
+    [ -f build/runix-kernel.sig ] && echo "put /sys/runix-kernel.sig runix-kernel.sig"   # (4.5) подпись нового ядра
+    [ -f build/rux.sig ] && echo "put /sys/rux.sig rux.sig"                               # (4.5) подписанный список программ
     echo "put /sys/fontb.ttf fontb.ttf"
     echo "put /sys/fontm.ttf fontm.ttf"
     echo "put /etc/ssl/roots.bin roots.bin"
     for f in prog/*.c prog64/*.c; do
         name=$(basename "${f%.c}")
-        cp "build/$name.bin" "repo/update/bin/$name"
-        echo "put /bin/$name bin/$name"
+        cp "build/$name.rux" "repo/update/bin/$name.rux"
+        echo "put /bin/$name.rux bin/$name.rux"
     done
 } > repo/update/manifest.txt
 tools/sign.sh manifest repo/update                # (3.3) хеши файлов + подпись автора
 
-if [ "$EXT_STALE" = 1 ]; then echo "Тестовую машину не запускаю: модуль на дискете старый (освободите место на runix32.img)"; exit 0; fi
 echo "Готово / Done: runix32.img. Запуск / run: ./run.sh"

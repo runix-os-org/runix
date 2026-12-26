@@ -1,17 +1,17 @@
 # Перевод интерфейса Runix: английский<TAB>тайский (UTF-8). Сборка кладёт файл в /sys/th.txt.
 Runix Setup	ติดตั้ง Runix
 Enter - continue    Esc - cancel	Enter - ถัดไป    Esc - ยกเลิก
-Step 1 of 7: Welcome	ขั้นที่ 1 จาก 7: ยินดีต้อนรับ
+Step 1 of 8: Welcome	ขั้นที่ 1 จาก 8: ยินดีต้อนรับ
 This program will install Runix on your computer.	โปรแกรมนี้จะติดตั้ง Runix ลงในคอมพิวเตอร์ของคุณ
 It will ask for your name and a password, look for network	จะถามชื่อและรหัสผ่าน ค้นหาอุปกรณ์เครือข่าย
 devices, create a partition for Runix on the hard disk and	สร้างพาร์ทิชันสำหรับ Runix บนฮาร์ดดิสก์
 copy the system there. Nothing is written before you confirm.	และคัดลอกระบบไปที่นั่น จะไม่เขียนอะไรจนกว่าคุณจะยืนยัน
 Press Enter to continue, Esc to cancel.	Enter - ทำต่อ, Esc - ยกเลิก
-Step 2 of 7: User	ขั้นที่ 2 จาก 7: ผู้ใช้
+Step 3 of 8: User	ขั้นที่ 3 จาก 8: ผู้ใช้
 Choose a user name and a password (empty = no password).	เลือกชื่อผู้ใช้และรหัสผ่าน (ว่าง = ไม่มีรหัสผ่าน)
 The password is stored as a 16-bit hash: it is NOT real protection.	รหัสผ่านเก็บเป็นแฮช 16 บิต: ไม่ใช่การป้องกันจริง
 Passwords do not match, try again.	รหัสผ่านไม่ตรงกัน ลองอีกครั้ง
-Step 3 of 7: Where are you?	ขั้นที่ 3 จาก 7: คุณอยู่ที่ไหน?
+Step 4 of 8: Where are you?	ขั้นที่ 4 จาก 8: คุณอยู่ที่ไหน?
 time	เวลา
 Arrows or mouse - move, Enter or click - choose, L - list, Esc - back	ลูกศรหรือเมาส์ - ขยับ, Enter - เลือก, L - รายการ, Esc - กลับ
 Type the first letter of your country (Esc - back to the map).	พิมพ์ตัวอักษรแรกของประเทศ (Esc - กลับไปที่แผนที่)
@@ -22,14 +22,14 @@ No summer time here.	ที่นี่ไม่มีเวลาฤดูร�
 Enter - continue, Esc - choose again.	Enter - ถัดไป, Esc - เลือกใหม่
 Interface language	ภาษาของอินเทอร์เฟซ
 Use this language for Runix? (Y/N)	ใช้ภาษานี้ใน Runix หรือไม่? (Y/N)
-Step 4 of 7: Network	ขั้นที่ 4 จาก 7: เครือข่าย
+Step 5 of 8: Network	ขั้นที่ 5 จาก 8: เครือข่าย
 The wired network is not connected.	ยังไม่ได้เชื่อมต่อเครือข่ายแบบสาย
-Step 5 of 7: Install or try?	ขั้นที่ 5 จาก 7: ติดตั้งหรือทดลอง?
+Step 6 of 8: Install or try?	ขั้นที่ 6 จาก 8: ติดตั้งหรือทดลอง?
 You can install Runix on the hard disk now, or just try it:	คุณติดตั้ง Runix ลงฮาร์ดดิสก์ตอนนี้ หรือแค่ทดลองก็ได้:
 Runix keeps working from this floppy and nothing is written	Runix จะทำงานจากแผ่นดิสก์นี้ต่อไป และจะไม่เขียน
 to the hard disk. You can run install again at any time.	อะไรลงฮาร์ดดิสก์ ติดตั้งภายหลังได้ทุกเมื่อ
 Left/Right - choose, Enter - OK, Esc - cancel	ซ้าย/ขวา - เลือก, Enter - ตกลง, Esc - ยกเลิก
-Step 6 of 7: Disk partitioning	ขั้นที่ 6 จาก 7: แบ่งพาร์ทิชันดิสก์
+Step 7 of 8: Disk partitioning	ขั้นที่ 7 จาก 8: แบ่งพาร์ทิชันดิสก์
 No hard disk found.	ไม่พบฮาร์ดดิสก์
 In VirtualBox: Settings > Storage > add a hard disk.	ใน VirtualBox: การตั้งค่า > ที่เก็บข้อมูล > เพิ่มฮาร์ดดิสก์
 A - automatic: the whole disk for Runix	A - อัตโนมัติ: ทั้งดิสก์สำหรับ Runix
@@ -37,7 +37,7 @@ M - manual: Runix + swap + Data (FAT, for Windows and Mac)	M - เอง: Runix 
 New partition table (MBR):	ตารางพาร์ทิชันใหม่ (MBR):
 WARNING: everything on this hard disk will be erased!	คำเตือน: ทุกอย่างบนฮาร์ดดิสก์นี้จะถูกลบ!
 Install Runix now? (Y/N)	ติดตั้ง Runix ตอนนี้หรือไม่? (Y/N)
-Step 7 of 7: Installing	ขั้นที่ 7 จาก 7: กำลังติดตั้ง
+Step 8 of 8: Installing	ขั้นที่ 8 จาก 8: กำลังติดตั้ง
 Writing partition table (MBR)...	กำลังเขียนตารางพาร์ทิชัน (MBR)...
 Copying Runix and your files...	กำลังคัดลอก Runix และไฟล์ของคุณ...
 Writing the UEFI boot partition...	กำลังเขียนพาร์ทิชันบูต UEFI...
@@ -180,4 +180,9 @@ Add	เพิ่ม
 Records	สถิติ
 Downloads folder	โฟลเดอร์ดาวน์โหลด
 Screenshot saved	บันทึกภาพหน้าจอแล้ว
-Keyboard: Ctrl+Space switches EN/RU	แป้นพิมพ์: Ctrl+Space สลับ EN/RU
+Step 2 of 8: Keyboard layouts	ขั้นที่ 2 จาก 8: รูปแบบแป้นพิมพ์
+Keyboard layouts	รูปแบบแป้นพิมพ์
+Space - tick, Tab - test field	Space - เลือก, Tab - ช่องทดสอบ
+Keyboard: Ctrl+Space switches layouts	แป้นพิมพ์: Ctrl+Space สลับรูปแบบ
+Keyboard test:	ทดสอบแป้นพิมพ์:
+Add a layout...	เพิ่มรูปแบบ...

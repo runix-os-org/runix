@@ -36,10 +36,21 @@ int disk_read(u32 lba, void *buf)
     if (ramdisk_active()) return ramdisk_read(lba, buf);          /* загрузились с CD — диск в памяти */
     return use_ata ? ata_read(disk_base + lba, buf) : floppy_read(lba, buf);
 }
+/* (4.5) замок ядра: сектора 0..699 (загрузчик и ядро, кроме 100 — настройки) и файлы ядра
+   менять нельзя никому — только update и восстановление ядра (они ставят kernel_unlock) */
+int kernel_unlock;
 int disk_write(u32 lba, const void *buf)
 {
+    if (lba < 700 && lba != 100 && !kernel_unlock) return 0;
     if (ramdisk_active()) return ramdisk_write(lba, buf);
     return use_ata ? ata_write(disk_base + lba, buf) : floppy_write(lba, buf);
+}
+/* (4.5) содержимое файла: кэш диска сбрасываем один раз — после последнего сектора (last), а не после каждого.
+   Таблицы пишутся потом обычным disk_write: к этому времени данные уже на пластинах */
+static int disk_write_data(u32 lba, const void *buf, int last)
+{
+    if (last || !use_ata || ramdisk_active() || (lba < 700 && lba != 100)) return disk_write(lba, buf);
+    return ata_write_fast(disk_base + lba, buf);
 }
 /* (4.1) где Runix на диске: раздел 7F; если он не с сектора 1 — Runix стоит рядом с другой системой
    и начинается с (начало раздела + 8) — там его сектор 0 (install, режим S). Проверка — подпись в секторе 100. */
@@ -125,17 +136,18 @@ static int parent_owner;        /* хозяин папки, где лежит п
 void fs_set_user(int uid, int admin) { cur_uid = uid; cur_admin = admin; }
 
 /* (3.5) системная задача (Runix Server: журнал, настройки, копии) — права системы, кто бы ни вошёл
-   (и до входа по паролю, когда "работает никто"). Только одна, её назначает server.c */
-static int sys_task = -1;
-void fs_system_task(int task) { sys_task = task; }
-static int is_sys(void) { int t = task_current(); return sys_task >= 0 && t == sys_task && !(t < TASK_MAX && fs_tset[t]); }
+   (и до входа по паролю, когда "работает никто"). Их назначает server.c */
+static u32 sys_set;             /* (4.5) по биту на задачу: сервер и его службы; у новой задачи бит снят (fs_task_fresh) */
+void fs_system_task(int task) { if (task >= 0 && task < TASK_MAX) sys_set |= 1u << task; }
+void fs_task_fresh(int task) { if (task >= 0 && task < TASK_MAX) { sys_set &= ~(1u << task); fs_tset[task] = 0; } }   /* номер достался новой задаче — чужих прав ей не надо */
+static int is_sys(void) { int t = task_current(); return t >= 0 && t < TASK_MAX && (sys_set >> t & 1) && !fs_tset[t]; }
 static int is_admin(void) { return cur_admin || is_sys(); }
 static int owner_now(void) { return is_sys() ? OWNER_SYSTEM : cur_uid; }
 
 static int can_change(int owner) { return is_admin() || owner == cur_uid; }
 static int can_create_here(void) { return is_admin() || parent_owner == cur_uid || parent_owner == OWNER_PUBLIC; }
-static void abs_path(const char *path, char *out);
-static int perm_w(const char *path) { char a[FS_PATH_MAX]; abs_path(path, a); return perm_write_ok(a); }   /* (4.3) chmod: группа / остальные могут писать */
+static int abs_path(const char *path, char *out);
+static int perm_w(const char *path) { char a[FS_PATH_MAX]; return abs_path(path, a) && perm_write_ok(a); }   /* (4.3) chmod: группа / остальные могут писать */
 
 static int clusters = FLOPPY_CLUSTERS, fat_secs = 9;
 static u32 fat_lba = FS2_FAT;
@@ -161,6 +173,16 @@ static int dir_n;
 static int usb_err;                         /* последняя ошибка — от флешки (fs_error) */
 const char *fs_error(void) { return usb_err == 1 ? usbfs_error() : usb_err == 2 ? macfs_error() : err_text; }
 static int fail(const char *e) { err_text = e; return 0; }
+static int klocked(const char *p)                  /* файл ядра (runix-kernel.*, ext.bin) или сама папка /sys */
+{
+    if (kernel_unlock) return 0;
+    char a[FS_PATH_MAX];
+    if (!abs_path(p, a)) return 0;                  /* (4.5) сверяем полный путь ("/sys/", "/tmp/../sys" — это тоже /sys); слишком длинный — точно не наш */
+    const char *b = a;
+    for (const char *q = a; *q; q++) if (*q == '/') b = q + 1;
+    if (!strncmp(b, "runix-kernel.", 13) || !strcmp(b, "ext.bin") || !strcmp(a, "/sys")) return !fail("the kernel files are locked");
+    return 0;
+}
 
 /* ------------------------------------------------------------
    Журнал (с 3.0, только на жёстком диске). Одно изменение (записать
@@ -173,7 +195,8 @@ static int fail(const char *e) { err_text = e; return 0; }
    При загрузке: отметка есть — дописать секторы из журнала (шаг 3).
    Где журнал — в секторе 700, байты 24..27.
    ------------------------------------------------------------ */
-#define JN_SECS 63                      /* секторов данных в журнале */
+#define JN_SECS 63                      /* секторов данных в файле журнала */
+#define JN_MAX  62                      /* (4.5) а записей "куда" в заголовок (512 байт) входит 62: 12 + 62 * 8 = 508 */
 #define JN_MAGIC 0x4C4E4A52             /* "RJNL" */
 static u32 jn_lba[JN_SECS + 1];         /* [0] — заголовок */
 static int jn_on, tx_depth, tx_n;
@@ -204,7 +227,7 @@ static int meta_write(u32 lba, const void *b)
 {
     if (!jn_on || !tx_depth) return disk_write(lba, b);
     for (int i = 0; i < tx_n; i++) if (tx_lba[i] == lba) { memcpy(tx_buf[i], b, 512); return 1; }
-    if (tx_n == JN_SECS && !tx_flush()) return 0;   /* очень большое изменение — частями */
+    if (tx_n >= JN_MAX && !tx_flush()) return 0;   /* очень большое изменение — частями */
     tx_lba[tx_n] = lba; memcpy(tx_buf[tx_n], b, 512); tx_n++;
     return 1;
 }
@@ -213,8 +236,20 @@ static int meta_read(u32 lba, void *b)              /* ещё не записа�
     for (int i = 0; i < tx_n; i++) if (tx_lba[i] == lba) { memcpy(b, tx_buf[i], 512); return 1; }
     return disk_read(lba, b);
 }
-static void tx_begin(void) { tx_depth++; }
-static int tx_end(void) { if (--tx_depth > 0) return 1; tx_depth = 0; return tx_flush(); }
+static int fat_saved;                               /* (4.5) это изменение уже писало FAT */
+static void tx_begin(void) { if (!tx_depth++) fat_saved = 0; }
+static void fat_undo(void);
+/* (4.5) ok = 0 — изменение не вышло (диск полон, ошибка): всё, что накопили, забыть, таблицу FAT — как была.
+   Раньше недоделанное оставалось в памяти и попадало на диск со следующим файлом */
+static int tx_end(int ok)
+{
+    if (--tx_depth > 0) return ok;
+    tx_depth = 0;
+    if (ok) return tx_flush();
+    tx_n = 0;
+    fat_undo();
+    return 0;
+}
 static int find(const char *name);
 static int walk_parent(const char *path, const char **last);
 static int x_write_file(const char *path, const void *buf, int size);
@@ -225,9 +260,9 @@ static void jn_setup(void)
     u32 sz;
     const char *last;
     if (x_stat("/.journal", &sz) != 1 || sz != (JN_SECS + 1) * 512) {
-        static u8 z[(JN_SECS + 1) * 512];
-        memset(z, 0, sizeof(z));
-        if (!x_write_file("/.journal", z, sizeof(z))) return;
+        u8 *z = (u8 *)0xC00000;                     /* 12 МБ: при загрузке свободно (как в kguard.c) */
+        memset(z, 0, (JN_SECS + 1) * 512);
+        if (!x_write_file("/.journal", z, (JN_SECS + 1) * 512)) return;
     }
     if (!walk_parent("/.journal", &last)) return;
     int e = find(last);
@@ -250,10 +285,11 @@ static void jn_replay(u32 hdr_lba)
     u32 m, n, s;
     if (!hdr_lba || !disk_read(hdr_lba, h)) return;
     memcpy(&m, h, 4); memcpy(&n, h + 4, 4); memcpy(&s, h + 8, 4);
-    if (m != JN_MAGIC || n == 0 || n > JN_SECS || s != jn_sum(h)) return;
+    if (m != JN_MAGIC || n == 0 || n > JN_MAX || s != jn_sum(h)) return;
     for (u32 i = 0; i < n; i++) {
         u32 to, from;
         memcpy(&to, h + 12 + i * 8, 4); memcpy(&from, h + 16 + i * 8, 4);
+        if (to <= FS2_SUPER || to >= fat_lba + fat_secs + (u32)clusters * spc + FS2_DATA) continue;   /* (4.5) не наше место */
         if (disk_read(from, d)) disk_write(to, d);
     }
     memset(h, 0, 512);
@@ -266,11 +302,24 @@ static int save_fat(void)
 {
     for (int i = 0; i < FAT_SECTORS; i++) {
         if (memcmp(fat + i * 256, fat_disk + i * 256, 512) == 0) continue;
+        fat_saved = 1;
         if (!meta_write(fat_lba + i, (u8 *)fat + i * 512)) return 0;
         memcpy(fat_disk + i * 256, fat + i * 256, 512);
     }
     return 1;
 }
+static void fat_undo(void)                          /* FAT в памяти — снова такая, как на диске */
+{
+    if (fat_saved) for (int i = 0; i < FAT_SECTORS; i++) if (!disk_read(fat_lba + i, (u8 *)fat_disk + i * 512)) return;
+    memcpy(fat, fat_disk, sizeof(fat));
+    for (int c = CLUSTERS; c < 65536; c++) fat[c] = 0;
+}
+static int fat_room(u32 need)                       /* есть ли столько свободных кластеров */
+{
+    for (int c = 1; c < CLUSTERS && need; c++) if (fat[c] == 0) need--;
+    return !need;
+}
+static u32 chain_len(u16 c) { u32 n = 0; while (c && c != END && c < CLUSTERS && n < (u32)CLUSTERS) { c = fat[c]; n++; } return n; }
 
 static int next_free = 1;               /* откуда искать свободный */
 
@@ -286,7 +335,7 @@ static int alloc_cluster(void)
 
 static void free_chain(u16 c)
 {
-    while (c != END && c < CLUSTERS) { u16 next = fat[c]; fat[c] = 0; c = next; }
+    while (c && c != END && c < CLUSTERS) { u16 next = fat[c]; fat[c] = 0; c = next; }   /* 0 — корневая папка: её не трогать */
 }
 
 static int load_dir(u16 first)
@@ -385,7 +434,8 @@ static int split_path(const char *path)
         for (const char *p = cwd; *p; p++) full[n++] = *p;
         full[n++] = '/';
     }
-    for (const char *p = path; *p && n < (int)sizeof(full) - 1; p++) full[n++] = *p;
+    if (strlen(path) >= sizeof(full) - n) return fail("path is too long");   /* (4.5) раньше конец молча отрезали */
+    for (const char *p = path; *p; p++) full[n++] = *p;
     full[n] = 0;
     nparts = 0;
     for (char *p = full; *p; ) {
@@ -407,6 +457,7 @@ static int split_path(const char *path)
 
 /* Пройти по папкам до последней части пути. Загружает папку,
    где лежит последняя часть; *last — её имя ("" — это корень) */
+static u16 walk_ban;                /* (4.5) x_rename: через эту папку идти нельзя (её саму переносим) */
 static int walk_parent(const char *path, const char **last)
 {
     if (!split_path(path)) return 0;
@@ -417,6 +468,7 @@ static int walk_parent(const char *path, const char **last)
         if (e < 0) return fail("folder not found");
         if (dir[e].type != T_DIR) return fail("not a folder");
         parent_owner = dir[e].owner;
+        if (walk_ban && dir[e].first == walk_ban) return fail("a folder can not be moved into itself");
         if (!load_dir(dir[e].first)) return 0;
     }
     *last = nparts ? parts[nparts - 1] : "";
@@ -535,7 +587,7 @@ static int x_read_file(const char *path, void *buf, int max)
     if (size > max) { fail("file is too big"); return -1; }
     struct hkey *hk = hk_now();
     u16 first = dir[e].first;
-    for (u16 c = dir[e].first; c != END && done < size; c = fat[c])
+    for (u16 c = dir[e].first; c && c != END && c < CLUSTERS && done < size; c = fat[c])
         for (int k = 0; k < spc && done < size; k++) {      /* секторы кластера по очереди */
             if (!disk_read(cl_lba(c) + k, sec)) { fail("disk error"); return -1; }
             if (hk) xts(hk, first, done / 512, sec, 0);
@@ -543,9 +595,15 @@ static int x_read_file(const char *path, void *buf, int max)
             memcpy((u8 *)buf + done, sec, part);
             done += part;
         }
+    if (done < size) { fail("the file is damaged (fsck)"); return -1; }   /* (4.5) цепочка кончилась раньше файла */
     return size;
 }
 
+static void wipe_chain(u16 c)                       /* (4.1) homelock on: открытый текст не должен остаться в свободных секторах */
+{
+    memset(sec, 0, 512);
+    for (u32 n = chain_len(c); n; n--, c = fat[c]) for (int k = 0; k < spc; k++) disk_write(cl_lba(c) + k, sec);
+}
 static int x_write_file(const char *path, const void *buf, int size)
 {
     const char *last;
@@ -564,27 +622,31 @@ static int x_write_file(const char *path, const void *buf, int size)
         dir[e].first = END;
         dir[e].owner = owner_now();
     }
-    if (hk_wipe) {                              /* (4.1) homelock on: открытый текст не должен остаться в свободных секторах */
-        memset(sec, 0, 512);
-        for (u16 c = dir[e].first; c != END && c < CLUSTERS; c = fat[c])
-            for (int k = 0; k < spc; k++) disk_write(cl_lba(c) + k, sec);
-    }
-    free_chain(dir[e].first);                   /* старое содержимое — прочь */
+    /* (4.5) сначала — хватит ли места: раньше на полном диске старый файл пропадал, а новый не записывался.
+       Свободного хватает — старое содержимое живёт, пока новое не записано целиком; впритык — пишем на его место */
+    u16 old = dir[e].first;
+    u32 need = ((u32)size + 512 * spc - 1) / (512 * spc), oldn = chain_len(old);
+    if (size < 0) return fail("bad size");
+    int keep = fat_room(need);
+    if (!keep && (need <= oldn ? 0 : !fat_room(need - oldn))) return fail("disk is full");
+    if (hk_wipe && !keep) wipe_chain(old);
+    if (!keep) free_chain(old);
     u16 first = END, prev = END;
     struct hkey *hk = hk_now();
     for (int done = 0; done < size; ) {
         int c = alloc_cluster();
-        if (c < 0) { free_chain(first); dir[e].first = END; dir[e].size = 0;
-                     save_dir(); save_fat(); return fail("disk is full"); }
+        if (c < 0) return fail("disk is full");
         if (prev == END) first = c; else fat[prev] = c;
         prev = c;
         for (int k = 0; k < spc && done < size; k++, done += 512) {
             memset(sec, 0, 512);
             memcpy(sec, (const u8 *)buf + done, size - done > 512 ? 512 : size - done);
             if (hk) xts(hk, first, done / 512, sec, 1);
-            if (!disk_write(cl_lba(c) + k, sec)) return fail("disk error");
+            if (!disk_write_data(cl_lba(c) + k, sec, done + 512 >= size)) return fail("disk error");
         }
     }
+    if (hk_wipe && keep) wipe_chain(old);
+    if (keep) free_chain(old);
     dir[e].first = first;
     dir[e].size = size;
     return save_dir() && save_fat();
@@ -651,13 +713,17 @@ static int x_rename(const char *from, const char *to)
     /* куда: в папку (сохранив имя) или новое имя */
     char target[FS_PATH_MAX * 2];
     u32 sz;
+    if (strlen(to) + strlen(oldname) + 2 > sizeof(target)) return fail("path is too long");   /* (4.5) */
     if (x_stat(to, &sz) == T_DIR) {
         ksprintf(target, "%s/%s", to, oldname);
     } else {
         memcpy(target, to, strlen(to) + 1);
     }
     if (x_stat(target, &sz)) return fail("this name already exists");
-    if (!walk_parent(target, &last) || !name_ok(last)) return 0;
+    walk_ban = moving.type == T_DIR ? moving.first : 0;   /* папку в саму себя — нельзя: она стала бы недоступной */
+    int w = walk_parent(target, &last);
+    walk_ban = 0;
+    if (!w || !name_ok(last)) return 0;
     if (!can_create_here() && !perm_w(target)) return fail("permission denied: not your folder");
     memcpy(name, last, strlen(last) + 1);
     int slot = name_slot(name);
@@ -667,7 +733,7 @@ static int x_rename(const char *from, const char *to)
     if (!save_dir() || !save_fat()) return 0;
     if (!walk_parent(from, &last)) return 0;    /* старую запись — убрать */
     e = find(last);
-    if (e >= 0) { ent_clear(e); save_dir(); }
+    if (e >= 0) { ent_clear(e); return save_dir(); }
     return 1;
 }
 
@@ -1021,25 +1087,34 @@ static int x_check(int repair, struct fs_check *r)
     static u8 owned_bits[65536 / 8];             /* (3.3) по биту на кластер: 8 КБ вместо 64 */
 #define owned(c)    (owned_bits[(c) >> 3] >> ((c) & 7) & 1)
 #define own_set(c)  (owned_bits[(c) >> 3] |= 1 << ((c) & 7))
-    static u16 queue[256];
-    int head = 0, tail = 0;
+    u8 *todo = (u8 *)ent_spare;                  /* (4.5) по биту на папку, которую ещё обойти (было: не больше 256 папок, файлы остальных --fix портил) */
+    _Static_assert(sizeof(ent_spare) >= 65536 / 8, "x_check: todo");
     memset(r, 0, sizeof(*r));
     memset(owned_bits, 0, sizeof(owned_bits));
     if (!ready) return fail("disk is not available");
-    queue[tail++] = 0;                          /* начинаем с корня */
+    memset(todo, 0, 65536 / 8);
+    todo[0] = 1;                                /* начинаем с корня */
     r->dirs = 1;
-    while (head < tail) {
-        u16 first = queue[head++];
+    int dirbad = 0;
+    for (int from = 0; ; ) {
+        int at = -1;
+        for (int k = 0; k < 65536 / 8 && at < 0; k++) { int b = (from + k) & 8191; if (todo[b]) for (int i = 0; i < 8; i++) if (todo[b] >> i & 1) { at = b * 8 + i; break; } }
+        if (at < 0) break;
+        from = at >> 3;
+        todo[from] &= ~(1 << (at & 7));
+        u16 first = at;
+        int dup = 0;
         for (u16 c = first; c != END; c = fat[c]) {   /* кластеры самой папки */
-            if (c >= CLUSTERS || owned(c)) { r->broken++; break; }
+            if (c >= CLUSTERS || owned(c)) { r->broken++; if (c == first) dup = 1; else dirbad = 1; break; }
             own_set(c);
         }
+        if (dup) continue;                      /* эту папку уже обходили (или она — кусок чужого файла) */
         if (!load_dir(first)) return 0;
         for (int i = 0; i < dir_n * 16; i++) {
             if (!dir[i].type || dir[i].type == T_CONT) continue;   /* продолжение длинного имени — не файл */
             if (dir[i].type == T_DIR) {
                 r->dirs++;
-                if (tail < 256) queue[tail++] = dir[i].first;
+                { u16 q = dir[i].first; if (!q || q >= CLUSTERS) r->broken++; else if (todo[q >> 3] >> (q & 7) & 1) r->broken++; else todo[q >> 3] |= 1 << (q & 7); }
                 continue;
             }
             r->files++;
@@ -1055,10 +1130,11 @@ static int x_check(int repair, struct fs_check *r)
         if (owned(c)) r->used++;
         else if (fat[c]) {
             r->lost++;
-            if (repair) fat[c] = 0;
+            if (repair && !dirbad) fat[c] = 0;   /* (4.5) сломана цепочка папки — "ничьи" куски могут быть её файлами: не трогать */
         }
     }
     if (repair && r->lost && !save_fat()) return 0;
+    memset(ent_spare, 0, sizeof(ent_spare));
     return 1;
 #undef owned
 #undef own_set
@@ -1076,55 +1152,80 @@ static void lock(void)
 {
     for (;;) {
         irq_off();
-        if (lock_owner < 0 || !task_alive(lock_owner)) { lock_owner = task_current(); irq_on(); return; }
+        if (lock_owner < 0) { lock_owner = task_current(); irq_on(); return; }
+        if (!task_alive(lock_owner)) {              /* (4.5) хозяина убили посреди работы: недоделанное — забыть */
+            lock_owner = task_current(); irq_on();
+            tx_depth = tx_n = 0; walk_ban = 0;
+            fat_saved = 1; fat_undo();
+            return;
+        }
         irq_on();
         sleep_ms(2);
     }
 }
 static void unlock(void) { lock_owner = -1; }
+/* (4.5) замок флешки, /data, карты SD и папки Mac: у их драйверов общие буферы, а две задачи работали сразу.
+   Берёт ext_path (если путь — туда), отпускает сам компилятор при выходе из функции (EXT_LOCK). Та же задача — можно повторно */
+static volatile int xl_owner = -1, xl_n;
+static void xlock(void)
+{
+    int me_ = task_current();
+    for (;;) {
+        irq_off();
+        if (xl_owner >= 0 && xl_owner != me_ && !task_alive(xl_owner)) { xl_owner = -1; xl_n = 0; }
+        if (xl_owner < 0 || xl_owner == me_) { xl_owner = me_; xl_n++; irq_on(); return; }
+        irq_on();
+        sleep_ms(2);
+    }
+}
+static void xunlock(void) { irq_off(); if (--xl_n <= 0) { xl_n = 0; xl_owner = -1; } irq_on(); }
+static void xl_out(int *k) { if (*k) xunlock(); }
+#define EXT_LOCK __attribute__((cleanup(xl_out)))
+int fs_task_busy(int t) { return t >= 0 && (lock_owner == t || xl_owner == t); }   /* task_kill: сейчас убивать нельзя — подождать */
+void fs_task_gone(int t) { if (t >= 0 && xl_owner == t) { xl_n = 0; xl_owner = -1; } if (lock_owner == t) lock_owner = TASK_MAX; }   /* (номер достанется другой; TASK_MAX — "убит") */
 
 #define LOCKED(call) { lock(); int r_ = call; unlock(); return r_; }
-#define LOCKED_TX(call) { lock(); tx_begin(); int r_ = call; if (!tx_end()) r_ = 0; unlock(); return r_; }   /* изменение — через журнал */
+#define LOCKED_TX(call) { lock(); tx_begin(); int r_ = tx_end(call); unlock(); return r_; }   /* изменение — через журнал */
 
 /* ------------------------------------------------------------
    Флешка — папка /usb. Пути внутри неё обслуживает драйвер FAT
    (usbdisk.c в модуле), остальные — RunixFS2, как раньше.
    ------------------------------------------------------------ */
 
-static void abs_path(const char *path, char *out)  /* полный путь без "." и ".." */
+static int abs_path(const char *path, char *out)  /* полный путь без "." и ".."; (4.5) 0 — слишком длинный или глубокий (out — пустой) */
 {
-    static char tmp[FS_PATH_MAX * 2];
-    if (path[0] == '/') ksprintf(tmp, "%s", path);
-    else ksprintf(tmp, "%s/%s", cwd, path);
-    char *parts[32];
-    int np = 0;
-    char *p = tmp;
-    while (*p) {
-        while (*p == '/') p++;
-        if (!*p) break;
-        char *st = p;
-        while (*p && *p != '/') p++;
-        if (*p) *p++ = 0;
-        if (!strcmp(st, ".")) continue;
-        if (!strcmp(st, "..")) { if (np) np--; continue; }
-        if (np < 32) parts[np++] = st;
+    int n = 0, np = 0, at[32];
+    out[0] = 0;
+    char o[FS_PATH_MAX];                            /* собираем здесь: out может быть самим cwd */
+    for (int pass = path[0] == '/'; pass < 2; pass++) {   /* относительный — сначала cwd */
+        const char *p = pass ? path : cwd;
+        while (*p) {
+            while (*p == '/') p++;
+            const char *st = p;
+            while (*p && *p != '/') p++;
+            int l = p - st;
+            if (!l || (l == 1 && st[0] == '.')) continue;
+            if (l == 2 && st[0] == '.' && st[1] == '.') { if (np) n = at[--np]; continue; }
+            if (np == 32 || n + l + 2 >= FS_PATH_MAX) { err_text = "path is too long"; return 0; }
+            at[np++] = n;
+            o[n++] = '/';
+            memcpy(o + n, st, l); n += l;
+        }
     }
-    int n = 0;
-    out[n++] = '/';
-    for (int i = 0; i < np; i++) {
-        int l = strlen(parts[i]);
-        if (n + l + 2 >= FS_PATH_MAX) break;
-        if (i) out[n++] = '/';
-        memcpy(out + n, parts[i], l); n += l;
-    }
-    out[n] = 0;
+    if (!n) o[n++] = '/';
+    o[n] = 0;
+    memcpy(out, o, n + 1);
+    return 1;
 }
 
+int fs_abs(const char *path, char *out) { return abs_path(path, out); }   /* (4.5) для prog.c и linux.c: проверяем и открываем один и тот же полный путь */
+
 /* path — на флешке (1) или в общей папке Mac (2)? Тогда в rest — путь внутри */
-static int ext_path(const char *path, char *rest)
+static int ext_path1(const char *path, char *rest)
 {
     char a[FS_PATH_MAX];
-    abs_path(path, a);
+    if (!abs_path(path, a)) return 0;
+    if (memcmp(a, "/usb", 4) && memcmp(a, "/mac", 4) && memcmp(a, "/data", 5) && memcmp(a, "/sd", 3)) return 0;
     int kind = !memcmp(a, "/usb", 4) && (!a[4] || a[4] == '/') ? 1 :
                !memcmp(a, "/mac", 4) && (!a[4] || a[4] == '/') ? 2 :
                !memcmp(a, "/data", 5) && (!a[5] || a[5] == '/') ? 3 :
@@ -1150,24 +1251,44 @@ static int ext_path(const char *path, char *rest)
     if (kind) { ksprintf(rest, "%s", a[4] ? a + 5 : ""); usb_err = kind; }
     return kind;
 }
+static int ext_path(const char *path, char *rest)   /* не 0 — замок xlock взят: переменную объявлять с EXT_LOCK */
+{
+    xlock();
+    int k = ext_path1(path, rest);
+    if (!k) xunlock();
+    return k;
+}
 static int usb_path(const char *path, char *rest) { return ext_path(path, rest) != 0; }
 
 /* (с 3.0) чужие домашние папки и /etc/shadow закрыты: читать их может
    только хозяин и администратор */
 static char cur_home[16];
 void fs_set_home(const char *name) { int l = strlen(name); if (l > 15) l = 15; memcpy(cur_home, name, l); cur_home[l] = 0; }
+/* (4.5) секреты системы: ключи (SSH, HTTPS, сертификаты), коды с телефона, резервные копии (в них /etc/shadow
+   и чужие папки), настройки с паролями — читает только администратор и службы */
+static int secret_file(const char *a)
+{
+    static const char *const pre[] = { "/etc/shadow", "/etc/totp", "/backups", "/var/netbackup.conf", "/var/ddns.conf", "/var/twin.conf",
+                                       "/var/ups.conf", "/var/alerts.conf", "/var/cloud.shares" };
+    for (u32 i = 0; i < sizeof(pre) / sizeof(pre[0]); i++) if (!strncmp(a, pre[i], strlen(pre[i]))) return 1;
+    if (strncmp(a, "/etc/", 5) && strncmp(a, "/var/", 5)) return 0;
+    for (const char *q = a; *q; q++) if (!strncmp(q, ".key", 4) && (!q[4] || q[4] == '.')) return 1;
+    return 0;
+}
 static int may_read(const char *path)
 {
     if (is_admin()) return 1;
     char a[FS_PATH_MAX];
-    abs_path(path, a);
-    if (!strcmp(a, "/etc/shadow")) { err_text = "permission denied: only the administrator can read it"; return 0; }
+    if (!abs_path(path, a)) return 0;
+    if (!strncmp(a, "/tmp/.", 6)) { u32 z; if (fs_stat(a, &z) && fs_owner(a) != cur_uid) { err_text = "permission denied: this is another user's temporary file"; return 0; } }   /* (4.5) вывод команд по ssh и др. */
+    if (secret_file(a)) { err_text = "permission denied: only the administrator can read it"; return 0; }
     { int r = perm_read_ok(a, fs_owner(a)); if (r >= 0) { if (!r) err_text = "permission denied (chmod)"; return r; } }   /* (4.3) */
-    if (memcmp(a, "/home/", 6) || !a[6]) return 1;
+    int hp = !strncmp(a, "/home/", 6) ? 6 : !strncmp(a, "/var/mail/", 10) ? 10 : 0;   /* (4.5) и чужая почта */
+    if (!hp || !a[hp]) return 1;
     const char *hm = cur_home;
     { int t = task_current(); if (t >= 0 && t < TASK_MAX && fs_tset[t]) hm = user_name(); }   /* (4.3) сессия по сети — её пользователь */
     int l = strlen(hm);
-    if (l && !memcmp(a + 6, hm, l) && (!a[6 + l] || a[6 + l] == '/')) return 1;
+    if (l && !strncmp(a + hp, hm, l) && (!a[hp + l] || a[hp + l] == '/')) return 1;
     err_text = "permission denied: this is another user's home folder";
     return 0;
 }
@@ -1175,32 +1296,33 @@ static int may_read(const char *path)
 int fs_list(const char *path, struct fs_item *items, int max)
 {
     char r[FS_PATH_MAX], a[FS_PATH_MAX];
-    { int k_ = ext_path(path, r); if (k_ == 1 || k_ == 3) return usbfs_list(r, items, max); if (k_ == 2) return macfs_list(r, items, max); }
+    { EXT_LOCK int k_ = ext_path(path, r); if (k_ == 1 || k_ == 3) return usbfs_list(r, items, max); if (k_ == 2) return macfs_list(r, items, max); }
     usb_err = 0;
     if (!may_read(path)) return -1;
     lock(); int n = x_list(path, items, max); unlock();
-    abs_path(path, a);
-    if (n >= 0 && !strcmp(a, "/")) {                /* в корне — папки usb (флешка) и mac (общая с Mac) */
+    if (n >= 0 && abs_path(path, a) && !strcmp(a, "/")) {
+        xlock();                /* в корне — папки usb (флешка) и mac (общая с Mac) */
         fatfs_select(2);
         if (n < max && usbfs_mounted()) { memset(&items[n], 0, sizeof(items[n])); ksprintf(items[n].name, "sd"); items[n].is_dir = 1; items[n].owner = OWNER_PUBLIC; n++; }   /* (4.3) карта SD */
         fatfs_select(0);
         if (n < max && usbfs_mounted()) { memset(&items[n], 0, sizeof(items[n])); ksprintf(items[n].name, "usb"); items[n].is_dir = 1; items[n].owner = OWNER_PUBLIC; n++; }
         if (n < max && data_partition(0, 0)) { memset(&items[n], 0, sizeof(items[n])); ksprintf(items[n].name, "data"); items[n].is_dir = 1; items[n].owner = OWNER_PUBLIC; n++; }
         if (n < max && macfs_available()) { memset(&items[n], 0, sizeof(items[n])); ksprintf(items[n].name, "mac"); items[n].is_dir = 1; items[n].owner = OWNER_PUBLIC; n++; }
+        xunlock();
     }
     return n;
 }
 int fs_stat(const char *path, u32 *size)
 {
     char r[FS_PATH_MAX];
-    { int k_ = ext_path(path, r); if (k_ == 1 || k_ == 3) return usbfs_stat(r, size); if (k_ == 2) return macfs_stat(r, size); }
+    { EXT_LOCK int k_ = ext_path(path, r); if (k_ == 1 || k_ == 3) return usbfs_stat(r, size); if (k_ == 2) return macfs_stat(r, size); }
     usb_err = 0;
     LOCKED(x_stat(path, size))
 }
 int fs_read_file(const char *path, void *buf, int max)
 {
     char r[FS_PATH_MAX];
-    { int k_ = ext_path(path, r); if (k_ == 1 || k_ == 3) return usbfs_read(r, buf, max); if (k_ == 2) return macfs_read(r, buf, max); }
+    { EXT_LOCK int k_ = ext_path(path, r); if (k_ == 1 || k_ == 3) return usbfs_read(r, buf, max); if (k_ == 2) return macfs_read(r, buf, max); }
     usb_err = 0;
     if (!may_read(path)) return -1;
     LOCKED(x_read_file(path, buf, max))
@@ -1218,10 +1340,10 @@ static int x_read_at(const char *path, u32 off, void *buf, int len)
     if (off >= size) return 0;
     if ((u32)len > size - off) len = size - off;
     u16 c = dir[e].first;
-    for (u32 skip = off / cb; skip && c != END; skip--) c = fat[c];
+    for (u32 skip = off / cb; skip && c && c != END && c < CLUSTERS; skip--) c = fat[c];
     u32 pos = off - off % cb;
     int done = 0;
-    for (; c != END && done < len; c = fat[c])
+    for (; c && c != END && c < CLUSTERS && done < len; c = fat[c])
         for (int k = 0; k < spc && done < len; k++, pos += 512) {
             if (pos + 512 <= off + done) continue;
             if (!disk_read(cl_lba(c) + k, sec)) { fail("disk error"); return done ? done : -1; }
@@ -1246,12 +1368,14 @@ static int x_append(const char *path, const void *buf, int len)
     struct hkey *hk = hk_now();
     u32 csz = spc * 512, nclus = 0, pos = dir[e].size;
     u16 first = dir[e].first, lastc = END;
-    for (u16 c = first; c != END && c < CLUSTERS; c = fat[c]) { lastc = c; nclus++; }
+    for (u16 c = first; c && c != END && c < CLUSTERS && nclus < (u32)CLUSTERS; c = fat[c]) { lastc = c; nclus++; }
     if (pos > nclus * csz) return fail("file system error (fsck)");
+    if (len < 0 || pos + (u32)len < pos) return fail("file is too big");
+    if (pos + len > nclus * csz && !fat_room((pos + len - nclus * csz + csz - 1) / csz)) return fail("disk is full");   /* (4.5) сразу, а не посередине */
     for (int done = 0; done < len; ) {
         if (pos >= nclus * csz) {
             int c = alloc_cluster();
-            if (c < 0) { dir[e].size = pos; save_dir(); save_fat(); return fail("disk is full"); }
+            if (c < 0) return fail("disk is full");
             if (lastc == END) { first = c; dir[e].first = c; } else fat[lastc] = c;
             lastc = c; nclus++;
             continue;
@@ -1263,28 +1387,38 @@ static int x_append(const char *path, const void *buf, int len)
         else memset(sec, 0, 512);
         memcpy(sec + o, (const u8 *)buf + done, n);
         if (hk) xts(hk, first, pos / 512, sec, 1);
-        if (!disk_write(lba, sec)) return fail("disk error");
+        if (!disk_write_data(lba, sec, done + n >= len)) return fail("disk error");
         pos += n; done += n;
     }
     dir[e].size = pos;
     return save_dir() && save_fat();
 }
+static struct { char p[FS_PATH_MAX]; u32 off; } mo[4];   /* докуда дописали файлы в /mac */
+static int mo_n;
 int fs_append(const char *path, const void *buf, int len, int create)
 {
-    static u32 mac_off;
     char r[FS_PATH_MAX];
-    int k_ = ext_path(path, r);
+    EXT_LOCK int k_ = ext_path(path, r);
     if (k_ == 1 || k_ == 3) return usbfs_append(r, buf, len, create);
-    if (k_ == 2) { if (create) mac_off = 0; int ok = macfs_write_at(r, mac_off, buf, len, create); if (ok) mac_off += len; return ok; }
+    if (k_ == 2) {                                 /* (4.5) место — для каждого файла своё (было одно на всех: две программы портили файлы друг другу) */
+        int i = 0;
+        while (i < 4 && strcmp(mo[i].p, r)) i++;
+        if (i == 4) { i = mo_n++ & 3; memcpy(mo[i].p, r, strlen(r) + 1); u32 z = 0; mo[i].off = !create && macfs_stat(r, &z) == 1 ? z : 0; }
+        if (create) mo[i].off = 0;
+        int ok = macfs_write_at(r, mo[i].off, buf, len, create);
+        if (ok) mo[i].off += len; else mo[i].p[0] = 0;
+        return ok;
+    }
     if (create) return fs_write_file(path, buf, len);    /* (4.3) и на диске Runix */
     usb_err = 0;
+    if (klocked(path)) return 0;
     LOCKED_TX(x_append(path, buf, len))
 }
 /* кусок файла с места off: и на диске Runix, и на флешке / разделе Data, и в общей папке Mac */
 int fs_read_at(const char *path, u32 off, void *buf, int len)
 {
     char r[FS_PATH_MAX];
-    int k_ = ext_path(path, r);
+    EXT_LOCK int k_ = ext_path(path, r);
     if (k_ == 1 || k_ == 3) return usbfs_read_at(r, off, buf, len);
     if (k_ == 2) {
         int n = macfs_read_at(r, off, buf, len);
@@ -1305,29 +1439,33 @@ int fs_read_at(const char *path, u32 off, void *buf, int len)
 int fs_write_file(const char *path, const void *buf, int size)
 {
     char r[FS_PATH_MAX];
-    { int k_ = ext_path(path, r); if (k_ == 1 || k_ == 3) return usbfs_write(r, buf, size); if (k_ == 2) return macfs_write(r, buf, size); }
+    { EXT_LOCK int k_ = ext_path(path, r); if (k_ == 1 || k_ == 3) return usbfs_write(r, buf, size); if (k_ == 2) { memset(mo, 0, sizeof(mo)); return macfs_write(r, buf, size); } }
     usb_err = 0;
+    if (klocked(path)) return 0;
     LOCKED_TX(x_write_file(path, buf, size))
 }
 int fs_mkdir(const char *path)
 {
     char r[FS_PATH_MAX];
-    { int k_ = ext_path(path, r); if (k_ == 1 || k_ == 3) return usbfs_mkdir(r); if (k_ == 2) return macfs_mkdir(r); }
+    { EXT_LOCK int k_ = ext_path(path, r); if (k_ == 1 || k_ == 3) return usbfs_mkdir(r); if (k_ == 2) return macfs_mkdir(r); }
     usb_err = 0;
     LOCKED_TX(x_mkdir(path))
 }
 int fs_remove(const char *path)
 {
     char r[FS_PATH_MAX];
-    { int k_ = ext_path(path, r); if (k_ == 1 || k_ == 3) return usbfs_remove(r); if (k_ == 2) return macfs_remove(r); }
+    { EXT_LOCK int k_ = ext_path(path, r); if (k_ == 1 || k_ == 3) return usbfs_remove(r); if (k_ == 2) { memset(mo, 0, sizeof(mo)); return macfs_remove(r); } }
     usb_err = 0;
+    if (klocked(path)) return 0;
     LOCKED_TX(x_remove(path))
 }
 int fs_rename(const char *from, const char *to)
 {
     char r1[FS_PATH_MAX], r2[FS_PATH_MAX];
-    int u1 = usb_path(from, r1), u2 = usb_path(to, r2);
+    EXT_LOCK int u1 = usb_path(from, r1);
+    EXT_LOCK int u2 = usb_path(to, r2);
     int cross = 0;
+    if (klocked(from) || klocked(to)) return 0;
     if (!u1 && !u2) {                               /* (4.1) в зашифрованную папку / из неё — переписать содержимое */
         char d2[FS_PATH_MAX * 2];
         u32 z;
@@ -1356,11 +1494,10 @@ int fs_rename(const char *from, const char *to)
 int fs_chdir(const char *path)
 {
     char r[FS_PATH_MAX];
-    { int k_ = ext_path(path, r);
+    { EXT_LOCK int k_ = ext_path(path, r);
       if (k_) {
         if ((k_ == 2 ? macfs_stat(r, 0) : usbfs_stat(r, 0)) != 2) return 0;
-        abs_path(path, cwd);
-        return 1;
+        return abs_path(path, cwd);
       } }
     usb_err = 0;
     LOCKED(x_chdir(path))
@@ -1370,9 +1507,9 @@ int fs_check(int repair, struct fs_check *r)                   LOCKED(x_check(re
 int fs_owner(const char *path)
 {
     char r[FS_PATH_MAX];
-    if (usb_path(path, r)) return OWNER_PUBLIC;     /* на флешке всё общее */
+    { EXT_LOCK int k_ = ext_path(path, r); if (k_) return OWNER_PUBLIC; }     /* на флешке всё общее */
     LOCKED(x_owner(path))
 }
 int fs_set_owner(const char *path, int uid)                    LOCKED(x_set_owner(path, uid))
-int fs_web_mark(const char *path)   { char r[FS_PATH_MAX]; if (ext_path(path, r)) return 0; LOCKED(x_web_mark(path)) }     /* флешка, /data, /mac — пометку хранить негде */
-int fs_web_marked(const char *path) { char r[FS_PATH_MAX]; if (ext_path(path, r)) return 0; LOCKED(x_web_marked(path)) }
+int fs_web_mark(const char *path)   { char r[FS_PATH_MAX]; { EXT_LOCK int k_ = ext_path(path, r); if (k_) return 0; } LOCKED(x_web_mark(path)) }     /* флешка, /data, /mac — пометку хранить негде */
+int fs_web_marked(const char *path) { char r[FS_PATH_MAX]; { EXT_LOCK int k_ = ext_path(path, r); if (k_) return 0; } LOCKED(x_web_marked(path)) }

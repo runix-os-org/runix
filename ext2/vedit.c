@@ -152,8 +152,8 @@ static int src_load(const char *path)                 /* файл куска -> 
     if (n >= VID_MAX) { say(1, T("The video is too big for the editor (up to 7.5 MB).")); return 0; }
     if (mp4_parse(&M, VID_MEM, n, MP4_TAB, MP4_TAB_SIZE) < 0) { ksprintf_n(msg, sizeof msg, "MP4: %s", M.err); msg_err = 1; return 0; }
     if (M.v.kind != 'v' || memcmp(M.v.codec, "avc1", 4) || !M.v.cfg_len) { say(1, T("Runix plays only H.264 (avc1) MP4 videos.")); return 0; }
-    for (int i = 0; i < M.v.n; i++) if (M.v.off[i] + M.v.size[i] > (u32)n) { M.v.n = i; break; }
-    for (int i = 0; i < M.a.n; i++) if (M.a.off[i] + M.a.size[i] > (u32)n) { M.a.n = i; break; }
+    for (int i = 0; i < M.v.n; i++) if (M.v.off[i] > (u32)n || M.v.size[i] > (u32)n - M.v.off[i]) { M.v.n = i; break; }
+    for (int i = 0; i < M.a.n; i++) if (M.a.off[i] > (u32)n || M.a.size[i] > (u32)n - M.a.off[i]) { M.a.n = i; break; }
     if (!M.v.n) { say(1, T("MP4: no video frames.")); return 0; }
     ksprintf_n(src_path, sizeof src_path, "%s", path);
     return 1;
@@ -773,7 +773,7 @@ static int ve_key(int k)
         if (k == '\n') { ksprintf_n(C[sel].text, sizeof C[sel].text, "%s", edit_buf); editing = 0; prv_ok = 0; }
         else if (k == KEY_ESC) editing = 0;
         else if (k == '\b') { if (n) edit_buf[n - 1] = 0; }
-        else if ((k >= 32 && k < 127) || cyr_index(k) >= 0) { if (n < (int)sizeof edit_buf - 1) { edit_buf[n] = k; edit_buf[n + 1] = 0; } }
+        else if ((k >= 32 && k < 127) || letter_key(k)) { if (n < (int)sizeof edit_buf - 1) { edit_buf[n] = k; edit_buf[n + 1] = 0; } }
         else return 0;
         desk_redraw();
         return 1;

@@ -204,6 +204,7 @@ void pwin_finished(int i, int code)
 /* Запустить программу в новом окне */
 int pwin_start(const char *path, const char *args)
 {
+    if (!rux_warn(path)) return -7;                 /* (4.5) неизвестный автор — человек отказался */
     int i = -1;
     for (int k = 0; k < PWIN_COUNT; k++) if (!pw[k].used) { i = k; break; }
     if (i < 0) return -6;                           /* окон для программ больше нет */
@@ -214,6 +215,7 @@ int pwin_start(const char *path, const char *args)
     const char *name = path;
     for (const char *p = path; *p; p++) if (*p == '/') name = p + 1;
     int l = strlen(name);
+    if (l > 4 && !strcmp(name + l - 4, ".rux")) l -= 4;     /* (4.5) chess.rux -> chess */
     if (l > 22) l = 22;
     memcpy(pwin_title[i], name, l);
     pwin_title[i][l] = 0;

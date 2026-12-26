@@ -1,17 +1,17 @@
 # Перевод интерфейса Runix: английский<TAB>арабский (UTF-8). Сборка кладёт файл в /sys/ar.txt.
 Runix Setup	تثبيت Runix
 Enter - continue    Esc - cancel	Enter - التالي    Esc - إلغاء
-Step 1 of 7: Welcome	الخطوة 1 من 7: مرحبًا
+Step 1 of 8: Welcome	الخطوة 1 من 8: مرحبًا
 This program will install Runix on your computer.	سيثبت هذا البرنامج Runix على حاسوبك.
 It will ask for your name and a password, look for network	سيسألك عن اسمك وكلمة مرور، ويبحث عن أجهزة الشبكة،
 devices, create a partition for Runix on the hard disk and	وينشئ قسمًا لـ Runix على القرص الصلب،
 copy the system there. Nothing is written before you confirm.	وينسخ النظام إليه. لا يُكتب شيء قبل موافقتك.
 Press Enter to continue, Esc to cancel.	Enter - متابعة، Esc - إلغاء.
-Step 2 of 7: User	الخطوة 2 من 7: المستخدم
+Step 3 of 8: User	الخطوة 3 من 8: المستخدم
 Choose a user name and a password (empty = no password).	اختر اسم مستخدم وكلمة مرور (فارغة = بدون كلمة مرور).
 The password is stored as a 16-bit hash: it is NOT real protection.	تُحفظ كلمة المرور كبصمة 16 بت: ليست حماية حقيقية.
 Passwords do not match, try again.	كلمتا المرور غير متطابقتين، حاول مجددًا.
-Step 3 of 7: Where are you?	الخطوة 3 من 7: أين أنت؟
+Step 4 of 8: Where are you?	الخطوة 4 من 8: أين أنت؟
 time	الوقت
 Arrows or mouse - move, Enter or click - choose, L - list, Esc - back	الأسهم أو الفأرة - تحريك، Enter - اختيار، L - قائمة، Esc - رجوع
 Type the first letter of your country (Esc - back to the map).	اكتب أول حرف من اسم بلدك (Esc - العودة إلى الخريطة).
@@ -22,14 +22,14 @@ No summer time here.	لا يوجد توقيت صيفي هنا.
 Enter - continue, Esc - choose again.	Enter - التالي، Esc - اختيار من جديد.
 Interface language	لغة الواجهة
 Use this language for Runix? (Y/N)	استخدام هذه اللغة في Runix؟ (Y/N)
-Step 4 of 7: Network	الخطوة 4 من 7: الشبكة
+Step 5 of 8: Network	الخطوة 5 من 8: الشبكة
 The wired network is not connected.	الشبكة السلكية غير متصلة.
-Step 5 of 7: Install or try?	الخطوة 5 من 7: تثبيت أم تجربة؟
+Step 6 of 8: Install or try?	الخطوة 6 من 8: تثبيت أم تجربة؟
 You can install Runix on the hard disk now, or just try it:	يمكنك تثبيت Runix على القرص الصلب الآن أو تجربته فقط:
 Runix keeps working from this floppy and nothing is written	سيبقى Runix يعمل من هذا القرص المرن ولن يُكتب
 to the hard disk. You can run install again at any time.	شيء على القرص الصلب. يمكنك التثبيت لاحقًا في أي وقت.
 Left/Right - choose, Enter - OK, Esc - cancel	يسار/يمين - اختيار، Enter - موافق، Esc - إلغاء
-Step 6 of 7: Disk partitioning	الخطوة 6 من 7: تقسيم القرص
+Step 7 of 8: Disk partitioning	الخطوة 7 من 8: تقسيم القرص
 No hard disk found.	لم يُعثر على قرص صلب.
 In VirtualBox: Settings > Storage > add a hard disk.	في VirtualBox: الإعدادات > التخزين > أضف قرصًا صلبًا.
 A - automatic: the whole disk for Runix	A - تلقائي: القرص كله لـ Runix
@@ -37,7 +37,7 @@ M - manual: Runix + swap + Data (FAT, for Windows and Mac)	M - يدوي: Runix +
 New partition table (MBR):	جدول أقسام جديد (MBR):
 WARNING: everything on this hard disk will be erased!	تحذير: سيُمحى كل ما على هذا القرص الصلب!
 Install Runix now? (Y/N)	تثبيت Runix الآن؟ (Y/N)
-Step 7 of 7: Installing	الخطوة 7 من 7: جارٍ التثبيت
+Step 8 of 8: Installing	الخطوة 8 من 8: جارٍ التثبيت
 Writing partition table (MBR)...	كتابة جدول الأقسام (MBR)...
 Copying Runix and your files...	نسخ Runix وملفاتك...
 Writing the UEFI boot partition...	كتابة قسم إقلاع UEFI...
@@ -180,4 +180,9 @@ Add	إضافة
 Records	الأرقام القياسية
 Downloads folder	مجلد التنزيلات
 Screenshot saved	تم حفظ لقطة الشاشة
-Keyboard: Ctrl+Space switches EN/RU	لوحة المفاتيح: Ctrl+Space يبدّل EN/RU
+Step 2 of 8: Keyboard layouts	الخطوة 2 من 8: تخطيطات لوحة المفاتيح
+Keyboard layouts	تخطيطات لوحة المفاتيح
+Space - tick, Tab - test field	المسافة - تحديد، Tab - حقل التجربة
+Keyboard: Ctrl+Space switches layouts	لوحة المفاتيح: Ctrl+Space يبدّل التخطيط
+Keyboard test:	تجربة لوحة المفاتيح:
+Add a layout...	إضافة تخطيط...

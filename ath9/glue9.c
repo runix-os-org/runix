@@ -3,8 +3,9 @@
    Сам драйвер — ath9/*.c и ath9/core/*.c из iPXE (почти без правок).
    Здесь: память модуля, поиск карты и "радио" для wlan.c.
    Карты: AR5416, AR9160, AR9280, AR9285, AR9287, AR2427
-   (список — ath9k_known в wifi.c). AR9300 и AR9485 принимают кадры
-   по-другому (EDMA), в iPXE этого нет — их пока не включаем.
+   AR9300, AR9485 (список — ath9k_known в wifi.c). AR9300 и AR9485
+   принимают и передают кадры по-другому (EDMA): в iPXE этого нет,
+   дописано здесь по образцу Linux 3.0 (ищите "Runix" в core/).
    Ещё здесь Realtek RTL8180/RTL8185 (rtl/, 802.11b/g, тоже из iPXE).
    На настоящей карте не проверено (в QEMU таких карт нет).
    ============================================================ */
@@ -15,7 +16,7 @@
 #define POOL      (ATH9_BASE + 0x80000)
 #define POOL_END  (ATH9_BASE + 0x180000)
 #define IOB_MEM   (ATH9_BASE + 0x200000)
-#define IOB_N     64
+#define IOB_N     160
 #define IOB_SZ    4096
 #include "../ath/athcommon.inc"
 #undef malloc
@@ -76,6 +77,7 @@ static int a9_rx(u8 *f, int max, int *rssi)
     int sig = rxq_sig[rxq_h];
     rxq_h = (rxq_h + 1) % RXQ;
     int n = (int)iob_len(b) - 4;                     /* без FCS */
+    if (n > 26 && (*(u8 *)b->data & 0x8C) == 0x88) { memmove((u8 *)b->data + 26, (u8 *)b->data + 28, n - 28 > 0 ? n - 28 : 0); n -= 2; }   /* QoS: карта вставила 2 байта, чтобы данные шли с кратного 4 */
     if (n > max) n = max;
     if (n > 0) memcpy(f, b->data, n);
     free_iob(b);
@@ -126,6 +128,7 @@ static int find_card(void)
 /* op 0 включить (buf — struct wradio **), 1 что с картой, 7 включить заново, 8 сколько кадров слышно */
 int ath9_api(int op, int n, char *buf)
 {
+    op &= 0xFF;                                      /* без отметки DEEP (wifi.c) */
     (void)n;
     if (op == 0) {
         *(struct wradio **)buf = 0;

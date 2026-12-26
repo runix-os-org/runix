@@ -1429,7 +1429,7 @@ int runi_key(int k)
     if (k == '\b') { if (inlen) inlen--; return 1; }
     if (k == KEY_UP) { win_scroll++; return 1; }
     if (k == KEY_DOWN) { if (win_scroll) win_scroll--; return 1; }
-    if (((k >= ' ' && k < 127) || cyr_index(k) >= 0) && inlen < 140) { inbuf[inlen++] = (char)k; win_scroll = 0; return 1; }
+    if (((k >= ' ' && k < 127) || letter_key(k)) && inlen < 140) { inbuf[inlen++] = (char)k; win_scroll = 0; return 1; }
     return 0;
 }
 

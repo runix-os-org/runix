@@ -55,7 +55,7 @@ void sysfont_char(int x, int y, int ch, u16 c, int cw, int chh, int bold)
         if (!gid && ch >= 128) return;
         int adv = ttf_adv64(f, spx, gid);
         int xs = adv > scw * 64 ? scw * 64 * 256 / adv : 256;
-        const struct ttf_gent *g = ttf_glyph(&sysc, f, fi, spx, xs, ch);
+        const struct ttf_gent *g = ttf_glyph(&sysc, f, fi, spx, xs, code_to_cp(ch));
         if (!g || !g->w) return;
         int aw = adv * xs / 256;
         int gx = x * s / 256 + (scw * 64 - aw) / 128 + g->left, base = y * s / 256 + (chh >= 16 ? 12 : 8) * s / 256;
@@ -68,7 +68,7 @@ void sysfont_char(int x, int y, int ch, u16 c, int cw, int chh, int bold)
     if (!gid && ch >= 128) return;
     int adv = ttf_adv64(f, px, gid);
     int xs = adv > cw * 64 ? cw * 64 * 256 / adv : 256;   /* широкая буква — сжимаем, чтобы влезла в клетку */
-    const struct ttf_gent *g = ttf_glyph(&sysc, f, fi, px, xs, ch);
+    const struct ttf_gent *g = ttf_glyph(&sysc, f, fi, px, xs, code_to_cp(ch));
     if (!g || !g->w) return;
     int aw = adv * xs / 256;
     int gx = x + (cw * 64 - aw) / 128 + g->left, base = y + (chh >= 16 ? 12 : 8);

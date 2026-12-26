@@ -1,17 +1,17 @@
 # Перевод интерфейса Runix: английский<TAB>белорусский (UTF-8). Сборка кладёт файл в /sys/be.txt.
 Runix Setup	Усталёўка Runix
 Enter - continue    Esc - cancel	Enter - далей    Esc - адмена
-Step 1 of 7: Welcome	Крок 1 з 7: Вітаем
+Step 1 of 8: Welcome	Крок 1 з 8: Вітаем
 This program will install Runix on your computer.	Гэтая праграма ўсталюе Runix на ваш камп'ютар.
 It will ask for your name and a password, look for network	Яна спытае ваша імя і пароль, знойдзе сеткавыя
 devices, create a partition for Runix on the hard disk and	прылады, створыць раздзел для Runix на цвёрдым дыску і
 copy the system there. Nothing is written before you confirm.	скапіюе туды сістэму. Без вашай згоды нічога не запісваецца.
 Press Enter to continue, Esc to cancel.	Enter - працягнуць, Esc - адмена.
-Step 2 of 7: User	Крок 2 з 7: Карыстальнік
+Step 3 of 8: User	Крок 3 з 8: Карыстальнік
 Choose a user name and a password (empty = no password).	Прыдумайце імя і пароль (пусты - без пароля).
 The password is stored as a 16-bit hash: it is NOT real protection.	Пароль захоўваецца як 16-бітны хэш: гэта НЕ сапраўдная абарона.
 Passwords do not match, try again.	Паролі не супадаюць, паспрабуйце яшчэ раз.
-Step 3 of 7: Where are you?	Крок 3 з 7: Дзе вы?
+Step 4 of 8: Where are you?	Крок 4 з 8: Дзе вы?
 time	час
 Arrows or mouse - move, Enter or click - choose, L - list, Esc - back	Стрэлкі або мыш - рухаць, Enter - выбраць, L - спіс, Esc - назад
 Type the first letter of your country (Esc - back to the map).	Набярыце першую літару краіны (Esc - назад да карты).
@@ -22,14 +22,14 @@ No summer time here.	Тут няма летняга часу.
 Enter - continue, Esc - choose again.	Enter - далей, Esc - выбраць зноў.
 Interface language	Мова інтэрфейсу
 Use this language for Runix? (Y/N)	Уключыць гэтую мову ў Runix? (Y/N)
-Step 4 of 7: Network	Крок 4 з 7: Сетка
+Step 5 of 8: Network	Крок 5 з 8: Сетка
 The wired network is not connected.	Правадная сетка не падключана.
-Step 5 of 7: Install or try?	Крок 5 з 7: Усталяваць ці паспрабаваць?
+Step 6 of 8: Install or try?	Крок 6 з 8: Усталяваць ці паспрабаваць?
 You can install Runix on the hard disk now, or just try it:	Можна ўсталяваць Runix на цвёрды дыск зараз або проста паспрабаваць:
 Runix keeps working from this floppy and nothing is written	Runix працягне працаваць з гэтай дыскеты, на цвёрды дыск
 to the hard disk. You can run install again at any time.	нічога не запішацца. Усталёўку можна запусціць у любы час.
 Left/Right - choose, Enter - OK, Esc - cancel	Улева/управа - выбар, Enter - OK, Esc - адмена
-Step 6 of 7: Disk partitioning	Крок 6 з 7: Разметка дыска
+Step 7 of 8: Disk partitioning	Крок 7 з 8: Разметка дыска
 No hard disk found.	Цвёрды дыск не знойдзены.
 In VirtualBox: Settings > Storage > add a hard disk.	У VirtualBox: Налады > Носьбіты > дадайце цвёрды дыск.
 A - automatic: the whole disk for Runix	A - аўтаматычна: увесь дыск для Runix
@@ -37,7 +37,7 @@ M - manual: Runix + swap + Data (FAT, for Windows and Mac)	M - уручную: R
 New partition table (MBR):	Новая табліца раздзелаў (MBR):
 WARNING: everything on this hard disk will be erased!	УВАГА: усё на гэтым цвёрдым дыску будзе сцёрта!
 Install Runix now? (Y/N)	Усталяваць Runix зараз? (Y/N)
-Step 7 of 7: Installing	Крок 7 з 7: Усталёўка
+Step 8 of 8: Installing	Крок 8 з 8: Усталёўка
 Writing partition table (MBR)...	Запіс табліцы раздзелаў (MBR)...
 Copying Runix and your files...	Капіяванне Runix і вашых файлаў...
 Writing the UEFI boot partition...	Запіс загрузнага раздзела UEFI...
@@ -180,4 +180,9 @@ Add	Дадаць
 Records	Рэкорды
 Downloads folder	Папка Спампоўкі
 Screenshot saved	Здымак экрана захаваны
-Keyboard: Ctrl+Space switches EN/RU	Клавіятура: Ctrl+Прабел пераключае EN/RU
+Step 2 of 8: Keyboard layouts	Крок 2 з 8: Раскладкі клавіятуры
+Keyboard layouts	Раскладкі клавіятуры
+Space - tick, Tab - test field	Прабел - адзначыць, Tab - поле праверкі
+Keyboard: Ctrl+Space switches layouts	Клавіятура: Ctrl+Прабел пераключае раскладкі
+Keyboard test:	Праверка клавіятуры:
+Add a layout...	Дадаць раскладку...

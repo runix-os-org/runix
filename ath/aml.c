@@ -129,6 +129,11 @@ static struct path want; static struct obj *res; static int found;
 static int dry;                                     /* только пропустить, ничего не делать */
 static struct path *devs; static int ndevs, maxdevs;   /* режим "собрать все устройства" */
 
+/* (4.5) Ограничитель глубины: программа ACPI Acer 5315 вложена так глубоко, что 16 КБ стека задачи не хватало —
+   портилась память соседней задачи (паника через минуты). Теперь ACPI идёт на стеке 128 КБ (wifi.c: ath_call),
+   а если и он кончается — честная ошибка вместо порчи памяти. */
+static unsigned long stk_lo;
+#define LOW() ((unsigned long)__builtin_frame_address(0) < stk_lo)
 static struct val eval(void *c);
 static void aml_notify(u32 objseg, int value);
 struct ctx { struct path sc; struct val arg[7], loc[8], ret; int done, brk; u32 ln_seg[12]; struct val ln_val[12]; int ln_n; };
@@ -144,6 +149,7 @@ static void hit(const struct path *pa, u8 type, const u8 *p, const u8 *end)
     if (found || !same(pa, &want)) return;
     found = 1; res->type = type; res->p = p; res->end = end; res->path = *pa;
 }
+static int nm_off = -1; static struct path nm_dev;      /* (4.5) acpi fan: напечатать имена полей EC в этом байте */
 static void fieldlist(const u8 *end, const struct path *sc, u8 kind, const struct path *a, const struct path *b, u8 flags)
 {
     u32 bit = 0; u8 acc = flags;
@@ -157,6 +163,9 @@ static void fieldlist(const u8 *end, const struct path *sc, u8 kind, const struc
             struct path pa = *sc; u32 s = rd32(ip); ip += 4;
             u32 n = pkglen();
             if (pa.n < 16) pa.s[pa.n++] = s;
+            if (nm_off >= 0 && kind == O_FIELD && same(sc, &nm_dev) && bit < (u32)nm_off * 8 + 8 && bit + n > (u32)nm_off * 8) {
+                char sg[5]; memcpy(sg, &s, 4); sg[4] = 0; kprintf(" %s", sg); if (n < 8) kprintf(":%u", bit & 7);
+            }
             if (same(&pa, &want)) {
                 found = 1; res->type = kind; res->path = pa; res->a = *a; if (b) res->b = *b;
                 res->boff = bit; res->blen = n; res->acc = acc;
@@ -167,6 +176,7 @@ static void fieldlist(const u8 *end, const struct path *sc, u8 kind, const struc
 }
 static void walk(const u8 *end, const struct path *sc)
 {
+    if (LOW()) { ip = end; return; }
     while (ip < end && !found) {
         const u8 *st = ip; u8 op = *ip++;
         struct nstr ns; struct path pa;
@@ -482,6 +492,7 @@ static struct val eval(void *cv)
     struct ctx *c = cv;
     struct val z = vint(0);
     if (err) return z;
+    if (LOW()) { FAIL(ip); return z; }
     const u8 *st = ip; u8 op = *ip++;
     switch (op) {
     case 0x00: return vint(0);
@@ -692,6 +703,15 @@ static struct val call(const struct path *pa, struct val *args, int nargs)
 
 /* ---------- то, что нужно Runix ---------- */
 static int busy, inited;
+static unsigned long lo_of[TASK_MAX];                 /* у каждой задачи — свой предел стека */
+void aml_stack(unsigned long lo) { lo_of[task_current()] = lo; }
+/* взять ACPI себе. Проверка и захват — одной командой процессора: стол и фоновые задачи зовут ACPI одновременно */
+static int aml_take(void)
+{
+    if (__sync_lock_test_and_set(&busy, 1)) return 0;
+    stk_lo = lo_of[task_current()];
+    return 1;
+}
 static struct path bat_dev, ec_dev, lid_dev; static int has_bat = -1, has_ec, has_lid;
 static u64 bat_full;
 static int notify_up, notify_down;
@@ -753,8 +773,8 @@ static void init(void)
 /* заряд: 1 — есть батарея */
 int aml_bat_m(int *pct, int *charging)
 {
-    if (busy) return 0;
-    busy = 1; init();
+    if (!aml_take()) return 0;
+    init();
     int ok = 0;
     if (has_bat > 0) {
         top_reset();
@@ -786,8 +806,8 @@ int aml_bat_m(int *pct, int *charging)
 /* события EC (клавиши Fn...): звать часто (раз в 0.1 с). Ответ: +1 ярче, -1 темнее, 0 ничего */
 int aml_poll_m(void)
 {
-    if (busy || (inited && !has_ec) || !mem_ok()) return 0;
-    busy = 1; init();
+    if ((inited && !has_ec) || !mem_ok() || !aml_take()) return 0;
+    init();
     if (has_ec) for (int n = 0; n < 4 && (inb(0x66) & 0x20); n++) {   /* SCI_EVT: у EC есть событие */
         if (!ec_wait(0)) break;
         outb(0x66, 0x84);                                         /* "какое?" */
@@ -807,8 +827,8 @@ int aml_poll_m(void)
 /* (4.4) крышка: 1 открыта, 0 закрыта, -1 нет такого устройства */
 int aml_lid_m(void)
 {
-    if (busy || !mem_ok()) return -1;
-    busy = 1; init();
+    if (!mem_ok() || !aml_take()) return -1;
+    init();
     int r = -1;
     if (has_lid) { top_reset(); struct val v = call_s(&lid_dev, "_LID", 0, 0); if (!err) r = toint(v) ? 1 : 0; }
     busy = 0;
@@ -852,8 +872,9 @@ int aml_wifi_m(char *msg)
 {
     static const u8 wmid[16] = { 0x58, 0xF2, 0xF4, 0x6A, 0x01, 0xB4, 0xFD, 0x42, 0xBE, 0x91, 0x3D, 0x4A, 0xC2, 0xD7, 0xC0, 0xD3 };
     static const u8 amw0[16] = { 0x1D, 0x37, 0xC3, 0x67, 0xA3, 0x95, 0x37, 0x4C, 0xBB, 0x61, 0xDD, 0x47, 0xB4, 0x91, 0xDA, 0xAB };
-    if (busy || !mem_ok()) { ksprintf(msg, "ACPI is busy"); return 0; }
-    busy = 1; init();
+    if (!mem_ok()) { ksprintf(msg, "ACPI: not enough memory"); return 0; }
+    for (int k = 0; !aml_take(); k++) { if (k > 300) { ksprintf(msg, "ACPI is busy"); return 0; } sleep_ms(10); }   /* (4.5) подождать, а не бросить: без этого радио не включится */
+    init();
     struct path dev; char m[5];
     int done = 0;
     ksprintf(msg, "no Acer Wi-Fi switch in ACPI");
@@ -888,11 +909,47 @@ static void show(struct val v, int deep)
     else if (v.t == V_PKG && deep < 2) { kprintf("Package(%u){\n", v.n); for (u32 k = 0; k < v.n; k++) { kprintf("   [%u] ", k); show(pool[v.i + k], deep + 1); kprintf("\n"); } kprintf("}"); }
     else kprintf("(object)");
 }
+/* (4.5) Вентилятор Acer 5315: в режиме ACPI он стоит, пока прошивка не выполнит _WAK (после сна он работает и в Linux).
+   Запустить _WAK(3) можно и без сна. acpi fan — ещё и сравнить память EC в режимах BIOS, ACPI и после _WAK. */
+static int wake(void)
+{
+    struct path p; struct obj o; parse_path("\\_WAK", &p);
+    if (!find_abs(&p, &o)) return -1;
+    struct val a = vint(3);
+    top_reset(); call(&p, &a, 1);
+    return !err;
+}
+static u8 ecm[6][256];
+static void ec_dump(int k) { for (int i = 0; i < 256; i++) ecm[k][i] = (u8)ec_rd((u8)i); }
+static void fan_study(void)
+{
+    if (!has_ec || acpi_mode(-1) < 0) { kprintf("No EC or the ACPI mode can not be switched.\n"); return; }
+    kprintf("Reading the EC in the BIOS mode...\n");
+    acpi_mode(0); sleep_ms(2000); ec_dump(0); sleep_ms(1000); ec_dump(1);
+    kprintf("...in the ACPI mode...\n");
+    acpi_mode(1); sleep_ms(2000); ec_dump(2); sleep_ms(1000); ec_dump(3);
+    int w = wake();
+    kprintf("...after _WAK(3): %s\n", w < 0 ? "no such method" : w ? "done" : "error");
+    sleep_ms(2000); ec_dump(4); sleep_ms(1000); ec_dump(5);
+    kprintf("EC   BIOS ACPI WAKE\n");
+    int n = 0;
+    nm_dev = ec_dev;
+    for (int i = 0; i < 256; i++) {
+        u8 a = ecm[0][i], b = ecm[2][i], c = ecm[4][i];
+        if (a != ecm[1][i] || b != ecm[3][i] || c != ecm[5][i] || (a == b && b == c) || n++ > 24) continue;   /* то, что меняется само, — не режим */
+        kprintf("%02x    %02x   %02x   %02x ", i, a, b, c);
+        struct path no = { 1, { 0 } }; struct obj o;
+        nm_off = i; find_abs(&no, &o); nm_off = -1; cache_n = 0;
+        kprintf("\n");
+    }
+    kprintf("Different bytes: %d. Listen: is the fan running now?\n", n);
+}
+static int hexv(char **s) { while (**s == ' ') (*s)++; int v = 0, n = 0; for (;; (*s)++, n++) { char c = **s; int d = c >= '0' && c <= '9' ? c - '0' : c >= 'a' && c <= 'f' ? c - 87 : c >= 'A' && c <= 'F' ? c - 55 : -1; if (d < 0) break; v = v * 16 + d; } return n ? v : -1; }
 void aml_cmd_m(char *arg)
 {
     while (*arg == ' ') arg++;
-    if (busy) return;
-    busy = 1; init();
+    if (!aml_take()) return;
+    init();
     if (!strncmp(arg, "call ", 5)) {
         struct path p; parse_path(arg + 5, &p);
         struct obj o;
@@ -904,6 +961,11 @@ void aml_cmd_m(char *arg)
             if (err_at) { kprintf("  at:"); for (int k = 0; k < 12; k++) kprintf(" %x", err_at[k]); kprintf("\n"); }
         }
         else { show(v, 0); kprintf("\n"); }
+    } else if (!strcmp(arg, "fan")) fan_study();
+    else if (!strcmp(arg, "wake")) { acpi_mode(1); int w = wake(); klog(w > 0 ? "fan: ACPI mode + _WAK" : "fan: _WAK failed"); }
+    else if (!strncmp(arg, "ec ", 3) && has_ec) {                 /* acpi ec 93 — прочитать байт EC, acpi ec 93 14 — записать (hex) */
+        char *s = arg + 3; int a = hexv(&s), v = hexv(&s);
+        if (a >= 0 && a < 256) { if (v >= 0 && v < 256) ec_wr((u8)a, (u8)v); kprintf("EC %02x = %02x\n", a, ec_rd((u8)a)); }
     } else {
         kprintf("ACPI: %d tables with AML (DSDT + SSDT)\n", ntb);
         kprintf("Embedded controller (EC): %s\n", has_ec ? "yes" : "no");

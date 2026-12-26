@@ -11,6 +11,9 @@
    ============================================================ */
 #include "runix.h"
 #include "signkey.inc"
+#ifdef DISTRO_OWN_KEY
+#include "ownkey.inc"           /* own_n: ключ своей системы (tools/distro.py) */
+#endif
 
 int rsa_verify_pkcs1(const u8 *n, int nlen, const u8 *e, int elen, const u8 *sig, int slen, int hash_kind, const u8 *hash);
 
@@ -20,8 +23,23 @@ int sign_check(const void *data, int len, const u8 *sig, int slen)
     if (len <= 0 || slen != (int)sizeof(sign_n)) return 0;
     u8 h[32];
     sha256(data, len, h);
+#ifdef DISTRO_OWN_KEY
+    return rsa_verify_pkcs1(own_n, sizeof(own_n), sign_e, sizeof(sign_e), sig, slen, 1, h);
+#else
+    return rsa_verify_pkcs1(sign_n, sizeof(sign_n), sign_e, sizeof(sign_e), sig, slen, 1, h);
+#endif
+}
+#ifdef DISTRO_OWN_KEY
+/* пакеты Магазина: подписаны либо автором этой системы, либо автором Runix */
+int sign_check_store(const void *data, int len, const u8 *sig, int slen)
+{
+    if (sign_check(data, len, sig, slen)) return 1;
+    if (len <= 0 || slen != (int)sizeof(sign_n)) return 0;
+    u8 h[32];
+    sha256(data, len, h);
     return rsa_verify_pkcs1(sign_n, sizeof(sign_n), sign_e, sizeof(sign_e), sig, slen, 1, h);
 }
+#endif
 
 static int hexv(char c) { return c >= '0' && c <= '9' ? c - '0' : c >= 'a' && c <= 'f' ? c - 'a' + 10 : c >= 'A' && c <= 'F' ? c - 'A' + 10 : -1; }
 static int hex32(const char *p, u8 *out)

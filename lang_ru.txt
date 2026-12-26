@@ -87,7 +87,6 @@ On	Вкл
 Off	Выкл
 never	никогда
 Interface language:	Язык интерфейса:
-Keyboard: Ctrl+Space switches EN/RU	Клавиатура: Ctrl+Пробел - EN/RU
 Saved on the disk.	Сохраняется на диске.
 Mouse: PS/2, ready	Мышь: PS/2, работает
 Mouse: not found	Мышь не найдена
@@ -624,17 +623,17 @@ Released	Выпущено
 author	автор
 Runix Setup	Установка Runix
 Enter - continue    Esc - cancel	Enter - дальше    Esc - отмена
-Step 1 of 7: Welcome	Шаг 1 из 7: Добро пожаловать
+Step 1 of 8: Welcome	Шаг 1 из 8: Добро пожаловать
 This program will install Runix on your computer.	Эта программа установит Runix на ваш компьютер.
 It will ask for your name and a password, look for network	Она спросит ваше имя и пароль, найдёт сетевые
 devices, create a partition for Runix on the hard disk and	устройства, создаст раздел для Runix на жёстком диске и
 copy the system there. Nothing is written before you confirm.	скопирует туда систему. До вашего согласия ничего не пишется.
 Press Enter to continue, Esc to cancel.	Enter - продолжить, Esc - отмена.
-Step 2 of 7: User	Шаг 2 из 7: Пользователь
+Step 3 of 8: User	Шаг 3 из 8: Пользователь
 Choose a user name and a password (empty = no password).	Придумайте имя и пароль (пустой пароль - без пароля).
 The password is stored as a 16-bit hash: it is NOT real protection.	Пароль хранится как 16-битный хеш: это НЕ настоящая защита.
 Passwords do not match, try again.	Пароли не совпадают, попробуйте ещё раз.
-Step 3 of 7: Where are you?	Шаг 3 из 7: Где вы находитесь?
+Step 4 of 8: Where are you?	Шаг 4 из 8: Где вы находитесь?
 time	время
 Arrows or mouse - move, Enter or click - choose, L - list, Esc - back	Стрелки или мышь - двигать, Enter - выбрать, L - список, Esc - назад
 Type the first letter of your country (Esc - back to the map).	Наберите первую букву страны (Esc - назад к карте).
@@ -645,14 +644,14 @@ No summer time here.	Здесь нет летнего времени.
 Enter - continue, Esc - choose again.	Enter - дальше, Esc - выбрать заново.
 Interface language	Язык интерфейса
 Use this language for Runix? (Y/N)	Включить этот язык в Runix? (Y/N)
-Step 4 of 7: Network	Шаг 4 из 7: Сеть
+Step 5 of 8: Network	Шаг 5 из 8: Сеть
 The wired network is not connected.	Проводная сеть не подключена.
-Step 5 of 7: Install or try?	Шаг 5 из 7: Установить или попробовать?
+Step 6 of 8: Install or try?	Шаг 6 из 8: Установить или попробовать?
 You can install Runix on the hard disk now, or just try it:	Можно установить Runix на жёсткий диск сейчас или просто попробовать:
 Runix keeps working from this floppy and nothing is written	Runix продолжит работать с этой дискеты, на жёсткий диск
 to the hard disk. You can run install again at any time.	ничего не запишется. Установку можно запустить в любой момент.
 Left/Right - choose, Enter - OK, Esc - cancel	Влево/вправо - выбор, Enter - OK, Esc - отмена
-Step 6 of 7: Disk partitioning	Шаг 6 из 7: Разметка диска
+Step 7 of 8: Disk partitioning	Шаг 7 из 8: Разметка диска
 No hard disk found.	Жёсткий диск не найден.
 In VirtualBox: Settings > Storage > add a hard disk.	В VirtualBox: Настройки > Носители > добавьте жёсткий диск.
 A - automatic: the whole disk for Runix	A - автоматически: весь диск для Runix
@@ -660,7 +659,7 @@ M - manual: Runix + swap + Data (FAT, for Windows and Mac)	M - вручную: R
 New partition table (MBR):	Новая таблица разделов (MBR):
 WARNING: everything on this hard disk will be erased!	ВНИМАНИЕ: всё на этом жёстком диске будет стёрто!
 Install Runix now? (Y/N)	Установить Runix сейчас? (Y/N)
-Step 7 of 7: Installing	Шаг 7 из 7: Установка
+Step 8 of 8: Installing	Шаг 8 из 8: Установка
 Writing partition table (MBR)...	Запись таблицы разделов (MBR)...
 Copying Runix and your files...	Копирование Runix и ваших файлов...
 Writing the UEFI boot partition...	Запись загрузочного раздела UEFI...
@@ -855,7 +854,7 @@ Saving to the flash drive:	Записываю на флешку:
 Done. Bring the flash drive to the Mac and show the files to Claude.	Готово. Вставь флешку в Mac и покажи файлы Claude.
 S - next to another system (Windows, Linux): Runix in free space + boot menu	S - рядом с другой системой (Windows, Linux): Runix в свободное место + меню загрузки
 The disk already has other partitions (another system?). A erases them!	На диске уже есть другие разделы (другая система?). A их сотрёт!
-Step 6 of 7: Next to another system	Шаг 6 из 7: Рядом с другой системой
+Step 7 of 8: Next to another system	Шаг 7 из 8: Рядом с другой системой
 Partitions on the disk now:	Разделы на диске сейчас:
   (starts the computer)	  (запускает компьютер)
 NTFS (Windows)	NTFS (Windows)
@@ -1205,3 +1204,14 @@ the server answered without encryption (a filter or proxy in this network blocks
 Too many mistakes. Wait	Много ошибок. Подожди
 Code from the phone:	Код с телефона:
 Leave for the text console?	Выйти в текстовую консоль?
+Step 2 of 8: Keyboard layouts	Шаг 2 из 8: Раскладки клавиатуры
+Keyboard layouts	Раскладки клавиатуры
+Space - tick, Tab - test field	Пробел - отметить, Tab - поле проверки
+Keyboard: Ctrl+Space switches layouts	Клавиатура: Ctrl+Пробел переключает раскладки
+Keyboard test:	Проверка клавиатуры:
+Add a layout...	Добавить раскладку...
+Unknown author	Неизвестный автор
+%s is not signed by Runix: unknown author. It will run in a cage: it sees only its own folder and the files you name. Run it?	%s не подписана Runix: автор неизвестен. Она будет работать в клетке: увидит только свою папку и файлы, которые вы назовёте. Запустить?
+%s wants to use the internet. Allow it?	%s хочет выйти в интернет. Разрешить?
+Allow	Разрешить
+%s: not signed by Runix. Run in a cage?	%s: не подписана Runix. Запустить в клетке?

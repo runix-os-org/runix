@@ -237,7 +237,7 @@ void ttf_cache_clear(struct ttf_cache *c)
     for (int i = 0; i < TTF_NTAB; i++) c->tab[i].px = 0;
 }
 
-/* Буква code (наш код) шрифта f (fid — его номер в кэше) размером px, сжатая по ширине до xs/256.
+/* Буква code (символ Юникода; с 4.5 — не наш код: коды букв меняются с раскладками) шрифта f (fid — его номер в кэше) размером px, сжатая по ширине до xs/256.
    w x h долей 0..255; left/top — сдвиг от точки начала и от линии букв */
 const struct ttf_gent *ttf_glyph(struct ttf_cache *c, const struct ttf_face *f, int fid, int px, int xs, int code)
 {
@@ -245,7 +245,6 @@ const struct ttf_gent *ttf_glyph(struct ttf_cache *c, const struct ttf_face *f, 
     if (px > 200) px = 200;
     if (xs < 32) xs = 32;
     if (xs > 256) xs = 256;
-    code &= 255;
     unsigned h = ((unsigned)fid * 131 + px * 31 + xs * 7 + code * 2654435761u) >> 4;
     for (int k = 0; k < 32; k++) {
         struct ttf_gent *e = &c->tab[(h + k) & (TTF_NTAB - 1)];
@@ -254,7 +253,7 @@ const struct ttf_gent *ttf_glyph(struct ttf_cache *c, const struct ttf_face *f, 
         gpts = (struct gpt *)c->work;
         ged = (struct gedge *)(c->work + 0x8000);
         gnp = gnc = gne = 0;
-        glyph_load(f, ttf_gid(f, code_to_cp(code)), 0, 0, 0, 16384, 16384);
+        glyph_load(f, ttf_gid(f, code), 0, 0, 0, 16384, 16384);
         int S = ttf_scale(f, px);
         int mnx = 1 << 30, mny = 1 << 30, mxx = -(1 << 30), mxy = -(1 << 30);
         for (int i = 0; i < gnp; i++) {

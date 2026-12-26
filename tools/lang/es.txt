@@ -86,7 +86,6 @@ On	Act.
 Off	Desact.
 never	nunca
 Interface language:	Idioma de la interfaz:
-Keyboard: Ctrl+Space switches EN/RU	Teclado: Ctrl+Espacio cambia EN/RU
 Saved on the disk.	Guardado en el disco.
 Mouse: PS/2, ready	Ratón: PS/2, listo
 Mouse: not found	Ratón: no encontrado
@@ -526,17 +525,17 @@ Released	Publicado
 author	autor
 Runix Setup	Instalación de Runix
 Enter - continue    Esc - cancel	Enter - siguiente    Esc - cancelar
-Step 1 of 7: Welcome	Paso 1 de 7: Bienvenida
+Step 1 of 8: Welcome	Paso 1 de 8: Bienvenida
 This program will install Runix on your computer.	Este programa instalará Runix en su ordenador.
 It will ask for your name and a password, look for network	Le pedirá su nombre y una contraseña, buscará dispositivos
 devices, create a partition for Runix on the hard disk and	de red, creará una partición para Runix en el disco duro y
 copy the system there. Nothing is written before you confirm.	copiará allí el sistema. No se escribe nada sin su confirmación.
 Press Enter to continue, Esc to cancel.	Enter - continuar, Esc - cancelar.
-Step 2 of 7: User	Paso 2 de 7: Usuario
+Step 3 of 8: User	Paso 3 de 8: Usuario
 Choose a user name and a password (empty = no password).	Elija un nombre y una contraseña (vacía = sin contraseña).
 The password is stored as a 16-bit hash: it is NOT real protection.	La contraseña se guarda como hash de 16 bits: NO es una protección real.
 Passwords do not match, try again.	Las contraseñas no coinciden, inténtelo de nuevo.
-Step 3 of 7: Where are you?	Paso 3 de 7: ¿Dónde está usted?
+Step 4 of 8: Where are you?	Paso 4 de 8: ¿Dónde está usted?
 time	hora
 Arrows or mouse - move, Enter or click - choose, L - list, Esc - back	Flechas o ratón - mover, Enter o clic - elegir, L - lista, Esc - atrás
 Type the first letter of your country (Esc - back to the map).	Escriba la primera letra de su país (Esc - volver al mapa).
@@ -547,14 +546,14 @@ No summer time here.	Aquí no hay horario de verano.
 Enter - continue, Esc - choose again.	Enter - siguiente, Esc - elegir de nuevo.
 Interface language	Idioma de la interfaz
 Use this language for Runix? (Y/N)	¿Usar este idioma en Runix? (Y/N)
-Step 4 of 7: Network	Paso 4 de 7: Red
+Step 5 of 8: Network	Paso 5 de 8: Red
 The wired network is not connected.	La red por cable no está conectada.
-Step 5 of 7: Install or try?	Paso 5 de 7: ¿Instalar o probar?
+Step 6 of 8: Install or try?	Paso 6 de 8: ¿Instalar o probar?
 You can install Runix on the hard disk now, or just try it:	Puede instalar Runix en el disco duro ahora o solo probarlo:
 Runix keeps working from this floppy and nothing is written	Runix sigue funcionando desde este disquete y no se escribe
 to the hard disk. You can run install again at any time.	nada en el disco duro. Puede instalar más tarde cuando quiera.
 Left/Right - choose, Enter - OK, Esc - cancel	Izquierda/Derecha - elegir, Enter - OK, Esc - cancelar
-Step 6 of 7: Disk partitioning	Paso 6 de 7: Particiones del disco
+Step 7 of 8: Disk partitioning	Paso 7 de 8: Particiones del disco
 No hard disk found.	No se encontró ningún disco duro.
 In VirtualBox: Settings > Storage > add a hard disk.	En VirtualBox: Configuración > Almacenamiento > añadir un disco duro.
 A - automatic: the whole disk for Runix	A - automático: todo el disco para Runix
@@ -562,7 +561,7 @@ M - manual: Runix + swap + Data (FAT, for Windows and Mac)	M - manual: Runix + s
 New partition table (MBR):	Nueva tabla de particiones (MBR):
 WARNING: everything on this hard disk will be erased!	ATENCIÓN: ¡se borrará todo lo que hay en este disco duro!
 Install Runix now? (Y/N)	¿Instalar Runix ahora? (Y/N)
-Step 7 of 7: Installing	Paso 7 de 7: Instalando
+Step 8 of 8: Installing	Paso 8 de 8: Instalando
 Writing partition table (MBR)...	Escribiendo la tabla de particiones (MBR)...
 Copying Runix and your files...	Copiando Runix y sus archivos...
 Writing the UEFI boot partition...	Escribiendo la partición de arranque UEFI...
@@ -579,3 +578,9 @@ No mouse: hold right Alt + arrows, Enter = click	Sin ratón: Alt derecha + flech
 Too many mistakes. Wait	Muchos errores. Espere
 Code from the phone:	Código del teléfono:
 Leave for the text console?	¿Ir a la consola de texto?
+Step 2 of 8: Keyboard layouts	Paso 2 de 8: Distribuciones de teclado
+Keyboard layouts	Distribuciones de teclado
+Space - tick, Tab - test field	Espacio - marcar, Tab - campo de prueba
+Keyboard: Ctrl+Space switches layouts	Teclado: Ctrl+Espacio cambia la distribución
+Keyboard test:	Prueba del teclado:
+Add a layout...	Añadir distribución...

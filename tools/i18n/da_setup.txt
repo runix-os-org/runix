@@ -1,16 +1,16 @@
 Installation af Runix
 Enter - næste    Esc - annuller
-Trin 1 af 7: Velkommen
+Trin 1 af 8: Velkommen
 Dette program installerer Runix på din computer.
 Det spørger om dit navn og en adgangskode, finder netværks-
 enheder, laver en partition til Runix på harddisken og
 kopierer systemet derhen. Intet skrives, før du har godkendt.
 Enter - fortsæt, Esc - annuller.
-Trin 2 af 7: Bruger
+Trin 3 af 8: Bruger
 Vælg brugernavn og adgangskode (tom = ingen adgangskode).
 Adgangskoden gemmes som en 16-bit hash: det er IKKE rigtig beskyttelse.
 Adgangskoderne passer ikke sammen, prøv igen.
-Trin 3 af 7: Hvor er du?
+Trin 4 af 8: Hvor er du?
 tid
 Pile eller mus - flyt, Enter - vælg, L - liste, Esc - tilbage
 Skriv det første bogstav i dit land (Esc - tilbage til kortet).
@@ -21,14 +21,14 @@ Her er der ingen sommertid.
 Enter - næste, Esc - vælg igen.
 Grænsefladens sprog
 Brug dette sprog i Runix? (Y/N)
-Trin 4 af 7: Netværk
+Trin 5 af 8: Netværk
 Det kablede netværk er ikke tilsluttet.
-Trin 5 af 7: Installere eller prøve?
+Trin 6 af 8: Installere eller prøve?
 Du kan installere Runix på harddisken nu eller bare prøve det:
 Runix kører videre fra denne diskette, og der skrives
 intet på harddisken. Du kan installere senere når som helst.
 Venstre/Højre - vælg, Enter - OK, Esc - annuller
-Trin 6 af 7: Opdeling af disken
+Trin 7 af 8: Opdeling af disken
 Ingen harddisk fundet.
 I VirtualBox: Indstillinger > Lager > tilføj en harddisk.
 A - automatisk: hele disken til Runix
@@ -36,7 +36,7 @@ M - manuelt: Runix + swap + Data (FAT, til Windows og Mac)
 Ny partitionstabel (MBR):
 ADVARSEL: alt på denne harddisk bliver slettet!
 Installer Runix nu? (Y/N)
-Trin 7 af 7: Installerer
+Trin 8 af 8: Installerer
 Skriver partitionstabellen (MBR)...
 Kopierer Runix og dine filer...
 Skriver UEFI-startpartitionen...
@@ -49,3 +49,9 @@ Runix kører allerede fra harddisken.
 Dit navn og din adgangskode er gemt.
 Dit navn og din adgangskode er gemt på denne diskette.
 I konsollen: lang KODE (lang - listen)
+Trin 2 af 8: Tastaturlayouts
+Tastaturlayouts
+Mellemrum - afkryds, Tab - testfelt
+Tastatur: Ctrl+Mellemrum skifter layout
+Tastaturtest:
+Tilføj layout...

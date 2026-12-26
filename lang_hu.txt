@@ -1,17 +1,17 @@
 # Перевод интерфейса Runix: английский<TAB>венгерский (UTF-8). Сборка кладёт файл в /sys/hu.txt.
 Runix Setup	A Runix telepítése
 Enter - continue    Esc - cancel	Enter - tovább    Esc - mégse
-Step 1 of 7: Welcome	1. lépés (7-ből): Üdvözöljük
+Step 1 of 8: Welcome	1. lépés (8-ből): Üdvözöljük
 This program will install Runix on your computer.	Ez a program telepíti a Runixot a számítógépére.
 It will ask for your name and a password, look for network	Megkérdezi a nevét és egy jelszót, megkeresi a hálózati
 devices, create a partition for Runix on the hard disk and	eszközöket, partíciót hoz létre a Runixnak a merevlemezen és
 copy the system there. Nothing is written before you confirm.	oda másolja a rendszert. Az Ön jóváhagyása nélkül semmi sem íródik ki.
 Press Enter to continue, Esc to cancel.	Enter - folytatás, Esc - mégse.
-Step 2 of 7: User	2. lépés (7-ből): Felhasználó
+Step 3 of 8: User	3. lépés (8-ből): Felhasználó
 Choose a user name and a password (empty = no password).	Válasszon nevet és jelszót (üres = nincs jelszó).
 The password is stored as a 16-bit hash: it is NOT real protection.	A jelszó 16 bites hash-ként tárolódik: ez NEM valódi védelem.
 Passwords do not match, try again.	A jelszavak nem egyeznek, próbálja újra.
-Step 3 of 7: Where are you?	3. lépés (7-ből): Hol van?
+Step 4 of 8: Where are you?	4. lépés (8-ből): Hol van?
 time	idő
 Arrows or mouse - move, Enter or click - choose, L - list, Esc - back	Nyilak vagy egér - mozgatás, Enter - választás, L - lista, Esc - vissza
 Type the first letter of your country (Esc - back to the map).	Írja be az országa első betűjét (Esc - vissza a térképhez).
@@ -22,14 +22,14 @@ No summer time here.	Itt nincs nyári időszámítás.
 Enter - continue, Esc - choose again.	Enter - tovább, Esc - új választás.
 Interface language	A felület nyelve
 Use this language for Runix? (Y/N)	Ezt a nyelvet használja a Runix? (Y/N)
-Step 4 of 7: Network	4. lépés (7-ből): Hálózat
+Step 5 of 8: Network	5. lépés (8-ből): Hálózat
 The wired network is not connected.	A vezetékes hálózat nincs csatlakoztatva.
-Step 5 of 7: Install or try?	5. lépés (7-ből): Telepítés vagy kipróbálás?
+Step 6 of 8: Install or try?	6. lépés (8-ből): Telepítés vagy kipróbálás?
 You can install Runix on the hard disk now, or just try it:	Most telepítheti a Runixot a merevlemezre, vagy csak kipróbálhatja:
 Runix keeps working from this floppy and nothing is written	a Runix tovább fut erről a hajlékonylemezről, és a merevlemezre
 to the hard disk. You can run install again at any time.	semmi sem íródik. A telepítést bármikor később elindíthatja.
 Left/Right - choose, Enter - OK, Esc - cancel	Balra/Jobbra - választás, Enter - OK, Esc - mégse
-Step 6 of 7: Disk partitioning	6. lépés (7-ből): Lemez particionálása
+Step 7 of 8: Disk partitioning	7. lépés (8-ből): Lemez particionálása
 No hard disk found.	Nem található merevlemez.
 In VirtualBox: Settings > Storage > add a hard disk.	VirtualBoxban: Beállítások > Háttértárak > adjon hozzá merevlemezt.
 A - automatic: the whole disk for Runix	A - automatikus: az egész lemez a Runixé
@@ -37,7 +37,7 @@ M - manual: Runix + swap + Data (FAT, for Windows and Mac)	M - kézi: Runix + sw
 New partition table (MBR):	Új partíciós tábla (MBR):
 WARNING: everything on this hard disk will be erased!	FIGYELEM: a merevlemezen minden törlődik!
 Install Runix now? (Y/N)	Telepíti most a Runixot? (Y/N)
-Step 7 of 7: Installing	7. lépés (7-ből): Telepítés
+Step 8 of 8: Installing	8. lépés (8-ből): Telepítés
 Writing partition table (MBR)...	Partíciós tábla (MBR) írása...
 Copying Runix and your files...	A Runix és a fájljai másolása...
 Writing the UEFI boot partition...	UEFI rendszerindító partíció írása...
@@ -180,4 +180,9 @@ Add	Hozzáadás
 Records	Rekordok
 Downloads folder	Letöltések mappa
 Screenshot saved	Képernyőkép mentve
-Keyboard: Ctrl+Space switches EN/RU	Billentyűzet: a Ctrl+Szóköz vált EN/RU
+Step 2 of 8: Keyboard layouts	2. lépés (8-ből): Billentyűzetkiosztások
+Keyboard layouts	Billentyűzetkiosztások
+Space - tick, Tab - test field	Szóköz - kijelöl, Tab - tesztmező
+Keyboard: Ctrl+Space switches layouts	Billentyűzet: a Ctrl+Szóköz váltja a kiosztást
+Keyboard test:	Billentyűzetteszt:
+Add a layout...	Kiosztás hozzáadása...

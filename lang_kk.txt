@@ -1,17 +1,17 @@
 # Перевод интерфейса Runix: английский<TAB>казахский (UTF-8). Сборка кладёт файл в /sys/kk.txt.
 Runix Setup	Runix орнату
 Enter - continue    Esc - cancel	Enter - әрі қарай    Esc - бас тарту
-Step 1 of 7: Welcome	1-қадам (7-ден): Қош келдіңіз
+Step 1 of 8: Welcome	1-қадам (8-ден): Қош келдіңіз
 This program will install Runix on your computer.	Бұл бағдарлама Runix-ті компьютеріңізге орнатады.
 It will ask for your name and a password, look for network	Ол атыңыз бен құпиясөзді сұрайды, желі құрылғыларын
 devices, create a partition for Runix on the hard disk and	іздейді, қатты дискте Runix үшін бөлім жасап,
 copy the system there. Nothing is written before you confirm.	жүйені соған көшіреді. Келісіміңізсіз ештеңе жазылмайды.
 Press Enter to continue, Esc to cancel.	Enter - жалғастыру, Esc - бас тарту.
-Step 2 of 7: User	2-қадам (7-ден): Пайдаланушы
+Step 3 of 8: User	3-қадам (8-ден): Пайдаланушы
 Choose a user name and a password (empty = no password).	Атыңыз бен құпиясөзді таңдаңыз (бос = құпиясөзсіз).
 The password is stored as a 16-bit hash: it is NOT real protection.	Құпиясөз 16 биттік хэш ретінде сақталады: бұл нағыз қорғаныс ЕМЕС.
 Passwords do not match, try again.	Құпиясөздер сәйкес емес, қайталап көріңіз.
-Step 3 of 7: Where are you?	3-қадам (7-ден): Сіз қайдасыз?
+Step 4 of 8: Where are you?	4-қадам (8-ден): Сіз қайдасыз?
 time	уақыт
 Arrows or mouse - move, Enter or click - choose, L - list, Esc - back	Бағыттамалар не тінтуір - жылжыту, Enter - таңдау, L - тізім, Esc - артқа
 Type the first letter of your country (Esc - back to the map).	Еліңіздің бірінші әрпін теріңіз (Esc - картаға оралу).
@@ -22,14 +22,14 @@ No summer time here.	Мұнда жазғы уақыт жоқ.
 Enter - continue, Esc - choose again.	Enter - әрі қарай, Esc - қайта таңдау.
 Interface language	Интерфейс тілі
 Use this language for Runix? (Y/N)	Runix үшін осы тілді қосу керек пе? (Y/N)
-Step 4 of 7: Network	4-қадам (7-ден): Желі
+Step 5 of 8: Network	5-қадам (8-ден): Желі
 The wired network is not connected.	Сымды желі қосылмаған.
-Step 5 of 7: Install or try?	5-қадам (7-ден): Орнату ма, сынау ма?
+Step 6 of 8: Install or try?	6-қадам (8-ден): Орнату ма, сынау ма?
 You can install Runix on the hard disk now, or just try it:	Runix-ті қазір қатты дискке орнатуға не жай сынап көруге болады:
 Runix keeps working from this floppy and nothing is written	Runix осы дискетадан жұмыс істей береді, қатты дискке
 to the hard disk. You can run install again at any time.	ештеңе жазылмайды. Орнатуды кез келген уақытта бастауға болады.
 Left/Right - choose, Enter - OK, Esc - cancel	Солға/оңға - таңдау, Enter - OK, Esc - бас тарту
-Step 6 of 7: Disk partitioning	6-қадам (7-ден): Дискті бөлу
+Step 7 of 8: Disk partitioning	7-қадам (8-ден): Дискті бөлу
 No hard disk found.	Қатты диск табылмады.
 In VirtualBox: Settings > Storage > add a hard disk.	VirtualBox-та: Баптаулар > Тасымалдағыштар > қатты диск қосыңыз.
 A - automatic: the whole disk for Runix	A - автоматты: бүкіл диск Runix үшін
@@ -37,7 +37,7 @@ M - manual: Runix + swap + Data (FAT, for Windows and Mac)	M - қолмен: Run
 New partition table (MBR):	Жаңа бөлімдер кестесі (MBR):
 WARNING: everything on this hard disk will be erased!	НАЗАР АУДАРЫҢЫЗ: бұл қатты дисктегі бәрі өшіріледі!
 Install Runix now? (Y/N)	Runix-ті қазір орнату керек пе? (Y/N)
-Step 7 of 7: Installing	7-қадам (7-ден): Орнату
+Step 8 of 8: Installing	8-қадам (8-ден): Орнату
 Writing partition table (MBR)...	Бөлімдер кестесі (MBR) жазылуда...
 Copying Runix and your files...	Runix пен файлдарыңыз көшірілуде...
 Writing the UEFI boot partition...	UEFI жүктеу бөлімі жазылуда...
@@ -180,4 +180,9 @@ Add	Қосу
 Records	Рекордтар
 Downloads folder	Жүктелгендер қалтасы
 Screenshot saved	Скриншот сақталды
-Keyboard: Ctrl+Space switches EN/RU	Пернетақта: Ctrl+Бос орын EN/RU ауыстырады
+Step 2 of 8: Keyboard layouts	2-қадам (8-ден): Пернетақта орналасулары
+Keyboard layouts	Пернетақта орналасулары
+Space - tick, Tab - test field	Бос орын - белгілеу, Tab - тексеру өрісі
+Keyboard: Ctrl+Space switches layouts	Пернетақта: Ctrl+Бос орын орналасуды ауыстырады
+Keyboard test:	Пернетақтаны тексеру:
+Add a layout...	Орналасу қосу...

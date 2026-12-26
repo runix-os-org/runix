@@ -19,7 +19,7 @@ static const char normal[128] = {
     0, 'a','s','d','f','g','h','j','k','l',';','\'','`',
     0, '\\','z','x','c','v','b','n','m',',','.','/', 0,
     '*', 0, ' ',
-    [0x47] = '7', '8', '9', '-', '4', '5', '6', '+', '1', '2', '3', '0', '.'     /* (4.4) цифровой блок справа */
+    [0x47] = '7', '8', '9', '-', '4', '5', '6', '+', '1', '2', '3', '0', '.', [0x56] = '\\'     /* (4.4) цифровой блок справа */
 };
 static const char shifted[128] = {
     0, 27, '!','@','#','$','%','^','&','*','(',')','_','+', '\b',
@@ -27,27 +27,15 @@ static const char shifted[128] = {
     0, 'A','S','D','F','G','H','J','K','L',':','"','~',
     0, '|','Z','X','C','V','B','N','M','<','>','?', 0,
     '*', 0, ' ',
-    [0x47] = '7', '8', '9', '-', '4', '5', '6', '+', '1', '2', '3', '0', '.'
+    [0x47] = '7', '8', '9', '-', '4', '5', '6', '+', '1', '2', '3', '0', '.', [0x56] = '|'
 };
 
 #define BUF_SIZE 64
 static volatile u8 buf[BUF_SIZE];
 static volatile int head, tail;     /* кладём в head, берём из tail */
-static int shift, ctrl, caps, extended, russian, alt;
+static int shift, ctrl, caps, extended, alt;
 static int win, win_used;                     /* (с 3.1) клавиша Win держится; с ней уже нажали что-то */
 volatile u8 kbd_held[256];          /* скан-код (серые клавиши: 128 + код) -> 1, пока клавиша нажата */
-
-/* Русская раскладка ЙЦУКЕН: код сканирования -> номер буквы 1..33 (по cyr.c, А = 1); 0 — не буква */
-static const signed char ru_map[0x35] = {
-    [0x10] = 11, [0x11] = 24, [0x12] = 21, [0x13] = 12, [0x14] = 6, [0x15] = 15, [0x16] = 4, [0x17] = 26,
-    [0x18] = 27, [0x19] = 9, [0x1A] = 23, [0x1B] = 28, [0x1E] = 22, [0x1F] = 29, [0x20] = 3, [0x21] = 1,
-    [0x22] = 17, [0x23] = 18, [0x24] = 16, [0x25] = 13, [0x26] = 5, [0x27] = 8, [0x28] = 31, [0x29] = 7,
-    [0x2C] = 33, [0x2D] = 25, [0x2E] = 19, [0x2F] = 14, [0x30] = 10, [0x31] = 20, [0x32] = 30, [0x33] = 2,
-    [0x34] = 32,
-};
-
-int kbd_russian(void) { return russian; }
-void kbd_set_russian(int on) { russian = on; }
 
 void kbd_inject(u8 k);
 static void put_key(u8 k)
@@ -139,20 +127,19 @@ void kbd_scancode(u8 sc)
     }
     if (sc == 0x0F && alt) { put_key(KEY_ALTTAB); return; }        /* Alt+Tab — переключить окно */
     if (sc == 0x3A) { caps = !caps; return; }                     /* Caps Lock */
-    if (sc == 0x39 && ctrl) { russian = !russian; put_key(KEY_LANG); return; }   /* Ctrl+Пробел: EN <-> RU */
+    if (sc == 0x39 && ctrl) { kbd_op(KBD_NEXT, 0, 0); put_key(KEY_LANG); return; }   /* Ctrl+Пробел: следующая раскладка */
     if (sc == 0x44) { put_key(KEY_MENU); return; }
     if (sc == 0x57) { put_key(KEY_MAXIMIZE); return; }
     if (sc == 0x58) { put_key(KEY_NOTES); return; }                  /* F12 — уведомления */
     if (sc == 0x42) { put_key(KEY_F8); return; }
     if (sc == 0x41) { put_key(KEY_SAY); return; }                   /* (3.6) F7 — прочитать вслух */
     if (sc == 0x40) { put_key(KEY_VOICE); return; }                 /* (3.4) F6 — голосовая команда */
-    if (sc == 0x43) { put_key(shift ? KEY_REC_GIF : KEY_REC); return; }                    /* F9 — запись экрана в GIF */                     /* F8 — меню восстановления при загрузке */              /* F11 — развернуть окно */                /* F10 — как правая кнопка мыши */
+    if (sc == 0x43) { put_key(KEY_REC); return; }                    /* F9 — запись экрана в GIF */                     /* F8 — меню восстановления при загрузке */              /* F11 — развернуть окно */                /* F10 — как правая кнопка мыши */
     if (sc >= 0x3B && sc <= 0x3F) { put_key(KEY_WS1 + (sc - 0x3B)); return; }   /* F1..F5 */
 
-    if (russian && !ctrl && sc < 0x35 && ru_map[sc]) {          /* буква русской раскладки */
-        int small = !(shift ^ caps);             /* без Shift (и без Caps Lock) — строчная */
-        put_key((u8)cyr_code(ru_map[sc] - 1 + (small ? 33 : 0)));
-        return;
+    if (sc < 0x57) {                                            /* (4.5) другая раскладка: kbdlay.c в модуле */
+        long r = kbd_op(KBD_KEY, sc | shift << 8 | caps << 9 | ctrl << 10 | kbd_held[128 + 0x38] << 11, 0);
+        if (r >= 0) { if (r) put_key((u8)r); return; }
     }
     char c = shift ? shifted[sc] : normal[sc];
     if (!c) return;

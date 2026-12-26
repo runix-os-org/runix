@@ -192,6 +192,18 @@ void vga_font_cyrillic(void)
     if (!vga_vesa) write_regs(mode_text);   /* вернуть обычный доступ к памяти */
 }
 
+/* (4.5) прочитать или заменить буквы шрифта текстового режима (kbdlay.c): n букв по 32 байта */
+void vga_font_io(const u8 *codes, int n, u8 *buf, int write)
+{
+    if (graphics || vga_vesa) return;
+    plane2_access();
+    for (int i = 0; i < n * 32; i++) {
+        volatile u8 *p = (volatile u8 *)0xA0000 + codes[i / 32] * 32 + i % 32;
+        if (write) *p = buf[i]; else buf[i] = *p;
+    }
+    write_regs(mode_text);
+}
+
 /* (4.1) Сведения загрузчика об экране VESA (адрес 0x520; зовётся, пока есть страница 0) */
 void vga_vesa_boot(void)
 {

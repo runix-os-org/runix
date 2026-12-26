@@ -9,6 +9,50 @@
 
 extern char __ext_bss_start[], __ext_bss_end[];
 
+/* (4.5) кто управляет вентилятором (acpi_mode — power.c, при входе включает thermal.c) */
+extern int fan_set;
+void cmd_fan(char *arg)
+{
+    if (!strncmp(arg, "test", 4)) { cmd_acpi("fan"); return; }           /* сравнить режимы: ath/aml.c, fan_study */
+    if (!strncmp(arg, "wake", 4)) {                                       /* режим ACPI + _WAK: и вентилятор, и Wi-Fi (Acer 5315) */
+        cmd_acpi("wake"); fan_set = 1;
+        fs_write_file("/etc/fan.cfg", "w", 1);
+        kprintf("ACPI mode, and the laptop thinks it woke up. Saved.\n");
+        arg = "";
+    }
+    int want = !strncmp(arg, "bios", 4) ? 0 : !strncmp(arg, "acpi", 4) ? 1 : -1, m = acpi_mode(want), t = cpu_temp();
+    fan_set = 1;
+    if (want >= 0 && m == want) {
+        if (want) fs_remove("/etc/fan.cfg");
+        else if (!fs_write_file("/etc/fan.cfg", "b", 1)) kprintf("The choice is not saved: it works until reboot.\n");
+    }
+    if (want == 0 && m == 0 && wifi_connected && !machine_is_virtual()) ath_call(9, 0, 0);   /* BIOS мог погасить радио Wi-Fi: зажечь снова */
+    if (m < 0) kprintf("This computer can not switch the fan control.\n");
+    else kprintf("Fan: %s\n", m ? "ACPI mode (if the laptop gets hot, try: fan bios)" : "controlled by the BIOS (back: fan acpi)");
+    if (want >= 0 && m >= 0 && m != want) kprintf("The BIOS did not switch the mode.\n");
+    if (t > 0) kprintf("Processor: %d C\n", t);
+    u32 i0 = task_idle_ticks(), t0 = timer_ticks();
+    sleep_ms(1000);
+    u32 dt = timer_ticks() - t0, di = task_idle_ticks() - i0;
+    kprintf("The processor rests %u%% of the time\n", dt ? di * 100 / dt : 0);
+}
+
+/* (4.5) значок Wi-Fi: точка и три дуги веером, 13 x 10. Горят зелёным по силе сигнала (1..4); 0 — нет связи: серый, зачёркнут */
+static void wifi_fan(int x, int y, int level)
+{
+    static const short si[5] = { -181, -98, 0, 98, 181 }, co[5] = { 181, 237, 256, 237, 181 };   /* sin и cos от -45 до 45 градусов, x256 */
+    u16 off = rgb_color(150, 156, 172);                 /* видно и на тёмной панели, и на белом окне */
+    int cx = x * 256 + 1600, cy = y * 256 + 2176;
+    gfx_aa_disc(cx, cy, 300, level > 0 ? GREEN : off);
+    for (int a = 0; a < 3; a++) {
+        int r = 860 + a * 640;
+        for (int k = 0; k < 4; k++)
+            gfx_aa_line(cx + si[k] * r / 256, cy - co[k] * r / 256, cx + si[k + 1] * r / 256, cy - co[k + 1] * r / 256, 150, level > a + 1 ? GREEN : off);
+    }
+    if (!level) gfx_aa_line(x * 256 + 500, y * 256 + 300, x * 256 + 2700, y * 256 + 2400, 170, RED);
+}
+void wifi_draw_bars(int x, int y, int rssi, int known) { wifi_fan(x, y, known ? wifi_bars(rssi) : 0); }   /* для wlan.c (в ядре — ext.c) */
+
 static const struct ext_api api = {
     cmd_get, cmd_install, cmd_tlscheck,
     game_blocks, game_guess, game_paddle, game_piano, game_snake, game_xo,
@@ -62,7 +106,7 @@ static const struct ext_api api = {
     web_mem_lend,
     web_mem_lent_get,
     cmd_git,
-    cmd_print,
+    cmd_print, cmd_fan, wifi_fan,
     cmd_wpatest,
     wlan_cmd,
     bt_cmd, bt_boot,
@@ -76,6 +120,7 @@ static const struct ext_api api = {
     rtl_init, rtl_mac, rtl_send, rtl_receive, rtl_name,
     wlan_ui,
     cmd_runi, runi_try, runi_installed, runi_path, runi_open, runi_win_open, runi_draw, runi_click, runi_key,
+    kbd_do,
 };
 
 __attribute__((section(".ext_header"), used))

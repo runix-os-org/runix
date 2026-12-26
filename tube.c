@@ -674,7 +674,7 @@ int tube_key(int k)
     else if (k == '\b' && !qlen && view != 0) yt_back();
     else if (k == '\b') { if (qlen) query[--qlen] = 0; }
     else if ((k == 'a' || k == 'A') && view == 1 && !qlen) autonext = !autonext;
-    else if (((k >= ' ' && k < 127) || cyr_index(k) >= 0) && qlen < (int)sizeof(query) - 1) { query[qlen++] = (char)k; query[qlen] = 0; }
+    else if (((k >= ' ' && k < 127) || letter_key(k)) && qlen < (int)sizeof(query) - 1) { query[qlen++] = (char)k; query[qlen] = 0; }
     else return 0;
     desk_redraw();
     return 1;

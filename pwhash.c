@@ -62,8 +62,24 @@ static void s_end(struct sha *c, u8 out[32])
     for (int i = 0; i < 32; i++) out[i] = c->h[i / 4] >> (24 - i % 4 * 8);
 }
 
+/* (4.5) буквы со значками в пароле — их UTF-8: код такой буквы меняется с раскладками (kbdlay.c), а Юникод — нет.
+   Латиница и кириллица остаются байтами, как раньше: старые пароли подходят */
+const char *pw_bytes(const char *pass)
+{
+    static char b[200];
+    int n = 0;
+    for (const u8 *p = (const u8 *)pass; *p && n < (int)sizeof(b) - 4; p++) {
+        if (!letter_key(*p) || cyr_index(*p) >= 0) { b[n++] = *p; continue; }
+        unsigned c = code_to_cp(*p);
+        if (c >= 0x800) { b[n++] = 0xE0 | c >> 12; b[n++] = 0x80 | (c >> 6 & 63); } else b[n++] = 0xC0 | c >> 6;
+        b[n++] = 0x80 | (c & 63);
+    }
+    b[n] = 0;
+    return b;
+}
 static void derive(const u8 salt[8], const char *pass, u8 out[32])
 {
+    pass = pw_bytes(pass);
     int pl = strlen(pass);
     struct sha c;
     s_init(&c); s_add(&c, salt, 8); s_add(&c, pass, pl); s_end(&c, out);

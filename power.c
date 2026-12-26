@@ -109,6 +109,7 @@ void shutdown(void)
    и Runix аккуратно выключается — без меню восстановления.
    ------------------------------------------------------------ */
 static u16 pm1a_evt, pm1_len;
+static u16 fan_smi; static u8 fan_on, fan_off;                /* (4.5) порт и команды BIOS: включить / выключить режим ACPI */
 static volatile int power_pressed;
 
 static int sum_ok(const u8 *p, u32 n) { u8 c = 0; for (u32 i = 0; i < n; i++) c += p[i]; return c == 0; }
@@ -209,6 +210,7 @@ void acpi_init(void)
         }
         pm1a_evt = (u16)*(const u32 *)(t + 56);
         pm1_len = t[88];
+        fan_smi = (u16)smi; fan_on = en; fan_off = t[53];
         if (!pm1a_evt || pm1_len < 4 || sci > 15) { pm1a_evt = 0; return; }
         if (smi && en && cnt && !(inw((u16)cnt) & 1)) {             /* включить режим ACPI (SCI_EN) */
             outb((u16)smi, en);
@@ -220,6 +222,28 @@ void acpi_init(void)
         { char l[64]; ksprintf(l, "ACPI: power button on, SCI IRQ %d, PM1a %x", sci, pm1a_evt); klog(l); }
         return;
     }
+}
+
+/* ------------------------------------------------------------
+   (4.5) Кто управляет вентилятором. В режиме ACPI BIOS отдаёт
+   охлаждение системе, но у многих ноутбуков (Acer 5315, 5720...)
+   команды "включить вентилятор" в ACPI нет — и он стоит. Вернуть
+   управление BIOS можно стандартной командой ACPI_DISABLE (FADT).
+   Цена: кнопка питания снова выключает компьютер сразу.
+   acpi_mode: 1 — режим ACPI, 0 — управляет BIOS, -1 — только узнать.
+   Ответ: 1 / 0 — какой режим сейчас, -1 — переключить нельзя.
+   ------------------------------------------------------------ */
+int acpi_mode(int on)
+{
+    if (!pm1a_cnt || !fan_smi || !fan_on || !fan_off || !pm1a_evt) return -1;
+    if (on >= 0 && (inw(pm1a_cnt) & 1) != on) {
+        u16 en = pm1a_evt + pm1_len / 2;
+        if (!on) outw(en, inw(en) & ~0x100);                 /* кнопка питания: больше не наша */
+        outb(fan_smi, on ? fan_on : fan_off);
+        for (int k = 0; k < 100 && (inw(pm1a_cnt) & 1) != on; k++) sleep_ms(10);
+        if (inw(pm1a_cnt) & 1) { outw(pm1a_evt, 0xFFFF); outw(en, inw(en) | 0x100); }
+    }
+    return inw(pm1a_cnt) & 1;
 }
 
 /* Нажали кнопку питания? (один раз) */

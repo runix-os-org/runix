@@ -610,11 +610,14 @@ int ath9k_hw_init(struct ath_hw *ah)
 
 u32 ar9003_get_pll_sqsum_dvc(struct ath_hw *ah)
 {
+	int i;
+
 	REG_CLR_BIT(ah, PLL3, PLL3_DO_MEAS_MASK);
 	udelay(100);
 	REG_SET_BIT(ah, PLL3, PLL3_DO_MEAS_MASK);
 
-	while ((REG_READ(ah, PLL4) & PLL4_MEAS_DONE) == 0)
+	/* (Runix) no endless loop if the card is silent */
+	for (i = 0; i < 100 && (REG_READ(ah, PLL4) & PLL4_MEAS_DONE) == 0; i++)
 		udelay(100);
 
 	return (REG_READ(ah, PLL3) & SQSUM_DVC_MASK) >> 3;

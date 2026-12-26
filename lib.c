@@ -154,11 +154,13 @@ void ksprintf_n(char *buf, unsigned long size, const char *fmt, ...)
     if (!size) return;
     va_list ap;
     va_start(ap, fmt);
+    unsigned long f; __asm__ volatile("pushf; pop %0; cli" : "=r"(f));   /* (4.5) sbuf и out — одни на всех: задачу не прерывать (строки разных задач смешивались) */
     sbuf = buf;
     sleft = size;
     out = out_buf;
     kvprintf(fmt, ap);
     out = putch;
     *sbuf = 0;
+    if (f & 0x200) irq_on();
     va_end(ap);
 }

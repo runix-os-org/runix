@@ -1,16 +1,16 @@
 Instalacija Runixa
 Enter - dalje    Esc - odustani
-Korak 1 od 7: Dobro došli
+Korak 1 od 8: Dobro došli
 Ovaj program instalirat će Runix na vaše računalo.
 Pitat će vaše ime i lozinku, potražiti mrežne
 uređaje, napraviti particiju za Runix na tvrdom disku i
 kopirati sustav tamo. Ništa se ne zapisuje bez vašeg pristanka.
 Enter - nastavi, Esc - odustani.
-Korak 2 od 7: Korisnik
+Korak 3 od 8: Korisnik
 Odaberite ime i lozinku (prazno = bez lozinke).
 Lozinka se sprema kao 16-bitni sažetak: to NIJE prava zaštita.
 Lozinke se ne podudaraju, pokušajte ponovno.
-Korak 3 od 7: Gdje ste?
+Korak 4 od 8: Gdje ste?
 vrijeme
 Strelice ili miš - pomicanje, Enter - odabir, L - popis, Esc - natrag
 Upišite prvo slovo svoje zemlje (Esc - natrag na kartu).
@@ -21,14 +21,14 @@ Ovdje nema ljetnog vremena.
 Enter - dalje, Esc - odaberi ponovno.
 Jezik sučelja
 Koristiti ovaj jezik u Runixu? (Y/N)
-Korak 4 od 7: Mreža
+Korak 5 od 8: Mreža
 Žičana mreža nije spojena.
-Korak 5 od 7: Instalirati ili isprobati?
+Korak 6 od 8: Instalirati ili isprobati?
 Runix možete sada instalirati na tvrdi disk ili ga samo isprobati:
 Runix nastavlja raditi s ove diskete i ništa se ne
 zapisuje na tvrdi disk. Instalirati možete bilo kada kasnije.
 Lijevo/Desno - odabir, Enter - U redu, Esc - odustani
-Korak 6 od 7: Particioniranje diska
+Korak 7 od 8: Particioniranje diska
 Tvrdi disk nije pronađen.
 U VirtualBoxu: Postavke > Pohrana > dodajte tvrdi disk.
 A - automatski: cijeli disk za Runix
@@ -36,7 +36,7 @@ M - ručno: Runix + swap + Data (FAT, za Windows i Mac)
 Nova tablica particija (MBR):
 UPOZORENJE: sve na ovom tvrdom disku bit će izbrisano!
 Instalirati Runix sada? (Y/N)
-Korak 7 od 7: Instalacija
+Korak 8 od 8: Instalacija
 Zapisivanje tablice particija (MBR)...
 Kopiranje Runixa i vaših datoteka...
 Zapisivanje UEFI particije za pokretanje...
@@ -49,3 +49,9 @@ Runix već radi s tvrdog diska.
 Vaše ime i lozinka su spremljeni.
 Vaše ime i lozinka su spremljeni na ovu disketu.
 U konzoli: lang KOD (lang - popis)
+Korak 2 od 8: Rasporedi tipkovnice
+Rasporedi tipkovnice
+Razmak - označi, Tab - polje za probu
+Tipkovnica: Ctrl+Razmak mijenja raspored
+Proba tipkovnice:
+Dodaj raspored...

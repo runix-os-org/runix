@@ -1,16 +1,16 @@
 Runix Setup
 Enter - continue    Esc - cancel
-Step 1 of 7: Welcome
+S
 This program will install Runix on your computer.
 It will ask for your name and a password, look for network
 devices, create a partition for Runix on the hard disk and
 copy the system there. Nothing is written before you confirm.
 Press Enter to continue, Esc to cancel.
-Step 2 of 7: User
+S
 Choose a user name and a password (empty = no password).
 The password is stored as a 16-bit hash: it is NOT real protection.
 Passwords do not match, try again.
-Step 3 of 7: Where are you?
+S
 time
 Arrows or mouse - move, Enter or click - choose, L - list, Esc - back
 Type the first letter of your country (Esc - back to the map).
@@ -21,14 +21,14 @@ No summer time here.
 Enter - continue, Esc - choose again.
 Interface language
 Use this language for Runix? (Y/N)
-Step 4 of 7: Network
+S
 The wired network is not connected.
-Step 5 of 7: Install or try?
+S
 You can install Runix on the hard disk now, or just try it:
 Runix keeps working from this floppy and nothing is written
 to the hard disk. You can run install again at any time.
 Left/Right - choose, Enter - OK, Esc - cancel
-Step 6 of 7: Disk partitioning
+S
 No hard disk found.
 In VirtualBox: Settings > Storage > add a hard disk.
 A - automatic: the whole disk for Runix
@@ -36,7 +36,7 @@ M - manual: Runix + swap + Data (FAT, for Windows and Mac)
 New partition table (MBR):
 WARNING: everything on this hard disk will be erased!
 Install Runix now? (Y/N)
-Step 7 of 7: Installing
+S
 Writing partition table (MBR)...
 Copying Runix and your files...
 Writing the UEFI boot partition...
@@ -49,3 +49,9 @@ Runix is already running from the hard disk.
 Your name and password are saved.
 Your name and password are saved on this floppy.
 In the console: lang CODE (lang - the list)
+Step 2 of 8: Keyboard layouts
+Keyboard layouts
+Space - tick, Tab - test field
+Keyboard: Ctrl+Space switches layouts
+Keyboard test:
+Add a layout...

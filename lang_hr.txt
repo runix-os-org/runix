@@ -1,17 +1,17 @@
 # Перевод интерфейса Runix: английский<TAB>хорватский (UTF-8). Сборка кладёт файл в /sys/hr.txt.
 Runix Setup	Instalacija Runixa
 Enter - continue    Esc - cancel	Enter - dalje    Esc - odustani
-Step 1 of 7: Welcome	Korak 1 od 7: Dobro došli
+Step 1 of 8: Welcome	Korak 1 od 8: Dobro došli
 This program will install Runix on your computer.	Ovaj program instalirat će Runix na vaše računalo.
 It will ask for your name and a password, look for network	Pitat će vaše ime i lozinku, potražiti mrežne
 devices, create a partition for Runix on the hard disk and	uređaje, napraviti particiju za Runix na tvrdom disku i
 copy the system there. Nothing is written before you confirm.	kopirati sustav tamo. Ništa se ne zapisuje bez vašeg pristanka.
 Press Enter to continue, Esc to cancel.	Enter - nastavi, Esc - odustani.
-Step 2 of 7: User	Korak 2 od 7: Korisnik
+Step 3 of 8: User	Korak 3 od 8: Korisnik
 Choose a user name and a password (empty = no password).	Odaberite ime i lozinku (prazno = bez lozinke).
 The password is stored as a 16-bit hash: it is NOT real protection.	Lozinka se sprema kao 16-bitni sažetak: to NIJE prava zaštita.
 Passwords do not match, try again.	Lozinke se ne podudaraju, pokušajte ponovno.
-Step 3 of 7: Where are you?	Korak 3 od 7: Gdje ste?
+Step 4 of 8: Where are you?	Korak 4 od 8: Gdje ste?
 time	vrijeme
 Arrows or mouse - move, Enter or click - choose, L - list, Esc - back	Strelice ili miš - pomicanje, Enter - odabir, L - popis, Esc - natrag
 Type the first letter of your country (Esc - back to the map).	Upišite prvo slovo svoje zemlje (Esc - natrag na kartu).
@@ -22,14 +22,14 @@ No summer time here.	Ovdje nema ljetnog vremena.
 Enter - continue, Esc - choose again.	Enter - dalje, Esc - odaberi ponovno.
 Interface language	Jezik sučelja
 Use this language for Runix? (Y/N)	Koristiti ovaj jezik u Runixu? (Y/N)
-Step 4 of 7: Network	Korak 4 od 7: Mreža
+Step 5 of 8: Network	Korak 5 od 8: Mreža
 The wired network is not connected.	Žičana mreža nije spojena.
-Step 5 of 7: Install or try?	Korak 5 od 7: Instalirati ili isprobati?
+Step 6 of 8: Install or try?	Korak 6 od 8: Instalirati ili isprobati?
 You can install Runix on the hard disk now, or just try it:	Runix možete sada instalirati na tvrdi disk ili ga samo isprobati:
 Runix keeps working from this floppy and nothing is written	Runix nastavlja raditi s ove diskete i ništa se ne
 to the hard disk. You can run install again at any time.	zapisuje na tvrdi disk. Instalirati možete bilo kada kasnije.
 Left/Right - choose, Enter - OK, Esc - cancel	Lijevo/Desno - odabir, Enter - U redu, Esc - odustani
-Step 6 of 7: Disk partitioning	Korak 6 od 7: Particioniranje diska
+Step 7 of 8: Disk partitioning	Korak 7 od 8: Particioniranje diska
 No hard disk found.	Tvrdi disk nije pronađen.
 In VirtualBox: Settings > Storage > add a hard disk.	U VirtualBoxu: Postavke > Pohrana > dodajte tvrdi disk.
 A - automatic: the whole disk for Runix	A - automatski: cijeli disk za Runix
@@ -37,7 +37,7 @@ M - manual: Runix + swap + Data (FAT, for Windows and Mac)	M - ručno: Runix + s
 New partition table (MBR):	Nova tablica particija (MBR):
 WARNING: everything on this hard disk will be erased!	UPOZORENJE: sve na ovom tvrdom disku bit će izbrisano!
 Install Runix now? (Y/N)	Instalirati Runix sada? (Y/N)
-Step 7 of 7: Installing	Korak 7 od 7: Instalacija
+Step 8 of 8: Installing	Korak 8 od 8: Instalacija
 Writing partition table (MBR)...	Zapisivanje tablice particija (MBR)...
 Copying Runix and your files...	Kopiranje Runixa i vaših datoteka...
 Writing the UEFI boot partition...	Zapisivanje UEFI particije za pokretanje...
@@ -180,4 +180,9 @@ Add	Dodaj
 Records	Rekordi
 Downloads folder	Mapa Preuzimanja
 Screenshot saved	Snimka zaslona spremljena
-Keyboard: Ctrl+Space switches EN/RU	Tipkovnica: Ctrl+Razmak mijenja EN/RU
+Step 2 of 8: Keyboard layouts	Korak 2 od 8: Rasporedi tipkovnice
+Keyboard layouts	Rasporedi tipkovnice
+Space - tick, Tab - test field	Razmak - označi, Tab - polje za probu
+Keyboard: Ctrl+Space switches layouts	Tipkovnica: Ctrl+Razmak mijenja raspored
+Keyboard test:	Proba tipkovnice:
+Add a layout...	Dodaj raspored...

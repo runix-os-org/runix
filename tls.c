@@ -35,6 +35,7 @@ struct tls_ctx {
     u8 *rec, *pt;                       /* одна запись; расшифрованное */
     int pt_len, pt_pos, closed;
     int wide, hs_len;
+    int cert_got, sig_ok;               /* (4.5) сертификат прислан и проверен; подпись сервера верна */
     u8 p256_priv[32], p256_pub[65], p384_priv[48], p384_pub[97];
     u8 client_random[32], server_random[32];
 };
@@ -72,6 +73,8 @@ int tls_pending(void) { struct tls_ctx *c = TX(); return c->pt_pos < c->pt_len; 
 #define closed (X->closed)
 #define wide (X->wide)
 #define hs_len (X->hs_len)
+#define cert_got (X->cert_got)
+#define sig_ok (X->sig_ok)
 #define p256_priv (X->p256_priv)
 #define p256_pub (X->p256_pub)
 #define p384_priv (X->p384_priv)
@@ -98,6 +101,7 @@ static int mx_take(int wait)
     }
 }
 static void mx_give(void) { irq_off(); if (--mx_depth <= 0) { mx_depth = 0; mx_owner = -1; } irq_on(); }
+void tls_task_gone(int t) { irq_off(); if (mx_owner == t) { mx_owner = -1; mx_depth = 0; } irq_on(); }
 static const char *err_text = "";
 
 const char *tls_error(void) { return err_text; }
@@ -239,7 +243,7 @@ static int client_hello(u8 *m, const char *host, const u8 pub[32])
     n += put16(m + n, 0xC02B); n += put16(m + n, 0xC02F);   /* ECDHE-ECDSA/RSA-AES128-GCM-SHA256 (1.2) */
     m[n++] = 1; m[n++] = 0;                     /* сжатие: нет */
     int ext = n; n += 2;
-    int hl = strlen(host);
+    int hl = strlen(host);                      /* длину проверил tls_connect1 */
     n += put16(m + n, 0); n += put16(m + n, hl + 5);  /* server_name: имя сайта */
     n += put16(m + n, hl + 3); m[n++] = 0; n += put16(m + n, hl);
     memcpy(m + n, host, hl); n += hl;
@@ -292,18 +296,20 @@ static int check_certificate(const u8 *m, int mlen, const char *host)
         p += 2 + (m[p] << 8 | m[p + 1]);               /* расширения записи — пропускаем */
     }
     tls_cert_ok = 0;
-    if (!tls_check) return 1;
+    if (!tls_check) { cert_got = 1; return 1; }
     if (!x509_verify(certs, lens, n, host)) {
         static char e[80];
         ksprintf(e, "certificate: %s", x509_error());
         return fail(e);
     }
+    cert_got = 1;
     return 1;
 }
 
 static int check_cert_verify(const u8 *m, int mlen)
 {
-    if (!tls_check) return 1;
+    if (!cert_got) return fail("the server sent no certificate");
+    if (!tls_check) { sig_ok = 1; return 1; }
     if (mlen < 4) return fail("broken CertificateVerify");
     int scheme = m[0] << 8 | m[1], sl = m[2] << 8 | m[3];
     if (4 + sl > mlen) return fail("broken CertificateVerify");
@@ -317,7 +323,7 @@ static int check_cert_verify(const u8 *m, int mlen)
         ksprintf(e, "server signature: %s", x509_error());
         return fail(e);
     }
-    tls_cert_ok = 1;
+    tls_cert_ok = 1; sig_ok = 1;
     return 1;
 }
 
@@ -361,7 +367,9 @@ static int tls_connect1(const char *host)
     encrypted = 0; wenc = 0; v12 = 0; rseq = wseq = 0; pt_len = pt_pos = 0; closed = 0; hs_len = 0; tls_cert_ok = 0;
     u8 master12[48], pre[48];
     int pre_len = 0, cert_req = 0;
+    cert_got = sig_ok = 0;
     err_text = "";
+    if (strlen(host) > 200) return fail("the site name is too long");   /* (4.5) ch — 600 байт */
     memset(zero, 0, 32);
     random_bytes(priv, 32);
     x25519_base(pub, priv);                     /* наш открытый ключ */
@@ -381,7 +389,7 @@ static int tls_connect1(const char *host)
     while (!done) {
         int len, type = read_record(&len);
         if (!type) return 0;
-        if (type == 20) { if (v12) { encrypted = 1; rseq = 0; } continue; }   /* 1.2: дальше сервер шифрует */
+        if (type == 20) { if (v12) { if (!wenc || encrypted) return fail("unexpected message"); encrypted = 1; rseq = 0; } continue; }   /* 1.2: дальше сервер шифрует */
         if (type == 21) { static char a[40]; tls_alert = len > 1 ? pt[1] : 0; ksprintf(a, "the server refused (alert %d)", tls_alert); return fail(a); }
         if (type != 22) return fail("unexpected message");
         if (hs_len + len > HS_MAX) return fail("handshake is too big");
@@ -392,7 +400,10 @@ static int tls_connect1(const char *host)
             int mlen = hs[1] << 16 | hs[2] << 8 | hs[3], mtype = hs[0];
             if (hs_len < 4 + mlen) break;
             u8 *m = hs + 4;
+            /* (4.5) порядок сообщений: до ServerHello — ничего другого, второй ServerHello — тоже обман */
+            if ((mtype == 2) == (got_sh != 0)) return fail("unexpected handshake message");
             if (mtype == 2 && !got_sh) {                       /* ServerHello */
+                if (mlen < 38 || 35 + m[34] + 3 > mlen) return fail("broken ServerHello");
                 static const u8 hrr[8] = { 0xCF, 0x21, 0xAD, 0x74, 0xE5, 0x9A, 0x61, 0x11 };
                 if (memcmp(m + 2, hrr, 8) == 0) { tls_alert = 40; return fail("the server wants another key type"); }   /* повторим с P-256/P-384 */
                 memcpy(server_random, m + 2, 32);
@@ -408,17 +419,18 @@ static int tls_connect1(const char *host)
                 while (p + 4 <= end) {
                     int et = m[p] << 8 | m[p + 1], el = m[p + 2] << 8 | m[p + 3];
                     u8 *e = m + p + 4;
+                    if (el > end - p - 4) return fail("broken ServerHello");
                     if (et == 51 && el >= 36 && (e[0] << 8 | e[1]) == 0x001d) {
                         x25519(shared, priv, e + 4);           /* общий секрет! */
                         have_key = 1;
                     }
-                    if (et == 51 && wide && (e[0] << 8 | e[1]) == 0x0017 && el >= 4 + 65 && e[4] == 4) {   /* P-256: секрет = x */
+                    if (et == 51 && wide && el >= 4 && (e[0] << 8 | e[1]) == 0x0017 && el >= 4 + 65 && e[4] == 4) {   /* P-256: секрет = x */
                         if (ecdh_mul(32, p256_priv, e + 5, e + 37, shared, 0)) { have_key = 1; shared_len = 32; }
                     }
-                    if (et == 51 && wide && (e[0] << 8 | e[1]) == 0x0018 && el >= 4 + 97 && e[4] == 4) {   /* P-384 */
+                    if (et == 51 && wide && el >= 4 && (e[0] << 8 | e[1]) == 0x0018 && el >= 4 + 97 && e[4] == 4) {   /* P-384 */
                         if (ecdh_mul(48, p384_priv, e + 5, e + 53, shared, 0)) { have_key = 1; shared_len = 48; }
                     }
-                    if (et == 43 && (e[0] << 8 | e[1]) == 0x0304) tls13 = 1;
+                    if (et == 43 && el >= 2 && (e[0] << 8 | e[1]) == 0x0304) tls13 = 1;
                     p += 4 + el;
                 }
                 if (!tls13) {                                   /* TLS 1.2: ключ придёт в ServerKeyExchange */
@@ -444,6 +456,7 @@ static int tls_connect1(const char *host)
                 encrypted = 1;
                 got_sh = 1;
             } else if (v12 && mtype == 12) {                   /* 1.2 ServerKeyExchange: ключ ECDHE сервера + подпись */
+                if (!cert_got) return fail("the server sent no certificate");
                 if (mlen < 8 || m[0] != 3) return fail("unsupported key exchange");
                 int curve = m[1] << 8 | m[2], pkl = m[3];
                 if (4 + pkl + 4 > mlen) return fail("broken ServerKeyExchange");
@@ -460,6 +473,7 @@ static int tls_connect1(const char *host)
                     }
                     tls_cert_ok = 1;
                 }
+                sig_ok = 1;
                 if (curve == 0x001d && pkl == 32) { x25519(pre, priv, pk); pre_len = 32; }
                 else if (curve == 0x0017 && pkl == 65 && pk[0] == 4) {
                     random_bytes(p256_priv, 32); p256_priv[0] &= 0x7F; p256_priv[31] |= 1; p256_pub[0] = 4;
@@ -477,7 +491,8 @@ static int tls_connect1(const char *host)
                 sha256_update(&transcript, hs, 4 + mlen);
             } else if (v12 && mtype == 14) {                   /* 1.2 ServerHelloDone: наш ключ, ChangeCipherSpec, Finished */
                 sha256_update(&transcript, hs, 4 + mlen);
-                if (!pre_len) return fail("no key from the server");
+                if (!pre_len || !cert_got || !sig_ok) return fail("no key from the server");
+                if (wenc) return fail("unexpected handshake message");
                 if (cert_req) { static const u8 ec[7] = { 11, 0, 0, 3, 0, 0, 0 }; sha256_update(&transcript, ec, 7); if (!write_record(22, ec, 7)) return fail("can not send"); }
                 int curve = hs_secret[0] << 8 | hs_secret[1];
                 static u8 cke[4 + 1 + 97];
@@ -505,12 +520,14 @@ static int tls_connect1(const char *host)
                 sha256_update(&transcript, fin, 16);
                 if (!write_record(22, fin, 16)) return fail("can not send");
             } else if (v12 && mtype == 20) {                   /* 1.2 Finished сервера (уже шифрованный) */
+                if (!wenc || !encrypted) return fail("unexpected handshake message");
                 u8 h[32], want[12];
                 sha256_final(&transcript, h);
                 prf12(master12, 48, "server finished", h, 32, want, 12);
                 if (mlen != 12 || memcmp(want, m, 12) != 0) return fail("server Finished is wrong");
                 done = 1;
             } else if (mtype == 20) {                          /* Finished сервера */
+                if (!cert_got || !sig_ok) return fail("the server sent no certificate");   /* (4.5) без сертификата не верим */
                 u8 fk[32], want[32], h[32];
                 hkdf_expand_label(s_hs, "finished", 0, 0, fk, 32);
                 sha256_final(&transcript, h);
@@ -539,6 +556,7 @@ static int tls_connect1(const char *host)
             } else {
                 /* Certificate — проверить цепочку; CertificateVerify — подпись сервера
                    (её проверяем ДО того, как добавить в отпечаток: подписан отпечаток "до неё") */
+                if (mtype == 11 && cert_got) return fail("unexpected handshake message");
                 if (mtype == 11 && !check_certificate(m, mlen, host)) return 0;
                 if (mtype == 15 && !check_cert_verify(m, mlen)) return 0;
                 sha256_update(&transcript, hs, 4 + mlen);

@@ -1,17 +1,17 @@
 # Перевод интерфейса Runix: английский<TAB>японский (UTF-8). Сборка кладёт файл в /sys/ja.txt.
 Runix Setup	Runix のインストール
 Enter - continue    Esc - cancel	Enter - 次へ    Esc - キャンセル
-Step 1 of 7: Welcome	ステップ 1/7：ようこそ
+Step 1 of 8: Welcome	ステップ 1/8：ようこそ
 This program will install Runix on your computer.	このプログラムは Runix をコンピューターにインストールします。
 It will ask for your name and a password, look for network	名前とパスワードを尋ね、ネットワーク機器を探し、
 devices, create a partition for Runix on the hard disk and	ハードディスクに Runix 用のパーティションを作り、
 copy the system there. Nothing is written before you confirm.	システムをコピーします。確認するまで何も書き込みません。
 Press Enter to continue, Esc to cancel.	Enter - 続行、Esc - キャンセル。
-Step 2 of 7: User	ステップ 2/7：ユーザー
+Step 3 of 8: User	ステップ 3/8：ユーザー
 Choose a user name and a password (empty = no password).	ユーザー名とパスワードを決めてください（空 = パスワードなし）。
 The password is stored as a 16-bit hash: it is NOT real protection.	パスワードは 16 ビットのハッシュで保存されます：本当の保護ではありません。
 Passwords do not match, try again.	パスワードが一致しません。もう一度入力してください。
-Step 3 of 7: Where are you?	ステップ 3/7：どこにいますか？
+Step 4 of 8: Where are you?	ステップ 4/8：どこにいますか？
 time	時刻
 Arrows or mouse - move, Enter or click - choose, L - list, Esc - back	矢印キーかマウス - 移動、Enter - 選択、L - 一覧、Esc - 戻る
 Type the first letter of your country (Esc - back to the map).	国名の最初の文字を入力してください（Esc - 地図に戻る）。
@@ -22,14 +22,14 @@ No summer time here.	ここには夏時間がありません。
 Enter - continue, Esc - choose again.	Enter - 次へ、Esc - 選び直す。
 Interface language	表示言語
 Use this language for Runix? (Y/N)	Runix でこの言語を使いますか？(Y/N)
-Step 4 of 7: Network	ステップ 4/7：ネットワーク
+Step 5 of 8: Network	ステップ 5/8：ネットワーク
 The wired network is not connected.	有線ネットワークがつながっていません。
-Step 5 of 7: Install or try?	ステップ 5/7：インストールしますか、試しますか？
+Step 6 of 8: Install or try?	ステップ 6/8：インストールしますか、試しますか？
 You can install Runix on the hard disk now, or just try it:	今すぐ Runix をハードディスクにインストールすることも、試すだけもできます：
 Runix keeps working from this floppy and nothing is written	Runix はこのフロッピーから動き続け、
 to the hard disk. You can run install again at any time.	ハードディスクには何も書き込みません。インストールはいつでもできます。
 Left/Right - choose, Enter - OK, Esc - cancel	左/右 - 選択、Enter - OK、Esc - キャンセル
-Step 6 of 7: Disk partitioning	ステップ 6/7：ディスクの分割
+Step 7 of 8: Disk partitioning	ステップ 7/8：ディスクの分割
 No hard disk found.	ハードディスクが見つかりません。
 In VirtualBox: Settings > Storage > add a hard disk.	VirtualBox：設定 > ストレージ > ハードディスクを追加。
 A - automatic: the whole disk for Runix	A - 自動：ディスク全体を Runix に
@@ -37,7 +37,7 @@ M - manual: Runix + swap + Data (FAT, for Windows and Mac)	M - 手動：Runix + 
 New partition table (MBR):	新しいパーティションテーブル（MBR）：
 WARNING: everything on this hard disk will be erased!	警告：このハードディスクの内容はすべて消去されます！
 Install Runix now? (Y/N)	今すぐ Runix をインストールしますか？(Y/N)
-Step 7 of 7: Installing	ステップ 7/7：インストール中
+Step 8 of 8: Installing	ステップ 8/8：インストール中
 Writing partition table (MBR)...	パーティションテーブル（MBR）を書き込み中...
 Copying Runix and your files...	Runix とファイルをコピー中...
 Writing the UEFI boot partition...	UEFI 起動パーティションを書き込み中...
@@ -180,4 +180,9 @@ Add	追加
 Records	記録
 Downloads folder	ダウンロードフォルダー
 Screenshot saved	スクリーンショットを保存しました
-Keyboard: Ctrl+Space switches EN/RU	キーボード：Ctrl+スペースで EN/RU 切り替え
+Step 2 of 8: Keyboard layouts	ステップ 2/8：キーボード配列
+Keyboard layouts	キーボード配列
+Space - tick, Tab - test field	スペース - 選択、Tab - テスト欄
+Keyboard: Ctrl+Space switches layouts	キーボード：Ctrl+スペースで配列を切り替え
+Keyboard test:	キーボードのテスト：
+Add a layout...	配列を追加...

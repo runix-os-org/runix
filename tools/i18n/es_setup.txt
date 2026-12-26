@@ -1,16 +1,16 @@
 Instalación de Runix
 Enter - siguiente    Esc - cancelar
-Paso 1 de 7: Bienvenida
+Paso 1 de 8: Bienvenida
 Este programa instalará Runix en su ordenador.
 Le pedirá su nombre y una contraseña, buscará dispositivos
 de red, creará una partición para Runix en el disco duro y
 copiará allí el sistema. No se escribe nada sin su confirmación.
 Enter - continuar, Esc - cancelar.
-Paso 2 de 7: Usuario
+Paso 3 de 8: Usuario
 Elija un nombre y una contraseña (vacía = sin contraseña).
 La contraseña se guarda como hash de 16 bits: NO es una protección real.
 Las contraseñas no coinciden, inténtelo de nuevo.
-Paso 3 de 7: ¿Dónde está usted?
+Paso 4 de 8: ¿Dónde está usted?
 hora
 Flechas o ratón - mover, Enter o clic - elegir, L - lista, Esc - atrás
 Escriba la primera letra de su país (Esc - volver al mapa).
@@ -21,14 +21,14 @@ Aquí no hay horario de verano.
 Enter - siguiente, Esc - elegir de nuevo.
 Idioma de la interfaz
 ¿Usar este idioma en Runix? (Y/N)
-Paso 4 de 7: Red
+Paso 5 de 8: Red
 La red por cable no está conectada.
-Paso 5 de 7: ¿Instalar o probar?
+Paso 6 de 8: ¿Instalar o probar?
 Puede instalar Runix en el disco duro ahora o solo probarlo:
 Runix sigue funcionando desde este disquete y no se escribe
 nada en el disco duro. Puede instalar más tarde cuando quiera.
 Izquierda/Derecha - elegir, Enter - OK, Esc - cancelar
-Paso 6 de 7: Particiones del disco
+Paso 7 de 8: Particiones del disco
 No se encontró ningún disco duro.
 En VirtualBox: Configuración > Almacenamiento > añadir un disco duro.
 A - automático: todo el disco para Runix
@@ -36,7 +36,7 @@ M - manual: Runix + swap + Data (FAT, para Windows y Mac)
 Nueva tabla de particiones (MBR):
 ATENCIÓN: ¡se borrará todo lo que hay en este disco duro!
 ¿Instalar Runix ahora? (Y/N)
-Paso 7 de 7: Instalando
+Paso 8 de 8: Instalando
 Escribiendo la tabla de particiones (MBR)...
 Copiando Runix y sus archivos...
 Escribiendo la partición de arranque UEFI...
@@ -49,3 +49,9 @@ Runix ya funciona desde el disco duro.
 Su nombre y contraseña están guardados.
 Su nombre y contraseña están guardados en este disquete.
 En la consola: lang CÓDIGO (lang - la lista)
+Paso 2 de 8: Distribuciones de teclado
+Distribuciones de teclado
+Espacio - marcar, Tab - campo de prueba
+Teclado: Ctrl+Espacio cambia la distribución
+Prueba del teclado:
+Añadir distribución...

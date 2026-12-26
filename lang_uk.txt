@@ -87,7 +87,6 @@ On	Увімк.
 Off	Вимк.
 never	ніколи
 Interface language:	Мова інтерфейсу:
-Keyboard: Ctrl+Space switches EN/RU	Клавіатура: Ctrl+Пробіл перемикає EN/RU
 Saved on the disk.	Збережено на диску.
 Mouse: PS/2, ready	Миша: PS/2, готова
 Mouse: not found	Миша: не знайдена
@@ -527,17 +526,17 @@ Released	Випущено
 author	автор
 Runix Setup	Встановлення Runix
 Enter - continue    Esc - cancel	Enter - далі    Esc - скасувати
-Step 1 of 7: Welcome	Крок 1 з 7: Ласкаво просимо
+Step 1 of 8: Welcome	Крок 1 з 8: Ласкаво просимо
 This program will install Runix on your computer.	Ця програма встановить Runix на ваш комп'ютер.
 It will ask for your name and a password, look for network	Вона запитає ваше ім'я та пароль, знайде мережеві
 devices, create a partition for Runix on the hard disk and	пристрої, створить розділ для Runix на жорсткому диску і
 copy the system there. Nothing is written before you confirm.	скопіює туди систему. Без вашої згоди нічого не записується.
 Press Enter to continue, Esc to cancel.	Enter - продовжити, Esc - скасувати.
-Step 2 of 7: User	Крок 2 з 7: Користувач
+Step 3 of 8: User	Крок 3 з 8: Користувач
 Choose a user name and a password (empty = no password).	Придумайте ім'я та пароль (порожній - без пароля).
 The password is stored as a 16-bit hash: it is NOT real protection.	Пароль зберігається як 16-бітний хеш: це НЕ справжній захист.
 Passwords do not match, try again.	Паролі не збігаються, спробуйте ще раз.
-Step 3 of 7: Where are you?	Крок 3 з 7: Де ви?
+Step 4 of 8: Where are you?	Крок 4 з 8: Де ви?
 time	час
 Arrows or mouse - move, Enter or click - choose, L - list, Esc - back	Стрілки або миша - рухати, Enter - вибрати, L - список, Esc - назад
 Type the first letter of your country (Esc - back to the map).	Наберіть першу літеру країни (Esc - назад до карти).
@@ -548,14 +547,14 @@ No summer time here.	Тут немає літнього часу.
 Enter - continue, Esc - choose again.	Enter - далі, Esc - вибрати знову.
 Interface language	Мова інтерфейсу
 Use this language for Runix? (Y/N)	Увімкнути цю мову в Runix? (Y/N)
-Step 4 of 7: Network	Крок 4 з 7: Мережа
+Step 5 of 8: Network	Крок 5 з 8: Мережа
 The wired network is not connected.	Дротова мережа не підключена.
-Step 5 of 7: Install or try?	Крок 5 з 7: Встановити чи спробувати?
+Step 6 of 8: Install or try?	Крок 6 з 8: Встановити чи спробувати?
 You can install Runix on the hard disk now, or just try it:	Можна встановити Runix на жорсткий диск зараз або просто спробувати:
 Runix keeps working from this floppy and nothing is written	Runix працюватиме з цієї дискети, на жорсткий диск
 to the hard disk. You can run install again at any time.	нічого не запишеться. Встановлення можна запустити будь-коли.
 Left/Right - choose, Enter - OK, Esc - cancel	Вліво/вправо - вибір, Enter - OK, Esc - скасувати
-Step 6 of 7: Disk partitioning	Крок 6 з 7: Розмітка диска
+Step 7 of 8: Disk partitioning	Крок 7 з 8: Розмітка диска
 No hard disk found.	Жорсткий диск не знайдено.
 In VirtualBox: Settings > Storage > add a hard disk.	У VirtualBox: Налаштування > Носії > додайте жорсткий диск.
 A - automatic: the whole disk for Runix	A - автоматично: весь диск для Runix
@@ -563,7 +562,7 @@ M - manual: Runix + swap + Data (FAT, for Windows and Mac)	M - вручну: Run
 New partition table (MBR):	Нова таблиця розділів (MBR):
 WARNING: everything on this hard disk will be erased!	УВАГА: усе на цьому жорсткому диску буде стерто!
 Install Runix now? (Y/N)	Встановити Runix зараз? (Y/N)
-Step 7 of 7: Installing	Крок 7 з 7: Встановлення
+Step 8 of 8: Installing	Крок 8 з 8: Встановлення
 Writing partition table (MBR)...	Запис таблиці розділів (MBR)...
 Copying Runix and your files...	Копіювання Runix і ваших файлів...
 Writing the UEFI boot partition...	Запис завантажувального розділу UEFI...
@@ -584,3 +583,9 @@ No mouse: hold right Alt + arrows, Enter = click	Немає миші: трима
 Too many mistakes. Wait	Багато помилок. Чекайте
 Code from the phone:	Код з телефону:
 Leave for the text console?	Вийти в текстову консоль?
+Step 2 of 8: Keyboard layouts	Крок 2 з 8: Розкладки клавіатури
+Keyboard layouts	Розкладки клавіатури
+Space - tick, Tab - test field	Пробіл - позначити, Tab - поле перевірки
+Keyboard: Ctrl+Space switches layouts	Клавіатура: Ctrl+Пробіл перемикає розкладки
+Keyboard test:	Перевірка клавіатури:
+Add a layout...	Додати розкладку...

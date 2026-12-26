@@ -138,7 +138,7 @@ static volatile int ping_got;          /* пришёл ответ на ping */
 static u16 ping_wait_seq;
 static u8  udp_box[1500];               /* последний UDP-пакет на наш порт */
 static int udp_box_len;
-static u16 udp_box_port;
+static u16 udp_box_port, udp_box_sport; static u32 udp_box_ip;   /* (4.5) от кого пришёл */
 /* (3.4) UDP для программ (чат в своей сети): один порт, очередь из 16 пакетов с адресом отправителя */
 #define APPQ 16
 static struct { u32 src; u16 len, sport; u8 d[512]; } app_q[APPQ];
@@ -161,7 +161,7 @@ static void mdns_query(const u8 *m, int n)
         if (k < 0) k = 0;
         while (k && (host_name[k - 1] == '\n' || host_name[k - 1] == ' ' || host_name[k - 1] == '\r')) k--;
         host_name[k] = 0;
-        if (!k) ksprintf(host_name, "runix");
+        if (!k) ksprintf(host_name, DISTRO_HOST);
     }
     int i = 12, hl = strlen(host_name);
     int l1 = m[i];                                     /* ИМЯ.local: две метки */
@@ -356,26 +356,33 @@ void cmd_ping6(char *arg)
     }
 }
 
+static int arp_known(u32 ip) { for (int i = 0; i < arp_count; i++) if (arp_table[i].ip == ip) return 1; return 0; }
 static void handle_frame(int len)
 {
     struct eth *e = (struct eth *)frame;
     u8 *payload = frame + sizeof(*e);
+    int plen = len - (int)sizeof(*e);                       /* (4.5) сколько на самом деле пришло: дальше в буфере — прошлый кадр */
+    if (plen < 20) return;
     if (e->type == htons(0x0806)) {                         /* ARP */
         struct arp *a = (struct arp *)payload;
-        arp_remember(a->spa, a->sha);
+        if (plen < (int)sizeof(*a) || a->hlen != 6 || a->plen != 4 || a->ptype != htons(0x0800)) return;
+        if (a->spa && a->spa != my_ip && (!my_ip || a->tpa == my_ip || arp_known(a->spa))) arp_remember(a->spa, a->sha);   /* чужие разговоры таблицу (8 мест) не вытесняют */
         if (a->op == htons(1) && my_ip && a->tpa == my_ip)  /* спрашивают нас */
             arp_send(2, a->sha, a->spa, a->sha);
         return;
     }
-    if (e->type == htons(0x86DD)) { ip6_input(e->src, payload, len - (int)sizeof(*e)); return; }   /* (4.3) IPv6 */
+    if (e->type == htons(0x86DD)) { ip6_input(e->src, payload, plen); return; }   /* (4.3) IPv6 */
     if (e->type != htons(0x0800)) return;                   /* не IPv4 */
     struct ipv4 *ip = (struct ipv4 *)payload;
     int hl = (ip->ver_ihl & 0x0F) * 4;
     u8 *data = payload + hl;
     int dlen = htons(ip->len) - hl;
-    if (dlen < 0 || dlen > len) return;
+    if ((ip->ver_ihl >> 4) != 4 || hl < 20 || dlen < 0 || hl + dlen > plen) return;   /* (4.5) по длине из пакета читали бы и отвечали кусками чужих пакетов */
+    if (ip->frag & htons(0x3FFF)) return;                   /* кусок разрезанного пакета: собирать не умеем, за целый не принимаем */
+    if (my_ip && ip->dst != my_ip && ip->dst != 0xFFFFFFFFu && ip->dst != (my_ip | ~netmask) && (ip->dst & 0xF0) != 0xE0) return;   /* не нам */
     if (ip->proto == 1) {                                   /* ICMP */
         struct icmp *ic = (struct icmp *)data;
+        if (dlen < (int)sizeof(*ic)) return;
         if (ic->type == 0 && ic->seq == htons(ping_wait_seq)) ping_got = 1;
         if (ic->type == 8 && my_ip && ip->dst == my_ip) {   /* нас пингуют — ответим */
             ic->type = 0;
@@ -384,14 +391,16 @@ static void handle_frame(int len)
             net_send_ip(ip->src, 1, ic, dlen);
         }
     } else if (ip->proto == 6) {                            /* TCP */
-        tcp_input(ip->src, data, dlen);
+        if (ip->dst == my_ip && tcp_sum_ok(ip->src, ip->dst, data, dlen)) tcp_input(ip->src, data, dlen);
     } else if (ip->proto == 17) {                           /* UDP */
         struct udp *u = (struct udp *)data;
+        if (dlen < (int)sizeof(*u)) return;
         int ulen = htons(u->len) - (int)sizeof(*u);      /* (3.4) не больше, чем реально пришло */
         if (ulen > dlen - (int)sizeof(*u)) ulen = dlen - (int)sizeof(*u);
         if (ulen < 0) ulen = 0;
         if (htons(u->dport) == 5353 && ip->dst == MDNS_IP) { mdns_query(data + sizeof(*u), ulen); return; }   /* (4.3) "кто такой runix.local?" */
         if (htons(u->dport) == udp_box_port) {
+            udp_box_ip = ip->src; udp_box_sport = htons(u->sport);
             udp_box_len = ulen;
             if (udp_box_len > (int)sizeof(udp_box)) udp_box_len = sizeof(udp_box);
             memcpy(udp_box, data + sizeof(*u), udp_box_len);
@@ -408,6 +417,13 @@ static void handle_frame(int len)
    в это время спрашивает погоду / DNS — две задачи двигали rx_next вразнобой,
    и карта переставала принимать (даже ping). Та же задача (ARP изнутри) — можно. */
 static volatile int poll_owner = -1;
+static volatile int dns_owner = -1;
+void net_task_gone(int t)                           /* (4.5) задачу убили: замки не должны достаться новой задаче с тем же номером */
+{
+    if (tx_owner == t) { tx_owner = -1; tx_depth = 0; }
+    if (poll_owner == t) poll_owner = -1;
+    if (dns_owner == t) dns_owner = -1;
+}
 void net_poll(void)
 {
     int me = task_current(), mine = 0;
@@ -420,7 +436,7 @@ void net_poll(void)
     int n;
     while ((n = nic_receive(frame, sizeof(frame))) != 0)
         if (n > 0) handle_frame(n);
-    if (mine) poll_owner = -1;
+    if (mine) { tcp_tick(); poll_owner = -1; }
 }
 
 /* Узнать MAC по IP (спросить по ARP). 0 — не ответили */
@@ -546,45 +562,64 @@ static int udp_wait(int ms)
 /* ------------------------------------------------------------
    DHCP: DISCOVER -> OFFER -> REQUEST -> ACK
    ------------------------------------------------------------ */
+/* (3.3) другая "карта" — Wi-Fi: см. ниже */
+static int (*link_send)(const void *f, int len), (*link_recv)(void *f, int max);
 struct dhcp {
     u8 op, htype, hlen, hops; u32 xid; u16 secs, flags;
     u32 ciaddr, yiaddr, siaddr, giaddr; u8 chaddr[16];
     u8 sname[64], file[128]; u32 magic; u8 options[312];
 } __attribute__((packed));
 
+/* Найти опцию DHCP номер code; адрес её данных или 0 */
+static u8 *dhcp_option(struct dhcp *d, int code)    /* (4.5) опция целиком внутри пакета и не короче, чем нужно (адрес — 4 байта) */
+{
+    u8 *o = d->options, *end = o + sizeof(d->options);
+    while (o < end && *o != 255) {
+        if (*o == 0) { o++; continue; }
+        if (o + 2 > end || o + 2 + o[1] > end) return 0;
+        if (*o == code) return o[1] >= (code == 53 ? 1 : 4) ? o + 2 : 0;
+        o += 2 + o[1];
+    }
+    return 0;
+}
+
+/* (4.5) По Wi-Fi кадры теряются, а широковещательный ответ никто не повторяет: спрашиваем до 5 раз,
+   по очереди "ответьте всем" и "ответьте мне". Чужие ответы (в сети есть и другие) пропускаем */
 static int dhcp_exchange(int type, u32 offered, u32 server, struct dhcp *reply)
 {
     static struct dhcp d;
-    memset(&d, 0, sizeof(d));
-    d.op = 1; d.htype = 1; d.hlen = 6;
-    d.xid = htonl(0x52554E58);                  /* "RUNX" */
-    d.flags = htons(0x8000);                    /* ответьте всем (broadcast) */
-    memcpy(d.chaddr, my_mac, 6);
-    d.magic = htonl(0x63825363);
-    u8 *o = d.options;
-    *o++ = 53; *o++ = 1; *o++ = type;           /* тип сообщения */
-    if (type == 3) {                            /* REQUEST: какой адрес хотим */
-        *o++ = 50; *o++ = 4; memcpy(o, &offered, 4); o += 4;
-        *o++ = 54; *o++ = 4; memcpy(o, &server, 4); o += 4;
-    }
-    *o++ = 55; *o++ = 3; *o++ = 1; *o++ = 3; *o++ = 6;  /* хотим: маску, шлюз, DNS */
-    *o++ = 255;
-    udp_box_port = 68;
-    udp_box_len = 0;
-    udp_send(0xFFFFFFFFu, 68, 67, &d, sizeof(d));
-    if (!udp_wait(3000)) return 0;
-    memcpy(reply, udp_box, sizeof(*reply));
-    return 1;
-}
-
-/* Найти опцию DHCP номер code; адрес её данных или 0 */
-static u8 *dhcp_option(struct dhcp *d, int code)
-{
-    u8 *o = d->options;
-    while (o < d->options + sizeof(d->options) && *o != 255) {
-        if (*o == 0) { o++; continue; }
-        if (*o == code) return o + 2;
-        o += 2 + o[1];
+    static u32 xid;
+    if (type == 1 || !xid) net_random((u8 *)&xid, 4);
+    int tries = link_send ? 5 : 1;
+    for (int t = 0; t < tries; t++) {
+        memset(&d, 0, sizeof(d));
+        d.op = 1; d.htype = 1; d.hlen = 6;
+        d.xid = xid;                                /* (4.5) случайный: чужой не подделает ответ вслепую */
+        d.flags = t & 1 ? 0 : htons(0x8000);        /* 0x8000 — ответьте всем (broadcast) */
+        memcpy(d.chaddr, my_mac, 6);
+        d.magic = htonl(0x63825363);
+        u8 *o = d.options;
+        *o++ = 53; *o++ = 1; *o++ = type;           /* тип сообщения */
+        if (type == 3) {                            /* REQUEST: какой адрес хотим */
+            *o++ = 50; *o++ = 4; memcpy(o, &offered, 4); o += 4;
+            *o++ = 54; *o++ = 4; memcpy(o, &server, 4); o += 4;
+        }
+        *o++ = 55; *o++ = 3; *o++ = 1; *o++ = 3; *o++ = 6;  /* хотим: маску, шлюз, DNS */
+        *o++ = 255;
+        udp_box_port = 68;
+        udp_box_len = 0;
+        udp_send(0xFFFFFFFFu, 68, 67, &d, sizeof(d));
+        u32 end = timer_ticks() + 3 * TIMER_HZ;
+        while ((int)(end - timer_ticks()) > 0 && udp_wait(500) >= 0) {
+            if (!udp_box_len) continue;
+            memset(reply, 0, sizeof(*reply));
+            memcpy(reply, udp_box, udp_box_len < (int)sizeof(*reply) ? udp_box_len : (int)sizeof(*reply));
+            udp_box_len = 0;
+            if (reply->op != 2 || reply->xid != d.xid || memcmp(reply->chaddr, my_mac, 6)) continue;   /* не нам */
+            u8 *m = dhcp_option(reply, 53);
+            if (m && *m == 6) return 0;                                  /* роутер отказал */
+            if (!m || *m == (type == 1 ? 2 : 5)) return 1;
+        }
     }
     return 0;
 }
@@ -592,7 +627,6 @@ static u8 *dhcp_option(struct dhcp *d, int code)
 /* Какая карта: AMD PCnet или Intel e1000 (с 2.8) */
 static int nic;                                     /* 1 — PCnet, 2 — e1000 */
 /* (3.3) другая "карта" — Wi-Fi (wlan.c в модуле): кадры Ethernet идут через неё */
-static int (*link_send)(const void *f, int len), (*link_recv)(void *f, int max);
 static const char *link_name;
 static u8 card_mac[6];                              /* MAC провода (у Wi-Fi свой) */
 const char *net_card_name(void) { return link_send ? link_name : nic == 4 ? rtl_name() : nic == 3 ? "Broadcom BCM5906 (tg3)" : nic == 2 ? "Intel PRO/1000 (e1000)" : nic == 1 ? "AMD PCnet" : "none"; }
@@ -673,6 +707,14 @@ u32 net_my_ip(void) { return my_ip; }
    DNS: спросить у сервера IP-адрес имени (запись типа A)
    ------------------------------------------------------------ */
 static u32 dns_query(const char *name);
+/* (4.5) случайные байты для сети: генератор — в модуле; пока его нет — счётчик процессора и время */
+void net_random(void *o, int n)
+{
+    u32 a[10] = { (u32)(unsigned long)o, (u32)n };
+    if (crypto_op(0, a) == 1) return;
+    static u32 s;
+    for (int i = 0; i < n; i++) { u32 lo, hi; __asm__ volatile("rdtsc" : "=a"(lo), "=d"(hi)); s = (s ^ lo ^ timer_ticks()) * 2654435761u; s ^= s >> 15; ((u8 *)o)[i] = s >> 11; }
+}
 /* Запомненные адреса: имя -> IP на 5 минут (у страницы бывает много картинок с одного сервера) */
 static struct { char name[64]; u32 ip, when; } dns_cache[16];
 static int dns_next;
@@ -681,7 +723,6 @@ u32 dns_lookup(const char *name)
     u32 now = timer_ticks();
     for (int i = 0; i < 16; i++)
         if (dns_cache[i].ip && !strcmp(dns_cache[i].name, name) && now - dns_cache[i].when < 300 * TIMER_HZ) return dns_cache[i].ip;
-    static volatile int dns_owner = -1;          /* (4.3) один ящик ответа UDP: запросы — по очереди */
     for (;;) { irq_off(); if (dns_owner < 0 || !task_alive(dns_owner)) { dns_owner = task_current(); irq_on(); break; } irq_on(); sleep_ms(5); }
     u32 ip = dns_query(name);
     dns_owner = -1;
@@ -697,7 +738,9 @@ static u32 dns_query(const char *name)
 {
     static u8 q[512];
     int n = 0;
-    q[n++] = 0x12; q[n++] = 0x34;               /* номер запроса */
+    net_random(q, 4);                         /* (4.5) номер запроса и наш порт — случайные: чужой ответ не подсунуть */
+    u16 myport = 49152 + ((q[2] << 8 | q[3]) & 0x3FFF);
+    n = 2;
     q[n++] = 0x01; q[n++] = 0x00;               /* "ищи рекурсивно" */
     q[n++] = 0; q[n++] = 1;                     /* 1 вопрос */
     for (int i = 0; i < 6; i++) q[n++] = 0;
@@ -706,7 +749,7 @@ static u32 dns_query(const char *name)
         const char *dot = p;
         while (*dot && *dot != '.') dot++;
         int part = dot - p;
-        if (part == 0 || part > 63) return 0;
+        if (part == 0 || part > 63 || n + part > 12 + 254) return 0;   /* (4.5) имя — не длиннее 253 букв */
         q[n++] = part;
         memcpy(q + n, p, part); n += part;
         p = *dot ? dot + 1 : dot;
@@ -714,12 +757,17 @@ static u32 dns_query(const char *name)
     q[n++] = 0;
     q[n++] = 0; q[n++] = 1;                     /* тип A (IPv4-адрес) */
     q[n++] = 0; q[n++] = 1;                     /* класс IN */
-    udp_box_port = 5353;
-    udp_box_len = 0;
-    udp_send(dns_server, 5353, 53, q, n);
-    int len = udp_wait(3000);
-    if (len < 12) return 0;
+    udp_box_port = myport;
     u8 *r = udp_box;
+    int len = 0;
+    for (u32 end = timer_ticks() + 3 * TIMER_HZ, first = 1; ; first = 0) {   /* чужие и испорченные ответы — мимо, ждём свой */
+        udp_box_len = 0;
+        if (first) udp_send(dns_server, myport, 53, q, n);
+        int left = (int)(end - timer_ticks());
+        if (left <= 0) return 0;
+        len = udp_wait(left * (1000 / TIMER_HZ));
+        if (len >= n && udp_box_ip == dns_server && udp_box_sport == 53 && r[0] == q[0] && r[1] == q[1] && (r[2] & 0x80) && !memcmp(r + 12, q + 12, n - 12)) break;
+    }
     int answers = (r[6] << 8) | r[7];
     int i = 12;
     while (i < len && r[i]) i += r[i] + 1;      /* пропускаем вопрос */
@@ -727,10 +775,11 @@ static u32 dns_query(const char *name)
     for (int a = 0; a < answers && i + 12 <= len; a++) {
         if ((r[i] & 0xC0) == 0xC0) i += 2;      /* имя — ссылкой */
         else { while (i < len && r[i]) i += r[i] + 1; i++; }
+        if (i + 10 > len) return 0;
         int type = (r[i] << 8) | r[i + 1];
         int rdlen = (r[i + 8] << 8) | r[i + 9];
         i += 10;
-        if (type == 1 && rdlen == 4) { u32 ip; memcpy(&ip, r + i, 4); return ip; }
+        if (type == 1 && rdlen == 4 && i + 4 <= len) { u32 ip; memcpy(&ip, r + i, 4); return ip; }
         i += rdlen;                             /* это не A (например, CNAME) */
     }
     return 0;
@@ -751,8 +800,8 @@ int net_ntp(u32 server, u32 *secs1900)
     udp_box_len = 0;
     udp_send(server, 12300, 123, q, 48);
     int len = udp_wait(3000);
-    if (len < 48) return 0;
     u8 *r = udp_box;
+    if (len < 48 || udp_box_ip != server || udp_box_sport != 123 || (r[0] & 7) != 4 || !r[1]) return 0;   /* (4.5) ответ — от того, кого спросили, и он сам знает время */
     *secs1900 = (u32)r[40] << 24 | r[41] << 16 | r[42] << 8 | r[43];
     return *secs1900 != 0;
 }

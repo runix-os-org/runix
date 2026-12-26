@@ -509,10 +509,8 @@ static int to_utf8(const char *s, char *out, int max)   /* наши русски
 {
     int n = 0;
     for (const u8 *p = (const u8 *)s; *p && n < max - 3; p++) {
-        int idx = cyr_index(*p);
-        if (idx >= 0) {
-            int small = idx >= 33, i = idx % 33;
-            int cp = i == 6 ? (small ? 0x451 : 0x401) : 0x410 + (i > 6 ? i - 1 : i) + (small ? 0x20 : 0);
+        if (letter_key(*p)) {
+            int cp = code_to_cp(*p);
             out[n++] = 0xC0 | (cp >> 6); out[n++] = 0x80 | (cp & 0x3F);
         } else out[n++] = *p;
     }

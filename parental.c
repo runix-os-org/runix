@@ -142,6 +142,7 @@ int parental_blocked(const char *name)
     const char *b = name;
     for (const char *p = name; *p; p++) if (*p == '/') b = p + 1;
     int l = strlen(b);
+    if (l > 4 && !strcmp(b + l - 4, ".rux")) l -= 4;     /* (4.5) chess.rux — та же chess */
     for (const char *p = r->block; *p; ) {
         const char *e = p;
         while (*e && *e != ',') e++;

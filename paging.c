@@ -32,6 +32,22 @@ void paging_pat(void)                                          /* на кажд�
     __asm__ volatile("wbinvd; wrmsr; wbinvd" : : "a"((lo & ~0xFF00u) | 0x0100), "d"(hi), "c"(0x277));
     pat_on = 1;
 }
+/* (4.5) SMEP: ядро никогда не выполнит код со страниц программ (если процессор умеет: CPUID 7, EBX бит 7).
+   Вирус не сможет подсунуть ядру свой код в памяти программы. Второй процессор берёт тот же CR4 (smp.c). */
+static int smep_on;
+int paging_smep(void) { return smep_on; }
+static void smep(void)
+{
+    u32 a, b, c, d;
+    __asm__ volatile("cpuid" : "=a"(a), "=b"(b), "=c"(c), "=d"(d) : "a"(0));
+    if (a < 7) return;
+    __asm__ volatile("cpuid" : "=a"(a), "=b"(b), "=c"(c), "=d"(d) : "a"(7), "c"(0));
+    if (!(b & 1u << 7)) return;
+    unsigned long cr4;
+    __asm__ volatile("mov %%cr4, %0" : "=r"(cr4));
+    __asm__ volatile("mov %0, %%cr4" : : "r"(cr4 | 1UL << 20));
+    smep_on = 1;
+}
 #ifdef __x86_64__
 /* ============================================================
    64 бита: четыре уровня таблиц (PML4 -> PDPT -> PD -> PT).
@@ -80,6 +96,7 @@ void paging_init(void)                                         /* страниц
         }
         nx_on = 1;
     }
+    smep();
     flush();
 }
 u32 paging_kernel_dir(void) { return (u32)(unsigned long)pml4; }
@@ -204,6 +221,7 @@ void paging_init(void)
     __asm__ volatile("mov %%cr0, %0" : "=r"(cr0));
     cr0 |= 0x80000000u | 0x10000u;                          /* PG: включить, WP: защита записи */
     __asm__ volatile("mov %0, %%cr0" : : "r"(cr0));
+    smep();
 }
 
 /* ------------------------------------------------------------

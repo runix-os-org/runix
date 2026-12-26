@@ -6,6 +6,20 @@
    ============================================================ */
 #include "runix.h"
 
+#ifdef DISTRO_LOGO
+/* своя система: рисунок 32x32, 16 цветов (own_px, own_pal — tools/distro.py из LOGO или из первой буквы имени) */
+#include "ownlogo.inc"
+static int own_at(int x, int y) { int b = own_px[y * 16 + x / 2]; return x & 1 ? b & 15 : b >> 4; }
+static int own_col(int i) { return i ? rgb_color(own_pal[i][0], own_pal[i][1], own_pal[i][2]) : -1; }
+static int logo_px(int X, int Y, void *ctx)
+{
+    int size = *(int *)ctx, u = X / 8 / size, v = Y / 8 / size;    /* X, Y — в 1/256 точки */
+    return u < 0 || v < 0 || u > 31 || v > 31 ? -1 : own_col(own_at(u, v));
+}
+#define LOGO_AT(r, i) own_at((i) * 2, (r) * 2)
+#define gcolor(c) own_col(c)
+#else
+#define LOGO_AT(r, i) logo[r][i]
 static const char logo[16][17] = {
     "                ",
     "     DDDDDD     ",
@@ -75,19 +89,23 @@ static int logo_px(int X, int Y, void *ctx)
     return ring ? yel : -1;
 }
 
+#endif
 /* Логотип размером size x size точек */
 void logo_draw(int x, int y, int size)
 {
     if (!vga_safe) { gfx_aa_fill(x, y, size, size, logo_px, &size); return; }
     for (int j = 0; j < size; j++)
         for (int i = 0; i < size; i++) {
-            int c = gcolor(logo[j * 16 / size][i * 16 / size]);
+            int c = gcolor(LOGO_AT(j * 16 / size, i * 16 / size));
             if (c >= 0) gfx_pixel(x + i, y + j, c);
         }
 }
 
 static u8 tcolor(char c, u8 bg)
 {
+#ifdef DISTRO_LOGO
+    return c ? own_vga[(int)c] : bg;
+#endif
     switch (c) {
     case 'D': return BLUE; case 'B': return LIGHTBLUE; case 'L': return LIGHTCYAN;
     case 'W': return WHITE; case 'Y': return YELLOW;
@@ -101,7 +119,7 @@ void logo_text(int col, int row, u8 bg)
 {
     for (int r = 0; r < 8; r++)
         for (int i = 0; i < 16; i++) {
-            u8 top = tcolor(logo[r * 2][i], bg), bot = tcolor(logo[r * 2 + 1][i], bg);
+            u8 top = tcolor(LOGO_AT(r * 2, i), bg), bot = tcolor(LOGO_AT(r * 2 + 1, i), bg);
             screen_put(col + i, row + r, (char)0xDC, bot | (top << 4));
         }
 }
@@ -123,7 +141,7 @@ void cmd_logo(char *arg)
     u8 old = get_color();
     for (int r = 0; r < 8; r++) {
         for (int i = 0; i < 16; i++) {
-            u8 top = tcolor(logo[r * 2][i], BLACK), bot = tcolor(logo[r * 2 + 1][i], BLACK);
+            u8 top = tcolor(LOGO_AT(r * 2, i), BLACK), bot = tcolor(LOGO_AT(r * 2 + 1, i), BLACK);
             set_color(bot, top);
             putch((char)0xDC);
         }

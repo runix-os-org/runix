@@ -101,6 +101,7 @@ isr_common:
     mov ax, 0x10
     mov ds, ax
     mov es, ax
+    cld                     ; (4.5) программа могла оставить флаг "назад" (std): копирование в ядре пошло бы не туда
     push esp                ; адрес сохранённых регистров — параметр
     call isr_handler        ; для isr_handler(struct regs *r)
     mov esp, eax            ; isr_handler вернул, чей стек продолжать:

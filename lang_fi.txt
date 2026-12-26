@@ -1,17 +1,17 @@
 # Перевод интерфейса Runix: английский<TAB>финский (UTF-8). Сборка кладёт файл в /sys/fi.txt.
 Runix Setup	Runixin asennus
 Enter - continue    Esc - cancel	Enter - seuraava    Esc - peruuta
-Step 1 of 7: Welcome	Vaihe 1/7: Tervetuloa
+Step 1 of 8: Welcome	Vaihe 1/8: Tervetuloa
 This program will install Runix on your computer.	Tämä ohjelma asentaa Runixin tietokoneellesi.
 It will ask for your name and a password, look for network	Se kysyy nimesi ja salasanan, etsii verkkolaitteet,
 devices, create a partition for Runix on the hard disk and	tekee Runixille osion kiintolevylle ja
 copy the system there. Nothing is written before you confirm.	kopioi järjestelmän sinne. Mitään ei kirjoiteta ennen hyväksyntääsi.
 Press Enter to continue, Esc to cancel.	Enter - jatka, Esc - peruuta.
-Step 2 of 7: User	Vaihe 2/7: Käyttäjä
+Step 3 of 8: User	Vaihe 3/8: Käyttäjä
 Choose a user name and a password (empty = no password).	Valitse käyttäjänimi ja salasana (tyhjä = ei salasanaa).
 The password is stored as a 16-bit hash: it is NOT real protection.	Salasana tallennetaan 16-bittisenä tiivisteenä: se EI ole oikea suojaus.
 Passwords do not match, try again.	Salasanat eivät täsmää, yritä uudelleen.
-Step 3 of 7: Where are you?	Vaihe 3/7: Missä olet?
+Step 4 of 8: Where are you?	Vaihe 4/8: Missä olet?
 time	aika
 Arrows or mouse - move, Enter or click - choose, L - list, Esc - back	Nuolet tai hiiri - liikuta, Enter - valitse, L - lista, Esc - takaisin
 Type the first letter of your country (Esc - back to the map).	Kirjoita maasi ensimmäinen kirjain (Esc - takaisin karttaan).
@@ -22,14 +22,14 @@ No summer time here.	Täällä ei ole kesäaikaa.
 Enter - continue, Esc - choose again.	Enter - seuraava, Esc - valitse uudelleen.
 Interface language	Käyttöliittymän kieli
 Use this language for Runix? (Y/N)	Käytetäänkö tätä kieltä Runixissa? (Y/N)
-Step 4 of 7: Network	Vaihe 4/7: Verkko
+Step 5 of 8: Network	Vaihe 5/8: Verkko
 The wired network is not connected.	Langallista verkkoa ei ole kytketty.
-Step 5 of 7: Install or try?	Vaihe 5/7: Asennetaanko vai kokeillaanko?
+Step 6 of 8: Install or try?	Vaihe 6/8: Asennetaanko vai kokeillaanko?
 You can install Runix on the hard disk now, or just try it:	Voit asentaa Runixin kiintolevylle nyt tai vain kokeilla sitä:
 Runix keeps working from this floppy and nothing is written	Runix toimii edelleen tältä levykkeeltä eikä kiintolevylle
 to the hard disk. You can run install again at any time.	kirjoiteta mitään. Voit asentaa myöhemmin milloin vain.
 Left/Right - choose, Enter - OK, Esc - cancel	Vasen/Oikea - valitse, Enter - OK, Esc - peruuta
-Step 6 of 7: Disk partitioning	Vaihe 6/7: Levyn osiointi
+Step 7 of 8: Disk partitioning	Vaihe 7/8: Levyn osiointi
 No hard disk found.	Kiintolevyä ei löytynyt.
 In VirtualBox: Settings > Storage > add a hard disk.	VirtualBoxissa: Asetukset > Tallennus > lisää kiintolevy.
 A - automatic: the whole disk for Runix	A - automaattinen: koko levy Runixille
@@ -37,7 +37,7 @@ M - manual: Runix + swap + Data (FAT, for Windows and Mac)	M - käsin: Runix + s
 New partition table (MBR):	Uusi osiotaulu (MBR):
 WARNING: everything on this hard disk will be erased!	VAROITUS: kaikki tämän kiintolevyn tiedot poistetaan!
 Install Runix now? (Y/N)	Asennetaanko Runix nyt? (Y/N)
-Step 7 of 7: Installing	Vaihe 7/7: Asennetaan
+Step 8 of 8: Installing	Vaihe 8/8: Asennetaan
 Writing partition table (MBR)...	Kirjoitetaan osiotaulua (MBR)...
 Copying Runix and your files...	Kopioidaan Runix ja tiedostosi...
 Writing the UEFI boot partition...	Kirjoitetaan UEFI-käynnistysosiota...
@@ -180,4 +180,9 @@ Add	Lisää
 Records	Ennätykset
 Downloads folder	Lataukset-kansio
 Screenshot saved	Kuvakaappaus tallennettu
-Keyboard: Ctrl+Space switches EN/RU	Näppäimistö: Ctrl+Välilyönti vaihtaa EN/RU
+Step 2 of 8: Keyboard layouts	Vaihe 2/8: Näppäimistöasettelut
+Keyboard layouts	Näppäimistöasettelut
+Space - tick, Tab - test field	Välilyönti - valitse, Tab - testikenttä
+Keyboard: Ctrl+Space switches layouts	Näppäimistö: Ctrl+Välilyönti vaihtaa asettelua
+Keyboard test:	Näppäimistötesti:
+Add a layout...	Lisää asettelu...

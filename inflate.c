@@ -11,14 +11,22 @@
 const char *inflate_error = "";
 static int fail_i(const char *e) { inflate_error = e; return 0; }
 
-static const u8 *in_p;
-static int in_len, in_pos, in_bad;
-static u32 bitbuf;
-static int bitcnt;
-static u8 *out_p;
-static int out_len, out_max;
+struct huff { short count[16]; short symbol[320]; };
+/* (4.5) состояние — у каждого вызова своё (на стеке): раньше было одно на всех, и две задачи портили распаковку друг другу */
+struct inf { const u8 *in_p; int in_len, in_pos, in_bad; u32 bitbuf; int bitcnt; u8 *out_p; int out_len, out_max; struct huff lc, dc; u8 lengths[320]; };
+#define in_p    (S->in_p)
+#define in_len  (S->in_len)
+#define in_pos  (S->in_pos)
+#define in_bad  (S->in_bad)
+#define bitbuf  (S->bitbuf)
+#define bitcnt  (S->bitcnt)
+#define out_p   (S->out_p)
+#define out_len (S->out_len)
+#define out_max (S->out_max)
+#define bits(n) bits_(S, n)
+#define huff_decode(h) huff_decode_(S, h)
 
-static int bits(int n)
+static int bits_(struct inf *S, int n)
 {
     while (bitcnt < n) {
         if (in_pos >= in_len) { in_bad = 1; return 0; }
@@ -30,8 +38,6 @@ static int bits(int n)
     bitcnt -= n;
     return v;
 }
-
-struct huff { short count[16]; short symbol[320]; };
 
 static int huff_build(struct huff *h, const u8 *len, int n)
 {
@@ -45,7 +51,7 @@ static int huff_build(struct huff *h, const u8 *len, int n)
     return 1;
 }
 
-static int huff_decode(const struct huff *h)
+static int huff_decode_(struct inf *S, const struct huff *h)
 {
     int code = 0, first = 0, index = 0;
     for (int len = 1; len < 16; len++) {
@@ -66,7 +72,7 @@ static const short lext[29] = { 0,0,0,0,0,0,0,0,1,1,1,1,2,2,2,2,3,3,3,3,4,4,4,4,
 static const short dbase[30] = { 1,2,3,4,5,7,9,13,17,25,33,49,65,97,129,193,257,385,513,769,1025,1537,2049,3073,4097,6145,8193,12289,16385,24577 };
 static const short dext[30] = { 0,0,0,0,1,1,2,2,3,3,4,4,5,5,6,6,7,7,8,8,9,9,10,10,11,11,12,12,13,13 };
 
-static int inflate_codes(const struct huff *lc, const struct huff *dc)
+static int inflate_codes(struct inf *S, const struct huff *lc, const struct huff *dc)
 {
     for (;;) {
         int sym = huff_decode(lc);
@@ -88,8 +94,8 @@ static int inflate_codes(const struct huff *lc, const struct huff *dc)
 /* src (len байт, без заголовка zlib) -> dst (до max). Сколько байт получилось; 0 — ошибка (inflate_error) */
 int inflate(const u8 *src, int len, u8 *dst, int max)
 {
-    static struct huff lc, dc;
-    static u8 lengths[320];
+    struct inf st, *S = &st;
+    u8 *lengths = S->lengths;
     in_p = src; in_len = len; in_pos = 0; in_bad = 0; bitbuf = 0; bitcnt = 0;
     out_p = dst; out_len = 0; out_max = max;
     int last;
@@ -111,19 +117,19 @@ int inflate(const u8 *src, int len, u8 *dst, int max)
             for (; i < 256; i++) lengths[i] = 9;
             for (; i < 280; i++) lengths[i] = 7;
             for (; i < 288; i++) lengths[i] = 8;
-            huff_build(&lc, lengths, 288);
+            huff_build(&S->lc, lengths, 288);
             for (i = 0; i < 30; i++) lengths[i] = 5;
-            huff_build(&dc, lengths, 30);
-            if (!inflate_codes(&lc, &dc)) return 0;
+            huff_build(&S->dc, lengths, 30);
+            if (!inflate_codes(S, &S->lc, &S->dc)) return 0;
         } else if (type == 2) {                              /* коды записаны в самом блоке */
             static const u8 order[19] = { 16,17,18,0,8,7,9,6,10,5,11,4,12,3,13,2,14,1,15 };
             int nlen = bits(5) + 257, ndist = bits(5) + 1, ncode = bits(4) + 4;
             if (nlen > 286 || ndist > 30) return fail_i("broken compressed data");
             for (int i = 0; i < 19; i++) lengths[order[i]] = i < ncode ? bits(3) : 0;
-            huff_build(&lc, lengths, 19);
+            huff_build(&S->lc, lengths, 19);
             int idx = 0;
             while (idx < nlen + ndist) {
-                int sym = huff_decode(&lc);
+                int sym = huff_decode(&S->lc);
                 if (sym < 0 || in_bad) return fail_i("broken compressed data");
                 if (sym < 16) { lengths[idx++] = sym; continue; }
                 int rep, val = 0;
@@ -133,9 +139,9 @@ int inflate(const u8 *src, int len, u8 *dst, int max)
                 if (idx + rep > nlen + ndist) return fail_i("broken compressed data");
                 while (rep--) lengths[idx++] = val;
             }
-            huff_build(&lc, lengths, nlen);
-            huff_build(&dc, lengths + nlen, ndist);
-            if (!inflate_codes(&lc, &dc)) return 0;
+            huff_build(&S->lc, lengths, nlen);
+            huff_build(&S->dc, lengths + nlen, ndist);
+            if (!inflate_codes(S, &S->lc, &S->dc)) return 0;
         } else return fail_i("broken compressed data");
     } while (!last);
     return out_len;

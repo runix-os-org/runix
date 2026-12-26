@@ -13,6 +13,7 @@
 # ============================================================
 set -e
 cd "$(dirname "$0")"
+. tools/env.sh              # инструменты: macOS и Linux
 # ./make_usb.sh — 32 бита; ./make_usb.sh 64 — 64-битный Runix (после ./make_iso.sh 64)
 # ./make_usb.sh test — флешка "Runix Test" (64 бита): при загрузке сама проверяет компьютер (selftest)
 # ./make_usb.sh vcs  — флешка "Runix VCS" (64 бита) для приставки Atari VCS: только консоль, меню для джойстика (vcs.c)
@@ -44,7 +45,7 @@ f.seek(100*512); f.write(s); f.close()"
 fi
 ESP_START=4096
 A9F=build64/ath9.rxz; { [ "$1" = 64 ] || [ $TEST = 4 ]; } || A9F=build/ath9.rxz   # (4.5) драйвер Wi-Fi ath9k — в пустое место между разделами
-ESP_SECT=$(( $(stat -f%z $EFIIMG) / 512 ))
+ESP_SECT=$(( $(fsize $EFIIMG) / 512 ))
 TOTAL=$(( ESP_START + ESP_SECT ))
 dd if=/dev/zero of=$OUT bs=512 count=$TOTAL 2>/dev/null
 dd if=$CLEAN of=$OUT bs=512 count=2880 conv=notrunc 2>/dev/null
@@ -62,4 +63,4 @@ z = open(sys.argv[4], 'rb').read(); m = open(sys.argv[4].replace('.rxz', '.bin')
 assert len(z) + 512 <= (es - 2880) * 512, 'ath9.bin не помещается между разделами'
 f.seek(2880 * 512); f.write((b'RATH9BIN' + struct.pack('<I', len(z)) + m[4:8]).ljust(512, b'\0') + z); f.close()   # wlan.c: ath9_load
 PY
-echo "Готово: $OUT ($(stat -f%z $OUT) байт): BIOS и UEFI"
+echo "Готово: $OUT ($(fsize $OUT) байт): BIOS и UEFI"

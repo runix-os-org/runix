@@ -1,17 +1,17 @@
 # Перевод интерфейса Runix: английский<TAB>вьетнамский (UTF-8). Сборка кладёт файл в /sys/vi.txt.
 Runix Setup	Cài đặt Runix
 Enter - continue    Esc - cancel	Enter - tiếp    Esc - hủy
-Step 1 of 7: Welcome	Bước 1/7: Chào mừng
+Step 1 of 8: Welcome	Bước 1/8: Chào mừng
 This program will install Runix on your computer.	Chương trình này sẽ cài Runix vào máy tính của bạn.
 It will ask for your name and a password, look for network	Nó sẽ hỏi tên và mật khẩu, tìm thiết bị mạng,
 devices, create a partition for Runix on the hard disk and	tạo phân vùng cho Runix trên ổ cứng và
 copy the system there. Nothing is written before you confirm.	chép hệ thống vào đó. Không ghi gì trước khi bạn đồng ý.
 Press Enter to continue, Esc to cancel.	Enter - tiếp tục, Esc - hủy.
-Step 2 of 7: User	Bước 2/7: Người dùng
+Step 3 of 8: User	Bước 3/8: Người dùng
 Choose a user name and a password (empty = no password).	Chọn tên và mật khẩu (để trống = không mật khẩu).
 The password is stored as a 16-bit hash: it is NOT real protection.	Mật khẩu được lưu dạng băm 16 bit: KHÔNG phải bảo vệ thật.
 Passwords do not match, try again.	Mật khẩu không khớp, hãy thử lại.
-Step 3 of 7: Where are you?	Bước 3/7: Bạn ở đâu?
+Step 4 of 8: Where are you?	Bước 4/8: Bạn ở đâu?
 time	giờ
 Arrows or mouse - move, Enter or click - choose, L - list, Esc - back	Phím mũi tên hoặc chuột - di chuyển, Enter - chọn, L - danh sách, Esc - lui
 Type the first letter of your country (Esc - back to the map).	Gõ chữ cái đầu tên nước bạn (Esc - về bản đồ).
@@ -22,14 +22,14 @@ No summer time here.	Ở đây không có giờ mùa hè.
 Enter - continue, Esc - choose again.	Enter - tiếp, Esc - chọn lại.
 Interface language	Ngôn ngữ giao diện
 Use this language for Runix? (Y/N)	Dùng ngôn ngữ này cho Runix? (Y/N)
-Step 4 of 7: Network	Bước 4/7: Mạng
+Step 5 of 8: Network	Bước 5/8: Mạng
 The wired network is not connected.	Mạng có dây chưa được nối.
-Step 5 of 7: Install or try?	Bước 5/7: Cài hay dùng thử?
+Step 6 of 8: Install or try?	Bước 6/8: Cài hay dùng thử?
 You can install Runix on the hard disk now, or just try it:	Bạn có thể cài Runix vào ổ cứng ngay hoặc chỉ dùng thử:
 Runix keeps working from this floppy and nothing is written	Runix vẫn chạy từ đĩa mềm này và không ghi gì
 to the hard disk. You can run install again at any time.	vào ổ cứng. Bạn có thể cài sau bất cứ lúc nào.
 Left/Right - choose, Enter - OK, Esc - cancel	Trái/Phải - chọn, Enter - OK, Esc - hủy
-Step 6 of 7: Disk partitioning	Bước 6/7: Chia ổ đĩa
+Step 7 of 8: Disk partitioning	Bước 7/8: Chia ổ đĩa
 No hard disk found.	Không tìm thấy ổ cứng.
 In VirtualBox: Settings > Storage > add a hard disk.	Trong VirtualBox: Cài đặt > Lưu trữ > thêm ổ cứng.
 A - automatic: the whole disk for Runix	A - tự động: cả ổ đĩa cho Runix
@@ -37,7 +37,7 @@ M - manual: Runix + swap + Data (FAT, for Windows and Mac)	M - thủ công: Runi
 New partition table (MBR):	Bảng phân vùng mới (MBR):
 WARNING: everything on this hard disk will be erased!	CẢNH BÁO: mọi thứ trên ổ cứng này sẽ bị xóa!
 Install Runix now? (Y/N)	Cài Runix ngay? (Y/N)
-Step 7 of 7: Installing	Bước 7/7: Đang cài
+Step 8 of 8: Installing	Bước 8/8: Đang cài
 Writing partition table (MBR)...	Đang ghi bảng phân vùng (MBR)...
 Copying Runix and your files...	Đang chép Runix và tệp của bạn...
 Writing the UEFI boot partition...	Đang ghi phân vùng khởi động UEFI...
@@ -180,4 +180,9 @@ Add	Thêm
 Records	Kỷ lục
 Downloads folder	Thư mục Tải về
 Screenshot saved	Đã lưu ảnh chụp màn hình
-Keyboard: Ctrl+Space switches EN/RU	Bàn phím: Ctrl+Space đổi EN/RU
+Step 2 of 8: Keyboard layouts	Bước 2/8: Bố cục bàn phím
+Keyboard layouts	Bố cục bàn phím
+Space - tick, Tab - test field	Space - đánh dấu, Tab - ô thử
+Keyboard: Ctrl+Space switches layouts	Bàn phím: Ctrl+Space đổi bố cục
+Keyboard test:	Thử bàn phím:
+Add a layout...	Thêm bố cục...

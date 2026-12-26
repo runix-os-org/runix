@@ -1,17 +1,17 @@
 # Перевод интерфейса Runix: английский<TAB>румынский (UTF-8). Сборка кладёт файл в /sys/ro.txt.
 Runix Setup	Instalarea Runix
 Enter - continue    Esc - cancel	Enter - înainte    Esc - anulare
-Step 1 of 7: Welcome	Pasul 1 din 7: Bun venit
+Step 1 of 8: Welcome	Pasul 1 din 8: Bun venit
 This program will install Runix on your computer.	Acest program va instala Runix pe calculatorul tău.
 It will ask for your name and a password, look for network	Îți va cere numele și o parolă, va căuta dispozitive
 devices, create a partition for Runix on the hard disk and	de rețea, va crea o partiție pentru Runix pe hard disk și
 copy the system there. Nothing is written before you confirm.	va copia sistemul acolo. Nimic nu se scrie fără acordul tău.
 Press Enter to continue, Esc to cancel.	Enter - continuă, Esc - anulare.
-Step 2 of 7: User	Pasul 2 din 7: Utilizator
+Step 3 of 8: User	Pasul 3 din 8: Utilizator
 Choose a user name and a password (empty = no password).	Alege un nume și o parolă (goală = fără parolă).
 The password is stored as a 16-bit hash: it is NOT real protection.	Parola e păstrată ca hash de 16 biți: NU este o protecție reală.
 Passwords do not match, try again.	Parolele nu se potrivesc, încearcă din nou.
-Step 3 of 7: Where are you?	Pasul 3 din 7: Unde te afli?
+Step 4 of 8: Where are you?	Pasul 4 din 8: Unde te afli?
 time	ora
 Arrows or mouse - move, Enter or click - choose, L - list, Esc - back	Săgeți sau mouse - mută, Enter sau clic - alege, L - listă, Esc - înapoi
 Type the first letter of your country (Esc - back to the map).	Scrie prima literă a țării tale (Esc - înapoi la hartă).
@@ -22,14 +22,14 @@ No summer time here.	Aici nu există oră de vară.
 Enter - continue, Esc - choose again.	Enter - înainte, Esc - alege din nou.
 Interface language	Limba interfeței
 Use this language for Runix? (Y/N)	Folosești această limbă în Runix? (Y/N)
-Step 4 of 7: Network	Pasul 4 din 7: Rețea
+Step 5 of 8: Network	Pasul 5 din 8: Rețea
 The wired network is not connected.	Rețeaua prin cablu nu este conectată.
-Step 5 of 7: Install or try?	Pasul 5 din 7: Instalezi sau încerci?
+Step 6 of 8: Install or try?	Pasul 6 din 8: Instalezi sau încerci?
 You can install Runix on the hard disk now, or just try it:	Poți instala Runix pe hard disk acum sau doar să-l încerci:
 Runix keeps working from this floppy and nothing is written	Runix continuă să ruleze de pe această dischetă și nu se
 to the hard disk. You can run install again at any time.	scrie nimic pe hard disk. Poți instala oricând mai târziu.
 Left/Right - choose, Enter - OK, Esc - cancel	Stânga/Dreapta - alege, Enter - OK, Esc - anulare
-Step 6 of 7: Disk partitioning	Pasul 6 din 7: Partiționarea discului
+Step 7 of 8: Disk partitioning	Pasul 7 din 8: Partiționarea discului
 No hard disk found.	Nu s-a găsit niciun hard disk.
 In VirtualBox: Settings > Storage > add a hard disk.	În VirtualBox: Setări > Stocare > adaugă un hard disk.
 A - automatic: the whole disk for Runix	A - automat: tot discul pentru Runix
@@ -37,7 +37,7 @@ M - manual: Runix + swap + Data (FAT, for Windows and Mac)	M - manual: Runix + s
 New partition table (MBR):	Tabelă nouă de partiții (MBR):
 WARNING: everything on this hard disk will be erased!	ATENȚIE: tot ce e pe acest hard disk va fi șters!
 Install Runix now? (Y/N)	Instalezi Runix acum? (Y/N)
-Step 7 of 7: Installing	Pasul 7 din 7: Instalare
+Step 8 of 8: Installing	Pasul 8 din 8: Instalare
 Writing partition table (MBR)...	Se scrie tabela de partiții (MBR)...
 Copying Runix and your files...	Se copiază Runix și fișierele tale...
 Writing the UEFI boot partition...	Se scrie partiția de pornire UEFI...
@@ -180,4 +180,9 @@ Add	Adaugă
 Records	Recorduri
 Downloads folder	Dosarul Descărcări
 Screenshot saved	Captură de ecran salvată
-Keyboard: Ctrl+Space switches EN/RU	Tastatură: Ctrl+Spațiu schimbă EN/RU
+Step 2 of 8: Keyboard layouts	Pasul 2 din 8: Aranjamente de tastatură
+Keyboard layouts	Aranjamente de tastatură
+Space - tick, Tab - test field	Spațiu - bifează, Tab - câmp de test
+Keyboard: Ctrl+Space switches layouts	Tastatură: Ctrl+Spațiu schimbă aranjamentul
+Keyboard test:	Test tastatură:
+Add a layout...	Adaugă aranjament...

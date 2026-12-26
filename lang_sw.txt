@@ -1,17 +1,17 @@
 # Перевод интерфейса Runix: английский<TAB>суахили (UTF-8). Сборка кладёт файл в /sys/sw.txt.
 Runix Setup	Usakinishaji wa Runix
 Enter - continue    Esc - cancel	Enter - endelea    Esc - ghairi
-Step 1 of 7: Welcome	Hatua 1 kati ya 7: Karibu
+Step 1 of 8: Welcome	Hatua 1 kati ya 8: Karibu
 This program will install Runix on your computer.	Programu hii itasakinisha Runix kwenye kompyuta yako.
 It will ask for your name and a password, look for network	Itauliza jina lako na nenosiri, itatafuta vifaa vya
 devices, create a partition for Runix on the hard disk and	mtandao, itaunda sehemu ya Runix kwenye diski kuu na
 copy the system there. Nothing is written before you confirm.	kunakili mfumo huko. Hakuna kinachoandikwa bila idhini yako.
 Press Enter to continue, Esc to cancel.	Enter - endelea, Esc - ghairi.
-Step 2 of 7: User	Hatua 2 kati ya 7: Mtumiaji
+Step 3 of 8: User	Hatua 3 kati ya 8: Mtumiaji
 Choose a user name and a password (empty = no password).	Chagua jina na nenosiri (tupu = bila nenosiri).
 The password is stored as a 16-bit hash: it is NOT real protection.	Nenosiri huhifadhiwa kama hash ya biti 16: SI ulinzi wa kweli.
 Passwords do not match, try again.	Manenosiri hayalingani, jaribu tena.
-Step 3 of 7: Where are you?	Hatua 3 kati ya 7: Uko wapi?
+Step 4 of 8: Where are you?	Hatua 4 kati ya 8: Uko wapi?
 time	saa
 Arrows or mouse - move, Enter or click - choose, L - list, Esc - back	Mishale au kipanya - sogeza, Enter au bofya - chagua, L - orodha, Esc - rudi
 Type the first letter of your country (Esc - back to the map).	Andika herufi ya kwanza ya nchi yako (Esc - rudi kwenye ramani).
@@ -22,14 +22,14 @@ No summer time here.	Hapa hakuna saa za majira ya joto.
 Enter - continue, Esc - choose again.	Enter - endelea, Esc - chagua tena.
 Interface language	Lugha ya kiolesura
 Use this language for Runix? (Y/N)	Tumia lugha hii kwenye Runix? (Y/N)
-Step 4 of 7: Network	Hatua 4 kati ya 7: Mtandao
+Step 5 of 8: Network	Hatua 5 kati ya 8: Mtandao
 The wired network is not connected.	Mtandao wa waya haujaunganishwa.
-Step 5 of 7: Install or try?	Hatua 5 kati ya 7: Sakinisha au jaribu?
+Step 6 of 8: Install or try?	Hatua 6 kati ya 8: Sakinisha au jaribu?
 You can install Runix on the hard disk now, or just try it:	Unaweza kusakinisha Runix kwenye diski kuu sasa au kuijaribu tu:
 Runix keeps working from this floppy and nothing is written	Runix itaendelea kufanya kazi kutoka diski hii na hakuna
 to the hard disk. You can run install again at any time.	kitakachoandikwa kwenye diski kuu. Unaweza kusakinisha baadaye.
 Left/Right - choose, Enter - OK, Esc - cancel	Kushoto/Kulia - chagua, Enter - Sawa, Esc - ghairi
-Step 6 of 7: Disk partitioning	Hatua 6 kati ya 7: Kugawa diski
+Step 7 of 8: Disk partitioning	Hatua 7 kati ya 8: Kugawa diski
 No hard disk found.	Diski kuu haikupatikana.
 In VirtualBox: Settings > Storage > add a hard disk.	Kwenye VirtualBox: Mipangilio > Hifadhi > ongeza diski kuu.
 A - automatic: the whole disk for Runix	A - otomatiki: diski yote kwa Runix
@@ -37,7 +37,7 @@ M - manual: Runix + swap + Data (FAT, for Windows and Mac)	M - mwenyewe: Runix +
 New partition table (MBR):	Jedwali jipya la sehemu (MBR):
 WARNING: everything on this hard disk will be erased!	ONYO: kila kitu kwenye diski kuu hii kitafutwa!
 Install Runix now? (Y/N)	Sakinisha Runix sasa? (Y/N)
-Step 7 of 7: Installing	Hatua 7 kati ya 7: Inasakinisha
+Step 8 of 8: Installing	Hatua 8 kati ya 8: Inasakinisha
 Writing partition table (MBR)...	Inaandika jedwali la sehemu (MBR)...
 Copying Runix and your files...	Inanakili Runix na faili zako...
 Writing the UEFI boot partition...	Inaandika sehemu ya kuwasha ya UEFI...
@@ -180,4 +180,9 @@ Add	Ongeza
 Records	Rekodi
 Downloads folder	Folda ya Vipakuliwa
 Screenshot saved	Picha ya skrini imehifadhiwa
-Keyboard: Ctrl+Space switches EN/RU	Kibodi: Ctrl+Nafasi hubadilisha EN/RU
+Step 2 of 8: Keyboard layouts	Hatua 2 kati ya 8: Mipangilio ya kibodi
+Keyboard layouts	Mipangilio ya kibodi
+Space - tick, Tab - test field	Nafasi - weka alama, Tab - sehemu ya majaribio
+Keyboard: Ctrl+Space switches layouts	Kibodi: Ctrl+Nafasi hubadilisha mpangilio
+Keyboard test:	Jaribio la kibodi:
+Add a layout...	Ongeza mpangilio...

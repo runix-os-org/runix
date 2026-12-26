@@ -68,6 +68,7 @@ static int ath_rx(u8 *f, int max, int *rssi)
     int sig = rxq_sig[rxq_h];
     rxq_h = (rxq_h + 1) % RXQ;
     int n = iob_len(b) - 4;                              /* без FCS */
+    if (n > 26 && (*(u8 *)b->data & 0x8C) == 0x88) { memmove((u8 *)b->data + 26, (u8 *)b->data + 28, n - 28 > 0 ? n - 28 : 0); n -= 2; }   /* QoS: карта вставила 2 байта, чтобы данные шли с кратного 4 */
     if (n > max) n = max;
     if (n > 0) memcpy(f, b->data, n);
     free_iob(b);
@@ -125,12 +126,27 @@ int aml_poll_m(void);
 void aml_cmd_m(char *arg);
 int aml_lid_m(void);
 int aml_wifi_m(char *msg);
+void aml_stack(unsigned long lo);
 extern unsigned ath_crc, ath_phy;
 static char radio_msg[160];
-static void radio_on(void) { radio_msg[0] = 0; aml_wifi_m(radio_msg); ath_dbg("%s", radio_msg); }
+/* (4.5) На Acer 5315 радио слушается прошивку только в режиме ACPI, а вентилятор — только в режиме BIOS (команда fan bios).
+   Поэтому: ненадолго ACPI, включить радио, вернуть вентилятор BIOS. Если и после этого карта глухая (deaf) —
+   значит, режим BIOS сам гасит радио: тогда остаёмся в ACPI, а от перегрева бережёт cool_down (thermal.c). */
+static int deaf;
+static void radio_on(void)
+{
+    int bios = acpi_mode(-1) == 0;
+    radio_msg[0] = 0;
+    if (bios) { acpi_mode(1); sleep_ms(200); }
+    aml_wifi_m(radio_msg);
+    if (bios && !deaf) { sleep_ms(100); acpi_mode(0); }
+    ath_dbg("%s%s", radio_msg, !bios ? "" : !deaf ? " [ACPI, then the fan back to the BIOS]" : " [stays in ACPI: the BIOS mode turns the radio off]");
+}
 int ath_api(int op, int n, char *buf)
 {
     (void)n;
+    aml_stack((unsigned long)__builtin_frame_address(0) - (op & DEEP ? 0x1D800 : 6144));   /* (4.5) остаток — прерываниям и последнему шагу */
+    op &= 0xFF;
     if (op == 2) return aml_bat_m((int *)buf, (int *)buf + 1);   /* (4.4) батарея через ACPI */
     if (op == 3) { *(int *)buf = aml_poll_m(); return 0; }       /* события EC (Fn + яркость) */
     if (op == 4) { aml_cmd_m(buf); return 0; }
@@ -165,6 +181,7 @@ int ath_api(int op, int n, char *buf)
     }
     if (op == 7) {                                       /* карта ничего не слышит: радио и карту — включить заново */
         if (!up) return -1;
+        deaf++;
         radio_on();
         wake_card();
         dev->op->close(dev);
@@ -180,6 +197,7 @@ int ath_api(int op, int n, char *buf)
         kprintf("Atheros: %s; frames in %u (errors %u), out %u (errors %u)\n",
                 up ? rname : "off", n_rx, n_rxerr, n_tx, n_txerr);
         kprintf("Broken frames %u, noise %u (both 0 and in 0 - the radio is off)\n", ath_crc, ath_phy);
+        kprintf("  %s\n", radio_msg);
         for (int i = dlog_n > DLOG ? dlog_n - DLOG : 0; i < dlog_n; i++) kprintf("  %s\n", dlog[i % DLOG]);
         return 1;
     }

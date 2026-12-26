@@ -1,17 +1,17 @@
 # Перевод интерфейса Runix: английский<TAB>нидерландский (UTF-8). Сборка кладёт файл в /sys/nl.txt.
 Runix Setup	Runix installeren
 Enter - continue    Esc - cancel	Enter - verder    Esc - annuleren
-Step 1 of 7: Welcome	Stap 1 van 7: Welkom
+Step 1 of 8: Welcome	Stap 1 van 8: Welkom
 This program will install Runix on your computer.	Dit programma installeert Runix op je computer.
 It will ask for your name and a password, look for network	Het vraagt je naam en een wachtwoord, zoekt netwerk-
 devices, create a partition for Runix on the hard disk and	apparaten, maakt een partitie voor Runix op de harde schijf en
 copy the system there. Nothing is written before you confirm.	kopieert het systeem daarheen. Zonder jouw akkoord wordt niets geschreven.
 Press Enter to continue, Esc to cancel.	Enter - doorgaan, Esc - annuleren.
-Step 2 of 7: User	Stap 2 van 7: Gebruiker
+Step 3 of 8: User	Stap 3 van 8: Gebruiker
 Choose a user name and a password (empty = no password).	Kies een gebruikersnaam en wachtwoord (leeg = geen wachtwoord).
 The password is stored as a 16-bit hash: it is NOT real protection.	Het wachtwoord is een 16-bits hash: het is GEEN echte beveiliging.
 Passwords do not match, try again.	De wachtwoorden komen niet overeen, probeer opnieuw.
-Step 3 of 7: Where are you?	Stap 3 van 7: Waar ben je?
+Step 4 of 8: Where are you?	Stap 4 van 8: Waar ben je?
 time	tijd
 Arrows or mouse - move, Enter or click - choose, L - list, Esc - back	Pijlen of muis - bewegen, Enter of klik - kiezen, L - lijst, Esc - terug
 Type the first letter of your country (Esc - back to the map).	Typ de eerste letter van je land (Esc - terug naar de kaart).
@@ -22,14 +22,14 @@ No summer time here.	Hier is geen zomertijd.
 Enter - continue, Esc - choose again.	Enter - verder, Esc - opnieuw kiezen.
 Interface language	Taal van de interface
 Use this language for Runix? (Y/N)	Deze taal voor Runix gebruiken? (Y/N)
-Step 4 of 7: Network	Stap 4 van 7: Netwerk
+Step 5 of 8: Network	Stap 5 van 8: Netwerk
 The wired network is not connected.	Het bekabelde netwerk is niet verbonden.
-Step 5 of 7: Install or try?	Stap 5 van 7: Installeren of proberen?
+Step 6 of 8: Install or try?	Stap 6 van 8: Installeren of proberen?
 You can install Runix on the hard disk now, or just try it:	Je kunt Runix nu op de harde schijf installeren of het alleen proberen:
 Runix keeps working from this floppy and nothing is written	Runix blijft werken vanaf deze diskette en er wordt niets
 to the hard disk. You can run install again at any time.	op de harde schijf geschreven. Installeren kan later altijd nog.
 Left/Right - choose, Enter - OK, Esc - cancel	Links/Rechts - kiezen, Enter - OK, Esc - annuleren
-Step 6 of 7: Disk partitioning	Stap 6 van 7: Schijfindeling
+Step 7 of 8: Disk partitioning	Stap 7 van 8: Schijfindeling
 No hard disk found.	Geen harde schijf gevonden.
 In VirtualBox: Settings > Storage > add a hard disk.	In VirtualBox: Instellingen > Opslag > voeg een harde schijf toe.
 A - automatic: the whole disk for Runix	A - automatisch: de hele schijf voor Runix
@@ -37,7 +37,7 @@ M - manual: Runix + swap + Data (FAT, for Windows and Mac)	M - handmatig: Runix 
 New partition table (MBR):	Nieuwe partitietabel (MBR):
 WARNING: everything on this hard disk will be erased!	LET OP: alles op deze harde schijf wordt gewist!
 Install Runix now? (Y/N)	Runix nu installeren? (Y/N)
-Step 7 of 7: Installing	Stap 7 van 7: Installeren
+Step 8 of 8: Installing	Stap 8 van 8: Installeren
 Writing partition table (MBR)...	Partitietabel (MBR) schrijven...
 Copying Runix and your files...	Runix en je bestanden kopiëren...
 Writing the UEFI boot partition...	UEFI-opstartpartitie schrijven...
@@ -180,4 +180,9 @@ Add	Toevoegen
 Records	Records
 Downloads folder	Map Downloads
 Screenshot saved	Schermafbeelding opgeslagen
-Keyboard: Ctrl+Space switches EN/RU	Toetsenbord: Ctrl+Spatie wisselt EN/RU
+Step 2 of 8: Keyboard layouts	Stap 2 van 8: Toetsenbordindelingen
+Keyboard layouts	Toetsenbordindelingen
+Space - tick, Tab - test field	Spatie - aanvinken, Tab - testveld
+Keyboard: Ctrl+Space switches layouts	Toetsenbord: Ctrl+Spatie wisselt de indeling
+Keyboard test:	Toetsenbordtest:
+Add a layout...	Indeling toevoegen...

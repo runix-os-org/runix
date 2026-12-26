@@ -25,10 +25,8 @@ static void enc(const char *path, char *out, int max)
     static const char hx[] = "0123456789ABCDEF";
     int n = 0;
     for (const u8 *p = (const u8 *)path; *p && n < max - 7; p++) {
-        int idx = cyr_index(*p);
-        if (idx >= 0) {
-            int small = idx >= 33, i = idx % 33;
-            int cp = i == 6 ? (small ? 0x451 : 0x401) : 0x410 + (i > 6 ? i - 1 : i) + (small ? 0x20 : 0);
+        if (letter_key(*p)) {
+            int cp = code_to_cp(*p);
             u8 b1 = 0xC0 | (cp >> 6), b2 = 0x80 | (cp & 0x3F);
             out[n++] = '%'; out[n++] = hx[b1 >> 4]; out[n++] = hx[b1 & 15];
             out[n++] = '%'; out[n++] = hx[b2 >> 4]; out[n++] = hx[b2 & 15];

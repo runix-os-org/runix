@@ -1,17 +1,17 @@
 # Перевод интерфейса Runix: английский<TAB>хинди (UTF-8). Сборка кладёт файл в /sys/hi.txt.
 Runix Setup	Runix स्थापना
 Enter - continue    Esc - cancel	Enter - आगे    Esc - रद्द करें
-Step 1 of 7: Welcome	चरण 1 / 7: स्वागत है
+Step 1 of 8: Welcome	चरण 1 / 8: स्वागत है
 This program will install Runix on your computer.	यह प्रोग्राम आपके कंप्यूटर पर Runix स्थापित करेगा।
 It will ask for your name and a password, look for network	यह आपका नाम और पासवर्ड पूछेगा, नेटवर्क उपकरण खोजेगा,
 devices, create a partition for Runix on the hard disk and	हार्ड डिस्क पर Runix के लिए विभाजन बनाएगा और
 copy the system there. Nothing is written before you confirm.	सिस्टम वहाँ कॉपी करेगा। आपकी सहमति के बिना कुछ नहीं लिखा जाता।
 Press Enter to continue, Esc to cancel.	Enter - जारी रखें, Esc - रद्द करें।
-Step 2 of 7: User	चरण 2 / 7: उपयोगकर्ता
+Step 3 of 8: User	चरण 3 / 8: उपयोगकर्ता
 Choose a user name and a password (empty = no password).	नाम और पासवर्ड चुनें (खाली = बिना पासवर्ड)।
 The password is stored as a 16-bit hash: it is NOT real protection.	पासवर्ड 16-बिट हैश के रूप में रखा जाता है: यह असली सुरक्षा नहीं है।
 Passwords do not match, try again.	पासवर्ड मेल नहीं खाते, फिर से कोशिश करें।
-Step 3 of 7: Where are you?	चरण 3 / 7: आप कहाँ हैं?
+Step 4 of 8: Where are you?	चरण 4 / 8: आप कहाँ हैं?
 time	समय
 Arrows or mouse - move, Enter or click - choose, L - list, Esc - back	तीर या माउस - हिलाएँ, Enter - चुनें, L - सूची, Esc - वापस
 Type the first letter of your country (Esc - back to the map).	अपने देश का पहला अक्षर लिखें (Esc - नक्शे पर वापस)।
@@ -22,14 +22,14 @@ No summer time here.	यहाँ ग्रीष्मकालीन समय
 Enter - continue, Esc - choose again.	Enter - आगे, Esc - फिर से चुनें।
 Interface language	इंटरफ़ेस भाषा
 Use this language for Runix? (Y/N)	Runix में यह भाषा इस्तेमाल करें? (Y/N)
-Step 4 of 7: Network	चरण 4 / 7: नेटवर्क
+Step 5 of 8: Network	चरण 5 / 8: नेटवर्क
 The wired network is not connected.	तार वाला नेटवर्क जुड़ा नहीं है।
-Step 5 of 7: Install or try?	चरण 5 / 7: स्थापित करें या आज़माएँ?
+Step 6 of 8: Install or try?	चरण 6 / 8: स्थापित करें या आज़माएँ?
 You can install Runix on the hard disk now, or just try it:	आप अभी Runix को हार्ड डिस्क पर स्थापित कर सकते हैं या बस आज़मा सकते हैं:
 Runix keeps working from this floppy and nothing is written	Runix इसी फ़्लॉपी से चलता रहेगा और हार्ड डिस्क पर
 to the hard disk. You can run install again at any time.	कुछ नहीं लिखा जाएगा। स्थापना कभी भी कर सकते हैं।
 Left/Right - choose, Enter - OK, Esc - cancel	बाएँ/दाएँ - चुनें, Enter - ठीक, Esc - रद्द करें
-Step 6 of 7: Disk partitioning	चरण 6 / 7: डिस्क विभाजन
+Step 7 of 8: Disk partitioning	चरण 7 / 8: डिस्क विभाजन
 No hard disk found.	हार्ड डिस्क नहीं मिली।
 In VirtualBox: Settings > Storage > add a hard disk.	VirtualBox में: सेटिंग्स > भंडारण > हार्ड डिस्क जोड़ें।
 A - automatic: the whole disk for Runix	A - स्वचालित: पूरी डिस्क Runix के लिए
@@ -37,7 +37,7 @@ M - manual: Runix + swap + Data (FAT, for Windows and Mac)	M - हाथ से:
 New partition table (MBR):	नई विभाजन तालिका (MBR):
 WARNING: everything on this hard disk will be erased!	चेतावनी: इस हार्ड डिस्क पर सब कुछ मिट जाएगा!
 Install Runix now? (Y/N)	अभी Runix स्थापित करें? (Y/N)
-Step 7 of 7: Installing	चरण 7 / 7: स्थापना हो रही है
+Step 8 of 8: Installing	चरण 8 / 8: स्थापना हो रही है
 Writing partition table (MBR)...	विभाजन तालिका (MBR) लिखी जा रही है...
 Copying Runix and your files...	Runix और आपकी फ़ाइलें कॉपी हो रही हैं...
 Writing the UEFI boot partition...	UEFI बूट विभाजन लिखा जा रहा है...
@@ -180,4 +180,9 @@ Add	जोड़ें
 Records	रिकॉर्ड
 Downloads folder	डाउनलोड फ़ोल्डर
 Screenshot saved	स्क्रीनशॉट सहेजा गया
-Keyboard: Ctrl+Space switches EN/RU	कीबोर्ड: Ctrl+Space से EN/RU बदलें
+Step 2 of 8: Keyboard layouts	चरण 2 / 8: कीबोर्ड लेआउट
+Keyboard layouts	कीबोर्ड लेआउट
+Space - tick, Tab - test field	Space - चुनें, Tab - जाँच का खाना
+Keyboard: Ctrl+Space switches layouts	कीबोर्ड: Ctrl+Space से लेआउट बदलें
+Keyboard test:	कीबोर्ड जाँच:
+Add a layout...	लेआउट जोड़ें...

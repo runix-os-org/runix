@@ -1,17 +1,17 @@
 # Перевод интерфейса Runix: английский<TAB>итальянский (UTF-8). Сборка кладёт файл в /sys/it.txt.
 Runix Setup	Installazione di Runix
 Enter - continue    Esc - cancel	Invio - avanti    Esc - annulla
-Step 1 of 7: Welcome	Passo 1 di 7: Benvenuto
+Step 1 of 8: Welcome	Passo 1 di 8: Benvenuto
 This program will install Runix on your computer.	Questo programma installerà Runix sul tuo computer.
 It will ask for your name and a password, look for network	Chiederà il tuo nome e una password, cercherà i dispositivi
 devices, create a partition for Runix on the hard disk and	di rete, creerà una partizione per Runix sul disco rigido e
 copy the system there. Nothing is written before you confirm.	vi copierà il sistema. Nulla viene scritto senza la tua conferma.
 Press Enter to continue, Esc to cancel.	Invio - continua, Esc - annulla.
-Step 2 of 7: User	Passo 2 di 7: Utente
+Step 3 of 8: User	Passo 3 di 8: Utente
 Choose a user name and a password (empty = no password).	Scegli un nome utente e una password (vuota = nessuna password).
 The password is stored as a 16-bit hash: it is NOT real protection.	La password è un hash a 16 bit: NON è una vera protezione.
 Passwords do not match, try again.	Le password non coincidono, riprova.
-Step 3 of 7: Where are you?	Passo 3 di 7: Dove ti trovi?
+Step 4 of 8: Where are you?	Passo 4 di 8: Dove ti trovi?
 time	ora
 Arrows or mouse - move, Enter or click - choose, L - list, Esc - back	Frecce o mouse - muovi, Invio o clic - scegli, L - elenco, Esc - indietro
 Type the first letter of your country (Esc - back to the map).	Digita la prima lettera del tuo paese (Esc - torna alla mappa).
@@ -22,14 +22,14 @@ No summer time here.	Qui non c'è l'ora legale.
 Enter - continue, Esc - choose again.	Invio - avanti, Esc - scegli di nuovo.
 Interface language	Lingua dell'interfaccia
 Use this language for Runix? (Y/N)	Usare questa lingua per Runix? (Y/N)
-Step 4 of 7: Network	Passo 4 di 7: Rete
+Step 5 of 8: Network	Passo 5 di 8: Rete
 The wired network is not connected.	La rete via cavo non è collegata.
-Step 5 of 7: Install or try?	Passo 5 di 7: Installare o provare?
+Step 6 of 8: Install or try?	Passo 6 di 8: Installare o provare?
 You can install Runix on the hard disk now, or just try it:	Puoi installare Runix sul disco rigido ora o solo provarlo:
 Runix keeps working from this floppy and nothing is written	Runix continua a funzionare da questo floppy e non scrive
 to the hard disk. You can run install again at any time.	nulla sul disco rigido. Puoi installarlo più tardi quando vuoi.
 Left/Right - choose, Enter - OK, Esc - cancel	Sinistra/Destra - scegli, Invio - OK, Esc - annulla
-Step 6 of 7: Disk partitioning	Passo 6 di 7: Partizioni del disco
+Step 7 of 8: Disk partitioning	Passo 7 di 8: Partizioni del disco
 No hard disk found.	Nessun disco rigido trovato.
 In VirtualBox: Settings > Storage > add a hard disk.	In VirtualBox: Impostazioni > Archiviazione > aggiungi un disco.
 A - automatic: the whole disk for Runix	A - automatico: tutto il disco per Runix
@@ -37,7 +37,7 @@ M - manual: Runix + swap + Data (FAT, for Windows and Mac)	M - manuale: Runix + 
 New partition table (MBR):	Nuova tabella delle partizioni (MBR):
 WARNING: everything on this hard disk will be erased!	ATTENZIONE: tutto il contenuto di questo disco sarà cancellato!
 Install Runix now? (Y/N)	Installare Runix ora? (Y/N)
-Step 7 of 7: Installing	Passo 7 di 7: Installazione
+Step 8 of 8: Installing	Passo 8 di 8: Installazione
 Writing partition table (MBR)...	Scrittura della tabella delle partizioni (MBR)...
 Copying Runix and your files...	Copia di Runix e dei tuoi file...
 Writing the UEFI boot partition...	Scrittura della partizione di avvio UEFI...
@@ -180,4 +180,9 @@ Add	Aggiungi
 Records	Record
 Downloads folder	Cartella Download
 Screenshot saved	Screenshot salvato
-Keyboard: Ctrl+Space switches EN/RU	Tastiera: Ctrl+Spazio cambia EN/RU
+Step 2 of 8: Keyboard layouts	Passo 2 di 8: Layout di tastiera
+Keyboard layouts	Layout di tastiera
+Space - tick, Tab - test field	Spazio - seleziona, Tab - campo di prova
+Keyboard: Ctrl+Space switches layouts	Tastiera: Ctrl+Spazio cambia layout
+Keyboard test:	Prova della tastiera:
+Add a layout...	Aggiungi layout...

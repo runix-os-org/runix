@@ -55,17 +55,30 @@ static void send_text(int code, const char *status, const char *type, const char
     if (len) w_(body, len);
 }
 
+static int esc(char *o, int max, const char *s)          /* (4.5) имя файла в HTML: < > & " — заменить, чтобы имя не стало кодом страницы */
+{
+    int n = 0;
+    for (; *s && n < max - 7; s++) {
+        const char *r = *s == '<' ? "&lt;" : *s == '>' ? "&gt;" : *s == '&' ? "&amp;" : *s == '"' ? "&quot;" : *s == '\'' ? "&#39;" : 0;
+        if (r) { int l = strlen(r); memcpy(o + n, r, l); n += l; } else o[n++] = *s;
+    }
+    o[n] = 0;
+    return n;
+}
 /* Список файлов папки — маленькая HTML-страница */
 static void send_listing(const char *dir, const char *url)
 {
-    static char page[8192];
-    static struct fs_item items[64];
-    int n = fs_list(dir, items, 64), k = 0;
-    ksprintf(page, "<html><head><title>Runix: %s</title></head><body><h1>Index of %s</h1><ul>", url, url);
+    char *page = (char *)BIG(10);                      /* (4.5) тот же буфер, что у send_file: модулю тесно */
+    struct fs_item *items = (struct fs_item *)(BIG(10) + 0x10000);
+    int n = fs_list(dir, items, 200), k = 0;
+    char u[600], nm[300];
+    esc(u, sizeof u, url);
+    ksprintf(page, "<html><head><title>Runix: %s</title></head><body><h1>Index of %s</h1><ul>", u, u);
     k = strlen(page);
-    for (int i = 0; i < n && k < 7600; i++) {
-        ksprintf(page + k, "<li><a href=\"%s%s%s\">%s%s</a>  %u bytes", url, url[strlen(url) - 1] == '/' ? "" : "/",
-                 items[i].name, items[i].name, items[i].is_dir ? "/" : "", items[i].size);
+    for (int i = 0; i < n && k < 0xF000; i++) {
+        esc(nm, sizeof nm, items[i].name);
+        ksprintf(page + k, "<li><a href=\"%s%s%s\">%s%s</a>  %u bytes", u, url[strlen(url) - 1] == '/' ? "" : "/",
+                 nm, nm, items[i].is_dir ? "/" : "", items[i].size);
         k += strlen(page + k);
     }
     ksprintf(page + k, "</ul><hr><p>Runix web server</p></body></html>");
@@ -118,7 +131,7 @@ static void send_file(const char *path, u32 size)
         if (secure && want > 0x20000) want = 0x20000;    /* (4.3) выше 128 КБ — буферы HTTPS */
         int got = fs_read_at(path, from, buf, want);
         if (got <= 0) break;
-        if (w_(buf, got) < 0) break;
+        if (w_(buf, got) <= 0) break;                /* гость ушёл */
         from += got; len -= got;
     }
 }
@@ -127,7 +140,8 @@ static void handle(void)
 {
     int n = 0;
     body_at = 0;
-    while (n < (int)sizeof(req) - 1) {                  /* заголовки кончаются пустой строкой */
+    u32 t0 = timer_ticks();                             /* (4.5) на весь запрос — 20 секунд: гость "по букве" не держит сервер вечно */
+    while (n < (int)sizeof(req) - 1 && timer_ticks() - t0 < 20 * TIMER_HZ) {   /* заголовки кончаются пустой строкой */
         int r = r_((u8 *)req + n, sizeof(req) - 1 - n, 3000);
         if (r <= 0) break;
         n += r;
@@ -141,8 +155,8 @@ static void handle(void)
     {                                                   /* (3.5) тело POST — дочитать (Content-Length) */
         const char *cl = httpd_header("Content-Length");
         int want = 0;
-        if (cl) while (*cl >= '0' && *cl <= '9') want = want * 10 + *cl++ - '0';
-        while (req_len - body_at < want && req_len < (int)sizeof(req) - 1) {
+        if (cl) while (*cl >= '0' && *cl <= '9') { want = want * 10 + *cl++ - '0'; if (want > 1000000) want = 1000000; }
+        while (req_len - body_at < want && req_len < (int)sizeof(req) - 1 && timer_ticks() - t0 < 20 * TIMER_HZ) {
             int r = r_((u8 *)req + req_len, sizeof(req) - 1 - req_len, 3000);
             if (r <= 0) break;
             req_len += r;
@@ -178,7 +192,7 @@ static void handle(void)
     if (t == 2) {                                       /* папка: index.html или список */
         char idx[FS_PATH_MAX * 2 + 16];
         ksprintf(idx, "%s/index.html", path);
-        if (fs_stat(idx, &sz) == 1) { memcpy(path, idx, strlen(idx) + 1); t = 1; }
+        if (strlen(idx) < sizeof(path) && fs_stat(idx, &sz) == 1) { memcpy(path, idx, strlen(idx) + 1); t = 1; }
         else { send_listing(path, url); served++; return; }
     }
     if (t == 1 && l > 4 && !strcmp(path + l - 4, ".rjs")) {   /* (4.3) JavaScript на сервере: скрипты страницы — здесь, браузеру — готовый HTML */

@@ -97,6 +97,9 @@ static void select(u32 lba)
 static inline unsigned long irq_save(void) { unsigned long f; __asm__ volatile("pushf; pop %0; cli" : "=r"(f)); return f; }
 static inline void irq_restore(unsigned long f) { if (f & 0x200) __asm__ volatile("sti"); }
 
+/* (4.5) весь сектор — одной командой процессора (rep insw / outsw): в виртуальной машине в десятки раз быстрее, чем по 2 байта */
+static void sec_in(void *p)        { u32 n = 256; __asm__ volatile("rep insw"  : "+D"(p), "+c"(n) : "d"(ATA_DATA) : "memory"); }
+static void sec_out(const void *p) { u32 n = 256; __asm__ volatile("rep outsw" : "+S"(p), "+c"(n) : "d"(ATA_DATA) : "memory"); }
 int ata_read(u32 lba, void *buf)
 {
     if (use_ahci == 2) return nvme_read(lba, buf);
@@ -108,11 +111,11 @@ int ata_read(u32 lba, void *buf)
         outb(ATA_CMD, 0x20);                    /* READ SECTORS */
         ok = wait_drq();
     }
-    if (ok) { u16 *p = buf; for (int i = 0; i < 256; i++) p[i] = inw(ATA_DATA); }
+    if (ok) { u16 *p = buf; sec_in(p); }
     if (!ok && mirror && !drv && lba < m_sectors) {     /* (4.3) первый диск не смог — со второго */
         drv = 1; ok = wait_ready();
         if (ok) { select(lba); outb(ATA_CMD, 0x20); ok = wait_drq(); }
-        if (ok) { u16 *p = buf; for (int i = 0; i < 256; i++) p[i] = inw(ATA_DATA); m_rescued++; }
+        if (ok) { u16 *p = buf; sec_in(p); m_rescued++; }
         drv = 0;
     }
     irq_restore(f);
@@ -132,7 +135,7 @@ static int write_one(u32 lba, const void *buf, int flush)
     }
     if (ok) {
         const u16 *p = buf;
-        for (int i = 0; i < 256; i++) outw(ATA_DATA, p[i]);
+        sec_out(p);
         if (flush) outb(ATA_CMD, 0xE7);         /* сбросить кэш диска на пластины */
         ok = wait_ready();
     }
@@ -140,7 +143,7 @@ static int write_one(u32 lba, const void *buf, int flush)
         drv = 1;
         int ok2 = wait_ready();
         if (ok2) { select(lba); outb(ATA_CMD, 0x30); ok2 = wait_drq(); }
-        if (ok2) { const u16 *p = buf; for (int i = 0; i < 256; i++) outw(ATA_DATA, p[i]); if (flush) outb(ATA_CMD, 0xE7); ok2 = wait_ready(); }
+        if (ok2) { const u16 *p = buf; sec_out(p); if (flush) outb(ATA_CMD, 0xE7); ok2 = wait_ready(); }
         drv = 0;
         if (!ok2) m_errors++;
         if (!ok && ok2) ok = 1;                         /* первый сломался — данные есть на втором */
@@ -166,7 +169,7 @@ int disk_smart(u8 *out)
         outb(ATA_CMD, 0xB0);                    /* SMART READ DATA */
         ok = wait_drq();
     }
-    if (ok) { u16 *p = (u16 *)out; for (int i = 0; i < 256; i++) p[i] = inw(ATA_DATA); }
+    if (ok) { u16 *p = (u16 *)out; sec_in(p); }
     irq_restore(f);
     return ok ? 1 : 0;
 }
@@ -203,7 +206,7 @@ static int raw_rw(int d, u32 lba, void *buf, int wr)     /* один секто�
     drv = d;
     ok = wait_ready();
     if (ok) { select(lba); outb(ATA_CMD, wr ? 0x30 : 0x20); ok = wait_drq(); }
-    if (ok) { u16 *p = buf; if (wr) { for (int i = 0; i < 256; i++) outw(ATA_DATA, p[i]); outb(ATA_CMD, 0xE7); ok = wait_ready(); } else for (int i = 0; i < 256; i++) p[i] = inw(ATA_DATA); }
+    if (ok) { u16 *p = buf; if (wr) { sec_out(p); outb(ATA_CMD, 0xE7); ok = wait_ready(); } else sec_in(p); }
     drv = was;
     irq_restore(f);
     return ok;

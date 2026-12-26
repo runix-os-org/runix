@@ -47,6 +47,7 @@ void home_xts(const u8 *key, u16 first, u32 idx, u8 *d, int enc)
 static void kek_from(const char *pass, const u8 salt[16], u8 out[32])
 {
     u8 b[16 + 64 + 32];
+    pass = pw_bytes(pass);                          /* (4.5) буквы со значками — по Юникоду (pwhash.c) */
     int pl = strlen(pass); if (pl > 64) pl = 64;
     memcpy(b, salt, 16); memcpy(b + 16, pass, pl);
     sha256(b, 16 + pl, out);

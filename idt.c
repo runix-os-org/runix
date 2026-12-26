@@ -123,6 +123,7 @@ void panic_saved_check(void)
 
 /* Исключение процессора: дальше работать нельзя — показываем,
    что случилось, и ждём клавишу для перезагрузки */
+static const char *stk_task;                         /* (4.5) чей стек переполнился (task.c) */
 static void kernel_panic(struct regs *r)
 {
     putch_hook = 0;         /* ошибка могла случиться в RuniDesk — */
@@ -134,6 +135,7 @@ static void kernel_panic(struct regs *r)
 #define PR(...) do { ksprintf_n(t + n, 2000 - n, __VA_ARGS__); n += strlen(t + n); } while (0)
     PR("Runix " RUNIX_VERSION " " RUNIX_BITS ", build %u, %u s after start\n", (u32)BUILD_ID, timer_ticks() / TIMER_HZ);   /* по номеру сборки найдём место ошибки */
     PR("Exception %u: %s, error code %x\n", r->int_no, exception_names[r->int_no], r->err_code);
+    if (stk_task) PR("The stack of the task \"%s\" overflowed\n", stk_task);
     if (r->int_no == 14) {                  /* Page fault: куда и зачем полезли */
         u32 addr = paging_fault_address();
         PR("Address: %08x (%s, %s)%s\n", addr, r->err_code & 2 ? "write" : "read",
@@ -157,6 +159,7 @@ static void kernel_panic(struct regs *r)
     getkey();
     reboot();
 }
+void stack_panic(void *regs, const char *task) { struct regs *r = regs; stk_task = task; r->int_no = 12; kernel_panic(r); }
 
 /* Сюда приходят ВСЕ прерывания (из isr_common в entry.asm).
    Возвращаем адрес сохранённых регистров той задачи, которую
@@ -165,6 +168,9 @@ u32 isr_handler(struct regs *r)
 {
     if (r->int_no < 32) {
         if (r->int_no == 14 && prog_swap_fault(r)) return (u32)r;   /* память программы — на диске: вернули, повторить */
+#ifdef __x86_64__
+        if (r->int_no == 6 && linux_trap(r)) return (u32)r;          /* (4.5) просьба программы Linux (prog.c, linux.c) */
+#endif
         prog_fault(r);              /* ошибка в программе — остановим только её */
         kernel_panic(r);
         return (u32)r;

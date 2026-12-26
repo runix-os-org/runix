@@ -1,17 +1,17 @@
 # Перевод интерфейса Runix: английский<TAB>греческий (UTF-8). Сборка кладёт файл в /sys/el.txt.
 Runix Setup	Εγκατάσταση Runix
 Enter - continue    Esc - cancel	Enter - επόμενο    Esc - άκυρο
-Step 1 of 7: Welcome	Βήμα 1 από 7: Καλώς ήρθατε
+Step 1 of 8: Welcome	Βήμα 1 από 8: Καλώς ήρθατε
 This program will install Runix on your computer.	Αυτό το πρόγραμμα θα εγκαταστήσει το Runix στον υπολογιστή σας.
 It will ask for your name and a password, look for network	Θα ζητήσει όνομα και κωδικό, θα βρει συσκευές δικτύου,
 devices, create a partition for Runix on the hard disk and	θα δημιουργήσει διαμέρισμα για το Runix στον σκληρό δίσκο και
 copy the system there. Nothing is written before you confirm.	θα αντιγράψει εκεί το σύστημα. Τίποτα δεν γράφεται χωρίς έγκριση.
 Press Enter to continue, Esc to cancel.	Enter - συνέχεια, Esc - άκυρο.
-Step 2 of 7: User	Βήμα 2 από 7: Χρήστης
+Step 3 of 8: User	Βήμα 3 από 8: Χρήστης
 Choose a user name and a password (empty = no password).	Επιλέξτε όνομα και κωδικό (κενό = χωρίς κωδικό).
 The password is stored as a 16-bit hash: it is NOT real protection.	Ο κωδικός αποθηκεύεται ως hash 16 bit: ΔΕΝ είναι πραγματική προστασία.
 Passwords do not match, try again.	Οι κωδικοί δεν ταιριάζουν, δοκιμάστε ξανά.
-Step 3 of 7: Where are you?	Βήμα 3 από 7: Πού βρίσκεστε;
+Step 4 of 8: Where are you?	Βήμα 4 από 8: Πού βρίσκεστε;
 time	ώρα
 Arrows or mouse - move, Enter or click - choose, L - list, Esc - back	Βέλη ή ποντίκι - κίνηση, Enter - επιλογή, L - λίστα, Esc - πίσω
 Type the first letter of your country (Esc - back to the map).	Γράψτε το πρώτο γράμμα της χώρας σας (Esc - πίσω στον χάρτη).
@@ -22,14 +22,14 @@ No summer time here.	Εδώ δεν υπάρχει θερινή ώρα.
 Enter - continue, Esc - choose again.	Enter - επόμενο, Esc - νέα επιλογή.
 Interface language	Γλώσσα περιβάλλοντος
 Use this language for Runix? (Y/N)	Να χρησιμοποιηθεί αυτή η γλώσσα στο Runix; (Y/N)
-Step 4 of 7: Network	Βήμα 4 από 7: Δίκτυο
+Step 5 of 8: Network	Βήμα 5 από 8: Δίκτυο
 The wired network is not connected.	Το ενσύρματο δίκτυο δεν είναι συνδεδεμένο.
-Step 5 of 7: Install or try?	Βήμα 5 από 7: Εγκατάσταση ή δοκιμή;
+Step 6 of 8: Install or try?	Βήμα 6 από 8: Εγκατάσταση ή δοκιμή;
 You can install Runix on the hard disk now, or just try it:	Μπορείτε να εγκαταστήσετε το Runix στον δίσκο τώρα ή απλώς να το δοκιμάσετε:
 Runix keeps working from this floppy and nothing is written	Το Runix θα συνεχίσει από αυτή τη δισκέτα και τίποτα δεν θα
 to the hard disk. You can run install again at any time.	γραφτεί στον σκληρό δίσκο. Η εγκατάσταση γίνεται όποτε θέλετε.
 Left/Right - choose, Enter - OK, Esc - cancel	Αριστερά/Δεξιά - επιλογή, Enter - OK, Esc - άκυρο
-Step 6 of 7: Disk partitioning	Βήμα 6 από 7: Διαμερισμός δίσκου
+Step 7 of 8: Disk partitioning	Βήμα 7 από 8: Διαμερισμός δίσκου
 No hard disk found.	Δεν βρέθηκε σκληρός δίσκος.
 In VirtualBox: Settings > Storage > add a hard disk.	Στο VirtualBox: Ρυθμίσεις > Αποθήκευση > προσθέστε σκληρό δίσκο.
 A - automatic: the whole disk for Runix	A - αυτόματα: όλος ο δίσκος για το Runix
@@ -37,7 +37,7 @@ M - manual: Runix + swap + Data (FAT, for Windows and Mac)	M - χειροκίν�
 New partition table (MBR):	Νέος πίνακας διαμερισμάτων (MBR):
 WARNING: everything on this hard disk will be erased!	ΠΡΟΣΟΧΗ: όλα σε αυτόν τον σκληρό δίσκο θα σβηστούν!
 Install Runix now? (Y/N)	Εγκατάσταση του Runix τώρα; (Y/N)
-Step 7 of 7: Installing	Βήμα 7 από 7: Εγκατάσταση
+Step 8 of 8: Installing	Βήμα 8 από 8: Εγκατάσταση
 Writing partition table (MBR)...	Εγγραφή πίνακα διαμερισμάτων (MBR)...
 Copying Runix and your files...	Αντιγραφή του Runix και των αρχείων σας...
 Writing the UEFI boot partition...	Εγγραφή διαμερίσματος εκκίνησης UEFI...
@@ -180,4 +180,9 @@ Add	Προσθήκη
 Records	Ρεκόρ
 Downloads folder	Φάκελος λήψεων
 Screenshot saved	Το στιγμιότυπο αποθηκεύτηκε
-Keyboard: Ctrl+Space switches EN/RU	Πληκτρολόγιο: Ctrl+Space αλλάζει EN/RU
+Step 2 of 8: Keyboard layouts	Βήμα 2 από 8: Διατάξεις πληκτρολογίου
+Keyboard layouts	Διατάξεις πληκτρολογίου
+Space - tick, Tab - test field	Διάστημα - επιλογή, Tab - πεδίο δοκιμής
+Keyboard: Ctrl+Space switches layouts	Πληκτρολόγιο: Ctrl+Space αλλάζει διάταξη
+Keyboard test:	Δοκιμή πληκτρολογίου:
+Add a layout...	Προσθήκη διάταξης...

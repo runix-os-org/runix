@@ -1,0 +1,37 @@
+# Сборка на Linux после каждого изменения: собирается ли Runix и своя система.
+# Готовые образы — внизу страницы запуска (Artifacts), хранятся 14 дней.
+name: Build
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: build-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  own-os:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Tools
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends nasm clang gcc gcc-multilib binutils xorriso openssl python3-pil ca-certificates
+      - name: Build
+        run: ./make_os.sh distro.conf
+      - uses: actions/upload-artifact@v4
+        with:
+          name: own-os
+          path: |
+            out/*.iso
+            out/*-usb.img
+          retention-days: 14
+      - name: Log
+        if: failure()
+        run: tail -100 out/*.log

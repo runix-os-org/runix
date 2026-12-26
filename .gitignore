@@ -7,3 +7,8 @@ elf-archive/
 .DS_Store
 *.pem
 __pycache__/
+out/
+keys/
+distro.h
+distro.volume
+own*.inc

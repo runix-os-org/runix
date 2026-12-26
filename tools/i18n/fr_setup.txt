@@ -1,16 +1,16 @@
 Installation de Runix
 Entrée - suivant    Échap - annuler
-Étape 1 sur 7 : Bienvenue
+Étape 1 sur 8 : Bienvenue
 Ce programme va installer Runix sur votre ordinateur.
 Il demandera votre nom et un mot de passe, cherchera les
 appareils réseau, créera une partition Runix sur le disque et
 y copiera le système. Rien n'est écrit sans votre accord.
 Entrée - continuer, Échap - annuler.
-Étape 2 sur 7 : Utilisateur
+Étape 3 sur 8 : Utilisateur
 Choisissez un nom et un mot de passe (vide = sans mot de passe).
 Le mot de passe est un hachage 16 bits : ce n'est PAS une vraie protection.
 Les mots de passe diffèrent, réessayez.
-Étape 3 sur 7 : Où êtes-vous ?
+Étape 4 sur 8 : Où êtes-vous ?
 heure
 Flèches ou souris - bouger, Entrée - choisir, L - liste, Échap - retour
 Tapez la première lettre de votre pays (Échap - retour à la carte).
@@ -21,14 +21,14 @@ Pas d'heure d'été ici.
 Entrée - suivant, Échap - choisir à nouveau.
 Langue de l'interface
 Utiliser cette langue pour Runix ? (Y/N)
-Étape 4 sur 7 : Réseau
+Étape 5 sur 8 : Réseau
 Le réseau filaire n'est pas connecté.
-Étape 5 sur 7 : Installer ou essayer ?
+Étape 6 sur 8 : Installer ou essayer ?
 Vous pouvez installer Runix sur le disque maintenant ou juste l'essayer :
 Runix continue depuis cette disquette et rien n'est écrit
 sur le disque dur. Vous pourrez installer plus tard à tout moment.
 Gauche/Droite - choisir, Entrée - OK, Échap - annuler
-Étape 6 sur 7 : Partitionnement du disque
+Étape 7 sur 8 : Partitionnement du disque
 Aucun disque dur trouvé.
 Dans VirtualBox : Configuration > Stockage > ajouter un disque dur.
 A - automatique : tout le disque pour Runix
@@ -36,7 +36,7 @@ M - manuel : Runix + swap + Data (FAT, pour Windows et Mac)
 Nouvelle table de partitions (MBR) :
 ATTENTION : tout ce disque dur sera effacé !
 Installer Runix maintenant ? (Y/N)
-Étape 7 sur 7 : Installation
+Étape 8 sur 8 : Installation
 Écriture de la table de partitions (MBR)...
 Copie de Runix et de vos fichiers...
 Écriture de la partition de démarrage UEFI...
@@ -49,3 +49,9 @@ Runix fonctionne déjà depuis le disque dur.
 Votre nom et votre mot de passe sont enregistrés.
 Votre nom et votre mot de passe sont enregistrés sur cette disquette.
 Dans la console : lang CODE (lang - la liste)
+Étape 2 sur 8 : Dispositions du clavier
+Dispositions du clavier
+Espace - cocher, Tab - champ de test
+Clavier : Ctrl+Espace change de disposition
+Test du clavier :
+Ajouter une disposition...

@@ -1019,7 +1019,7 @@ ath5k_txq_cleanup(struct ath5k_softc *sc)
 		/* don't touch the hardware if marked invalid */
 		if (sc->txq.setup) {
 			ath5k_hw_stop_tx_dma(ah, sc->txq.qnum);
-			DBG("ath5k: txq [%d] %x, link %p\n",
+			DBG2("ath5k: txq [%d] %x, link %p\n",
 			    sc->txq.qnum,
 			    ath5k_hw_get_txdp(ah, sc->txq.qnum),
 			    sc->txq.link);
@@ -1182,6 +1182,9 @@ ath5k_handle_rx(struct ath5k_softc *sc)
 				    !(rs.rs_status & AR5K_RXERR_CRC))
 					goto accept;
 			}
+			/* (Runix) подпись проверяем сами (wpa.c): карта без ключа судить о ней не может */
+			if (rs.rs_status == AR5K_RXERR_MIC)
+				goto accept;
 
 			/* any other error, unhandled */
 			DBG("ath5k: packet rx status %x\n", rs.rs_status);

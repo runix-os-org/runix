@@ -25,18 +25,18 @@ int memtest(void (*progress)(int percent), u32 *tested_kb, u32 *bad_addr)
     u32 total = end - start, step = total / 20;
     for (int pass = 0; pass < 3; pass++) {
         for (u32 a = start; a < end; a += 4) {
-            if (a >= EXT_BASE || (a >= BIG_BASE && a < BIG_END)) continue;
+            if (a >= EXT_BASE || (a >= BIG_BASE && a < BIG_END + CAGE_MEM)) continue;
             u32 v = pass < 2 ? patterns[pass] : a;
             *(volatile u32 *)a = v;
         }
         for (u32 a = start; a < end; a += 4) {
-            if (a >= EXT_BASE || (a >= BIG_BASE && a < BIG_END)) continue;
+            if (a >= EXT_BASE || (a >= BIG_BASE && a < BIG_END + CAGE_MEM)) continue;
             u32 v = pass < 2 ? patterns[pass] : a;
             if (*(volatile u32 *)a != v) { *bad_addr = a; *tested_kb = total / 1024; return 0; }
             if (progress && (a - start) % step == 0) progress((pass * 100 + (a - start) * 100 / total) / 3);
         }
     }
-    *tested_kb = (total - (end > EXT_BASE ? end - EXT_BASE : 0) - (BIG_END - BIG_BASE)) / 1024;   /* выше 29 МБ: модуль, экран, программы */
+    *tested_kb = (total - (end > EXT_BASE ? end - EXT_BASE : 0) - (BIG_END + CAGE_MEM - BIG_BASE)) / 1024;   /* выше 29 МБ: модуль, экран, программы */
     return 1;
 }
 

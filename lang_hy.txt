@@ -1,17 +1,17 @@
 # Перевод интерфейса Runix: английский<TAB>армянский (UTF-8). Сборка кладёт файл в /sys/hy.txt.
 Runix Setup	Runix-ի տեղադրում
 Enter - continue    Esc - cancel	Enter - հաջորդ    Esc - չեղարկել
-Step 1 of 7: Welcome	Քայլ 1 / 7՝ Բարի գալուստ
+Step 1 of 8: Welcome	Քայլ 1 / 8՝ Բարի գալուստ
 This program will install Runix on your computer.	Այս ծրագիրը Runix կտեղադրի ձեր համակարգչում։
 It will ask for your name and a password, look for network	Այն կհարցնի ձեր անունը և գաղտնաբառը, կգտնի ցանցային սարքերը,
 devices, create a partition for Runix on the hard disk and	կստեղծի բաժին Runix-ի համար կոշտ սկավառակի վրա և
 copy the system there. Nothing is written before you confirm.	կպատճենի համակարգը այնտեղ։ Առանց ձեր համաձայնության ոչինչ չի գրվում։
 Press Enter to continue, Esc to cancel.	Enter - շարունակել, Esc - չեղարկել։
-Step 2 of 7: User	Քայլ 2 / 7՝ Օգտատեր
+Step 3 of 8: User	Քայլ 3 / 8՝ Օգտատեր
 Choose a user name and a password (empty = no password).	Ընտրեք անուն և գաղտնաբառ (դատարկ = առանց գաղտնաբառի)։
 The password is stored as a 16-bit hash: it is NOT real protection.	Գաղտնաբառը պահվում է 16-բիթ հեշով՝ սա իրական պաշտպանություն ՉԷ։
 Passwords do not match, try again.	Գաղտնաբառերը չեն համընկնում, փորձեք կրկին։
-Step 3 of 7: Where are you?	Քայլ 3 / 7՝ Որտե՞ղ եք
+Step 4 of 8: Where are you?	Քայլ 4 / 8՝ Որտե՞ղ եք
 time	ժամ
 Arrows or mouse - move, Enter or click - choose, L - list, Esc - back	Սլաքներ կամ մկնիկ - շարժել, Enter - ընտրել, L - ցանկ, Esc - հետ
 Type the first letter of your country (Esc - back to the map).	Գրեք ձեր երկրի առաջին տառը (Esc - վերադառնալ քարտեզին)։
@@ -22,14 +22,14 @@ No summer time here.	Այստեղ ամառային ժամ չկա։
 Enter - continue, Esc - choose again.	Enter - հաջորդ, Esc - նորից ընտրել։
 Interface language	Միջերեսի լեզու
 Use this language for Runix? (Y/N)	Օգտագործե՞լ այս լեզուն Runix-ում (Y/N)
-Step 4 of 7: Network	Քայլ 4 / 7՝ Ցանց
+Step 5 of 8: Network	Քայլ 5 / 8՝ Ցանց
 The wired network is not connected.	Լարային ցանցը միացված չէ։
-Step 5 of 7: Install or try?	Քայլ 5 / 7՝ Տեղադրե՞լ, թե՞ փորձել
+Step 6 of 8: Install or try?	Քայլ 6 / 8՝ Տեղադրե՞լ, թե՞ փորձել
 You can install Runix on the hard disk now, or just try it:	Կարող եք Runix-ը հիմա տեղադրել կոշտ սկավառակին կամ պարզապես փորձել՝
 Runix keeps working from this floppy and nothing is written	Runix-ը կշարունակի աշխատել այս ճկուն սկավառակից, և կոշտ սկավառակին
 to the hard disk. You can run install again at any time.	ոչինչ չի գրվի։ Տեղադրումը կարելի է անել ցանկացած պահի։
 Left/Right - choose, Enter - OK, Esc - cancel	Ձախ/Աջ - ընտրել, Enter - Լավ, Esc - չեղարկել
-Step 6 of 7: Disk partitioning	Քայլ 6 / 7՝ Սկավառակի բաժանում
+Step 7 of 8: Disk partitioning	Քայլ 7 / 8՝ Սկավառակի բաժանում
 No hard disk found.	Կոշտ սկավառակ չի գտնվել։
 In VirtualBox: Settings > Storage > add a hard disk.	VirtualBox-ում՝ Կարգավորումներ > Պահոց > ավելացրեք կոշտ սկավառակ։
 A - automatic: the whole disk for Runix	A - ավտոմատ՝ ամբողջ սկավառակը Runix-ին
@@ -37,7 +37,7 @@ M - manual: Runix + swap + Data (FAT, for Windows and Mac)	M - ձեռքով՝ Ru
 New partition table (MBR):	Բաժինների նոր աղյուսակ (MBR)՝
 WARNING: everything on this hard disk will be erased!	ՈՒՇԱԴՐՈՒԹՅՈՒՆ՝ այս կոշտ սկավառակի ամեն ինչ կջնջվի։
 Install Runix now? (Y/N)	Տեղադրե՞լ Runix-ը հիմա (Y/N)
-Step 7 of 7: Installing	Քայլ 7 / 7՝ Տեղադրվում է
+Step 8 of 8: Installing	Քայլ 8 / 8՝ Տեղադրվում է
 Writing partition table (MBR)...	Գրվում է բաժինների աղյուսակը (MBR)...
 Copying Runix and your files...	Պատճենվում են Runix-ը և ձեր ֆայլերը...
 Writing the UEFI boot partition...	Գրվում է UEFI բեռնման բաժինը...
@@ -180,4 +180,9 @@ Add	Ավելացնել
 Records	Ռեկորդներ
 Downloads folder	Ներբեռնումների թղթապանակ
 Screenshot saved	Էկրանի նկարը պահված է
-Keyboard: Ctrl+Space switches EN/RU	Ստեղնաշար՝ Ctrl+Space փոխում է EN/RU
+Step 2 of 8: Keyboard layouts	Քայլ 2 / 8՝ Ստեղնաշարի դասավորություններ
+Keyboard layouts	Ստեղնաշարի դասավորություններ
+Space - tick, Tab - test field	Space - նշել, Tab - փորձի դաշտ
+Keyboard: Ctrl+Space switches layouts	Ստեղնաշար՝ Ctrl+Space փոխում է դասավորությունը
+Keyboard test:	Ստեղնաշարի ստուգում՝
+Add a layout...	Ավելացնել դասավորություն...

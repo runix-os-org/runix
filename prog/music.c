@@ -1,3 +1,4 @@
+/* RUNIX-RIGHTS: files   (4.5) права в песочнице: tools/ruxsign.py -> /sys/rux.sig */
 /* music — музыкальный плеер и редактор нот (в окне RuniDesk).
 
    Мелодия — это текст из букв-нот, как в команде PLAY у BASIC:

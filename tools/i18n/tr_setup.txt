@@ -1,16 +1,16 @@
 Runix Kurulumu
 Enter - devam    Esc - iptal
-Adım 1/7: Hoş geldiniz
+Adım 1/8: Hoş geldiniz
 Bu program Runix'i bilgisayarınıza kuracak.
 Adınızı ve bir parola soracak, ağ aygıtlarını
 arayacak, sabit diskte Runix için bir bölüm oluşturacak ve
 sistemi oraya kopyalayacak. Onayınız olmadan hiçbir şey yazılmaz.
 Enter - devam, Esc - iptal.
-Adım 2/7: Kullanıcı
+Adım 3/8: Kullanıcı
 Bir kullanıcı adı ve parola seçin (boş = parola yok).
 Parola 16 bitlik bir özet olarak saklanır: gerçek bir koruma DEĞİLDİR.
 Parolalar eşleşmiyor, tekrar deneyin.
-Adım 3/7: Neredesiniz?
+Adım 4/8: Neredesiniz?
 saat
 Oklar veya fare - taşı, Enter veya tık - seç, L - liste, Esc - geri
 Ülkenizin ilk harfini yazın (Esc - haritaya dön).
@@ -21,14 +21,14 @@ Burada yaz saati yok.
 Enter - devam, Esc - yeniden seç.
 Arayüz dili
 Runix için bu dil kullanılsın mı? (Y/N)
-Adım 4/7: Ağ
+Adım 5/8: Ağ
 Kablolu ağ bağlı değil.
-Adım 5/7: Kurmak mı, denemek mi?
+Adım 6/8: Kurmak mı, denemek mi?
 Runix'i şimdi sabit diske kurabilir ya da sadece deneyebilirsiniz:
 Runix bu disketten çalışmaya devam eder ve sabit diske hiçbir
 şey yazılmaz. Kurulumu istediğiniz zaman yeniden başlatabilirsiniz.
 Sol/Sağ - seç, Enter - Tamam, Esc - iptal
-Adım 6/7: Disk bölümleme
+Adım 7/8: Disk bölümleme
 Sabit disk bulunamadı.
 VirtualBox'ta: Ayarlar > Depolama > bir sabit disk ekleyin.
 A - otomatik: tüm disk Runix için
@@ -36,7 +36,7 @@ M - elle: Runix + takas + Data (FAT, Windows ve Mac için)
 Yeni bölüm tablosu (MBR):
 UYARI: bu sabit diskteki her şey silinecek!
 Runix şimdi kurulsun mu? (Y/N)
-Adım 7/7: Kuruluyor
+Adım 8/8: Kuruluyor
 Bölüm tablosu (MBR) yazılıyor...
 Runix ve dosyalarınız kopyalanıyor...
 UEFI önyükleme bölümü yazılıyor...
@@ -49,3 +49,9 @@ Runix zaten sabit diskten çalışıyor.
 Adınız ve parolanız kaydedildi.
 Adınız ve parolanız bu diskete kaydedildi.
 Konsolda: lang KOD (lang - liste)
+Adım 2/8: Klavye düzenleri
+Klavye düzenleri
+Boşluk - işaretle, Tab - deneme alanı
+Klavye: Ctrl+Boşluk düzeni değiştirir
+Klavye denemesi:
+Düzen ekle...

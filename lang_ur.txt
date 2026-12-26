@@ -1,17 +1,17 @@
 # Перевод интерфейса Runix: английский<TAB>урду (UTF-8). Сборка кладёт файл в /sys/ur.txt.
 Runix Setup	Runix کی تنصیب
 Enter - continue    Esc - cancel	Enter - آگے    Esc - منسوخ
-Step 1 of 7: Welcome	مرحلہ 1 از 7: خوش آمدید
+Step 1 of 8: Welcome	مرحلہ 1 از 8: خوش آمدید
 This program will install Runix on your computer.	یہ پروگرام آپ کے کمپیوٹر پر Runix نصب کرے گا۔
 It will ask for your name and a password, look for network	یہ آپ کا نام اور پاس ورڈ پوچھے گا، نیٹ ورک آلات تلاش کرے گا،
 devices, create a partition for Runix on the hard disk and	ہارڈ ڈسک پر Runix کے لیے حصہ بنائے گا اور
 copy the system there. Nothing is written before you confirm.	وہاں سسٹم نقل کرے گا۔ آپ کی اجازت کے بغیر کچھ نہیں لکھا جاتا۔
 Press Enter to continue, Esc to cancel.	Enter - جاری رکھیں، Esc - منسوخ۔
-Step 2 of 7: User	مرحلہ 2 از 7: صارف
+Step 3 of 8: User	مرحلہ 3 از 8: صارف
 Choose a user name and a password (empty = no password).	نام اور پاس ورڈ منتخب کریں (خالی = بغیر پاس ورڈ)۔
 The password is stored as a 16-bit hash: it is NOT real protection.	پاس ورڈ 16 بٹ ہیش کے طور پر رکھا جاتا ہے: یہ اصل حفاظت نہیں۔
 Passwords do not match, try again.	پاس ورڈ مختلف ہیں، دوبارہ کوشش کریں۔
-Step 3 of 7: Where are you?	مرحلہ 3 از 7: آپ کہاں ہیں؟
+Step 4 of 8: Where are you?	مرحلہ 4 از 8: آپ کہاں ہیں؟
 time	وقت
 Arrows or mouse - move, Enter or click - choose, L - list, Esc - back	تیر یا ماؤس - ہلائیں، Enter - منتخب، L - فہرست، Esc - واپس
 Type the first letter of your country (Esc - back to the map).	اپنے ملک کا پہلا حرف لکھیں (Esc - نقشے پر واپس)۔
@@ -22,14 +22,14 @@ No summer time here.	یہاں گرمیوں کا وقت نہیں ہے۔
 Enter - continue, Esc - choose again.	Enter - آگے، Esc - دوبارہ منتخب کریں۔
 Interface language	انٹرفیس کی زبان
 Use this language for Runix? (Y/N)	کیا Runix میں یہ زبان استعمال کریں؟ (Y/N)
-Step 4 of 7: Network	مرحلہ 4 از 7: نیٹ ورک
+Step 5 of 8: Network	مرحلہ 5 از 8: نیٹ ورک
 The wired network is not connected.	تار والا نیٹ ورک منسلک نہیں ہے۔
-Step 5 of 7: Install or try?	مرحلہ 5 از 7: نصب کریں یا آزمائیں؟
+Step 6 of 8: Install or try?	مرحلہ 6 از 8: نصب کریں یا آزمائیں؟
 You can install Runix on the hard disk now, or just try it:	آپ ابھی Runix ہارڈ ڈسک پر نصب کر سکتے ہیں یا صرف آزما سکتے ہیں:
 Runix keeps working from this floppy and nothing is written	Runix اسی فلاپی سے چلتا رہے گا اور ہارڈ ڈسک پر
 to the hard disk. You can run install again at any time.	کچھ نہیں لکھا جائے گا۔ نصب کسی بھی وقت کر سکتے ہیں۔
 Left/Right - choose, Enter - OK, Esc - cancel	بائیں/دائیں - منتخب، Enter - ٹھیک، Esc - منسوخ
-Step 6 of 7: Disk partitioning	مرحلہ 6 از 7: ڈسک کی تقسیم
+Step 7 of 8: Disk partitioning	مرحلہ 7 از 8: ڈسک کی تقسیم
 No hard disk found.	ہارڈ ڈسک نہیں ملی۔
 In VirtualBox: Settings > Storage > add a hard disk.	VirtualBox میں: ترتیبات > اسٹوریج > ہارڈ ڈسک شامل کریں۔
 A - automatic: the whole disk for Runix	A - خودکار: پوری ڈسک Runix کے لیے
@@ -37,7 +37,7 @@ M - manual: Runix + swap + Data (FAT, for Windows and Mac)	M - دستی: Runix +
 New partition table (MBR):	نئی پارٹیشن ٹیبل (MBR):
 WARNING: everything on this hard disk will be erased!	انتباہ: اس ہارڈ ڈسک پر سب کچھ مٹ جائے گا!
 Install Runix now? (Y/N)	کیا ابھی Runix نصب کریں؟ (Y/N)
-Step 7 of 7: Installing	مرحلہ 7 از 7: نصب ہو رہا ہے
+Step 8 of 8: Installing	مرحلہ 8 از 8: نصب ہو رہا ہے
 Writing partition table (MBR)...	پارٹیشن ٹیبل (MBR) لکھی جا رہی ہے...
 Copying Runix and your files...	Runix اور آپ کی فائلیں نقل ہو رہی ہیں...
 Writing the UEFI boot partition...	UEFI بوٹ پارٹیشن لکھا جا رہا ہے...
@@ -180,4 +180,9 @@ Add	شامل کریں
 Records	ریکارڈ
 Downloads folder	ڈاؤن لوڈ فولڈر
 Screenshot saved	اسکرین شاٹ محفوظ ہو گیا
-Keyboard: Ctrl+Space switches EN/RU	کی بورڈ: Ctrl+Space سے EN/RU بدلیں
+Step 2 of 8: Keyboard layouts	مرحلہ 2 از 8: کی بورڈ لے آؤٹ
+Keyboard layouts	کی بورڈ لے آؤٹ
+Space - tick, Tab - test field	اسپیس - نشان لگائیں، Tab - جانچ کا خانہ
+Keyboard: Ctrl+Space switches layouts	کی بورڈ: Ctrl+Space سے لے آؤٹ بدلیں
+Keyboard test:	کی بورڈ کی جانچ:
+Add a layout...	لے آؤٹ شامل کریں...

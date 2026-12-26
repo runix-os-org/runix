@@ -414,7 +414,7 @@ int notepad_key(int k)
     }
     case '\t': snapshot(); del_sel(); insert("    ", 4); break;
     default:
-        if ((k >= ' ' && k < 127) || cyr_index(k) >= 0) {
+        if ((k >= ' ' && k < 127) || letter_key(k)) {
             static int typing_since;                    /* отмена — для куска набора, а не для каждой буквы */
             if (!typing_since || has_sel()) snapshot();
             typing_since = 1;

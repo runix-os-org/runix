@@ -1,16 +1,16 @@
 Usakinishaji wa Runix
 Enter - endelea    Esc - ghairi
-Hatua 1 kati ya 7: Karibu
+Hatua 1 kati ya 8: Karibu
 Programu hii itasakinisha Runix kwenye kompyuta yako.
 Itauliza jina lako na nenosiri, itatafuta vifaa vya
 mtandao, itaunda sehemu ya Runix kwenye diski kuu na
 kunakili mfumo huko. Hakuna kinachoandikwa bila idhini yako.
 Enter - endelea, Esc - ghairi.
-Hatua 2 kati ya 7: Mtumiaji
+Hatua 3 kati ya 8: Mtumiaji
 Chagua jina na nenosiri (tupu = bila nenosiri).
 Nenosiri huhifadhiwa kama hash ya biti 16: SI ulinzi wa kweli.
 Manenosiri hayalingani, jaribu tena.
-Hatua 3 kati ya 7: Uko wapi?
+Hatua 4 kati ya 8: Uko wapi?
 saa
 Mishale au kipanya - sogeza, Enter au bofya - chagua, L - orodha, Esc - rudi
 Andika herufi ya kwanza ya nchi yako (Esc - rudi kwenye ramani).
@@ -21,14 +21,14 @@ Hapa hakuna saa za majira ya joto.
 Enter - endelea, Esc - chagua tena.
 Lugha ya kiolesura
 Tumia lugha hii kwenye Runix? (Y/N)
-Hatua 4 kati ya 7: Mtandao
+Hatua 5 kati ya 8: Mtandao
 Mtandao wa waya haujaunganishwa.
-Hatua 5 kati ya 7: Sakinisha au jaribu?
+Hatua 6 kati ya 8: Sakinisha au jaribu?
 Unaweza kusakinisha Runix kwenye diski kuu sasa au kuijaribu tu:
 Runix itaendelea kufanya kazi kutoka diski hii na hakuna
 kitakachoandikwa kwenye diski kuu. Unaweza kusakinisha baadaye.
 Kushoto/Kulia - chagua, Enter - Sawa, Esc - ghairi
-Hatua 6 kati ya 7: Kugawa diski
+Hatua 7 kati ya 8: Kugawa diski
 Diski kuu haikupatikana.
 Kwenye VirtualBox: Mipangilio > Hifadhi > ongeza diski kuu.
 A - otomatiki: diski yote kwa Runix
@@ -36,7 +36,7 @@ M - mwenyewe: Runix + swap + Data (FAT, kwa Windows na Mac)
 Jedwali jipya la sehemu (MBR):
 ONYO: kila kitu kwenye diski kuu hii kitafutwa!
 Sakinisha Runix sasa? (Y/N)
-Hatua 7 kati ya 7: Inasakinisha
+Hatua 8 kati ya 8: Inasakinisha
 Inaandika jedwali la sehemu (MBR)...
 Inanakili Runix na faili zako...
 Inaandika sehemu ya kuwasha ya UEFI...
@@ -49,3 +49,9 @@ Runix tayari inafanya kazi kutoka diski kuu.
 Jina lako na nenosiri vimehifadhiwa.
 Jina lako na nenosiri vimehifadhiwa kwenye diski hii.
 Kwenye konsoli: lang MSIMBO (lang - orodha)
+Hatua 2 kati ya 8: Mipangilio ya kibodi
+Mipangilio ya kibodi
+Nafasi - weka alama, Tab - sehemu ya majaribio
+Kibodi: Ctrl+Nafasi hubadilisha mpangilio
+Jaribio la kibodi:
+Ongeza mpangilio...

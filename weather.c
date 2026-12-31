@@ -90,6 +90,30 @@ static void load_city(void)
     while (n && (city[n - 1] == '\n' || city[n - 1] == ' ')) city[--n] = 0;
 }
 
+static u32 sync_at;                                         /* когда снова сверить часы (0 — сейчас) */
+static int deg10(const char *p, const char *end)            /* "50.433" -> 504, "-0.1" -> -1 */
+{
+    char s[14]; jstr(p, end, s, sizeof(s));
+    int i = s[0] == '-', v = 0;
+    for (; s[i] >= '0' && s[i] <= '9'; i++) v = v * 10 + s[i] - '0';
+    v = v * 10 + (s[i] == '.' && s[i + 1] >= '0' && s[i + 1] <= '9' ? s[i + 1] - '0' : 0);
+    return s[0] == '-' ? -v : v;
+}
+/* (4.7) город не выбирали: сайт погоды сам определил место — взять пояс ближайшего города */
+static void zone_from_place(const char *na, const char *end)
+{
+    u32 utc;
+    if (!na || city[0] || fs_setting_get(SET_TZ_SET) == 2 || vmm_host_time(&utc)) return;
+    const char *la = jfind(na, end, "latitude"), *lo = jfind(na, end, "longitude");
+    if (!la || !lo) return;
+    int c = nearest_city(deg10(la, end), deg10(lo, end));
+    fs_setting_set(SET_TZ, cities[c].q + 64);
+    fs_setting_set(SET_TZ_DST, cities[c].dst);
+    fs_setting_set(SET_CITY, c + 1);
+    fs_setting_set(SET_TZ_SET, 2);
+    sync_at = 0;
+}
+
 static void refresh(void)
 {
     char c[160], u[220];
@@ -120,6 +144,7 @@ static void refresh(void)
     jstr(dl ? dl : jfind(cur, ce, "weatherDesc"), ce, desc, sizeof(desc));
     const char *na = jfind(s, end, "nearest_area");
     jstr(na ? jfind(na, end, "areaName") : 0, end, area, sizeof(area));
+    zone_from_place(na, end);
     ndays = 0;
     const char *p = wa;
     while (p && ndays < 3) {
@@ -187,6 +212,30 @@ static int milli(const char *p, const char *end)
 static void put_money(char *o, const char *name, int m)        /* "USD 92.34" */
 {
     ksprintf(o, "%s %d.%02d", name, m / 1000, m % 1000 / 10);
+}
+/* (4.7) Точное время само: как только появилась сеть, потом раз в 6 часов;
+   сервер не ответил — снова через минуту. Зовёт рабочий стол. */
+static int due(u32 at) { return !at || (int)(timer_ticks() - at) >= 0; }
+static u32 in_sec(u32 s) { return (timer_ticks() + s * TIMER_HZ) | 1; }
+static int time_auto(void)
+{
+    if (!net_up() || busy || net_busy() || !due(sync_at)) return 0;
+    int ok = clock_sync();
+    sync_at = in_sec(ok ? 6 * 3600u : 60u);
+    return ok;
+}
+void extra_widgets_refresh(void); int extra_widgets_ok(void);
+int clock_auto(void)
+{
+    static u32 wg_at, ex_at, up_at;
+    if (!net_up()) { up_at = 0; return 0; }
+    if (!up_at) { up_at = in_sec(2); if (!loaded) wg_at = 0; if (!extra_widgets_ok()) ex_at = 0; }   /* сеть появилась (Wi-Fi подключился сам) — сразу погода и новости */
+    if (!due(up_at)) return 0;
+    if (time_auto()) return 1;
+    if (busy || net_busy()) return 0;
+    if (desk_widget_on(4) && due(wg_at)) { weather_widget_refresh(); wg_at = in_sec(loaded ? 30 * 60 : 60); return 1; }   /* не вышло — через минуту снова */
+    if ((desk_widget_on(6) || desk_widget_on(7)) && due(ex_at)) { extra_widgets_refresh(); ex_at = in_sec(extra_widgets_ok() ? 30 * 60 : 120); return 1; }
+    return 0;
 }
 void weather_widget_refresh(void)
 {

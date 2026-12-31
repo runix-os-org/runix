@@ -8,7 +8,11 @@
    ============================================================ */
 #include "runix.h"
 
+#ifdef IN_BOX
+const char *inflate_error;                      /* в коробке (box/) переменные — только с нуля */
+#else
 const char *inflate_error = "";
+#endif
 static int fail_i(const char *e) { inflate_error = e; return 0; }
 
 struct huff { short count[16]; short symbol[320]; };
@@ -45,6 +49,7 @@ static int huff_build(struct huff *h, const u8 *len, int n)
     for (int i = 0; i < 16; i++) h->count[i] = 0;
     for (int i = 0; i < n; i++) h->count[len[i]]++;
     h->count[0] = 0;
+    for (int i = 1, left = 1; i < 16; i++) { left = left * 2 - h->count[i]; if (left < 0) return 0; }   /* (4.6) кодов больше, чем бывает: читали бы мимо таблицы */
     offs[1] = 0;
     for (int i = 1; i < 15; i++) offs[i + 1] = offs[i] + h->count[i];
     for (int i = 0; i < n; i++) if (len[i]) h->symbol[offs[len[i]]++] = i;
@@ -126,7 +131,7 @@ int inflate(const u8 *src, int len, u8 *dst, int max)
             int nlen = bits(5) + 257, ndist = bits(5) + 1, ncode = bits(4) + 4;
             if (nlen > 286 || ndist > 30) return fail_i("broken compressed data");
             for (int i = 0; i < 19; i++) lengths[order[i]] = i < ncode ? bits(3) : 0;
-            huff_build(&S->lc, lengths, 19);
+            if (!huff_build(&S->lc, lengths, 19)) return fail_i("broken compressed data");
             int idx = 0;
             while (idx < nlen + ndist) {
                 int sym = huff_decode(&S->lc);
@@ -139,8 +144,7 @@ int inflate(const u8 *src, int len, u8 *dst, int max)
                 if (idx + rep > nlen + ndist) return fail_i("broken compressed data");
                 while (rep--) lengths[idx++] = val;
             }
-            huff_build(&S->lc, lengths, nlen);
-            huff_build(&S->dc, lengths + nlen, ndist);
+            if (!huff_build(&S->lc, lengths, nlen) || !huff_build(&S->dc, lengths + nlen, ndist)) return fail_i("broken compressed data");
             if (!inflate_codes(S, &S->lc, &S->dc)) return 0;
         } else return fail_i("broken compressed data");
     } while (!last);

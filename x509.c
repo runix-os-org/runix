@@ -21,6 +21,7 @@
 
 struct cert {
     const u8 *tbs; int tbs_len;            /* подписанная часть целиком */
+    const u8 *serial; int serial_len;
     const u8 *issuer; int issuer_len;      /* кто выдал (как есть, для сравнения) */
     const u8 *subject; int subject_len;    /* кому выдан */
     int key;                               /* 1 RSA, 2 EC P-256, 3 EC P-384 */
@@ -113,7 +114,7 @@ static int parse(const u8 *d, int len, struct cert *x)
     const u8 *s = tc, *se = tc + tl, *q;
     if (s < se && s[0] == 0xA0) { s = der(s, se, &tag, &q, &l); if (!s) return xfail("broken certificate"); }   /* версия */
     s = der(s, se, &tag, &q, &l);                          /* серийный номер */
-    if (s) s = der(s, se, &tag, &q, &l);                    /* алгоритм (повтор) */
+    if (s) { x->serial = q; x->serial_len = l; s = der(s, se, &tag, &q, &l); }   /* алгоритм (повтор) */
     if (!s) return xfail("broken certificate");
     const u8 *iss = s;
     s = der(s, se, &tag, &q, &l);
@@ -218,7 +219,7 @@ static int roots_len, roots_loaded;
 
 static int load_roots(void)
 {
-    if (roots_loaded) return roots_len > 0;
+    if (roots_loaded && (!roots_len || !memcmp(roots, "RROOTS1", 7))) return roots_len > 0;   /* (4.6) смена языка берёт ту же память — тогда читаем заново */
     roots_loaded = 1;
     roots = (u8 *)BIG(13);
     roots_len = fs_read_file("/etc/ssl/roots.bin", roots, FILE_MAX);
@@ -276,6 +277,74 @@ static int host_ok(const struct cert *x, const char *host)
     return 0;
 }
 
+/* ---------------- отозванные сертификаты (4.6) ----------------
+   Бывает, что сертификат украли или выдали по ошибке: подпись верна, а верить нельзя. Mozilla ведёт
+   общий список таких (OneCRL, им пользуется Firefox) — в основном удостоверяющие центры. Раз в сутки
+   качаем самые новые 900 записей (JSON, ~240 КБ), разбираем в коробке (crl.c) и храним по 8 байт
+   отпечатка "имя выдавшего + номер" в /etc/ssl/revoked.bin: "RREV1", число, день, отпечатки. */
+#define CRL_FILE "/etc/ssl/revoked.bin"
+#define CRL_URL "https://firefox.settings.services.mozilla.com/v1/buckets/security-state/collections/onecrl/records?_fields=issuerName,serialNumber&_sort=-last_modified&_limit=900"
+static void crl_hash(const u8 *iss, int il, const u8 *ser, int sl, u8 *o)
+{
+    struct sha256 c;
+    u8 h[32];
+    while (sl > 1 && !*ser) { ser++; sl--; }
+    sha256_init(&c); sha256_update(&c, iss, il); sha256_update(&c, ser, sl); sha256_final(&c, h);
+    memcpy(o, h, 8);
+}
+int crl_info(u32 *day)                                  /* сколько записей и от какого дня (ГГГГММДД) */
+{
+    u32 h[4];
+    *day = 0;
+    if (fs_read_at(CRL_FILE, 0, h, 16) != 16 || memcmp(h, "RREV1", 5) || h[2] > 4096) return 0;
+    *day = h[3];
+    return (int)h[2];
+}
+static int revoked(const struct cert *x)
+{
+    static u8 b[1024];
+    u8 k[8];
+    u32 day;
+    int n = crl_info(&day);
+    if (!n || !x->serial) return 0;
+    crl_hash(x->issuer, x->issuer_len, x->serial, x->serial_len, k);
+    for (int at = 0; at < n * 8; ) {
+        int g = fs_read_at(CRL_FILE, 16 + at, b, n * 8 - at < 1024 ? n * 8 - at : 1024);
+        if (g < 8) return 0;
+        g &= ~7;
+        for (int i = 0; i < g; i += 8) if (!memcmp(b + i, k, 8)) return 1;
+        at += g;
+    }
+    return 0;
+}
+int web_fetch_big(const char *u, u8 **data);
+int crl_parse(const char *js, int n, u8 *out, int max, u32 *last);
+int crl_update(int now)                                 /* 1 — список свежий. now — даже если сегодня уже брали */
+{
+    struct datetime t;
+    u32 day, today, cnt;
+    rtc_read(&t);
+    today = t.year * 10000 + t.month * 100 + t.day;
+    int have = crl_info(&day);
+    if (have && day == today && !now) return 1;
+    u8 *d, *o = (u8 *)0x1A00000, *f = (u8 *)0x1B00000;  /* ответ коробки и готовый файл: конец области загрузок */
+    int n = web_fetch_big(CRL_URL, &d);
+    if (n < 1000 || n > 0x800000) return 0;
+    int len = crl_parse((const char *)d, n, o, 0x80000, &cnt), k = 0;
+    for (int p = 0; p + 3 <= len && k < 4096; ) {
+        int il = o[p] << 8 | o[p + 1], sl = o[p + 2];
+        if (p + 3 + il + sl > len) break;
+        crl_hash(o + p + 3, il, o + p + 3 + il, sl, f + 16 + k++ * 8);
+        p += 3 + il + sl;
+    }
+    if (k < 100 || k * 2 < have) return 0;              /* подозрительно мало: старый список лучше */
+    memset(f, 0, 16);
+    memcpy(f, "RREV1", 5); memcpy(f + 8, &k, 4); memcpy(f + 12, &today, 4);
+    if (!fs_write_file(CRL_FILE, f, 16 + k * 8)) return 0;
+    klog("tls: the list of revoked certificates is updated");
+    return 1;
+}
+
 static struct cert chain[8];
 static int nchain;
 
@@ -296,8 +365,10 @@ int x509_verify(const u8 **certs, const int *lens, int n, const char *host)
     int cur = 0;
     for (int step = 0; step < 8; step++) {
         struct cert *x = &chain[cur];
+        if (!x->not_after[0] || !x->not_before[0]) return xfail("broken certificate");   /* (4.6) срок не прочитался — раньше сертификат считался вечным */
         if (t.year >= 2024 && x->not_after[0] && strcmp(now, x->not_after) > 0) return xfail("the certificate has expired");
         if (t.year >= 2024 && x->not_before[0] && strcmp(now, x->not_before) < 0) return xfail("the certificate is not valid yet");
+        if (revoked(x)) return xfail("the certificate was revoked: it can not be trusted");   /* (4.6) */
         if (!x->sig_alg) return xfail("unsupported signature algorithm");
         if (verify_by_root(x)) return 1;                    /* дошли до доверенного корня */
         int next = -1;                                       /* кто его подписал — ищем в присланной цепочке */

@@ -20,7 +20,7 @@
 /* 64 бита: 0x08 код ядра (64), 0x10 данные, 0x18 код программ (32 бита — программы Runix 32-битные),
    0x20 данные программ, 0x28 TSS (16 байт), 0x38 TSS второго процессора */
 struct tss64 { u32 res0; unsigned long rsp0, rsp1, rsp2, res1, ist[7], res2; u16 res3, iomap; } __attribute__((packed));
-static unsigned long gdt[10];
+static unsigned long gdt[11];
 static struct tss64 tss, ap_tss;
 static u8 kernel_stack_for_programs[16384] __attribute__((aligned(16)));
 static void set_tss(int i, struct tss64 *t)
@@ -39,6 +39,7 @@ void gdt_init(void)
     gdt[3] = 0x00CFFA000000FFFFUL;      /* код программ: 32 бита, кольцо 3 */
     gdt[4] = 0x00CFF2000000FFFFUL;      /* данные программ */
     gdt[9] = 0x00AFFA000000FFFFUL;      /* (с 3.0) код 64-битных программ, кольцо 3: селектор 0x4B */
+    gdt[10] = 0x0040F277F0000FFFUL;     /* (4.6) для .exe: fs -> 4 КБ с адреса 0x77F000 (prog/exe/win.c), селектор 0x53 */
     memset(&tss, 0, sizeof(tss));
     tss.rsp0 = (unsigned long)kernel_stack_for_programs + sizeof(kernel_stack_for_programs);
     tss.iomap = sizeof(tss);
@@ -66,7 +67,7 @@ struct tss {
     u16 trap, iomap;
 } __attribute__((packed));
 
-static struct gdt_entry gdt[7];
+static struct gdt_entry gdt[8];
 static struct tss tss, ap_tss;            /* ap_tss — для второго процессора (smp.c) */
 static u8 kernel_stack_for_programs[16384] __attribute__((aligned(16)));
 
@@ -100,6 +101,7 @@ void gdt_init(void)
     set(2, 0, 0xFFFFF, 0x92, 0xC0);     /* данные ядра */
     set(3, 0, 0xFFFFF, 0xFA, 0xC0);     /* код программ, кольцо 3 */
     set(4, 0, 0xFFFFF, 0xF2, 0xC0);     /* данные программ */
+    set(7, 0x77F000, 0xFFF, 0xF2, 0x40);    /* (4.6) для .exe: fs -> 4 КБ с адреса 0x77F000, селектор 0x3B */
     memset(&tss, 0, sizeof(tss));
     tss.ss0 = 0x10;
     tss.esp0 = (u32)kernel_stack_for_programs + sizeof(kernel_stack_for_programs);

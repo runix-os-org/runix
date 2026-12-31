@@ -33,6 +33,7 @@ elif [ $TEST != 0 ]; then                      # копия системы с о
     if [ $TEST = 1 ]; then MARK=selftest.on; NAME=runix-test; elif [ $TEST = 3 ]; then MARK=server.on; NAME=runix-server; else MARK=vcs.on; NAME=runix-vcs; fi
     cp $CLEAN build/$NAME.img
     printf 'on\n' > build/$MARK
+    [ $TEST = 3 ] && for g in kolobok tanks chess jump race checkers battle invaders; do python3 tools/fsput.py build/$NAME.img /bin/$g.rux - >/dev/null 2>&1 || true; done   # (4.7) серверу игры не нужны, а место нужно
     python3 tools/fsput.py build/$NAME.img /$MARK build/$MARK >/dev/null
     python3 -c "
 f=open('build/$NAME.img','r+b'); f.seek(100*512); s=bytearray(f.read(512))
@@ -43,14 +44,19 @@ f.seek(100*512); f.write(s); f.close()"
     python3 tools/mkfat.py build/efiboot-$NAME.img EFI/BOOT/BOOTX64.EFI=build/BOOTX64.EFI RUNIX.IMG=build/$NAME.img STARTUP.NSH=efi/startup.nsh RUNIX.TXT=efi/runix.txt >/dev/null
     CLEAN=build/$NAME.img; EFIIMG=build/efiboot-$NAME.img; OUT=$NAME-usb.img
 fi
+if [ "$OUT" = runix64-usb.img ]; then              # (4.7) раздел 10 МБ, а не 4: чтобы на саму флешку влез файл драйвера Wi-Fi Broadcom (2,9 МБ, wl/setup.inc) и его копия
+    SPC=8 SECTORS=20480 python3 tools/mkfat.py build/efiboot-usb64.img EFI/BOOT/BOOTX64.EFI=build/BOOTX64.EFI RUNIX.IMG=$CLEAN STARTUP.NSH=efi/startup.nsh RUNIX.TXT=efi/runix.txt $EXTRA_USB >/dev/null   # (4.7) EXTRA_USB="BIN/NEWYEAR=файл RUNI.NET=файл" — ещё файлы на саму флешку (/usb)
+    EFIIMG=build/efiboot-usb64.img
+fi
 ESP_START=4096
 A9F=build64/ath9.rxz; { [ "$1" = 64 ] || [ $TEST = 4 ]; } || A9F=build/ath9.rxz   # (4.5) драйвер Wi-Fi ath9k — в пустое место между разделами
-ESP_SECT=$(( $(fsize $EFIIMG) / 512 ))
+J2F=${A9F/ath9/ext2}   # (4.7) модуль JavaScript — там же, с сектора 2880+320
+ESP_SECT=$(( $(stat -f%z $EFIIMG) / 512 ))
 TOTAL=$(( ESP_START + ESP_SECT ))
 dd if=/dev/zero of=$OUT bs=512 count=$TOTAL 2>/dev/null
 dd if=$CLEAN of=$OUT bs=512 count=2880 conv=notrunc 2>/dev/null
 dd if=$EFIIMG of=$OUT bs=512 seek=$ESP_START conv=notrunc 2>/dev/null
-python3 - $OUT $ESP_START $ESP_SECT $A9F <<'PY'
+python3 - $OUT $ESP_START $ESP_SECT $A9F $J2F <<'PY'
 import sys, struct
 f = open(sys.argv[1], 'r+b'); s = bytearray(f.read(512))
 es, en = int(sys.argv[2]), int(sys.argv[3])
@@ -60,7 +66,13 @@ s[510:512] = b'\x55\xAA'
 f.seek(0); f.write(s)
 import re
 z = open(sys.argv[4], 'rb').read(); m = open(sys.argv[4].replace('.rxz', '.bin'), 'rb').read()
-assert len(z) + 512 <= (es - 2880) * 512, 'ath9.bin не помещается между разделами'
-f.seek(2880 * 512); f.write((b'RATH9BIN' + struct.pack('<I', len(z)) + m[4:8]).ljust(512, b'\0') + z); f.close()   # wlan.c: ath9_load
+assert len(z) + 512 <= 320 * 512, 'ath9.bin не помещается между разделами'
+f.seek(2880 * 512); f.write((b'RATH9BIN' + struct.pack('<I', len(z)) + m[4:8]).ljust(512, b'\0') + z)
+z = open(sys.argv[5], 'rb').read(); m = open(sys.argv[5].replace('.rxz', '.bin'), 'rb').read()
+assert len(z) + 512 <= (es - 3200) * 512, 'ext2.bin не помещается между разделами'
+f.seek(3200 * 512); f.write((b'RJS2-BIN' + struct.pack('<I', len(z)) + m[4:8]).ljust(512, b'\0') + z); f.close()   # wlan.c: ath9_load
 PY
-echo "Готово: $OUT ($(fsize $OUT) байт): BIOS и UEFI"
+if [ $TEST = 0 ] || [ $TEST = 4 ]; then             # (4.7) прошивки и модули Wi-Fi — после раздела EFI (wlan.c: wfw_read)
+    W=$(dirname $A9F); python3 tools/mkfw.py area $W/wifi-fw.bin $(python3 -c "import struct,sys;print(struct.unpack('<I',open(sys.argv[1],'rb').read()[4:8])[0])" $W/ath9.bin) wifi-fw rtw88.bin=$W/rtw88.rxz rtw89a.bin=$W/rtw89a.rxz rtw89b.bin=$W/rtw89b.rxz rtw89c.bin=$W/rtw89c.rxz iwx.bin=$W/iwx.rxz mwx.bin=$W/mwx.rxz bwfm.bin=$W/bwfm.rxz $([ -f $W/wl.rxz ] && echo wl.bin=$W/wl.rxz) lan.bin=$W/lan.rxz igpu.bin=$W/igpu.rxz radeon.bin=$W/radeon.rxz && cat $W/wifi-fw.bin >> $OUT
+fi
+echo "Готово: $OUT ($(stat -f%z $OUT) байт): BIOS и UEFI"

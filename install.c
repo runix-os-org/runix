@@ -61,26 +61,16 @@ static int next_or_cancel(void)
 /* Ввод строки внизу экрана (печать идёт "как в консоли") */
 static void ask(const char *q, char *buf, int max, int secret)
 {
-    screen_cursor(4, line_y);
+    char e[60], t[80];
+    ksprintf_n(e, sizeof(e), "%s", q);
+    for (int n = strlen(e); n && e[n - 1] == ' '; ) e[--n] = 0;   /* (4.6) в словаре вопрос без пробела в конце */
+    ksprintf_n(t, sizeof(t), "%s", T(e));
+    if ((u8)t[0] == UNI_MARK) { char c[80]; ksprintf_n(t, sizeof(t), "%s", uni_to_codes(t, c, sizeof(c)) ? c : e); }
+    put_text(4, line_y, t, WHITE | (BLUE << 4));
+    screen_cursor(5 + strlen(t), line_y);
     set_color(WHITE, BLUE);
-    kprintf("%s", q);
     shell_read_line(buf, max, secret);
     line_y++;
-}
-
-static const char *pci_class(int c)
-{
-    switch (c) {
-    case 0x01: return "Disk controller";
-    case 0x02: return "Network adapter (wired)";
-    case 0x03: return "Display adapter";
-    case 0x04: return "Sound / multimedia";
-    case 0x06: return "Bridge";
-    case 0x08: return "System device";
-    case 0x0C: return "USB / serial bus";
-    case 0x0D: return "Wireless (Wi-Fi) adapter";
-    }
-    return "Other device";
 }
 
 /* ------------------------------------------------------------
@@ -94,13 +84,61 @@ static u32 runix_size, swap_size, data_size;
 #define ESP_SECT 2048
 static int write_esp(u32 start)
 {
-    u8 *tmp = (u8 *)0xC00000, *img = (u8 *)0xD00000;
+    u8 *tmp = (u8 *)0x1980000, *img = (u8 *)0x1880000;   /* (4.7) не с 12 МБ: туда в это же время качает погода */
     int n = fs_read_file("/sys/esp.rxz", tmp, 0x100000);
     if (n < 12 || memcmp(tmp, "RXZ1", 4)) return 0;
     if (inflate(tmp + 10, n - 10, img, ESP_SECT * 512) != ESP_SECT * 512) return 0;
     for (u32 i = 0; i < ESP_SECT; i++) if (!ata_write(start + i, img + i * 512)) return 0;
     return 1;
 }
+
+/* (4.7) большие модули (JavaScript, Chrome, Wi-Fi) с флешки - на диск, с сектора to (update.c local_get). 1 - все на месте */
+static int copy_mods(u32 to)
+{
+    u8 *t = (u8 *)0x1B44000, *c = t + 4096;           /* рабочая память установщика: загрузки ее не трогают */
+    if (!usb_disk_present()) return 0;
+    for (u32 s = 0; s < MODS_SECT; s += 8) {
+        int ok = 0;
+        for (int k = 0; k < 5 && !ok; k++) { ok = usb_disk_read(MODS_USB + s, 8, t); if (!ok) sleep_ms(100); }
+        if (!ok || (!s && memcmp(t, "RATH9BIN", 8))) return 0;
+        for (int i = 0; i < 8; i++) if (!ata_write_fast(to + s + i, t + i * 512) || !ata_read(to + s + i, c) || memcmp(c, t + i * 512, 512)) return 0;
+    }
+    return 1;
+}
+
+static int mod_files(const char **n) { int k = 0; if (lan_card(0)) n[k++] = "lan.bin"; if (igpu_card()) n[k++] = "igpu.bin"; else if (radeon_card(0)) n[k++] = "radeon.bin"; return k + wifi_files(n + k); }      /* какие файлы нужны картам этого компьютера: драйвер провода, видеокарты, модуль и прошивка Wi-Fi */
+/* (4.7) Wi-Fi Intel и Realtek без прошивки молчит: файлы для карты этого компьютера с флешки - на диск, с сектора to (wlan.c wfw_read). 1 - на месте */
+static int copy_wfw(u32 to)
+{
+    u8 *t = (u8 *)0x1B44000, *c = t + 4096, *dir = t + 8192, *out = t + 12288;
+    const char *name[4];
+    int cnt = mod_files(name);
+    u32 st, sz, at = 0, put = 8;
+    if (!cnt || !usb_disk_present() || !usb_disk_read(0, 1, t) || t[510] != 0x55) return 0;
+    for (int i = 0; i < 4 && !at; i++) if (t[446 + i * 16 + 4] == 0xEF) { memcpy(&st, t + 446 + i * 16 + 8, 4); memcpy(&sz, t + 446 + i * 16 + 12, 4); at = st + sz; }
+    if (!at || !usb_disk_read(at, 8, dir) || memcmp(dir, "RUNIX-FW", 8)) return 0;
+    memset(out, 0, 4096); memcpy(out, "RUNIX-FW", 8);
+    for (int w = 0; w < cnt; w++) {
+        struct wfw_ent e;
+        int k = 0;
+        for (; k < WFW_MAX; k++) { memcpy(&e, dir + 32 + k * sizeof(e), sizeof(e)); if (!strncmp(e.name, name[w], sizeof(e.name))) break; }
+        if (k == WFW_MAX || !e.len || put + (e.len + 511) / 512 > WFW_SECT) return 0;
+        u32 sum = 0;
+        for (u32 s = 0; s * 512 < e.len; s += 8) {
+            int ok = 0;
+            for (int n = 0; n < 5 && !ok; n++) { ok = usb_disk_read(at + e.at + s, 8, t); if (!ok) sleep_ms(100); }
+            if (!ok) return 0;
+            for (u32 i = 0; i < 4096 && s * 512 + i < e.len; i++) sum = sum * 31 + t[i];
+            for (int i = 0; i < 8 && (s + i) * 512 < e.len; i++) if (!ata_write_fast(to + put + s + i, t + i * 512) || !ata_read(to + put + s + i, c) || memcmp(c, t + i * 512, 512)) return 0;
+        }
+        if (sum != e.sum) return 0;
+        e.at = put; put += (e.len + 511) / 512;
+        memcpy(out + 32 + w * sizeof(e), &e, sizeof(e));
+    }
+    for (int i = 0; i < 8; i++) if (!ata_write(to + i, out + i * 512)) return 0;
+    return 1;
+}
+static int wfw_need(void) { const char *n[3]; return mod_files(n) != 0; }
 
 static void part_entry(u8 *p, int active, int type, u32 start, u32 size)
 {
@@ -156,6 +194,79 @@ static int format_fat16(u32 start, u32 total)
     return 1;
 }
 
+/* (4.7) Раздел FAT32: для дисков больше 2 ГБ. Таблицы пишем быстро, кэш диска сбрасываем в конце */
+static int format_fat32(u32 start, u32 total, void (*step)(int pc))
+{
+    static u8 b[512], z[512];
+    int spc = total < 8000000 ? 8 : total < 16000000 ? 16 : total < 32000000 ? 32 : 64;   /* кластер 4..32 КБ */
+    u32 fatsz = (total - 32) / (128u * spc + 2) + 1;
+    if ((total - 32 - 2 * fatsz) / spc < 65525) return 0;
+    memset(b, 0, 512); memset(z, 0, 512);
+    b[0] = 0xEB; b[1] = 0x58; b[2] = 0x90;
+    memcpy(b + 3, "RUNIX4.7", 8);
+    b[12] = 0x02; b[13] = spc; b[14] = 32; b[16] = 2;
+    b[21] = 0xF8; b[24] = 63; b[26] = 255;
+    memcpy(b + 28, &start, 4); memcpy(b + 32, &total, 4); memcpy(b + 36, &fatsz, 4);
+    b[44] = 2; b[48] = 1; b[50] = 6;                /* корень — кластер 2, FSInfo — сектор 1, копия — сектор 6 */
+    b[64] = 0x80; b[66] = 0x29;
+    u32 serial = timer_ticks() * 2654435761u;
+    memcpy(b + 67, &serial, 4);
+    memcpy(b + 71, "RUNIX DATA FAT32   ", 19);
+    b[510] = 0x55; b[511] = 0xAA;
+    for (u32 i = 0; i < 32; i++) if (!ata_write_fast(start + i, i == 0 || i == 6 ? b : z)) return 0;
+    memset(b, 0, 512);
+    memcpy(b, "RRaA", 4); memcpy(b + 484, "rrAa", 4); memset(b + 488, 0xFF, 8);
+    b[510] = 0x55; b[511] = 0xAA;
+    if (!ata_write_fast(start + 1, b) || !ata_write_fast(start + 7, b)) return 0;
+    int last = -1;
+    for (u32 i = 0; i < 2 * fatsz + spc; i++) {      /* обе таблицы и корневая папка */
+        if (!ata_write_fast(start + 32 + i, z)) return 0;
+        int pc = (int)(i / 64 * 100 / ((2 * fatsz + spc) / 64 + 1));
+        if (step && pc != last && !(i & 255)) { last = pc; step(pc); }
+    }
+    static const u32 head[3] = { 0x0FFFFFF8, 0x0FFFFFFF, 0x0FFFFFFF };
+    memset(b, 0, 512); memcpy(b, head, 12);
+    return ata_write_fast(start + 32, b) && ata_write(start + 32 + fatsz, b);
+}
+static int format_data(u32 start, u32 total, void (*step)(int)) { return total >= 4000000 ? format_fat32(start, total, step) : format_fat16(start, total); }
+static int data_type(u32 total) { return total >= 4000000 ? 0x0C : 0x0E; }
+
+/* (4.7) Runix занимает не больше 4 ГБ, а раздел ей раньше отдавали во весь диск: остальное пропадало.
+   Здесь из лишнего делаем раздел Data (папка /data) — файлы Runix не трогаем.
+   make 0 — сколько МБ получится (0 — нельзя), 1 — сделать. */
+int data_make(int make, void (*step)(int))
+{
+    static u8 m[512], f[512];
+    u32 st, sz, n, lba;
+    if (ramdisk_active() || !fs_on_hard_disk() || data_partition(0, 0)) return 0;
+    if (!ata_read(0, m) || m[510] != 0x55 || m[511] != 0xAA || !disk_read(700, f)) return 0;
+    int r = -1, slot = -1;
+    for (int i = 0; i < 4; i++) {
+        u8 t = m[446 + i * 16 + 4];
+        if (t == 0x7F) r = i;
+        if (!t && slot < 0) slot = i;
+    }
+    if (r < 0 || slot < 0) return 0;
+    u8 *p = m + 446 + r * 16;
+    memcpy(&st, p + 8, 4); memcpy(&sz, p + 12, 4);
+    if (st != 1) return 0;                           /* рядом с другой системой — не трогаем */
+    memcpy(&n, f + 12, 4); memcpy(&lba, f + 16, 4);  /* конец Runix — конец её таблицы файлов (fs.c write_layout) */
+    if (n < 65534 || n > 0xFFFF || lba < 712 || lba > 0x1000000) return 0;
+    u32 from = (lba + (n * 2 + 511) / 512 + 64 + 2047) & ~2047u, end = st + sz;
+    if (end > ata_sectors()) end = ata_sectors();
+    if (end <= from || end - from < 1300000) return 0;
+    u32 size = end - from;
+    if (size > 268000000u - from) size = 268000000u - from;   /* дальше 128 ГБ старые диски не умеют */
+    if (!make) return (int)(size / 2048);
+    if (!format_data(from, size, step)) return 0;
+    part_entry(p, 1, 0x7F, st, from - st);           /* раздел готов — теперь одна запись таблицы: или всё, или ничего */
+    part_entry(m + 446 + slot * 16, 0, data_type(size), from, size);
+    if (!ata_write(0, m)) return 0;
+    parts_reread();
+    klog("disk: the Data partition is made from the unused space");
+    return (int)(size / 2048);
+}
+
 /* Копирование: сектор с загрузочного диска (дискета или Live CD) -> на жёсткий диск */
 static u32 fail_sec; static const char *fail_what = "";   /* где упало (для сообщения) */
 static int copy_all(void)
@@ -168,7 +279,7 @@ static int copy_all(void)
     u32 start = 1;
     part_entry(p, 1, 0x7F, start, runix_size);
     if (swap_size) part_entry(p + 16, 0, 0x82, start + runix_size, swap_size);
-    if (data_size) part_entry(p + 32, 0, 0x0E, start + runix_size + swap_size, data_size);
+    if (data_size) part_entry(p + 32, 0, data_type(data_size), start + runix_size + swap_size, data_size);
     u32 esp = ata_sectors() - ESP_SECT;
     part_entry(p + 48, 0, 0xEF, esp, ESP_SECT);
     put_text(4, 6, "Writing partition table (MBR)...", BG);
@@ -180,13 +291,19 @@ static int copy_all(void)
         if (!ata_write(start + runix_size, buf)) return 0;
     }
     if (data_size) {
-        put_text(4, 7, "Formatting the Data partition (FAT16)...", BG);
-        if (!format_fat16(start + runix_size + swap_size, data_size)) return 0;
+        put_text(4, 7, "Formatting the Data partition...", BG);
+        if (!format_data(start + runix_size + swap_size, data_size, 0)) return 0;
         put_text(46, 7, "OK", BG);
     }
 
     put_text(4, 9, "Writing the UEFI boot partition...", BG);
     put_text(40, 9, write_esp(ata_sectors() - ESP_SECT) ? "OK" : "skipped", BG);   /* нет — диск всё равно грузится через BIOS */
+    put_text(4, 11, "Copying the big modules...", BG);
+    put_text(40, 11, copy_mods(esp + ESP_SECT - MODS_SECT) ? "OK" : "skipped", BG);   /* (4.7) в пустой конец раздела EFI */
+    if (wfw_need()) {
+        put_text(4, 12, "Copying the network drivers...", BG);
+        put_text(40, 12, copy_wfw(esp - WFW_SECT) ? "OK" : "skipped", BG);
+    }
     put_text(4, 8, "Copying Runix and your files...", BG);
     for (u32 s = 1; s <= LAST_SECTOR; s++) {
         if (!disk_read(s, buf)) { fail_sec = s; fail_what = "reading"; return 0; }
@@ -253,7 +370,7 @@ static void cell_ll(int cx, int cy, int *lat, int *lon)
 }
 static int ll_cell_x(int lon) { int x = (lon + 1800) * MAP_W / 3600; return x < 0 ? 0 : x >= MAP_W ? MAP_W - 1 : x; }
 static int ll_cell_y(int lat) { int y = (MAP_LAT0 * 10 - lat) * (MAP_H / 2) / ((MAP_LAT0 - MAP_LAT1) * 10); return y < 0 ? 0 : y >= MAP_H / 2 ? MAP_H / 2 - 1 : y; }
-static int nearest_city(int lat, int lon)
+int nearest_city(int lat, int lon)
 {
     static const short cosk[10] = { 1000, 985, 940, 866, 766, 643, 500, 342, 174, 50 };   /* cos(широты) x1000 по 10 градусов */
     int best = 0, bd = -1;
@@ -276,6 +393,7 @@ static void city_line(int c, char *t)
     int q = off / 900, a = q < 0 ? -q : q;
     char z[16];
     if (a % 4) ksprintf(z, "UTC%c%d:%02d", q < 0 ? '-' : '+', a / 4, a % 4 * 15); else ksprintf(z, "UTC%c%d", q < 0 ? '-' : '+', a / 4);
+    if (!fs_setting_get(SET_TZ_SET)) { ksprintf(t, " %s, %s   (%s)", cities[c].name, cities[c].country, z); return; }   /* по какому поясу идут часы компьютера, ещё не знаем */
     ksprintf(t, " %s, %s   %s %02d:%02d (%s)", cities[c].name, cities[c].country, T("time"), h, m, z);
 }
 static int list_pick(int cur);
@@ -409,16 +527,7 @@ static int choose_city(void)
         if (c < 0) return 0;
         cur = c;
         clock_set_city(c);
-        int l = lang_find(cities[c].lang);          /* язык этой страны — предложить */
-        if (l > 0 && l != lang_cur()) {
-            page(T("Step 4 of 8: Where are you?"));
-            char nm[48]; lang_name_text(l, nm);
-            char t[90]; ksprintf(t, "%s: %s", T("Interface language"), nm);
-            say(t);
-            say(T("Use this language for Runix? (Y/N)"));
-            for (;;) { int k = getkey(); if (k == 'y' || k == 'Y') { lang_set(l); break; } if (k == 'n' || k == 'N' || k == KEY_ESC || k == '\n') break; }
-        }
-        if (net_up()) clock_sync();                 /* точное время из интернета (на настоящем компьютере) */
+        int exact = net_up() && clock_sync();       /* точное время из интернета */
         page(T("Step 4 of 8: Where are you?"));
         const struct city *ct = &cities[c];
         char t[100];
@@ -427,15 +536,100 @@ static int choose_city(void)
         else ksprintf(t, "%s %s (%s), UTC%c%d", T("City:"), ct->name, ct->country, ct->q < 0 ? '-' : '+', q / 4);
         say(t);
         say(ct->dst ? T("Summer time: the clock moves by itself in spring and autumn.") : T("No summer time here."));
-        city_line(c, t);
-        say(t);
+        line_y++;
+        int ty = line_y;
+        line_y += 2;
+        say(exact ? "The time is exact: checked with the internet." : "Runix will set the exact time by itself when it is online.");
         say("");
         say(T("Enter - continue, Esc - choose again."));
-        for (;;) {
+        for (;;) {                                  /* часы идут, пока ждём клавишу */
+            struct datetime now;
+            rtc_read(&now);
+            ksprintf(t, "%02d:%02d   %02d.%02d.%d", now.hour, now.min, now.day, now.month, now.year);
+            put_text(4, ty, t, YELLOW | (BLUE << 4));
+            if (!key_ready()) { sleep_ms(50); continue; }
             int key = getkey();
             if (key == '\n') return 1;
             if (key == KEY_ESC) break;
         }
+    }
+}
+
+/* ------------------------------------------------------------
+   (4.7) Шаг 5: Wi-Fi. Enter — дальше без Wi-Fi (первая строка), стрелки —
+   выбрать сеть, U — искать заново. Сеть запоминается: рабочий стол и
+   установленная система подключатся к ней сами. 0 — Esc.
+   ------------------------------------------------------------ */
+#define WROWS 11
+static int wifi_step(void)
+{
+    int n = -9, sel = 0, top = 0, on = 0;
+    char msg[120], name[40], t[120];
+    msg[0] = 0;
+    for (;;) {
+        page("Step 5 of 8: Wi-Fi");
+        if (n == -9) {                                   /* искать сети (несколько секунд) */
+            say("Looking for Wi-Fi networks...");
+            n = wlan_setup(0, 0, 0, msg);
+            while (key_ready()) getkey();                /* Enter, нажатый во время поиска, не пропустит шаг */
+            sel = top = 0;
+            continue;
+        }
+        if (net_up() && !on) { say("The internet by cable already works."); }
+        else say(on ? "Wi-Fi works. Runix will remember this network." : "Choose your network or continue without Wi-Fi.");
+        line_y++;
+        int y0 = line_y + 1;
+        for (int k = 0; k <= (n > 0 ? n : 0); k++) {     /* 0 — дальше, 1.. — сети */
+            if (k && (k - 1 < top || k - 1 >= top + WROWS)) continue;
+            int y = k ? y0 + k - top : y0 - 1;
+            u8 at = k == sel ? (WHITE | (GREEN << 4)) : BG;
+            for (int x = 4; x < 66; x++) screen_put(x, y, ' ', at);
+            if (!k) { put_text(6, y, on || net_up() ? "Continue" : "Continue without Wi-Fi", at); continue; }
+            int f = wlan_setup(1, k - 1, 0, name);
+            for (int b = 0; b < 4; b++) screen_put(6 + b, y, b < (f & 7) ? '|' : '.', at);
+            for (int x = 0; name[x] && x < 32; x++) screen_put(12 + x, y, name[x], at);
+            put_text(46, y, f & 64 ? "connected" : !(f & 16) ? "not supported" : f & 32 ? "saved" : f & 8 ? "with a password" : "no password", at);
+        }
+        if (n <= 0) {
+            line_y = y0 + 2;
+            say(n == -1 ? "No Wi-Fi card found." : n == -2 ? "Runix cannot use this card yet. A cable works." :
+                n == -5 ? "This card needs a driver from Broadcom: later, Settings - Wi-Fi." :
+                n == -3 ? "A virtual machine takes the internet from the computer itself." :
+                n == -4 ? "The Wi-Fi card did not start. Press U to try again." : "No networks found.");
+            if (!n) say("Press the Wi-Fi button on the laptop, then U.");
+        }
+        if (msg[0]) put_text(4, 20, msg, YELLOW | (BLUE << 4));
+        put_text(4, 22, "Up/Down - choose   Enter - OK   U - update the list   Esc - cancel", TITLE);
+        int k = getkey();
+        if (k == KEY_ESC) return 0;
+        if (k == 'u' || k == 'U' || k == cyr_code(3) || k == cyr_code(36) /* та же клавиша по-русски: г */) { n = -9; msg[0] = 0; continue; }
+        if (k == KEY_UP && sel > 0) sel--;
+        if (k == KEY_DOWN && n > 0 && sel < n) sel++;
+        if (sel && sel - 1 < top) top = sel - 1;
+        if (sel > top + WROWS) top = sel - WROWS;
+        if (k != '\n') continue;
+        if (!sel) return 1;
+        int f = wlan_setup(1, sel - 1, 0, name);
+        if (f & 64) { sel = 0; continue; }
+        if (!(f & 16)) { ksprintf(msg, "%s", T("Runix can not join this network: it needs WPA2.")); continue; }
+        char pw[66]; pw[0] = 0;
+        if ((f & 8) && !(f & 32)) {
+            page("Step 5 of 8: Wi-Fi");
+            ksprintf(t, "%s: %s", T("Network"), name); say(t);
+            say("Type the password and press Enter. Empty - back to the list.");
+            say("Ctrl+Space changes the keyboard language.");
+            line_y++;
+            ask("Password: ", pw, 63, 0);                /* видно, что пишем: пароль Wi-Fi длинный */
+            if (!pw[0]) { msg[0] = 0; continue; }
+        }
+        page("Step 5 of 8: Wi-Fi");
+        ksprintf(t, "%s: %s...", T("Connecting"), name); say(t);
+        say("This can take up to half a minute.");
+        on = wlan_setup(2, sel - 1, pw, t);
+        wipe(pw, sizeof pw);
+        while (key_ready()) getkey();
+        if (on) { ksprintf(msg, "%s: %s", T("Connected"), name); clock_sync(); sel = top = 0; }     /* и точное время */
+        else ksprintf_n(msg, sizeof msg, "%s: %s", T("Not connected"), t);
     }
 }
 
@@ -584,6 +778,8 @@ static int install_side(void)                       /* 1 — установле�
     memcpy(nm, bootmenu_bin, 440);                  /* код меню; подпись диска 440..445 и таблица — прежние */
     u32 orig = S + 1;
     memcpy(nm + 432, &B, 4); memcpy(nm + 436, &orig, 4);
+    best_n -= MODS_SECT + (wfw_need() ? WFW_SECT : 0); copy_mods(S + best_n);      /* (4.7) модули - сразу за разделом, за ними - прошивка Wi-Fi */
+    if (wfw_need()) copy_wfw(S + best_n + MODS_SECT);
     part_entry(nm + 446 + free_slot * 16, 0, 0x7F, S, best_n);
     nm[510] = 0x55; nm[511] = 0xAA;
     if (!ata_write(0, nm)) { put_text(4, 13, "Error writing the boot menu!", LIGHTRED | (BLUE << 4)); getkey(); return 0; }
@@ -618,10 +814,24 @@ static void restore_boot(void)
     if (ata_write(0, m)) kprintf("%s\n", T("Done. Reboot - the other system starts as before.")); else kprintf("Disk write error.\n");
 }
 
+/* имя и пароль могли смениться в установщике: войти под ними, не спрашивая пароль второй раз */
+static void first_login(void) { login_skip = 1; login(); login_skip = 0; }
+
 void cmd_install(char *arg)
 {
     while (*arg == ' ') arg++;
     if (!strcmp(arg, "restoreboot")) { restore_boot(); return; }
+    if (arg[0] && strcmp(arg, "first")) {           /* (4.7) install life — это программа из Магазина, а не система */
+        char t[100];
+        ksprintf_n(t, sizeof(t), "install %s", arg);
+        cmd_ruinst(t);
+        return;
+    }
+    if (fs_on_hard_disk()) {        /* (4.7) система уже стоит: второй раз поверх себя не ставим */
+        kprintf("The system is already installed.\n");
+        return;
+    }
+    int first = !strcmp(arg, "first");              /* первый запуск с флешки или CD: потом сразу рабочий стол */
     int g = vga_is_graphics();      /* из окна Terminal — на время текст */
     if (g) desk_leave_graphics();
     screen_cursor_visible(0);
@@ -716,45 +926,12 @@ void cmd_install(char *arg)
 
     if (!choose_city()) goto cancel;
 
-    page("Step 5 of 8: Network");
-    say("Devices on the PCI bus (vendor:device  type):");
-    line_y++;
-    int wifi = 0;
-    for (int dev = 0; dev < 32 && line_y < 18; dev++) {
-        u32 id = pci_read(dev, 0);
-        if ((id & 0xFFFF) == 0xFFFF) continue;      /* нет устройства */
-        int cls = pci_read(dev, 8) >> 24;
-        if (cls == 0x0D) wifi = 1;
-        char s[60];
-        ksprintf(s, "  %04x:%04x  %s", id & 0xFFFF, id >> 16, pci_class(cls));
-        say(s);
-    }
-    line_y++;
-    char wl[70];
-    if (machine_is_virtual()) {                     /* песочница: Wi-Fi хозяина */
-        if (wifi_refresh() && wifi_connected)
-            ksprintf(wl, "Wi-Fi: via the host computer, network \"%s\".", wifi_current.ssid);
-        else ksprintf(wl, "Wi-Fi: a sandbox has no Wi-Fi card; the host shares its own.");
-        say(wl);
-    } else {                                        /* настоящий компьютер */
-        say(wifi ? "Wi-Fi card found (real computer), but Runix has no driver for it yet." :
-                   "Wi-Fi card: not found on this computer.");
-    }
-    if (net_up()) {
-        char ipstr[16];
-        u8 mac[6]; u32 ip, gw, mask, dns;
-        net_info(mac, &ip, &gw, &mask, &dns);
-        ip_to_str(ip, ipstr);
-        char line[96];
-        ksprintf(line, "Wired network works: Runix got address %s (DHCP).", ipstr);
-        say(line);
-    } else say("The wired network is not connected.");
-    if (!next_or_cancel()) goto cancel;
+    if (!wifi_step()) goto cancel;
 
     /* ---- Установить или попробовать (как в Ubuntu: Install / Try) ---- */
     page("Step 6 of 8: Install or try?");
     say("You can install Runix on the hard disk now, or just try it:");
-    say("Runix keeps working from this floppy and nothing is written");
+    say("Runix keeps working from memory and nothing is written");
     say("to the hard disk. You can run install again at any time.");
     {
         int choice = 0;                             /* 0 — Install, 1 — Try */
@@ -776,8 +953,9 @@ void cmd_install(char *arg)
             screen_cursor_visible(1);
             set_color(LIGHTGRAY, BLACK);
             screen_clear();
+            if (first) { first_login(); return; }
             set_color(LIGHTGREEN, BLACK);
-            kprintf("You are trying Runix from the floppy. The hard disk was not changed.\n");
+            kprintf("You are trying Runix without installing. The hard disk was not changed.\n");
             set_color(LIGHTGRAY, BLACK);
             kprintf("Your name and password are saved. To install later, type: install\n");
             if (g) desk_return_graphics();
@@ -826,7 +1004,7 @@ void cmd_install(char *arg)
         goto done;
     }
     char s[80];
-    u32 total = ata_sectors() - 1 - ESP_SECT, total_mb = total / 2048;   /* в конце диска — раздел EFI (для компьютеров с UEFI) */
+    u32 total = ata_sectors() - 1 - ESP_SECT - (wfw_need() ? WFW_SECT : 0), total_mb = total / 2048;   /* в конце диска — раздел EFI (для компьютеров с UEFI) */
     ksprintf(s, "Hard disk found: %u MB.", total_mb);
     say(s);
     say("");
@@ -848,6 +1026,13 @@ void cmd_install(char *arg)
         if (k == KEY_ESC) goto cancel;
     }
     runix_size = total; swap_size = data_size = 0;
+    if (!manual && total_mb >= 3000) {              /* (4.7) Runix больше 4 ГБ не занимает: остальное — раздел Data (папка /data) */
+        u32 r = total_mb / 4;
+        if (r > 4100) r = 4100;
+        runix_size = r * 2048 - 1;                  /* начинается с сектора 1 — Data ложится ровно на границу 1 МБ */
+        data_size = total - runix_size;
+        if (data_size > 268000000u - runix_size) data_size = 268000000u - runix_size;
+    }
     if (manual) {
         line_y++;
         screen_cursor_visible(1);
@@ -856,7 +1041,7 @@ void cmd_install(char *arg)
         u32 left = total_mb - r_mb;
         u32 s_mb = left ? ask_mb("Swap partition, MB (0 - none)", left > 64 ? 32 : 0, left) : 0;
         left -= s_mb;
-        u32 d_mb = left >= 3 ? ask_mb("Data partition (FAT16), MB (0 - none)", left, left) : 0;
+        u32 d_mb = left >= 3 ? ask_mb("Data partition, MB (0 - none)", left, left) : 0;
         screen_cursor_visible(0);
         runix_size = r_mb * 2048; swap_size = s_mb * 2048; data_size = d_mb * 2048;
         if (runix_size > total) runix_size = total;
@@ -868,7 +1053,7 @@ void cmd_install(char *arg)
     ksprintf(s, "  #1  Runix   sectors 1..%u  (%u MB)   active", runix_size, runix_size / 2048);
     say(s);
     if (swap_size) { ksprintf(s, "  #2  swap    sectors %u..%u  (%u MB)", 1 + runix_size, runix_size + swap_size, swap_size / 2048); say(s); }
-    if (data_size) { ksprintf(s, "  #3  Data    sectors %u..%u  (%u MB, FAT16)", 1 + runix_size + swap_size, runix_size + swap_size + data_size, data_size / 2048); say(s); }
+    if (data_size) { ksprintf(s, "  #3  Data    sectors %u..%u  (%u MB, %s)", 1 + runix_size + swap_size, runix_size + swap_size + data_size, data_size / 2048, data_type(data_size) == 0x0C ? "FAT32" : "FAT16"); say(s); }
     ksprintf(s, "  #4  EFI     sectors %u..%u  (1 MB, for UEFI computers)", ata_sectors() - ESP_SECT, ata_sectors() - 1); say(s);
     say("");
     put_text(4, line_y++, "WARNING: everything on this hard disk will be erased!", LIGHTRED | (BLUE << 4));
@@ -906,6 +1091,7 @@ cancel:
     screen_cursor_visible(1);
     set_color(LIGHTGRAY, BLACK);
     screen_clear();
+    if (first) { first_login(); return; }
     kprintf("Installation cancelled.\n");
     if (g) desk_return_graphics();
     return;
@@ -914,5 +1100,6 @@ done:
     screen_cursor_visible(1);
     set_color(LIGHTGRAY, BLACK);
     screen_clear();
+    if (first) first_login();
     if (g) desk_return_graphics();
 }

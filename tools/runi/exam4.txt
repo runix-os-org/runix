@@ -1,0 +1,12 @@
+unknown|дядя красит забор на даче|соседка печёт блины|друг подарил мне наушники|мы посадили картошку|в школе отменили уроки|у кошки родились котята|брат сломал клавиатуру|на улице играют дети|сестра рисует акварелью|вода в чайнике закипела|тётя приехала из казани|я забыл дома зонт|наш кот боится пылесоса|дети слепили снеговика|начальник опять ругался|автобус застрял в пробке|муравьи построили муравейник|картошка пригорела|по телевизору показывают футбол|мальчик уронил мороженое|осенью листья желтеют|врач выписал очки|моряки вернулись домой|пчёлы собирают мёд|я потерял варежку|her brother fixes old radios|the kids built a snowman|my uncle grows tomatoes|the bus was late again|we bought a new sofa|the wind broke a tree|he cooks dinner on sundays|the river is frozen|our neighbor sold his house|a bird sat on the roof|she lost her gloves|the farmer feeds the pigs|the concert was very loud|i burned the toast|they play cards every evening
+calc|сколько будет девять умножить на девять|семнадцать плюс пять|посчитай сто минус тридцать|раздели сорок на восемь|двадцать пять процентов от ста|сложи два и три|сколько будет пятьсот разделить на два|а восемь плюс восемь|six times seven|what is twenty plus thirty|divide ninety by three|how much is one hundred minus one|сколько будет две тысячи минус триста
+find|отыщи мой конспект|где валяется список.txt|find my recipe
+open|открой мне почту|запусти часы|open the paint app
+time|который там час|what time do you have
+weather|сегодня холодно на улице|will it be windy tomorrow
+sound_off|убери звук|mute it please
+bright_up|сделай поярче|increase the screen brightness
+bright_down|сделай экран потемнее|the monitor is too bright
+backup|сделай копию всех данных|make a backup please
+theme|поставь новую тему|change the color theme
+joke|рассмеши меня пожалуйста|tell another joke

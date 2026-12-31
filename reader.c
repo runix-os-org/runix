@@ -11,7 +11,6 @@
    ============================================================ */
 #include "runix.h"
 
-#define RD_BUF  ((char *)0x3F00000)
 #define RD_MAX  0xFF000
 #define MAX_VL  60000                       /* строк на экране после переноса */
 
@@ -56,6 +55,9 @@ void reader_open(const char *path)
     ksprintf(rd_path, "%s", path);
     rd_len = fs_read_file(path, RD_BUF, RD_MAX);
     rd_ok = rd_len >= 0;
+    if (rd_len > 7 && (!memcmp(RD_BUF, "PK\3\4", 4) || !memcmp(RD_BUF, "{\\rtf", 5) || !memcmp(RD_BUF, "RXDOCLK1", 8))) { notepad_open(path); return; }   /* (4.7) документ Word или под паролем — его понимает Блокнот */
+    if (rd_len >= RD_MAX) rd_len = RD_MAX - 1;
+    if (rd_len > 0 && text_is_utf8(RD_BUF, rd_len)) { RD_BUF[rd_len] = 0; utf8_to_codes(RD_BUF, RD_BUF, RD_MAX); rd_len = strlen(RD_BUF); }
     if (!rd_ok) { ksprintf(msg, "%s", fs_error()); rd_len = 0; }
     else msg[0] = 0;
     for (int i = 0; i < rd_len; i++)        /* \r и табуляция — пробелами */
@@ -86,7 +88,6 @@ static void find_next(int from)
     }
     hit = -1;
     ksprintf(msg, "Not found: %s", find_text);
-    sound_fx(200, 100);
 }
 
 static void reader_draw_inner(int x, int y, int w, int h);
@@ -118,7 +119,9 @@ static void reader_draw_inner(int x, int y, int w, int h)
             int px = x + 4 + cx * 8, py = y + 2 + r * lh;
             int in_hit = hit >= 0 && i >= hit && i < hit + hit_len;
             if (in_hit) gfx_rect(px, py - 1, 8, lh, YELLOW);
-            if ((u8)ch > ' ') { if (big) gfx_char16(px, py, ch, BLACK); else gfx_char(px, py, ch, BLACK); }
+            int a[4] = { i, e, px + 3, py + (big ? 3 : 0) };                      /* (4.7) смайлик ( :) :D 8) XD ^^ <3 ) — картинкой, рисует модуль */
+            if ((ch == ':' || ch == ';' || ch == '8' || ch == 'X' || ch == '^' || ch == '<') && kbd_op(KBD_GNOME, 13, (long)a)) { i++; cx++; }
+            else if ((u8)ch > ' ') { if (big) gfx_char16(px, py, ch, BLACK); else gfx_char(px, py, ch, BLACK); }
         }
     }
     /* полоса прокрутки */

@@ -11,6 +11,7 @@
       на жёстком диске — растёт на весь диск (до 32 МБ).
       Устроена как FAT (её знают все флешки):
         700       подпись "RUNIXFS2"
+        710       запасная копия сектора 700 (4.7)
         701..709  таблица FAT: по 2 байта на каждый сектор данных —
                   какой сектор файла следующий (0 — свободен,
                   0xFFFF — последний)
@@ -94,6 +95,7 @@ int  fs_on_hard_disk(void) { return use_ata; }
 
 /* ---------------- RunixFS2 ---------------- */
 #define FS2_SUPER    700
+#define FS2_COPY     710                        /* (4.7) запасная копия заголовка: место между FAT и данными свободно */
 #define FS2_FAT      701                        /* где FAT на дискете */
 #define FS2_DATA     712
 #define FLOPPY_CLUSTERS (2880 - FS2_DATA)       /* 2168 */
@@ -180,7 +182,7 @@ static int klocked(const char *p)                  /* файл ядра (runix-k
     if (!abs_path(p, a)) return 0;                  /* (4.5) сверяем полный путь ("/sys/", "/tmp/../sys" — это тоже /sys); слишком длинный — точно не наш */
     const char *b = a;
     for (const char *q = a; *q; q++) if (*q == '/') b = q + 1;
-    if (!strncmp(b, "runix-kernel.", 13) || !strcmp(b, "ext.bin") || !strcmp(a, "/sys")) return !fail("the kernel files are locked");
+    if (!strncmp(b, "runix-kernel.", 13) || !strcmp(b, "ext.bin") || !strcmp(a, "/sys") || !strncmp(a, "/sys/prev/", 10)) return !fail("the kernel files are locked");
     return 0;
 }
 
@@ -208,7 +210,7 @@ static int tx_flush(void)
 {
     if (!tx_n) return 1;
     int ok = 1;
-    for (int i = 0; i < tx_n; i++) ok &= disk_write(jn_lba[1 + i], tx_buf[i]);
+    for (int i = 0; i < tx_n; i++) ok &= disk_write_data(jn_lba[1 + i], tx_buf[i], i == tx_n - 1);   /* (4.7) кэш диска — один раз, после последнего */
     memset(jn_hdr, 0, 512);
     u32 m = JN_MAGIC, n = tx_n;
     for (int i = 0; i < tx_n; i++) { memcpy(jn_hdr + 12 + i * 8, &tx_lba[i], 4); memcpy(jn_hdr + 16 + i * 8, &jn_lba[1 + i], 4); }
@@ -216,7 +218,7 @@ static int tx_flush(void)
     u32 s = jn_sum(jn_hdr); memcpy(jn_hdr + 8, &s, 4);
     memcpy(jn_hdr, &m, 4);
     if (ok) ok = disk_write(jn_lba[0], jn_hdr);  /* готово: теперь изменение не потеряется */
-    for (int i = 0; i < tx_n; i++) ok &= disk_write(tx_lba[i], tx_buf[i]);
+    for (int i = 0; i < tx_n; i++) ok &= disk_write_data(tx_lba[i], tx_buf[i], i == tx_n - 1);
     memset(jn_hdr, 0, 512);
     if (ok) disk_write(jn_lba[0], jn_hdr);
     tx_n = 0;
@@ -254,6 +256,21 @@ static int find(const char *name);
 static int walk_parent(const char *path, const char **last);
 static int x_write_file(const char *path, const void *buf, int size);
 static int x_stat(const char *path, u32 *size);
+/* (4.7) Заголовок RunixFS2 — в двух местах: 700 и 710. Раньше один битый сектор 700 значил "диск новый",
+   и Runix молча размечал его заново — все файлы пропадали. */
+static int head_ok(const u8 *s)
+{
+    u32 n, lba, k;
+    memcpy(&n, s + 12, 4); memcpy(&lba, s + 16, 4); memcpy(&k, s + 20, 4);
+    return !memcmp(s, sig2, 8) && n <= MAX_CLUSTERS && k <= 256 && (n == 0 || lba > FS2_SUPER);
+}
+static int head_read(u8 *s) { return (disk_read(FS2_SUPER, s) && head_ok(s)) || (disk_read(FS2_COPY, s) && head_ok(s)); }
+static int head_write(const u8 *s)
+{
+    int a = disk_write(FS2_SUPER, s), b = disk_write(FS2_COPY, s);
+    return a || b;
+}
+static int all_zero(const u8 *s) { for (int i = 0; i < 512; i++) if (s[i]) return 0; return 1; }
 /* журнал — файл /.journal (заголовок + JN_SECS секторов), его место — в секторе 700 */
 static void jn_setup(void)
 {
@@ -271,9 +288,9 @@ static void jn_setup(void)
     for (u16 c = dir[e].first; c != END && c < CLUSTERS && k <= JN_SECS; c = fat[c])
         for (int j = 0; j < spc && k <= JN_SECS; j++) jn_lba[k++] = cl_lba(c) + j;
     if (k <= JN_SECS) return;
-    disk_read(FS2_SUPER, sec);
+    if (!head_read(sec)) return;
     u32 old; memcpy(&old, sec + 24, 4);
-    if (old != jn_lba[0]) { memcpy(sec + 24, &jn_lba[0], 4); disk_write(FS2_SUPER, sec); }
+    if (old != jn_lba[0]) { memcpy(sec + 24, &jn_lba[0], 4); head_write(sec); }
     jn_on = 1;
 }
 int fs_journal_on(void) { return jn_on; }
@@ -535,19 +552,19 @@ static int x_stat(const char *path, u32 *size)
    сектора внутри файла. Размер файлов не меняется. Имена файлов
    видны, содержимое без пароля — мусор. Ключ — только в памяти.
    ------------------------------------------------------------ */
-struct hkey { char name[16]; u8 key[32]; int on; };
+struct hkey { char name[16]; u8 key[64]; int on; };   /* on — длина ключа: 64 (AES-256) или 32 (старые папки) */
 static struct hkey hkeys[4];
 static int hk_off;                                  /* 1 — не шифровать (перешифровка в homelock.c) */
-int fs_home_key(const char *name, const u8 *key)    /* key == 0 — забыть ключ */
+int fs_home_key(const char *name, const u8 *key, int len)    /* key == 0 — забыть ключ */
 {
     struct hkey *f = 0;
     for (int i = 0; i < 4; i++) if (hkeys[i].on && !strcmp(hkeys[i].name, name)) f = &hkeys[i];
-    if (!key) { if (f) { memset(f, 0, sizeof(*f)); } return 1; }
+    if (!key) { if (f) wipe(f, sizeof(*f)); home_xts(0, 0, 0, 0, 0); return 1; }
     if (!f) for (int i = 0; i < 4 && !f; i++) if (!hkeys[i].on) f = &hkeys[i];
     if (!f) return 0;
     ksprintf(f->name, "%s", name);
-    memcpy(f->key, key, 32);
-    f->on = 1;
+    memcpy(f->key, key, len);
+    f->on = len;
     return 1;
 }
 void fs_home_key_pause(int off) { hk_off = off; }
@@ -555,20 +572,20 @@ static int hk_wipe;
 void fs_home_wipe(int on) { hk_wipe = on; }          /* 1 — старое содержимое перезаписываемых файлов затирать нулями */
 int fs_home_key_get(const char *name, u8 *out)
 {
-    for (int i = 0; i < 4; i++) if (hkeys[i].on && !strcmp(hkeys[i].name, name)) { memcpy(out, hkeys[i].key, 32); return 1; }
+    for (int i = 0; i < 4; i++) if (hkeys[i].on && !strcmp(hkeys[i].name, name)) { memcpy(out, hkeys[i].key, 64); return hkeys[i].on; }
     return 0;
 }
 void fs_home_key_keep(const char *name)             /* вошёл другой — чужие ключи забыть */
 {
-    for (int i = 0; i < 4; i++) if (hkeys[i].on && strcmp(hkeys[i].name, name ? name : "")) memset(&hkeys[i], 0, sizeof(hkeys[i]));
+    for (int i = 0; i < 4; i++) if (hkeys[i].on && strcmp(hkeys[i].name, name ? name : "")) { wipe(&hkeys[i], sizeof(hkeys[i])); home_xts(0, 0, 0, 0, 0); }
 }
 static struct hkey *hk_now(void)                    /* после walk_parent: файл в чьей-то зашифрованной папке? */
 {
-    if (hk_off || nparts < 3 || strcmp(parts[0], "home") || !strcmp(parts[nparts - 1], ".homekey")) return 0;
+    if (hk_off || nparts < 3 || strcmp(parts[0], "home") || !strncmp(parts[nparts - 1], ".homekey", 8) || !strncmp(parts[nparts - 1], ".vault", 6)) return 0;
     for (int i = 0; i < 4; i++) if (hkeys[i].on && !strcmp(hkeys[i].name, parts[1])) return &hkeys[i];
     return 0;
 }
-static void xts(struct hkey *h, u16 first, u32 idx, u8 *d, int enc) { home_xts(h->key, first, idx, d, enc); }   /* AES — в модуле ext (homelock.c) */
+static void xts(struct hkey *h, u16 first, u32 idx, u8 *d, int enc) { home_xts(h->key, first, idx, d, enc | (h->on == 64) << 1); }   /* AES — в модуле ext (homelock.c) */
 int fs_home_crypt_path(const char *path)            /* 1 — этот путь шифруется сейчас */
 {
     if (!split_path(path)) return 0;
@@ -604,6 +621,8 @@ static void wipe_chain(u16 c)                       /* (4.1) homelock on: отк
     memset(sec, 0, 512);
     for (u32 n = chain_len(c); n; n--, c = fat[c]) for (int k = 0; k < spc; k++) disk_write(cl_lba(c) + k, sec);
 }
+/* (4.6) прежние ключи и отпечатки паролей не оставлять в свободных секторах: старым паролем открылся бы и новый ключ */
+static int is_secret(const char *n) { return !strncmp(n, ".homekey", 8) || !strncmp(n, ".vault", 6) || !strncmp(n, "shadow", 6); }
 static int x_write_file(const char *path, const void *buf, int size)
 {
     const char *last;
@@ -629,7 +648,8 @@ static int x_write_file(const char *path, const void *buf, int size)
     if (size < 0) return fail("bad size");
     int keep = fat_room(need);
     if (!keep && (need <= oldn ? 0 : !fat_room(need - oldn))) return fail("disk is full");
-    if (hk_wipe && !keep) wipe_chain(old);
+    int sw = hk_wipe || is_secret(last);
+    if (sw && !keep) wipe_chain(old);
     if (!keep) free_chain(old);
     u16 first = END, prev = END;
     struct hkey *hk = hk_now();
@@ -646,10 +666,14 @@ static int x_write_file(const char *path, const void *buf, int size)
         }
     }
     if (hk_wipe && keep) wipe_chain(old);
+    u16 wc[16]; int wn = 0;                         /* пароли и ключи: затереть старое, только когда новое уже на месте */
+    if (keep && sw && !hk_wipe) for (u16 c = old; c != END && c < CLUSTERS && wn < 16; c = fat[c]) wc[wn++] = c;
     if (keep) free_chain(old);
     dir[e].first = first;
     dir[e].size = size;
-    return save_dir() && save_fat();
+    if (!save_dir() || !save_fat()) return 0;
+    if (wn) { memset(sec, 0, 512); for (int i = 0; i < wn; i++) for (int k = 0; k < spc; k++) disk_write(cl_lba(wc[i]) + k, sec); }
+    return 1;
 }
 
 static int x_mkdir(const char *path)
@@ -683,6 +707,7 @@ static int x_remove(const char *path)
     if (e < 0) return fail("not found");
     if (!can_change(dir[e].owner) && !perm_w(path)) return fail("permission denied: it is not yours");
     u16 first = dir[e].first;
+    if (dir[e].type == T_FILE && is_secret(last)) wipe_chain(first);
     if (dir[e].type == T_DIR) {                 /* папку — только пустую */
         struct entry *saved = ent_spare;          /* (4.3) общий с migrate: они не бывают одновременно */
         static u16 saved_cl[DIR_SECTORS];
@@ -813,6 +838,7 @@ static void read_parts(void)
     }
 }
 int data_partition(u32 *start, u32 *size) { read_parts(); if (start) *start = data_start; if (size) *size = data_size; return data_size != 0; }
+void parts_reread(void) { parts_read = 0; }          /* (4.7) раздел Data только что сделали (install.c data_make) */
 u32 swap_partition_mb(void) { read_parts(); return swap_size / 2048; }
 /* Раздел подкачки, размеченный Runix (в первом секторе — "RUNIXSWAP"): 1 — есть */
 int swap_partition(u32 *start, u32 *size)
@@ -853,11 +879,11 @@ static u32 fit_clusters(u32 avail, int k)
 static void write_layout(void)
 {
     u32 n = clusters, k = spc;
-    disk_read(FS2_SUPER, sec);
+    if (!head_read(sec)) { memset(sec, 0, 512); memcpy(sec, sig2, 8); sec[8] = 1; }
     memcpy(sec + 12, &n, 4);
     memcpy(sec + 16, &fat_lba, 4);
     memcpy(sec + 20, &k, 4);
-    disk_write(FS2_SUPER, sec);
+    head_write(sec);
 }
 
 /* ------------------------------------------------------------
@@ -1025,12 +1051,27 @@ int fs_init(void)
         if (!disk_write(FS1_SUPER, super)) return 0;
     }
     /* RunixFS2 */
-    if (!disk_read(FS2_SUPER, sec)) return 0;
-    int fresh = memcmp(sec, sig2, 8) != 0;
+    int fresh = 0, got = disk_read(FS2_SUPER, sec);
+    if (got && head_ok(sec)) {                  /* цел: копии ещё нет или она старая — обновить */
+        static u8 cp[512];
+        if (!disk_read(FS2_COPY, cp) || memcmp(cp, sec, 512)) disk_write(FS2_COPY, sec);
+    } else {
+        int zero = got && all_zero(sec);
+        if (disk_read(FS2_COPY, sec) && head_ok(sec)) {
+            disk_write(FS2_SUPER, sec);
+            klog("Files: the RunixFS header was damaged - restored from the copy");
+        } else {                                /* размечать можно только пустой диск: и заголовок, и начало FAT — нули */
+            if (!zero || !disk_read(FS2_FAT, sec) || !all_zero(sec)) {
+                klog("Files: the RunixFS header is damaged and there is no copy - nothing was erased");
+                return 0;
+            }
+            fresh = 1;
+        }
+    }
     if (fresh) {
         memset(sec, 0, 512);
         memcpy(sec, sig2, 8);
-        if (!disk_write(FS2_SUPER, sec)) return 0;
+        if (!head_write(sec)) return 0;
         clusters = FLOPPY_CLUSTERS; fat_secs = 9; fat_lba = FS2_FAT;
         memset(fat, 0, sizeof(fat));
         memset(fat_disk, 0xEE, sizeof(fat_disk));   /* "на диске неизвестно что" */
@@ -1050,15 +1091,15 @@ int fs_init(void)
     }
     ready = 1;
     fs_grow();
-    if (!disk_read(FS2_SUPER, sec)) return 0;
+    if (!head_read(sec)) return 0;
     if (sec[8] != 1) {                          /* старые файлы ещё не переносили */
         u32 sz;
         if (!x_stat("/readme.txt", &sz)) x_write_file("/readme.txt", readme, strlen(readme));
         if (!x_stat("/docs", &sz)) x_mkdir("/docs");
         if (!x_stat("/bin", &sz)) x_mkdir("/bin");
-        disk_read(FS2_SUPER, sec);
+        if (!head_read(sec)) return 0;
         sec[8] = 1;
-        disk_write(FS2_SUPER, sec);
+        head_write(sec);
     }
     /* папки для пользователей (Runix 1.1) */
     u32 sz;
@@ -1182,7 +1223,7 @@ static void xunlock(void) { irq_off(); if (--xl_n <= 0) { xl_n = 0; xl_owner = -
 static void xl_out(int *k) { if (*k) xunlock(); }
 #define EXT_LOCK __attribute__((cleanup(xl_out)))
 int fs_task_busy(int t) { return t >= 0 && (lock_owner == t || xl_owner == t); }   /* task_kill: сейчас убивать нельзя — подождать */
-void fs_task_gone(int t) { if (t >= 0 && xl_owner == t) { xl_n = 0; xl_owner = -1; } if (lock_owner == t) lock_owner = TASK_MAX; }   /* (номер достанется другой; TASK_MAX — "убит") */
+void fs_task_gone(int t) { if (t >= 0 && xl_owner == t) { xl_n = 0; xl_owner = -1; } if (lock_owner == t) lock_owner = TASK_ALL; }   /* (номер достанется другой; TASK_ALL — "убит") */
 
 #define LOCKED(call) { lock(); int r_ = call; unlock(); return r_; }
 #define LOCKED_TX(call) { lock(); tx_begin(); int r_ = tx_end(call); unlock(); return r_; }   /* изменение — через журнал */
@@ -1195,8 +1236,7 @@ void fs_task_gone(int t) { if (t >= 0 && xl_owner == t) { xl_n = 0; xl_owner = -
 static int abs_path(const char *path, char *out)  /* полный путь без "." и ".."; (4.5) 0 — слишком длинный или глубокий (out — пустой) */
 {
     int n = 0, np = 0, at[32];
-    out[0] = 0;
-    char o[FS_PATH_MAX];                            /* собираем здесь: out может быть самим cwd */
+    char o[FS_PATH_MAX];                            /* собираем здесь: out может быть самим cwd (4.7: и не трогаем его раньше времени — cd папка на флешке уходил в /папка) */
     for (int pass = path[0] == '/'; pass < 2; pass++) {   /* относительный — сначала cwd */
         const char *p = pass ? path : cwd;
         while (*p) {
@@ -1206,7 +1246,7 @@ static int abs_path(const char *path, char *out)  /* полный путь бе�
             int l = p - st;
             if (!l || (l == 1 && st[0] == '.')) continue;
             if (l == 2 && st[0] == '.' && st[1] == '.') { if (np) n = at[--np]; continue; }
-            if (np == 32 || n + l + 2 >= FS_PATH_MAX) { err_text = "path is too long"; return 0; }
+            if (np == 32 || n + l + 2 >= FS_PATH_MAX) { err_text = "path is too long"; if (out != cwd) out[0] = 0; return 0; }
             at[np++] = n;
             o[n++] = '/';
             memcpy(o + n, st, l); n += l;

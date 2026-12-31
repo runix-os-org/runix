@@ -1,0 +1,5 @@
+[package]
+name = "runix"
+version = "0.1.0"
+edition = "2021"
+description = "Rust programs for Runix: print, input, files, windows, sound, internet"

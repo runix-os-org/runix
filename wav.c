@@ -12,6 +12,7 @@
    Окно Player (Programs > Player) или команда wav ФАЙЛ.
    ============================================================ */
 #include "runix.h"
+#include "box/box.h"
 #include "mp4.h"
 #include "aac.h"
 
@@ -250,10 +251,10 @@ static int parse(int n)
 
 int mp3_to_pcm8(const u8 *in, int n, u8 *out, int max, int *rate, void (*progress)(int pct));   /* mp3.c */
 int web_bg_busy(void);                                  /* web.c: идёт фоновая загрузка (её память занята) */
-static int prog_m4a;
+static const char *prog_kind = "Decoding MP3...";
 static void mp3_progress(int pct)
 {
-    ksprintf(err, "%s %d%%", T(prog_m4a ? "Decoding M4A..." : "Decoding MP3..."), pct);
+    ksprintf(err, "%s %d%%", T(prog_kind), pct);
     gfx_rect(SCREEN_W / 2 - 110, SCREEN_H / 2 - 14, 220, 28, BLACK);       /* окошко поверх всего: стол сейчас занят */
     gfx_frame(SCREEN_W / 2 - 110, SCREEN_H / 2 - 14, 220, 28, YELLOW);
     gfx_text(SCREEN_W / 2 - 100, SCREEN_H / 2 - 8, err, YELLOW);
@@ -270,6 +271,7 @@ static int open_mp3(const char *path)
     int n = fs_read_file(path, in, big ? 0xBF0000 : 0x780000);
     if (n < 0) { ksprintf(err, "%s", fs_error()); return 0; }
     int r = 0;
+    prog_kind = "Decoding MP3...";
     int got = mp3_to_pcm8(in, n, (u8 *)WAV_BUF, WAV_MAX, &r, vga_is_graphics() ? mp3_progress : 0);
     err[0] = 0;
     if (!got) { ksprintf(err, "not an MP3 (MPEG-1 Layer III) file"); return 0; }
@@ -312,13 +314,32 @@ static int open_m4a(const char *path)
             if (v < -128) v = -128;
             WAV_BUF[out++] = (u8)(v + 128);
         }
-        if (vga_is_graphics() && (i & 255) == 0) { prog_m4a = 1; mp3_progress(i / (m.a.n / 100 + 1)); prog_m4a = 0; }
+        if (vga_is_graphics() && (i & 255) == 0) { prog_kind = "Decoding M4A..."; mp3_progress(i / (m.a.n / 100 + 1)); }
     }
     err[0] = 0;
     if (!out) { ksprintf(err, "could not decode the sound"); return 0; }
     pcm = WAV_BUF; pcm_len = out; rate = r / step; chans = 1; bits = 8; frames = out;
     loaded = 1;
     pos = 0;
+    return 1;
+}
+
+/* (4.6) FLAC: музыка без потерь. Файл может быть больше памяти — коробка (flac.c) просит его кусками */
+static const char *flac_path;
+static int flac_rd(u32 off, void *buf, int n) { return fs_read_at(flac_path, off, buf, n); }
+static int open_flac(const char *path)
+{
+    u32 size;
+    struct pcm_info p;
+    const char *e;
+    if (fs_stat(path, &size) != 1) { ksprintf(err, "%s", fs_error()); return 0; }
+    flac_path = path;
+    prog_kind = "Decoding FLAC...";
+    int got = flac_to_pcm(flac_rd, size, (u8 *)WAV_BUF, WAV_MAX, &p, vga_is_graphics() ? mp3_progress : 0, &e);
+    err[0] = 0;
+    if (!got) { ksprintf(err, "%s", e); return 0; }
+    pcm = WAV_BUF; pcm_len = got; rate = p.rate; chans = p.chans; bits = p.bits; frames = got / (chans * bits / 8);
+    loaded = 1; pos = 0;
     return 1;
 }
 
@@ -331,6 +352,7 @@ int wav_open(const char *path)
     ksprintf(name, "%s", b);
     int pl = strlen(path);
     if (pl > 4 && (!strcmp(path + pl - 4, ".mp3") || !strcmp(path + pl - 4, ".MP3"))) return open_mp3(path);
+    if (pl > 5 && (!strcmp(path + pl - 5, ".flac") || !strcmp(path + pl - 5, ".FLAC"))) return open_flac(path);
     if (pl > 4 && (!strcmp(path + pl - 4, ".m4a") || !strcmp(path + pl - 4, ".M4A") || !strcmp(path + pl - 4, ".aac") || !strcmp(path + pl - 4, ".m4b"))) return open_m4a(path);
     int n = fs_read_file(path, WAV_BUF, WAV_MAX);
     if (n < 0) { ksprintf(err, "%s", fs_error()); return 0; }
@@ -401,7 +423,10 @@ void wav_stop(void) { stop(); pos = 0; }
    прерыванию забираем доигранную... то есть дописанную половину
    в WAV_BUF. 8 бит, моно, 11025 отсчётов в секунду, до 30 секунд. */
 #define REC_RATE 11025
-#define REC_MAX (wav_ring_mode ? WAV_MAX - 44 - HALF : REC_RATE * 30)   /* (4.3) запись экрана со звуком — дольше */
+#define HQ_RATE  24000
+static int h_hq, h_odd, h_peak[2];                      /* (4.7) HD Audio: запись в файл — 24 кГц, 16 бит, до 2 минут */
+#define REC_BPS (h_hq ? HQ_RATE * 2 : REC_RATE)         /* байт в секунду */
+#define REC_MAX (wav_ring_mode ? WAV_MAX - 44 - HALF : h_hq ? HQ_RATE * 2 * 120 : REC_RATE * 30)   /* (4.3) запись экрана со звуком — дольше */
 /* (4.3) запись экрана (desk.c, wav_ring_mode): память 0xC00000 занята видео — звук в кольцо 128 КБ
    (верхняя память), стол дописывает его в файл */
 #define SCR_AUD ((u8 *)(HI_TASK_MEM + 0x3C0000))
@@ -428,11 +453,21 @@ static void h_poll_in(void)                         /* HD Audio: забрать 
 {
     static short tmp[512 * 2];
     int n;
-    while ((n = hda_rec_read(tmp, 512)) > 0)
+    while ((n = hda_rec_read(tmp, 512)) > 0) {
+        /* (4.7) каналы не складываем: у микрофона ноутбука второй бывает пустым или перевёрнутым (сумма — тишина). Берём громкий */
+        for (int i = 0; i < n * 2; i++) { int v = tmp[i] < 0 ? -tmp[i] : tmp[i]; if (v > h_peak[i & 1]) h_peak[i & 1] = v; }
+        int ch = h_peak[1] > h_peak[0] * 2;
         for (int i = 0; i < n && rec_len < REC_MAX; i++) {
+            if (h_hq) {                                 /* 24 кГц, 16 бит: среднее двух отсчётов */
+                h_rfrac += tmp[i * 2 + ch];
+                if (h_odd ^= 1) continue;
+                *(short *)(WAV_BUF + 44 + rec_len) = (int)h_rfrac / 2; rec_len += 2; h_rfrac = 0;
+                continue;
+            }
             h_rfrac += REC_RATE;
-            if (h_rfrac >= 48000) { h_rfrac -= 48000; REC_PUT((u8)(((tmp[i * 2] + tmp[i * 2 + 1]) / 2 >> 8) + 128)); }
+            if (h_rfrac >= 48000) { h_rfrac -= 48000; REC_PUT((u8)((tmp[i * 2 + ch] >> 8) + 128)); }
         }
+    }
     if (rec_len >= REC_MAX) recording = 2;
 }
 static int listen_only;                                 /* (3.4) запись для голоса: в память, без файла */
@@ -447,11 +482,17 @@ static void rec_finish(void)
     u8 *h = WAV_BUF;                                    /* заголовок WAV: 8 бит, моно */
     memcpy(h, "RIFF", 4); put32(h + 4, 36 + rec_len); memcpy(h + 8, "WAVEfmt ", 8);
     put32(h + 16, 16); h[20] = 1; h[21] = 0; h[22] = 1; h[23] = 0;
-    put32(h + 24, REC_RATE); put32(h + 28, REC_RATE); h[32] = 1; h[33] = 0; h[34] = 8; h[35] = 0;
+    put32(h + 24, h_hq ? HQ_RATE : REC_RATE); put32(h + 28, REC_BPS); h[32] = 1 + h_hq; h[33] = 0; h[34] = 8 * (1 + h_hq); h[35] = 0;
+    int quiet = h_hq && h_peak[0] < 40 && h_peak[1] < 40;   /* пришли одни нули */
+    h_hq = 0;
     memcpy(h + 36, "data", 4); put32(h + 40, rec_len);
-    if (!fs_write_file(rec_path, WAV_BUF, 44 + rec_len)) { ksprintf(err, "%s", fs_error()); return; }
+    if (!fs_write_file(rec_path, WAV_BUF, 44 + rec_len)) {   /* (4.7) сохранить негде (система с флешки) — послушать всё равно можно */
+        if (parse(44 + rec_len)) { loaded = 1; pos = 0; ksprintf(name, "%s", T("Recorded")); }
+        ksprintf(err, "%s", fs_error());
+        return;
+    }
     wav_open(rec_path);                                 /* записанное — сразу можно послушать */
-    ksprintf(err, "%s", T("Recorded"));
+    ksprintf(err, "%s", T(quiet ? "Recorded, but the microphone is silent" : "Recorded"));
 }
 
 /* AC'97: запись. Карта пишет в кольцо буферов (16 бит стерео),
@@ -492,8 +533,8 @@ int wav_listen_start(void)
 {
     if (recording) return 0;
     rec_path[0] = 0;
-    if (!wav_record()) return 0;                        /* запускает запись нужной карты */
     listen_only = 1;
+    if (!wav_record()) { listen_only = 0; return 0; }   /* запускает запись нужной карты */
     return 1;
 }
 int wav_listen_poll(void)
@@ -519,8 +560,8 @@ int wav_record(void)
         const char *u = user_name();
         if (u[0]) ksprintf(rec_path, "/home/%s/rec_%02d%02d%02d.wav", u, t.hour, t.min, t.sec);
         else ksprintf(rec_path, "/rec_%02d%02d%02d.wav", t.hour, t.min, t.sec);
-        rec_len = 0; recording = 1; loaded = 0; err[0] = 0; h_recording = 1; h_rfrac = 0;
-        if (!hda_rec_start()) { recording = 0; h_recording = 0; ksprintf(err, "recording failed"); return 0; }
+        rec_len = 0; recording = 1; loaded = 0; err[0] = 0; h_recording = 1; h_rfrac = 0; h_hq = !listen_only; h_odd = h_peak[0] = h_peak[1] = 0;
+        if (!hda_rec_start()) { recording = 0; h_recording = h_hq = 0; ksprintf(err, "%s", T("No microphone found")); return 0; }
         return 1;
     }
     if (ac97_init()) {
@@ -576,15 +617,15 @@ void player_draw(int x, int y, int w, int h)
     pbutton(x + 172, y + 52, 90, recording ? "Stop rec" : "Record", recording ? RED : MAGENTA);
     if (recording) {
         char s[48];
-        ksprintf(s, "%s %u.%u s", T("Recording..."), rec_len / REC_RATE, rec_len * 10 / REC_RATE % 10);
+        ksprintf(s, "%s %u.%u s", T("Recording..."), rec_len / REC_BPS, rec_len / (REC_BPS / 10) % 10);
         gfx_text(x + 10, y + 12, s, LIGHTRED);
         int lvl = 0;                                    /* громкость: насколько отсчёты далеки от тишины (128) */
-        for (u32 i = rec_len > 512 ? rec_len - 512 : 0; i < rec_len; i += 4) { int d = WAV_BUF[44 + i] - 128; if (d < 0) d = -d; if (d > lvl) lvl = d; }
+        for (u32 i = rec_len > 512 ? rec_len - 512 : 0; i < rec_len; i += 4) { int d = h_hq ? *(short *)(WAV_BUF + 44 + i) >> 7 : WAV_BUF[44 + i] - 128; if (d < 0) d = -d; if (d > lvl) lvl = d; }
         gfx_rect(x + 10, y + 30, lvl * 2, 8, lvl > 90 ? RED : LIGHTGREEN);
         return;
     }
     if (!loaded) {
-        gfx_text(x + 10, y + 12, T(err[0] ? err : "Open a .wav or .mp3 file from Files"), err[0] ? LIGHTRED : LIGHTGRAY);
+        gfx_text(x + 10, y + 12, T(err[0] ? err : "Open a .wav, .mp3 or .flac file from Files"), err[0] ? LIGHTRED : LIGHTGRAY);
         gfx_text(x + 10, y + 26, T("or in the terminal: wav FILE"), DARKGRAY);
         return;
     }

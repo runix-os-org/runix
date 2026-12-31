@@ -72,7 +72,7 @@ def stage(conf, dst):
     if os.path.exists(dst):
         if not os.path.exists(os.path.join(dst, '.runix-stage')): sys.exit('%s: это не папка сборки, не трогаю' % dst)
         shutil.rmtree(dst)
-    skip = shutil.ignore_patterns('.git', '.github', 'build*', 'out', 'keys', 'repo', 'elf-archive', '*.img', '*.iso', '__pycache__', 'my', 'docs', 'distros')
+    skip = shutil.ignore_patterns('.git', '.github', 'build', 'build64', 'build-os', 'out', 'keys', 'repo', 'elf-archive', '*.img', '*.iso', '__pycache__', 'my', 'docs', 'distros')
     shutil.copytree(ROOT, dst, ignore=skip); open(os.path.join(dst, '.runix-stage'), 'w').close()
     n = c['NAME']
     # имя в тексте

@@ -130,7 +130,7 @@ void cmd_logo(char *arg)
     (void)arg;
     char info[8][48];
     u32 s = timer_ticks() / TIMER_HZ;
-    ksprintf(info[0], "Runix %s", RUNIX_VERSION);
+    ksprintf(info[0], "Runix %s", T(RUNIX_VERSION));
     ksprintf(info[1], "-----------");
     ksprintf(info[2], "Kernel: own, C, %s", RUNIX_BITS);
     ksprintf(info[3], "Memory: %u MB", 1 + BOOT_MEM_KB / 1024);

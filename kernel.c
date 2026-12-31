@@ -98,7 +98,7 @@ void kmain(void)
     }
 
     if (BOOT_DRIVE & 0x80) {                /* загрузились с жёсткого диска */
-        if (ata_init()) ok(ata_is_ahci() == 2 ? "Hard disk: NVMe" : ata_is_ahci() ? "Hard disk: SATA (AHCI)" : "Hard disk: ATA, PIO mode (ports 0x1F0..0x1F7)");
+        if (ata_init()) { char dl[40]; ksprintf(dl, "Hard disk: %s", disk_kind()); ok(dl); }
         else fail("Hard disk: no answer");
     } else if (boot_live_saved != 0x564C4443u) {   /* (4.3) 'CDLV' — CD уже в памяти, дискету не ищем */
         if (floppy_init()) ok("Floppy: FDC + DMA channel 2 (IRQ 6)");
@@ -134,7 +134,8 @@ void kmain(void)
         char line[70];
         if (n) { ksprintf(line, "Module /sys/ext.bin loaded (%d KB)", n / 1024); ok(line); }
         else fail("Module /sys/ext.bin: not loaded (browser, HTTPS, games are off)");
-        ksprintf(line, "Kernel lock: read-only code%s%s, %s", paging_nx() ? ", NX" : "", paging_smep() ? ", SMEP" : "",
+        ksprintf(line, "Kernel lock: read-only code%s%s%s%s, %s", paging_nx() ? ", NX" : "", paging_smep() & 1 ? ", SMEP" : "",
+                 paging_smep() & 2 ? ", SMAP" : "", paging_smep() & 4 ? ", UMIP" : "",
                  kernel_check == 1 ? "signature OK" : kernel_check == 2 ? "CHANGED!" : "not signed");
         if (kernel_check == 2) fail(line); else ok(line);
     }
@@ -174,6 +175,8 @@ void kmain(void)
             if (mouse_present() || usb_mouse_present()) ok(ml); else fail(ml);
         }
         acpi_init();                            /* кнопка питания */
+        usb_rescan();                           /* (4.7) тачпад I2C: его адрес — в таблицах ACPI */
+        kbd_op(KBD_PANEL, 1, 0);                /* (4.7) экран ноутбука: измерить и подогнать картинку точка в точку */
         if (gma_present()) gma_display_boot();  /* (4.3) монитор VGA вставлен — картинка и на нём */
         if (sound_init()) ok(sound_hda() ? "Sound: Intel HD Audio (16 bit stereo, 48 kHz)" : "Sound: Sound Blaster 16 (DMA channel 1, IRQ 5)");
         else ok("Sound: PC speaker");
@@ -202,13 +205,17 @@ void kmain(void)
     if (srv) fs_setting_set(SET_WELCOME_OFF, 1);   /* службы — сразу, ещё до входа по паролю */
     if (fs_setting_get(SET_WELCOME_OFF) == 1 && !safe_mode && fs_ready() && !fs_setting_get(SET_BOOT_CONSOLE) && !srv)
         shell_autodesk = 1;
+    int setup = 0;
     if (fs_setting_get(SET_WELCOME_OFF) != 1 && !safe_mode) {
         welcome_window();
+        if (!ramdisk_active() && fs_ready() && !fs_setting_get(SET_BOOT_CONSOLE) && !srv) shell_autodesk = 1;   /* (4.7) только что установили — тоже сразу стол */
+        setup = ramdisk_active();               /* (4.7) флешка или CD: после приветствия сразу установка (в ней есть и "попробовать") */
         fs_setting_set(SET_WELCOME_OFF, 1);     /* окно приветствия — только при первом запуске */
     }
-    if (srv) server_boot();
+    if (srv) { serial_start(); server_boot(); }
     if (shell_autodesk) login_graphics();   /* дальше — рабочий стол: и вход в графике */
     else login();
+    if (setup) shell_autodesk = 2;
     if (!safe_mode) clock_start();      /* будильник — фоновая задача */
     if (!safe_mode) vbclip_start();     /* общий буфер обмена с Mac (VirtualBox) */
 

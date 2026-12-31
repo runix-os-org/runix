@@ -23,13 +23,6 @@
 #include "runix.h"
 
 /* ---------- радио: то, что даёт драйвер карты ---------- */
-struct wradio {
-    const char *name;
-    u8 mac[6];
-    int (*tx)(const u8 *f, int len);            /* отправить кадр 802.11 */
-    int (*rx)(u8 *f, int max, int *rssi);       /* поймать кадр (0 — нет) */
-    void (*channel)(int ch);
-};
 static struct wradio *radio;
 
 /* ---------- найденные сети ---------- */
@@ -137,6 +130,7 @@ static u8 *to_eth(u8 *f, int hl, int n, int *el)
 static void send_eapol(const u8 *e, int n, int encrypt);
 static u32 d_one, d_all, d_bad, d_nokey, d_out, d_again;   /* (4.5) для wifi debug: расшифровано нам / всем, не вышло, нет общего ключа, отправлено, повторы рукопожатия */
 /* Принять один кадр из эфира. Если это данные для нас — *eth указывает на кадр Ethernet (внутри f), длина */
+static u8 card_tk[16], card_gtk[16];                       /* какие ключи уже у карты */
 static int handle(u8 *f, int n, int rssi, u8 **eth)
 {
     if (n < 24) return 0;
@@ -169,7 +163,7 @@ static int handle(u8 *f, int n, int rssi, u8 **eth)
         if (group) d_all++; else d_one++;
         memmove(f + hl, f + hl + 8, dl);            /* убрать CCMP-заголовок */
         n = hl + dl;
-    } else if (state == 4 && !open_net) {
+    } else if (state == 4 && !open_net && !radio->key) {   /* key: расшифровала сама карта */
         /* в защищённой сети открытым может прийти только рукопожатие */
         if (n < hl + 8 || f[hl + 6] != 0x88 || f[hl + 7] != 0x8E) return 0;
     }
@@ -178,11 +172,17 @@ static int handle(u8 *f, int n, int rssi, u8 **eth)
     *eth = e;
     if (el >= 14 && e[12] == 0x88 && e[13] == 0x8E) {         /* EAPOL: рукопожатие */
         static u8 rep[256];
+        sta.rsn = radio->rsn;
         int rl = wpa_eapol_rx(&sta, e + 14, el - 14, rep);
         /* (4.5) роутер не услышал наше последнее сообщение и повторил своё открыто — значит, ключей у него ещё нет:
            отвечать тоже открыто, иначе он не поймёт */
         if (state == 4 && !enc) d_again++;
         if (rl) send_eapol(rep, rl, enc != 0);
+        if (radio->key && sta.state == 2) {                       /* (4.7) шифрует карта: отдать ей ключи. Те же самые второй раз не ставим — иначе начнётся старый счётчик */
+            int nt = state == 3 || memcmp(card_tk, sta.ptk + 32, 16), ng = sta.have_gtk && (state == 3 || memcmp(card_gtk, sta.gtk, 16));
+            if (nt || ng) radio->key(nt ? sta.ptk + 32 : 0, ng ? sta.gtk : 0, sta.gtk_id);
+            memcpy(card_tk, sta.ptk + 32, 16); memcpy(card_gtk, sta.gtk, 16);
+        }
         if (sta.state == 2 && state == 3) { state = 4; tx_pn = 1; }
         if (sta.error) why = sta.error;
         return 0;
@@ -200,7 +200,7 @@ static int send_data(const u8 *dst, u16 type, const u8 *pl, int n, int encrypt)
     static const u8 llc[6] = { 0xAA, 0xAA, 3, 0, 0, 0 };
     memmove(plain + 8, pl, n);
     memcpy(plain, llc, 6); plain[6] = type >> 8; plain[7] = type;
-    if (encrypt) return radio->tx(txb, ccmp_encrypt(sta.ptk + 32, tx_pn++, h, 24, plain, n + 8, 0, txb));
+    if (encrypt && !radio->key) return radio->tx(txb, ccmp_encrypt(sta.ptk + 32, tx_pn++, h, 24, plain, n + 8, 0, txb));
     memcpy(txb, h, 24); memmove(txb + 24, plain, n + 8);
     return radio->tx(txb, 24 + n + 8);
 }
@@ -265,14 +265,89 @@ static void scan(void)
    Ищем: на диске; на флешке Runix (пустое место между разделами) — без интернета; в интернете (кабель). */
 static int (*a9_api)(int, int, char *);
 static int use9;                                    /* 1 — в компьютере карта для ath9k */
+extern int httpd_many;                              /* httpd.c: там сейчас буферы веб-сервера (4.7) */
+/* (4.7) файл прошивки или модуля: from 0 — /sys, 1 — флешка Runix, 2 — место на диске (install.c), 3 — сервер (подпись, SHA-256). Сколько байт, 0 — нет */
+int wfw_read(const char *name, u8 *t, u32 max, int from)
+{
+    static u8 m[4096];
+    char path[32];
+    int n = 0;
+    ksprintf(path, "/sys/%s", name);
+    if (!from) { n = fs_read_file(path, t, max); return n >= 12 && !memcmp(t, "RXZ1", 4) ? n : 0; }
+    if (from == 3) {
+        u8 *d;
+        klog("wifi: downloading the firmware ...");
+        n = update_get(name, &d);
+        if (n < 12 || n > (int)max) return 0;
+        memcpy(t, d, n);
+    } else {
+        int hd = from == 2;
+        if (hd ? ramdisk_active() || !fs_on_hard_disk() : !usb_disk_present()) return 0;
+        if (!(hd ? ata_read(0, m) : usb_disk_read(0, 1, m)) || m[510] != 0x55 || m[511] != 0xAA) return 0;
+        u32 at[4]; int na = 0;
+        for (int i = 0; i < 4; i++) {
+            const u8 *p = m + 446 + i * 16; u32 st, sz;
+            memcpy(&st, p + 8, 4); memcpy(&sz, p + 12, 4);
+            if (p[4] == 0xEF) at[na++] = hd ? st - WFW_SECT : st + sz;       /* диск: перед разделом EFI, флешка: после */
+            else if (hd && p[4] == 0x7F) at[na++] = st + sz + MODS_SECT;     /* рядом с другой системой */
+        }
+        for (int a = 0; a < na && !n; a++) {
+            int ok = 1;
+            for (int i = 0; hd && ok && i < 8; i++) ok = ata_read(at[a] + i, m + i * 512);
+            if (!hd) ok = usb_disk_read(at[a], 8, m);
+            if (!ok || memcmp(m, "RUNIX-FW", 8)) continue;
+            for (int i = 0; i < WFW_MAX && !n; i++) {
+                struct wfw_ent e; memcpy(&e, m + 32 + i * sizeof(e), sizeof(e));
+                if (strncmp(e.name, name, sizeof(e.name)) || e.len < 12 || e.len + 4095 > max || (e.build && e.build != (u32)BUILD_ID)) continue;
+                u32 sum = 0;
+                for (u32 q = 0; ok && q < e.len; q += hd ? 512 : 4096) ok = hd ? ata_read(at[a] + e.at + q / 512, t + q) : usb_disk_read(at[a] + e.at + q / 512, 8, t + q);
+                for (u32 q = 0; ok && q < e.len; q++) sum = sum * 31 + t[q];
+                if (ok && sum == e.sum) n = e.len; else klog("wifi: the firmware file is damaged");
+                break;
+            }
+        }
+    }
+    if (n && from != 2 && fs_on_hard_disk() && !ramdisk_active()) fs_write_file(path, t, n);
+    return n;
+}
+static int wfw_get(const char *name, u8 *t, u32 max) { int n = 0; for (int f = 0; f < 4 && !n; f++) n = wfw_read(name, t, max, f); return n; }
+void *mod_load(const char *name, u32 at, u32 max, int n, const u8 *t)      /* распаковать модуль, проверить сборку: вход в него или 0 */
+{
+    u8 *base = (u8 *)(unsigned long)at;
+    if (n < 12 || memcmp(t, "RXZ1", 4)) return 0;
+    u32 raw = t[4] | t[5] << 8 | t[6] << 16 | (u32)t[7] << 24;
+    const struct ext_header *h = (const struct ext_header *)base;
+    if (raw > max || rx_unpack(t, n, base, max) != (int)raw) { klog("wifi: the driver file is broken"); return 0; }
+    if (h->magic != ATH9_MAGIC || h->build_id != BUILD_ID) { klog("wifi: the driver file is from another build"); return 0; }
+    if (h->bss_start < at || h->bss_end > at + max) { klog("wifi: the driver file is too big"); return 0; }
+    memset((void *)h->bss_start, 0, h->bss_end - h->bss_start);
+    paging_exec(at, at == ATH9_BASE ? 0x200000 : max);
+    char s[60]; ksprintf(s, "driver %s loaded", name); klog(s);
+    return (void *)h->api;
+}
+static int mod_start(const char *name, u32 at, u32 max, int n, const u8 *t)
+{
+    void *api = mod_load(name, at, max, n, t);
+    if (!api) return 0;
+    *(u32 *)ATH9_BASE = ATH9_MAGIC;                 /* память от 160 МБ занята драйвером (смотрит httpd) */
+    a9_api = (int (*)(int, int, char *))api;
+    return 1;
+}
 static int ath9_load(void)
 {
     static u32 tried;
-    u8 *base = (u8 *)ATH9_BASE, *t = (u8 *)(ATH9_BASE + 0x300000), *d;
+    u8 *t = (u8 *)(ATH9_BASE + 0x300000), *d;
     if (a9_api) return 1;
     if (tried && timer_ticks() - tried < 1000) return 0;
     tried = timer_ticks() + 1;
-    if (1024 + BOOT_MEM_KB < 320 * 1024) { klog("wifi: needs 320 MB of memory"); return 0; }
+    if (1024 + BOOT_MEM_KB < 320 * 1024 || httpd_many) { klog("wifi: needs 320 MB of memory (and: httpd stop)"); return 0; }
+    if (use9 >= 4) {                                /* (4.7) Realtek 802.11ac, Wi-Fi 6 Realtek, Intel и MediaTek: свой модуль */
+        const char *f9[2];
+        if (use9 > 4 && !wifi_mb()) { klog("wifi: this card needs 512 MB of memory"); return 0; }
+        if (!wifi_files(f9)) return 0;
+        for (int f = 0; f < 4 && !a9_api; f++) mod_start(f9[0], use9 == 4 ? ATH9_BASE : RTW89_BASE, use9 == 4 ? RTW88_MAX : use9 >= 8 ? IWX_MAX : RTW89_MAX, wfw_read(f9[0], t, 0x90000, f), t);
+        return a9_api != 0;
+    }
     int n = fs_read_file("/sys/ath9.bin", t, ATH9_MAX), from = 0;
     if (n < 12 || memcmp(t, "RXZ1", 4)) n = 0;
     for (; from < 3; from++) {
@@ -290,17 +365,8 @@ static int ath9_load(void)
             if (n < 12 || n > ATH9_MAX) { klog("wifi: no driver file: start from the Runix flash drive or plug in a cable once"); return 0; }
             memcpy(t, d, n);
         }
-        if (n < 12 || memcmp(t, "RXZ1", 4)) continue;
-        u32 raw = t[4] | t[5] << 8 | t[6] << 16 | (u32)t[7] << 24;
-        const struct ext_header *h = (const struct ext_header *)base;
-        if (raw > ATH9_MAX || inflate(t + 10, n - 10, base, ATH9_MAX) != (int)raw) { klog("wifi: ath9.bin is broken"); continue; }
-        if (h->magic != ATH9_MAGIC || h->build_id != BUILD_ID) { klog("wifi: ath9.bin is from another build"); continue; }
-        if (h->bss_start < ATH9_BASE || h->bss_end > ATH9_BASE + ATH9_MAX) { klog("wifi: ath9.bin is too big"); continue; }
-        memset((void *)h->bss_start, 0, h->bss_end - h->bss_start);
-        paging_exec(ATH9_BASE, 0x200000);
+        if (!mod_start("ath9.bin", ATH9_BASE, ATH9_MAX, n, t)) continue;
         if (from && !fs_write_file("/sys/ath9.bin", t, n)) klog("wifi: no room on the disk for /sys/ath9.bin - it stays in memory");
-        a9_api = (int (*)(int, int, char *))(void *)h->api;
-        klog("wifi: driver ath9.bin loaded");
         return 1;
     }
     return 0;
@@ -309,7 +375,14 @@ static int card_call(int op, int n, char *buf)      /* драйвер той к�
 {
     if (!use9) return ath_call(op, n, buf);
     if (op == 0) ath_call(9, 0, 0);                 /* кнопка Wi-Fi ноутбука (ACPI) — в ath.bin */
-    return ath9_load() ? deep_call(a9_api, op, n, buf) : -1;
+    if (!ath9_load()) return -1;
+    if (op == 20 && use9 == 11) return a9_api(op, n, buf);     /* вопросы хозяину — не на общем большом стеке */
+    if (op == 0 && use9 >= 3 && use9 != 11) {                     /* (4.7) Intel и Realtek: сначала прошивка */
+        const char *f[2]; int k = wifi_files(f), big = use9 >= 8, len = k ? wfw_get(f[k - 1], (u8 *)(big ? IWX_PACK : WFW_BUF), big ? 0x200000 : 0x70000) : 0;
+        if (!len) { klog("wifi: no firmware file: start from the Runix flash drive or plug in a cable once"); return -1; }
+        a9_api(11, len, (char *)(big ? IWX_PACK : WFW_BUF));
+    }
+    return deep_call(a9_api, op, n, buf);
 }
 static int hears(u32 *o) { o[0] = o[1] = o[2] = o[3] = 0; return radio && radio->channel && card_call(8, 0, (char *)o) > 0; }
 static void scan2(void)                                             /* поиск; карта молчит — включить радио заново и ещё раз */
@@ -569,6 +642,7 @@ static const struct { u16 dev; u8 kind; const char *chip; } bcms[] = {   /* 1 �
     { 0x4321, 1, "BCM4321" }, { 0x4328, 1, "BCM4321" }, { 0x4329, 1, "BCM4321" }, { 0x4322, 1, "BCM4322" }, { 0x432B, 1, "BCM4322" }, { 0x432C, 1, "BCM4322" },
     { 0xA8D8, 2, "BCM43224" }, { 0x4353, 2, "BCM43224" }, { 0x4357, 2, "BCM43225" }, { 0x4727, 2, "BCM4313" }, { 0x0576, 2, "BCM4313" },
     { 0x4331, 1, "BCM4331" }, { 0x4358, 1, "BCM43227" }, { 0x4359, 1, "BCM43228" }, { 0xA8DB, 1, "BCM43217" },
+    { 0x43A9, 3, "BCM43217" }, { 0x43AA, 3, "BCM43131" }, { 0x43B2, 3, "BCM4352" }, { 0x43A1, 3, "BCM4360" }, { 0x43A2, 3, "BCM4360" },
     { 0x43A0, 3, "BCM4360" }, { 0x4360, 3, "BCM4360" }, { 0x43B1, 3, "BCM4352" }, { 0x4365, 3, "BCM43142" },
 };
 static char card_line[100];
@@ -581,7 +655,7 @@ static void card_report(u16 v, u16 d, const char *maker)
     const char *chip = "";
     int kind = 0;
     if (v == 0x14E4) for (unsigned i = 0; i < sizeof(bcms) / sizeof(bcms[0]); i++) if (bcms[i].dev == d) { chip = bcms[i].chip; kind = bcms[i].kind; }
-    ksprintf(card_line, "%s %s (%04x:%04x)%s", maker, chip, v, d, card_kind == 1 ? "" : kind == 3 ? " - closed driver only" : " - no driver yet");
+    ksprintf(card_line, "%s %s (%04x:%04x)%s", maker, chip, v, d, card_kind == 1 ? "" : kind == 3 ? (sizeof(long) == 4 ? " - needs the 64-bit Runix" : " - closed driver only") : " - no driver yet");
     if (!quiet) kprintf("  Wi-Fi card: %s\n", card_line);
 }
 static void find_cards(void) { card_kind = 0; card_line[0] = 0; wifi_find_cards(card_report); }
@@ -625,6 +699,14 @@ static void leave(void)
 static int scanned, by_user_off;
 static char ui_msg[120];
 static void ui_button(int x, int y, int w, const char *t, u8 c) { gfx_button(x, y, w, 14, t, c); }
+/* (4.7) карта, которой нужен драйвер Broadcom, а его ещё не ставили */
+static int need_driver(void)
+{
+    static u32 at; static int need; u32 z;
+    if (use9 != 11 || radio) return 0;
+    if (!at || timer_ticks() - at > 5 * TIMER_HZ) { at = timer_ticks() | 1; need = fs_stat("/data/" WL_KEPT, &z) != 1 && fs_stat("/usb/" WL_KEPT, &z) != 1; }
+    return need;
+}
 static void ui_show(const char *t) { ksprintf(ui_msg, "%s", T(t)); desk_redraw(); desk_flush(); }
 static void ui_draw(int x, int y, int w)
 {
@@ -640,6 +722,11 @@ static void ui_draw(int x, int y, int w)
         if (!card_kind) gfx_text(x + 6, y + 4, T("No Wi-Fi card found."), RED);
         else { ksprintf(s, "%s: %s", T("Wi-Fi card"), card_line); gfx_text(x + 6, y + 4, s, card_kind == 1 ? BLUE : RED); }
         if (card_kind == 2) gfx_text(x + 6, y + 20, T("Runix cannot use this card yet. A cable works."), DARKGRAY);
+    }
+    if (need_driver()) {
+        gfx_text(x + 6, y + 24, T("This card needs a driver from Broadcom."), BLACK);
+        gfx_text(x + 6, y + 36, T("Free, 2.9 MB. No internet? The file can be on a USB drive."), DARKGRAY);
+        ui_button(x + 6, y + 54, 170, T("Install the driver"), GREEN);
     }
     for (int i = 0; i < nbss && i < UI_ROWS; i++) {
         int yy = y + 20 + i * 12, me = state == 4 && !memcmp(bss[i].bssid, cur.bssid, 6);
@@ -677,6 +764,11 @@ static int go_online(const char *ssid, const char *pass)    /* подключи�
 static void ui_click(int x, int y)
 {
     if (busy) return;
+    if (need_driver() && y >= 54 && y < 68 && x >= 6 && x < 176) {
+        if (term_task()) { notify("The terminal is busy with another command."); return; }
+        desk_open(APP_TERMINAL); term_type("\x15" "wifi driver\n");
+        return;
+    }
     busy = 1; quiet = 1;
     if (y >= UI_BTN && y < UI_BTN + 14) {
         if (x >= 6 && x < 118) {
@@ -722,11 +814,47 @@ static void background(void)                        /* задача: подкл�
             wait = tries++ < 3 ? 15 : 60;
             desk_redraw();
         }
+        static int told;
+        if (told < 4 && ++told == 4) { if (!card_line[0]) { int q = quiet; quiet = 1; find_cards(); quiet = q; } if (need_driver()) { ath9_load(); notify("The Wi-Fi card needs a driver: Settings - Wi-Fi"); } }   /* наш модуль — в память сразу: флешку Runix могут вынуть, чтобы вставить другую, с файлом Broadcom */
         static int was;
         if (was != (state == 4)) { was = state == 4; to_panel(); }
         sleep_ms(1000);
     }
 }
+/* (4.7) Wi-Fi прямо в установщике (install.c, шаг 5).
+   op 0 — найти сети: сколько; -1 нет карты, -2 нет драйвера, -3 песочница (сеть даёт хозяин), -4 карта не включилась
+   op 1 — сеть i: имя в out; ответ: полосок 1..4 | 8 с паролем | 16 подходит | 32 пароль уже запомнен | 64 мы в ней
+   op 2 — подключиться к сети i с паролем pass: 1 — в сети; 0 — почему нет, в out */
+int wlan_setup(int op, int i, const char *pass, char *out)
+{
+    int r = 0;
+    if (op == 1) {
+        if (i < 0 || i >= nbss) return 0;
+        struct wbss *b = &bss[i];
+        ksprintf(out, "%s", b->ssid);
+        return bars(b->rssi) | (b->secure ? 8 : 0) | (!b->secure || (b->wpa2 && !b->sae) ? 16 : 0) |
+               (known_ok() && !strcmp(known.ssid, b->ssid) ? 32 : 0) | (state == 4 && !memcmp(b->bssid, cur.bssid, 6) ? 64 : 0);
+    }
+    for (int k = 0; busy && k < 200; k++) sleep_ms(100);        /* стол как раз подключается сам — подождать */
+    if (busy) { ksprintf(out, "%s", T("Wi-Fi is busy, try again")); return op == 0 ? -4 : 0; }
+    busy = 1; quiet = 1;
+    if (op == 0) {
+        if (!radio && machine_is_virtual()) r = -3;
+        else if (!radio_start()) { find_cards(); r = !card_kind ? -1 : card_kind == 2 ? -2 : need_driver() ? -5 : -4; }
+        else { scan2(); scanned = 1; r = nbss; }
+    } else if (op == 2 && i >= 0 && i < nbss && radio) {
+        struct wbss b = bss[i];
+        int have = known_ok() && !strcmp(known.ssid, b.ssid);
+        if (state) leave();
+        by_user_off = 0;
+        r = go_online(b.ssid, pass);
+        if (!r && have && sta.error) known_forget();             /* пароль сменили: спросить новый */
+        ksprintf(out, "%s", r ? "" : T(why ? why : "?"));
+    }
+    busy = 0; quiet = 0;
+    return r;
+}
+
 int wlan_ui(int op, int x, int y, int w)
 {
     if (op == 2) { background(); return 0; }
@@ -755,16 +883,28 @@ void wlan_cmd(char *a)
                 "Try: wifi scan, then wifi connect " SIM_SSID " " SIM_PASS "\n");
         return;
     }
+    if (!strncmp(a, "driver", 6)) {                                 /* (4.7) драйвер Broadcom */
+        if (!card_line[0]) find_cards();
+        if (use9 != 11) { kprintf("%s\n", T("This is only for Broadcom cards that need a closed driver.")); return; }
+        busy = 1; int k = card_call(20, 0, 0); busy = 0;
+        if (!a9_api) { kprintf("%s\n", T("The driver file is on the Runix flash drive: put it back and repeat.")); return; }
+        if (k <= 0) return;
+        if (radio_start()) kprintf("Wi-Fi card: %s\n%s\n", radio->name, T("Now choose a network: Settings - Wi-Fi"));
+        else kprintf("The Wi-Fi card is here, but it did not start. Details: wifi debug\n");
+        desk_redraw();
+        return;
+    }
     if (!strncmp(a, "debug", 5)) {                                  /* (4.4) что с картой Atheros */
         if (!card_line[0]) find_cards();
         kprintf("Data: in %u + %u for all, not decrypted %u, no group key %u, out %u, handshake repeats %u, state %d\n", d_one, d_all, d_bad, d_nokey, d_out, d_again, state);
-        if (card_call(1, 0, 0) < 0) kprintf("The Wi-Fi driver (/sys/%s) is not loaded. See: log\n", use9 ? "ath9.bin" : "ath.bin");
+        if (card_call(1, 0, 0) < 0) kprintf("The Wi-Fi driver (/sys/%s) is not loaded. See: log\n", use9 == 11 ? "wl.bin" : use9 == 10 ? "bwfm.bin" : use9 == 9 ? "mwx.bin" : use9 == 8 ? "iwx.bin" : use9 > 4 ? "rtw89*.bin" : use9 == 4 ? "rtw88.bin" : use9 ? "ath9.bin" : "ath.bin");
         return;
     }
     if (!radio && !machine_is_virtual()) {                          /* (4.4) настоящая карта Atheros: модуль /sys/ath.bin */
         int have = wifi_find_cards(0);
         if (have) kprintf("Starting the Wi-Fi card...\n");
         if (radio_start()) kprintf("Wi-Fi card: %s\n", radio->name);
+        else if (have && need_driver()) { kprintf("%s wifi driver\n", T("This card needs a driver from Broadcom.")); return; }
         else if (have) { kprintf("The Wi-Fi card is here, but it did not start. Details: wifi debug\n"); return; }
     }
     if (!radio) {

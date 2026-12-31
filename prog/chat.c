@@ -16,6 +16,7 @@
    Network > Advanced > Port Forwarding), а другая подключается к
    адресу mac (это компьютер-хозяин). */
 #include "app.h"
+#include "../smiles.inc"
 RUNIX_WINDOW_APP;
 
 #define PORT 7777
@@ -23,6 +24,31 @@ RUNIX_WINDOW_APP;
 #define W 304
 #define LINES 10
 #define LEN 37
+
+/* (4.7) строка чата: вместо отдельно стоящих ":)" — лицо 9x9 */
+static void chat_text(int x, int y, const char *s, int c)
+{
+    draw_text(x, y, s, c);
+    for (int i = 0; s[i] && s[i + 1]; i++) {
+        if (i && s[i - 1] != ' ') continue;
+        char e = s[i + 2];
+        if (e && e != ' ' && e != '.' && e != ',' && e != '!' && e != '?') continue;
+        for (int k = 0; k < SMILES; k++) {
+            if (s[i] != smiles[k].s[0] || s[i + 1] != smiles[k].s[1]) continue;
+            int px = x + i * 8 + 3, kind = smiles[k].kind;
+            fill_rect(x + i * 8, y, 16, 8, 0);
+            for (int j = 0; j < 9; j++)
+                for (int q = 0; q < 9; q++) {
+                    int b = 0x100 >> q;
+                    if (smiles[k].px[j] & b) fill_rect(px + q, y - 1 + j, 1, 1, 0);
+                    else if (smile_face[kind == 5][j] & b) fill_rect(px + q, y - 1 + j, 1, 1, kind >= 4 ? 12 : 14);
+                }
+            if (kind == 1 || kind == 2) fill_rect(px + 4, y + 4 + (kind == 1), 2, 2, 12);
+            if (kind == 3) fill_rect(px + 2, y + 3, 1, 3, 9);
+            i++; break;
+        }
+    }
+}
 
 static char hist[LINES][LEN + 1];
 static int hcolor[LINES], nh;
@@ -185,7 +211,7 @@ static void lan_draw(void)
     while (*a && k < 46) s[k++] = *a++;
     s[k] = 0;
     draw_text(4, 2, s, 15);
-    for (int i = 0; i < nh; i++) draw_text(4, 15 + i * 9, hist[i], hcolor[i]);
+    for (int i = 0; i < nh; i++) chat_text(4, 15 + i * 9, hist[i], hcolor[i]);
 }
 
 static void lan_enter(void)
@@ -242,7 +268,7 @@ static void draw(void)
         fill_rect(10 + na * 8, 26, 2, 8, 12);
         return;
     }
-    for (int i = 0; i < nh; i++) draw_text(4, 3 + i * 9, hist[i], hcolor[i]);
+    for (int i = 0; i < nh; i++) chat_text(4, 3 + i * 9, hist[i], hcolor[i]);
     fill_rect(0, 104, W, 24, 0);
     if (mode == 4) { draw_text(4, 110, "Connection closed. Q - quit", 12); return; }
     int from = ni > LEN - 2 ? ni - (LEN - 2) : 0;   /* набираемое: виден конец */

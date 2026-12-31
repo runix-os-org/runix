@@ -31,7 +31,8 @@ static const char *what(u32 cls, u16 ven, u16 dev, int *drv)
     *drv = -1;
     (void)c;
     int w = ath9k_known(ven, dev);                  /* (4.5) */
-    if (w) { *drv = 1; return w == 2 ? "Wi-Fi card (Realtek, driver rtl818x, experimental)" : "Wi-Fi card (Atheros, driver ath9k, experimental)"; }
+    if (lan_known((u32)dev << 16 | ven)) { *drv = 1; return "Ethernet card (driver lan, experimental)"; }
+    if (w) { *drv = 1; return w == 11 ? "Wi-Fi card (Broadcom, closed driver wl: type wifi driver)" : w == 10 ? "Wi-Fi card (Broadcom, driver bwfm, experimental)" : w == 9 ? "Wi-Fi card (MediaTek, driver mwx, experimental)" : w == 8 ? "Wi-Fi 6 card (Intel, driver iwx, experimental)" : w > 4 ? "Wi-Fi 6 card (Realtek, driver rtw89, experimental)" : w == 4 ? "Wi-Fi card (Realtek, driver rtw88, experimental)" : w == 3 ? "Wi-Fi card (Intel, driver iwm, experimental)" : w == 2 ? "Wi-Fi card (Realtek, driver rtl818x, experimental)" : "Wi-Fi card (Atheros, driver ath9k, experimental)"; }
     switch (sub) {
     case 0x0101: *drv = 1; return "disk controller (IDE)";
     case 0x0106: *drv = 1; return "disk controller (SATA AHCI)";
@@ -51,6 +52,8 @@ static const char *what(u32 cls, u16 ven, u16 dev, int *drv)
         if ((ven == 0x80EE && dev == 0xBEEF) || (ven == 0x1234 && dev == 0x1111)) { *drv = 1; return "graphics (Bochs/VirtualBox VBE)"; }
         if (ven == 0x15AD && dev == 0x0405) { *drv = 1; return "graphics (VMware SVGA II)"; }
         if (ven == 0x8086 && gma_name(dev)) { *drv = 1; return "graphics (Intel GMA: backlight and panel - gma.c; picture via VESA)"; }
+        if (ven == 0x8086 && igpu_card()) { *drv = 1; return "graphics (Intel HD: backlight, picture size, second monitor - igpu)"; }
+        if (ven == 0x1002 && radeon_card(0)) { *drv = 1; return "graphics (AMD Radeon: backlight, picture size - radeon)"; }
         *drv = 0; return "graphics (Runix uses only the basic VESA/VGA modes)";
     case 0x0380: *drv = 0; return "graphics (other)";
     case 0x0401: *drv = ven == 0x8086 && dev == 0x2415; return "sound (AC'97)";
@@ -105,12 +108,12 @@ void cmd_hwinfo(char *arg)
     if (himem_mb) kprintf("          (%u MB above 4 GB: only Runix 64-bit can use it)\n", himem_mb);
 #endif
     if (vga_is_graphics()) kprintf("Screen:   %d x %d\n", gfx_phys_w(), gfx_phys_h());
-    kprintf("Disk:     %s\n", ata_init() ? (ata_is_ahci() == 2 ? "NVMe" : ata_is_ahci() ? "SATA (AHCI)" : "IDE") : "no hard disk found");
+    kprintf("Disk:     %s\n", ata_init() ? disk_kind() : "no hard disk found");
     kprintf("Network:  %s%s\n", net_card_name(), net_up() ? " (connected)" : "");
     kprintf("Sound:    %s\n", hda_present() ? "Intel HD Audio" : "no HD Audio");
     kprintf("\nPCI devices (+ = Runix has a driver, - = not yet):\n");
     int missing = 0;
-    for (int bus = 0; bus < 16; bus++)
+    for (int bus = 0; bus < 256; bus++)
         for (int dev = 0; dev < 32; dev++)
             for (int fn = 0; fn < 8; fn++) {
                 u32 id = cfg(bus, dev, fn, 0);

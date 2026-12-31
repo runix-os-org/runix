@@ -398,7 +398,7 @@ static int sv_attr(const char *t, const char *te, const char *name, const char *
         if (p > t && !sv_space(p[-1])) continue;
         if (memcmp(p, name, nl) || p[nl] != '=') continue;
         const char *q = p + nl + 1;
-        char qc = *q == '"' || *q == '\'' ? *q++ : ' ';
+        char qc = q < te && (*q == '"' || *q == '\'') ? *q++ : ' ';
         const char *e = q;
         while (e < te && *e != qc && *e != '>') e++;
         *v = q; *vl = e - q;
@@ -540,7 +540,7 @@ int svg_decode(const u8 *data, int len, u8 **rgb, int *pw, int *ph, const char *
             (nl == 4 && !memcmp(tag, "desc", 4)) || (nl == 6 && !memcmp(tag, "filter", 6)) || (nl == 7 && !memcmp(tag, "pattern", 7)) || (nl == 4 && !memcmp(tag, "text", 4))) {
             if (selfclose) continue;
             char close[20];
-            ksprintf(close, "</%s", "");
+            close[0] = '<'; close[1] = '/';
             int cl = 2;
             for (int i = 0; i < nl && cl < 18; i++) close[cl++] = tag[i];
             close[cl] = 0;

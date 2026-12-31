@@ -4,7 +4,8 @@
 Пишет data.txt ("номер<TAB>фраза") и ../../runi_ids.inc (enum желаний для runi.c).
 Фразы — из шаблонов: разные слова, вежливость, обращение "Руни", опечатки.
 """
-import random, sys, os
+import random, sys, os, re
+from more import MORE, UNK_RU, UNK_EN, WORDS_RU, WORDS_EN
 random.seed(7)
 
 APPS_RU = ["пейнт", "рисовалку", "paint", "блокнот", "калькулятор", "калькулятор", "файлы", "проводник", "браузер", "интернет",
@@ -164,7 +165,23 @@ FILL_RU = ["пожалуйста", "руни", "а", "ну", "слушай", "м
 FILL_EN = ["please", "runi", "hey runi", "now", "quickly", "can you", "ok", "pls"]
 RU_A = "абвгдежзийклмнопрстуфхцчшщъыьэюя"
 
-def expr():
+RU1 = "ноль один два три четыре пять шесть семь восемь девять десять одиннадцать двенадцать тринадцать четырнадцать пятнадцать шестнадцать семнадцать восемнадцать девятнадцать".split()
+RU10 = "двадцать тридцать сорок пятьдесят шестьдесят семьдесят восемьдесят девяносто".split()
+RU100 = "сто двести триста четыреста пятьсот шестьсот семьсот восемьсот девятьсот".split()
+EN1 = "zero one two three four five six seven eight nine ten eleven twelve thirteen fourteen fifteen sixteen seventeen eighteen nineteen".split()
+EN10 = "twenty thirty forty fifty sixty seventy eighty ninety".split()
+def numw(n, ru):
+    """число словами"""
+    o, t = (RU1, RU10) if ru else (EN1, EN10)
+    if n >= 1000: return (("тысяча" if n < 2000 else numw(n // 1000, ru) + " тысяч") if ru else numw(n // 1000, ru) + " thousand") + (" " + numw(n % 1000, ru) if n % 1000 else "")
+    if n >= 100: return (RU100[n // 100 - 1] if ru else EN1[n // 100] + " hundred") + (" " + numw(n % 100, ru) if n % 100 else "")
+    if n >= 20: return t[n // 10 - 2] + (" " + o[n % 10] if n % 10 else "")
+    return o[n]
+def rnum(ru): return numw(random.choice([random.randint(0, 20), random.randint(1, 99), random.randint(1, 999), random.randint(1, 9) * 1000]), ru)
+
+def expr(ru=True):
+    if random.random() < 0.35:                          # (4.7) числа словами
+        return rnum(ru) + (random.choice([" плюс ", " минус ", " умножить на ", " разделить на ", " поделить на "]) if ru else random.choice([" plus ", " minus ", " times ", " divided by "])) + rnum(ru)
     a, b = random.randint(1, 999), random.randint(1, 99)
     op = random.choice(["+", "-", "*", "/", " плюс ", " минус ", " умножить на ", " разделить на ", " plus ", " times ", " x "])
     return f"{a}{op}{b}"
@@ -185,10 +202,24 @@ def rword(ru):
     if random.random() < 0.3: w += random.choice([".txt", ".png", ".doc", ".mp3", ".bas", ".pdf"])
     return w
 
+def opt(t):
+    """[а|б|] -> один из вариантов"""
+    t = re.sub(r"\[([^\]]*)\]", lambda m: random.choice(m.group(1).split("|")), t)
+    return re.sub(r" +", " ", t).strip()
+
+def is_ru(t): return bool(re.search("[а-яё]", t))
+NEW = {n: ([t for t in v if is_ru(t)], [t for t in v if not is_ru(t)]) for n, v in MORE.items()}
+NEW["unknown"] = (UNK_RU, UNK_EN)
+
 def make(name, ru):
-    tpl = random.choice(I[name][0 if ru else 1])
+    new = NEW[name][0 if ru else 1]
+    # (4.7) большая часть фраз — из more.py: они живее
+    tpl = opt(random.choice(new)) if new and random.random() < 0.7 else random.choice(I[name][0 if ru else 1])
+    while "{q}" in tpl: tpl = tpl.replace("{q}", random.choice(WORDS_RU if ru else WORDS_EN), 1)
+    while "{n}" in tpl: tpl = tpl.replace("{n}", rnum(ru) if random.random() < 0.35 else str(random.randint(1, 999)), 1)
+    tpl = tpl.replace("{w}", rword(ru))
     s = tpl.replace("{app}", random.choice(APPS_RU if ru else APPS_EN)).replace("{game}", random.choice(GAMES_RU if ru else GAMES_EN))
-    s = s.replace("{file}", random.choice(FILES) if random.random() < 0.5 else rword(ru)).replace("{expr}", expr())
+    s = s.replace("{file}", random.choice(FILES) if random.random() < 0.5 else rword(ru)).replace("{expr}", expr(ru))
     r = random.random()
     fill = FILL_RU if ru else FILL_EN
     if r < 0.2: s = random.choice(fill) + " " + s
@@ -197,14 +228,19 @@ def make(name, ru):
     if random.random() < 0.2: s += random.choice(["?", "!", ".", "!!"])
     return typo(s)
 
-per = int(sys.argv[1]) if len(sys.argv) > 1 else 220
+per = int(sys.argv[1]) if len(sys.argv) > 1 else 2700
+here = os.path.dirname(os.path.abspath(__file__))
+norm = lambda t: re.sub(r"[^0-9a-zа-яё+*/ -]", "", t.lower()).strip()
+# экзамены в обучение не попадают — иначе оценка была бы нечестной
+EXAM = {norm(p) for f in ("exam.txt", "exam2.txt", "exam3.txt", "exam4.txt", "exam5.txt", "exam6.txt") if os.path.exists(os.path.join(here, f)) for l in open(os.path.join(here, f), encoding="utf-8") for p in l.strip().split("|")[1:]}
 out = []
 for k, n in enumerate(names):
-    cnt = per * (2 if n in ("open", "unknown", "calc", "find", "game") else 1)
+    cnt = per * (4 if n == "unknown" else 2 if n in ("open", "calc", "find", "game") else 1)
     for j in range(cnt):
-        out.append(f"{k}\t{make(n, j % 2 == 0)}")
+        p = make(n, j % 2 == 0)
+        while norm(p) in EXAM: p = make(n, j % 2 == 0)
+        out.append(f"{k}\t{p}")
 random.shuffle(out)
-here = os.path.dirname(os.path.abspath(__file__))
 open(os.path.join(here, "data.txt"), "w").write("\n".join(out) + "\n")
 with open(os.path.join(here, "../../runi_ids.inc"), "w") as f:
     f.write("/* runi_ids.inc — желания Руни (делает tools/runi/gen.py, не править руками) */\n")

@@ -144,9 +144,12 @@ static u16 udp_box_port, udp_box_sport; static u32 udp_box_ip;   /* (4.5) от �
 static struct { u32 src; u16 len, sport; u8 d[512]; } app_q[APPQ];
 static u16 app_last_sport;              /* (4.3) порт отправителя последнего пакета (ответить DNS-клиенту) */
 static int app_h, app_t;
+int (*net_udp_more)(u32 src, u16 sport, u16 dport, const u8 *d, int len);   /* (4.6) 1 — взяли */
 static u16 app_port;
 static int local_only;                  /* (3.4) нет DHCP — локальный адрес 169.254.x.y (см. net_local) */
 static u32 local_ip;
+static u32 lease;                       /* (4.7) срок адреса, см. dhcp_tick */
+static void dhcp_tick(void), dhcp_renewed(const void *data, int len);
 
 /* (4.3) mDNS: на вопрос «где ИМЯ.local?» (ИМЯ — /etc/hostname, сначала runix) отвечаем своим адресом —
    тогда в браузере телефона и компьютера можно набрать http://runix.local:8100 вместо цифр */
@@ -399,11 +402,13 @@ static void handle_frame(int len)
         if (ulen > dlen - (int)sizeof(*u)) ulen = dlen - (int)sizeof(*u);
         if (ulen < 0) ulen = 0;
         if (htons(u->dport) == 5353 && ip->dst == MDNS_IP) { mdns_query(data + sizeof(*u), ulen); return; }   /* (4.3) "кто такой runix.local?" */
-        if (htons(u->dport) == udp_box_port) {
+        if (up && lease && htons(u->dport) == 68) dhcp_renewed(data + sizeof(*u), ulen);   /* (4.7) */
+        else if (htons(u->dport) == udp_box_port) {
             udp_box_ip = ip->src; udp_box_sport = htons(u->sport);
             udp_box_len = ulen;
             if (udp_box_len > (int)sizeof(udp_box)) udp_box_len = sizeof(udp_box);
             memcpy(udp_box, data + sizeof(*u), udp_box_len);
+        } else if (net_udp_more && net_udp_more(ip->src, htons(u->sport), htons(u->dport), data + sizeof(*u), ulen)) {   /* (4.6) сокеты больших программ Linux */
         } else if (app_port && htons(u->dport) == app_port && (ip->src || app_port == 67) && ip->src != my_ip && (app_t + 1) % APPQ != app_h) {   /* 0.0.0.0 — у отправителя ещё нет адреса */
             int l = ulen > 512 ? 512 : ulen;            /* (3.4) программе — в очередь (полна — пакет теряется) */
             app_q[app_t].src = ip->src; app_q[app_t].len = l; app_q[app_t].sport = htons(u->sport);
@@ -436,7 +441,7 @@ void net_poll(void)
     int n;
     while ((n = nic_receive(frame, sizeof(frame))) != 0)
         if (n > 0) handle_frame(n);
-    if (mine) { tcp_tick(); poll_owner = -1; }
+    if (mine) { tcp_tick(); dhcp_tick(); poll_owner = -1; }
 }
 
 /* Узнать MAC по IP (спросить по ARP). 0 — не ответили */
@@ -502,6 +507,7 @@ static int udp_send(u32 dst, u16 sport, u16 dport, const void *data, int len)
     return net_send_ip(dst, 17, pkt, sizeof(*u) + len);
 }
 
+int net_udp_to(u32 dst, u16 sport, u16 dport, const void *data, int len) { return my_ip ? udp_send(dst, sport, dport, data, len) : 0; }   /* (4.6) */
 /* (4.3) ответить на последний пакет: с нашего порта на его порт (DNS) */
 u16 net_app_last_sport(void) { return app_last_sport; }
 u16 net_app_port(void) { return app_port; }
@@ -583,71 +589,141 @@ static u8 *dhcp_option(struct dhcp *d, int code)    /* (4.5) опция цели
     return 0;
 }
 
-/* (4.5) По Wi-Fi кадры теряются, а широковещательный ответ никто не повторяет: спрашиваем до 5 раз,
-   по очереди "ответьте всем" и "ответьте мне". Чужие ответы (в сети есть и другие) пропускаем */
-static int dhcp_exchange(int type, u32 offered, u32 server, struct dhcp *reply)
+static struct dhcp dhcp_in;                         /* последний ответ */
+static u32 dhcp_xid;
+static u32 leased_at, renew_at;                     /* (4.7) адрес выдан на время lease (в тиках таймера; 0 — навсегда) */
+
+/* Отправить просьбу. renew (4.7) — продлить адрес, который уже наш: он идёт в ciaddr, без опций 50 и 54 */
+static void dhcp_send(int type, u32 offered, u32 server, int flags, u32 renew)
 {
     static struct dhcp d;
-    static u32 xid;
-    if (type == 1 || !xid) net_random((u8 *)&xid, 4);
+    if (type == 1 || renew || !dhcp_xid) net_random((u8 *)&dhcp_xid, 4);
+    memset(&d, 0, sizeof(d));
+    d.op = 1; d.htype = 1; d.hlen = 6;
+    d.xid = dhcp_xid;                               /* (4.5) случайный: чужой не подделает ответ вслепую */
+    d.flags = flags;
+    d.ciaddr = renew;
+    memcpy(d.chaddr, my_mac, 6);
+    d.magic = htonl(0x63825363);
+    u8 *o = d.options;
+    *o++ = 53; *o++ = 1; *o++ = type;               /* тип сообщения */
+    if (offered) {                                  /* REQUEST: какой адрес хотим */
+        *o++ = 50; *o++ = 4; memcpy(o, &offered, 4); o += 4;
+        *o++ = 54; *o++ = 4; memcpy(o, &server, 4); o += 4;
+    }
+    *o++ = 55; *o++ = 4; *o++ = 1; *o++ = 3; *o++ = 6; *o++ = 51;  /* хотим: маску, шлюз, DNS, срок */
+    *o++ = 255;
+    udp_send(0xFFFFFFFFu, 68, 67, &d, sizeof(d));
+}
+
+/* Разобрать ответ в dhcp_in: его тип, 0 — не нам */
+static int dhcp_take(const void *data, int len, int want)
+{
+    memset(&dhcp_in, 0, sizeof(dhcp_in));
+    memcpy(&dhcp_in, data, len < (int)sizeof(dhcp_in) ? len : (int)sizeof(dhcp_in));
+    if (dhcp_in.op != 2 || dhcp_in.xid != dhcp_xid || memcmp(dhcp_in.chaddr, my_mac, 6)) return 0;
+    u8 *m = dhcp_option(&dhcp_in, 53);
+    return m ? *m : want;
+}
+
+/* Роутер подтвердил (ACK): записать маску, шлюз, DNS и срок */
+static void dhcp_apply(void)
+{
+    u8 *p;
+    if ((p = dhcp_option(&dhcp_in, 1))) memcpy(&netmask, p, 4);
+    if ((p = dhcp_option(&dhcp_in, 3))) memcpy(&gateway, p, 4);
+    if ((p = dhcp_option(&dhcp_in, 6))) memcpy(&dns_server, p, 4);
+    u32 s = 0;
+    if ((p = dhcp_option(&dhcp_in, 51))) { memcpy(&s, p, 4); s = htonl(s); }
+    if (s > 10000000) s = 10000000;                 /* "навсегда" (0xFFFFFFFF) — просто очень долго */
+    lease = s * TIMER_HZ;
+    leased_at = renew_at = timer_ticks();
+}
+
+/* (4.7) Продление, не мешая остальным: с половины срока просим каждую 1/16 срока, ответ придёт в dhcp_renewed.
+   Срок вышел, а роутер молчит — адрес больше не наш: сеть "нет", кому нужна — спросит заново (net_init) */
+static void dhcp_tick(void)
+{
+    u32 now = timer_ticks(), t = now - leased_at;
+    if (!up || !lease || t < lease / 2) return;
+    if (t >= lease) { up = 0; klog("DHCP: the address has expired"); return; }
+    if (now - renew_at < lease / 16) return;
+    renew_at = now;
+    dhcp_send(3, 0, 0, 0, my_ip);
+}
+static void dhcp_renewed(const void *data, int len)
+{
+    int m = dhcp_take(data, len, 0);
+    if (m == 5 && dhcp_in.yiaddr == my_ip) dhcp_apply();
+    else if (m == 5 || m == 6) { up = 0; klog("DHCP: the router took the address back"); }
+}
+
+/* (4.5) По Wi-Fi кадры теряются, а широковещательный ответ никто не повторяет: спрашиваем до 5 раз,
+   по очереди "ответьте всем" и "ответьте мне". Чужие ответы (в сети есть и другие) пропускаем */
+static int dhcp_exchange(int type, u32 offered, u32 server)
+{
     int tries = link_send ? 5 : 1;
     for (int t = 0; t < tries; t++) {
-        memset(&d, 0, sizeof(d));
-        d.op = 1; d.htype = 1; d.hlen = 6;
-        d.xid = xid;                                /* (4.5) случайный: чужой не подделает ответ вслепую */
-        d.flags = t & 1 ? 0 : htons(0x8000);        /* 0x8000 — ответьте всем (broadcast) */
-        memcpy(d.chaddr, my_mac, 6);
-        d.magic = htonl(0x63825363);
-        u8 *o = d.options;
-        *o++ = 53; *o++ = 1; *o++ = type;           /* тип сообщения */
-        if (type == 3) {                            /* REQUEST: какой адрес хотим */
-            *o++ = 50; *o++ = 4; memcpy(o, &offered, 4); o += 4;
-            *o++ = 54; *o++ = 4; memcpy(o, &server, 4); o += 4;
-        }
-        *o++ = 55; *o++ = 3; *o++ = 1; *o++ = 3; *o++ = 6;  /* хотим: маску, шлюз, DNS */
-        *o++ = 255;
         udp_box_port = 68;
         udp_box_len = 0;
-        udp_send(0xFFFFFFFFu, 68, 67, &d, sizeof(d));
+        dhcp_send(type, offered, server, t & 1 ? 0 : htons(0x8000), 0);   /* 0x8000 — ответьте всем (broadcast) */
         u32 end = timer_ticks() + 3 * TIMER_HZ;
         while ((int)(end - timer_ticks()) > 0 && udp_wait(500) >= 0) {
             if (!udp_box_len) continue;
-            memset(reply, 0, sizeof(*reply));
-            memcpy(reply, udp_box, udp_box_len < (int)sizeof(*reply) ? udp_box_len : (int)sizeof(*reply));
+            int want = type == 1 ? 2 : 5, m = dhcp_take(udp_box, udp_box_len, want);
             udp_box_len = 0;
-            if (reply->op != 2 || reply->xid != d.xid || memcmp(reply->chaddr, my_mac, 6)) continue;   /* не нам */
-            u8 *m = dhcp_option(reply, 53);
-            if (m && *m == 6) return 0;                                  /* роутер отказал */
-            if (!m || *m == (type == 1 ? 2 : 5)) return 1;
+            if (m == 6) return 0;                                        /* роутер отказал */
+            if (m == want) return 1;
         }
     }
     return 0;
 }
 
 /* Какая карта: AMD PCnet или Intel e1000 (с 2.8) */
-static int nic;                                     /* 1 — PCnet, 2 — e1000 */
+static const struct nic_ops { int (*init)(void); void (*mac)(u8 *); int (*send)(const void *, int), (*recv)(void *, int); const char *name; } nics[] = {
+    { lan_init,   lan_mac,   lan_send,   lan_receive,   0 },                                 /* (4.7) новые Intel и Realtek — модуль; первым: часть этих карт знает и e1000.c, но хуже */
+    { vnet_init,  vnet_mac,  vnet_send,  vnet_receive,  "VirtIO" },                          /* (4.7) облако */
+    { pcnet_init, pcnet_mac, pcnet_send, pcnet_receive, "AMD PCnet" },
+    { e1000_init, e1000_mac, e1000_send, e1000_receive, "Intel PRO/1000 (e1000)" },
+    { bcm_init,   bcm_mac,   bcm_send,   bcm_receive,   "Broadcom BCM5906 (tg3)" },          /* (4.4) ноутбуки 2007–2009 — модуль */
+    { rtl_init,   rtl_mac,   rtl_send,   rtl_receive,   0 },                                 /* (4.4) Realtek 8139, 8169, 8168, 810x — модуль */
+    { unet_init,  unet_mac,  unet_send,  unet_receive,  0 },                                 /* (4.7) адаптер USB или телефон; ищется раньше всех: его подключили нарочно */
+};
+static const struct nic_ops *nic;
+char bcm_diag[128];                                 /* для команды net: что с картой Broadcom (bcm.c) */
 /* (3.3) другая "карта" — Wi-Fi (wlan.c в модуле): кадры Ethernet идут через неё */
 static const char *link_name;
+static int link_gen;                                /* (4.7) меняется, когда сеть переключили: провод <-> Wi-Fi */
 static u8 card_mac[6];                              /* MAC провода (у Wi-Fi свой) */
-const char *net_card_name(void) { return link_send ? link_name : nic == 4 ? rtl_name() : nic == 3 ? "Broadcom BCM5906 (tg3)" : nic == 2 ? "Intel PRO/1000 (e1000)" : nic == 1 ? "AMD PCnet" : "none"; }
+const char *net_card_name(void) { return link_send ? link_name : !nic ? "none" : nic->name ? nic->name : nic == nics ? lan_name() : nic == nics + 6 ? unet_name() : rtl_name(); }
 static int raw_init(void)
 {
-    if (!nic) {
-        if (pcnet_init()) { nic = 1; pcnet_mac(card_mac); }
-        else if (e1000_init()) { nic = 2; e1000_mac(card_mac); }
-        else if (bcm_init()) { nic = 3; bcm_mac(card_mac); }   /* (4.4) Broadcom 5906 (ноутбуки 2007–2009) */
-        else if (rtl_init()) { nic = 4; rtl_mac(card_mac); }   /* (4.4) Realtek 8139, 8169, 8168, 810x — модуль */
+    for (int k = 0; !nic && k < 7; k++) {
+        int i = k ? k - 1 : 6;
+        if (vio_busy && (i == 2 || i == 3)) continue;        /* их память занял диск VirtIO */
+        if (nics[i].init()) { nic = &nics[i]; nic->mac(card_mac); }
     }
-    return nic;
+    return nic != 0;
+}
+/* (4.7) адаптер USB появился (1) или его выдернули (0): адрес получим заново */
+void net_usb(int on)
+{
+    static const struct nic_ops *was;
+    if (on) { if (nic == nics + 6) return; was = nic; nic = nics + 6; }
+    else { if (nic != nics + 6) return; nic = was; }
+    if (nic) nic->mac(card_mac);
+    if (link_send) return;                           /* сеть идёт по Wi-Fi — не трогаем */
+    link_gen++; up = 0; my_ip = 0; arp_count = 0;
+    if (nic) memcpy(my_mac, card_mac, 6);
 }
 /* сама сетевая карта (провод), мимо Wi-Fi: нужна виртуальному роутеру */
-int net_raw_send(const void *f, int len) { return raw_init() ? (nic == 4 ? rtl_send(f, len) : nic == 3 ? bcm_send(f, len) : nic == 2 ? e1000_send(f, len) : pcnet_send(f, len)) : 0; }
-int net_raw_recv(void *f, int max) { return raw_init() ? (nic == 4 ? rtl_receive(f, max) : nic == 3 ? bcm_receive(f, max) : nic == 2 ? e1000_receive(f, max) : pcnet_receive(f, max)) : 0; }
+int net_raw_send(const void *f, int len) { return raw_init() ? nic->send(f, len) : 0; }
+int net_raw_recv(void *f, int max) { return raw_init() ? nic->recv(f, max) : 0; }
 int net_raw_mac(u8 mac[6]) { if (!raw_init()) return 0; memcpy(mac, card_mac, 6); return 1; }
 /* переключить сеть на Wi-Fi (s, r — функции Wi-Fi) или обратно на провод (s = 0). Адрес получим заново (DHCP) */
 void net_use_link(const char *name, const u8 mac[6], int (*s)(const void *, int), int (*r)(void *, int))
 {
-    link_send = s; link_recv = r; link_name = name;
+    link_send = s; link_recv = r; link_name = name; link_gen++;
     if (s && mac) memcpy(my_mac, mac, 6);
     else if (!s && nic) memcpy(my_mac, card_mac, 6);
     up = 0; my_ip = 0;
@@ -655,8 +731,8 @@ void net_use_link(const char *name, const u8 mac[6], int (*s)(const void *, int)
 }
 u32 net_rx_kb, net_tx_kb;                            /* (4.3) трафик для статистики сервера */
 static u32 rx_rest, tx_rest;
-static int nic_send(const void *f, int len) { tx_rest += len; net_tx_kb += tx_rest >> 10; tx_rest &= 1023; return link_send ? link_send(f, len) : nic == 4 ? rtl_send(f, len) : nic == 3 ? bcm_send(f, len) : nic == 2 ? e1000_send(f, len) : pcnet_send(f, len); }
-static int nic_receive(void *f, int max) { int n = link_recv ? link_recv(f, max) : nic == 4 ? rtl_receive(f, max) : nic == 3 ? bcm_receive(f, max) : nic == 2 ? e1000_receive(f, max) : pcnet_receive(f, max); if (n > 0) { rx_rest += n; net_rx_kb += rx_rest >> 10; rx_rest &= 1023; } return n; }
+static int nic_send(const void *f, int len) { tx_rest += len; net_tx_kb += tx_rest >> 10; tx_rest &= 1023; return link_send ? link_send(f, len) : nic->send(f, len); }
+static int nic_receive(void *f, int max) { int n = link_recv ? link_recv(f, max) : nic->recv(f, max); if (n > 0) { rx_rest += n; net_rx_kb += rx_rest >> 10; rx_rest &= 1023; } return n; }
 
 /* (3.4) Сеть без DHCP (два компьютера кабелем, сеть без роутера): локальный адрес
    169.254.x.y из MAC — как в Windows и macOS. Только для чата в своей сети:
@@ -675,26 +751,47 @@ int net_local(void)
     return 1;
 }
 
+/* (4.7) Адрес просит только одна задача, остальные ждут её ответа. Раньше погода, Магазин и Wi-Fi просили разом:
+   одной роутер отвечал, а другая, не дождавшись, стирала полученный адрес - "подключено", а адрес 0.0.0.0 */
+static int net_init1(void);
 int net_init(void)
 {
+    static volatile int owner = -1;
+    static u32 failed; static int failed_gen = -1;
+    int me = task_current(), waited = 0;
     if (up) return 1;
+    if (owner == me) return 0;
+    for (;; waited = 1) {
+        irq_off();
+        if (owner < 0 || !task_alive(owner)) { owner = me; irq_on(); break; }
+        irq_on(); sleep_ms(20);
+    }
+    int r = up;
+    if (!r && !(waited && failed_gen == link_gen && timer_ticks() - failed < 2 * TIMER_HZ)) {   /* только что не вышло у другой задачи - не спрашивать по кругу */
+        int g = link_gen;
+        r = net_init1();
+        if (r && g != link_gen) { up = 0; my_ip = 0; r = 0; }          /* пока ждали, сеть переключили: адрес не от неё */
+        if (!r) { failed = timer_ticks(); failed_gen = g; }
+    }
+    owner = -1;
+    return r;
+}
+static int net_init1(void)
+{
     if (!link_send) { if (!raw_init()) return 0; memcpy(my_mac, card_mac, 6); }
-    static struct dhcp reply;
+    lease = 0;
     { u32 a, m, g, d; if (net_static_get(&a, &m, &g, &d)) { my_ip = a; netmask = m; gateway = g; dns_server = d; local_only = 0; up = 1; rs6(); return 1; } }   /* (4.3) ipconf static */
     u32 keep = local_only ? local_ip : 0;                   /* (3.4) не вышло — остаётся локальный адрес */
     my_ip = 0;
-    if (!dhcp_exchange(1, 0, 0, &reply)) { my_ip = keep; return 0; }          /* DISCOVER */
-    u32 offered = reply.yiaddr;
-    u8 *sid = dhcp_option(&reply, 54);
+    if (!dhcp_exchange(1, 0, 0)) { my_ip = keep; return 0; }          /* DISCOVER */
+    u32 offered = dhcp_in.yiaddr;
+    u8 *sid = dhcp_option(&dhcp_in, 54);
     u32 server = 0;
     if (sid) memcpy(&server, sid, 4);
-    if (!dhcp_exchange(3, offered, server, &reply)) { my_ip = keep; return 0; } /* REQUEST */
+    if (!offered || !dhcp_exchange(3, offered, server) || !dhcp_in.yiaddr) { my_ip = keep; return 0; } /* REQUEST */
     local_only = 0;
-    my_ip = reply.yiaddr;
-    u8 *p;
-    if ((p = dhcp_option(&reply, 1))) memcpy(&netmask, p, 4);
-    if ((p = dhcp_option(&reply, 3))) memcpy(&gateway, p, 4);
-    if ((p = dhcp_option(&reply, 6))) memcpy(&dns_server, p, 4);
+    my_ip = dhcp_in.yiaddr;
+    dhcp_apply();
     up = 1;
     rs6();                                                  /* (4.3) IPv6: спросить префикс у роутера */
     return 1;

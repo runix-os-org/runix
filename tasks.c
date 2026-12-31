@@ -69,8 +69,7 @@ void tasks_draw(int x, int y, int w, int h)
 
 static void end_selected(void)
 {
-    if (sel > 1 && task_kill(sel)) sound_fx(660, 40);
-    else sound_fx(200, 100);
+    if (sel > 1) task_kill(sel);
     sel = -1;
 }
 

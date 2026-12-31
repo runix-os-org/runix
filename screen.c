@@ -245,6 +245,7 @@ void putch(char c)
         }
     }
     if (ansi_feed(c)) return;
+    if (serial_on) serial_putch(c);
     if (putch_hook) { putch_hook(c); return; }
     if (c == '\n') {
         col = 0;

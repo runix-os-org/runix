@@ -15,7 +15,10 @@
 #define COLS 26
 #define ROWS 50
 #define CL 40
-static char cell[ROWS][COLS][CL];
+/* (4.7) в свободном конце KBUF, сразу за extras.c: переменным модуля тесно */
+static char (*const cell)[COLS][CL] = (char (*)[COLS][CL])(KBUF + 0x3C2C00);
+#define CELL_BYTES (ROWS * COLS * CL)
+_Static_assert(0x3C2C00 + CELL_BYTES <= 0x3D0000, "sheet: memory");
 static int cr, cc, top, left, vis_rows = 10, vis_cols = 6, modified;
 static char path[FS_PATH_MAX], msg[60];
 static int depth;
@@ -242,7 +245,8 @@ static int csv_read(const char *p)                      /* CSV: запятые �
 
 void sheet_open(const char *p)
 {
-    memset(cell, 0, sizeof(cell));
+    if (1024 + BOOT_MEM_KB < (KBUF + KBUF_SIZE) / 1024) { notify("This program needs 64 MB of memory"); return; }
+    memset(cell, 0, CELL_BYTES);
     cr = cc = top = left = 0; modified = 0; msg[0] = 0;
     path[0] = 0;
     if (p && p[0]) {

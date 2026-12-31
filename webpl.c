@@ -160,6 +160,7 @@ static int decode_pixels(int w, int h, u32 *px, int cache_bits, int hbits, const
         } else if (s < 256 + 24) {
             int len = prefix_value(s - 256);
             int ds = huff_read(&g[4]);
+            if (bad || ds < 0 || ds > 39) { bad = 1; return 0; }   /* (4.7) испорченный код: -1 уводил за таблицу */
             int dist = prefix_value(ds);
             if (dist > 120) dist -= 120;
             else {
@@ -281,12 +282,9 @@ static void inv_color(u32 *px, int w, int h, int bits, const u32 *sub)
         }
 }
 
-int vp8l_decode(const u8 *d, int n, int *pw, int *ph, const char **err)
+/* точки ARGB w x h: поток уже открыт, заголовок прочитан */
+static u32 *vp8l_pixels(int w, int h, const char **err)
 {
-    if (n < 5 || d[0] != 0x2f) { *err = "WebP: bad lossless header"; return 0; }
-    bp = d + 1; blen = (u32)(n - 1) * 8; bpos = 0; bad = 0; wused = 0; bend = d + n;
-    int w = rbits(14) + 1, h = rbits(14) + 1;
-    rbits(1); rbits(3);
     if ((long long)w * h * 3 > 0x800000 || (long long)w * h * 4 > WORK_SIZE / 2) { *err = "WebP: picture is too big"; return 0; }
     struct { int type, bits, xw; u32 *sub; int nsub; } tr[4];
     int ntr = 0, xw = w;
@@ -328,6 +326,30 @@ int vp8l_decode(const u8 *d, int n, int *pw, int *ph, const char **err)
             px = np;
         }
     }
+    return px;
+}
+
+/* (4.7) прозрачность обычного WebP (кусочек ALPH): тот же поток без заголовка, прозрачность — в зелёном. Байт на точку или 0 */
+u8 *vp8l_alpha(const u8 *d, int n, int w, int h)
+{
+    const char *e;
+    if (n < 1) return 0;
+    bp = d; blen = (u32)n * 8; bpos = 0; bad = 0; wused = 0; bend = d + n;
+    u32 *px = vp8l_pixels(w, h, &e);
+    if (!px) return 0;
+    u8 *o = (u8 *)px;
+    for (int i = 0; i < w * h; i++) { u32 c = px[i]; o[i] = c >> 8; }
+    return o;
+}
+
+int vp8l_decode(const u8 *d, int n, int *pw, int *ph, const char **err)
+{
+    if (n < 5 || d[0] != 0x2f) { *err = "WebP: bad lossless header"; return 0; }
+    bp = d + 1; blen = (u32)(n - 1) * 8; bpos = 0; bad = 0; wused = 0; bend = d + n;
+    int w = rbits(14) + 1, h = rbits(14) + 1;
+    rbits(1); rbits(3);
+    u32 *px = vp8l_pixels(w, h, err);
+    if (!px) return 0;
     /* ARGB -> RGB на белом фоне (прозрачное — белое) */
     u8 *o = WEBP_RGB;
     for (int i = 0; i < w * h; i++) {

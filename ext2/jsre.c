@@ -254,7 +254,7 @@ static void seq(void)
             memcpy(body, cb + at, L * sizeof(int));
             cn = at;
             for (int i = 0; i < mn; i++) { if (cn + L > CMAX) re_err("too big"); memcpy(cb + cn, body, L * sizeof(int)); cn += L; }
-            if (mx == -1) { int s = cn; memcpy(cb + cn, body, L * sizeof(int)); cn += L; wrap_plus(s, lazy, 1); }
+            if (mx == -1) { int s = cn; if (cn + L > CMAX) re_err("too big"); memcpy(cb + cn, body, L * sizeof(int)); cn += L; wrap_plus(s, lazy, 1); }
             else {   /* (4.4) x{0,3} = (x(x(x)?)?)? — вложенно: иначе откат перебирает все сочетания (у YouTube {1,63}) */
                 static int st_[1000]; int ns = 0;
                 for (int i = mn; i < mx; i++) { st_[ns++] = cn; if (cn + L > CMAX) re_err("too big"); memcpy(cb + cn, body, L * sizeof(int)); cn += L; }
@@ -266,6 +266,7 @@ static void seq(void)
 
 static void alt(void)
 {
+    JS_SP_CHECK();
     int bstart = cn, jumps[64], nj = 0;
     seq();
     while (ps < pe && *ps == '|') {
@@ -444,12 +445,12 @@ static int sticky(struct jobj *re) { jv y = js_get_c(jobjv(re), "sticky"); retur
 /* найти с байта from; null или массив совпадения */
 jv js_re_exec(struct jobj *re, struct jstr *s, int from, int *ms, int *me)
 {
+    int stick = sticky(re);                              /* (4.6) до prog_of: свой get sticky() мог запустить другой поиск и подменить RP и CAP */
     struct reprog *p = prog_of(re);
     int caps[200], regs[256];               /* (4.4) до 100 групп: у плеера YouTube регулярка на 57 групп */
     if (p->ncap > 100 || p->nreg > 256) js_throw_err("SyntaxError", "regular expression too complex");
     RP = p; S = (const u8 *)s->d; SE = S + s->len; CAP = caps; REG = regs;
     steps = 0;
-    int stick = sticky(re);
     int first = p->code[2] == O_CHAR && !p->icase ? p->code[3] : -1;   /* быстрый пропуск */
     for (int st = from; st <= s->len; st++) {
         if (st < s->len && (S[st] & 0xC0) == 0x80) continue;
@@ -532,20 +533,9 @@ struct jobj *js_re_new(struct jstr *src, struct jstr *flags)
 #define UNUSED (void)self; (void)a; (void)n; (void)data
 
 static struct jobj *re_this(jv self) { if (!jis_obj(self, C_RE)) js_throw_err("TypeError", "this is not a RegExp"); return self.u.o; }
-static int u2b(struct jstr *s, int ui)                  /* индекс JS -> байт */
-{
-    if (s->ascii) return ui > s->len ? s->len : ui;
-    int i = 0, u = 0;
-    while (i < s->len && u < ui) { int l = (u8)s->d[i] < 0x80 ? 1 : (u8)s->d[i] < 0xE0 ? 2 : (u8)s->d[i] < 0xF0 ? 3 : 4; u += l == 4 ? 2 : 1; i += l; }
-    return i;
-}
-static int b2u(struct jstr *s, int b)
-{
-    if (s->ascii) return b;
-    int i = 0, u = 0;
-    while (i < b && i < s->len) { int l = (u8)s->d[i] < 0x80 ? 1 : (u8)s->d[i] < 0xE0 ? 2 : (u8)s->d[i] < 0xF0 ? 3 : 4; u += l == 4 ? 2 : 1; i += l; }
-    return u;
-}
+int js_b2u(struct jstr *s, int b);
+#define u2b js_uoff                                       /* индекс JS -> байт и обратно: js.c */
+#define b2u js_b2u
 NATIVE(re_exec)
 {
     UNUSED; struct jobj *re = re_this(self);
@@ -693,12 +683,15 @@ static int ser(struct sb *b, jv holder, struct jstr *key, jv v)
 jv js_json_stringify(jv v, jv ind)
 {
     struct sb b = { 0, 0, 0 };
+    int was_depth = json_depth; struct jstr *was_gap = json_gap;   /* (4.6) stringify внутри toJSON сбивал счётчик в минус: писали перед json_stack */
     json_gap = 0;
     if (ind.t == JN) { int k = js_toint(ind); if (k > 10) k = 10; json_gap = k > 0 ? js_str_new("          ", k) : 0; }
     else if (ind.t == JS) json_gap = ind.u.s;
     json_depth = 0;
     jv holder = jobjv(js_obj_new(P_Object, C_OBJ));
-    if (!ser(&b, holder, js_atom_c(""), v)) return js_undef;
+    int some = ser(&b, holder, js_atom_c(""), v);
+    json_depth = was_depth; json_gap = was_gap;
+    if (!some) return js_undef;
     return jstrv(js_str_new(b.d, b.n));
 }
 
@@ -807,6 +800,7 @@ static jv jvalue(int depth)
         extern f64 js_parse_num(const char *s, int len, int *used);
         int neg = c == '-';
         if (neg) jp++;
+        if (jp + 1 < jpe && *jp == '0' && jp[1] >= '0' && jp[1] <= '9') jbad();   /* (4.7) 01 — не число JSON */
         int used; f64 v = js_parse_num(jp, jpe - jp, &used);
         if (!used) jbad();
         jp += used;
@@ -825,6 +819,7 @@ jv js_json_parse(struct jstr *s)
 }
 static jv revive(jv holder, struct jstr *key, jv fn)
 {
+    JS_SP_CHECK();
     jv v = js_get(holder, key);
     if (v.t == JO) {
         jv ks = js_keys(v, 1);

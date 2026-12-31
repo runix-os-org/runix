@@ -26,6 +26,10 @@ void pci_write(int dev, int reg, u32 value)
     outl(0xCFC, value);
 }
 
+/* pa: 0x80000000 | шина << 16 | устройство << 11 | функция << 8 */
+u32  pci_cfg_r(u32 pa, int r)        { outl(0xCF8, pa | (r & 0xFC)); return inl(0xCFC); }
+void pci_cfg_w(u32 pa, int r, u32 v) { outl(0xCF8, pa | (r & 0xFC)); outl(0xCFC, v); }
+
 /* Найти устройство по коду производителя и устройства. -1 — нет */
 int pci_find(u16 vendor, u16 device)
 {

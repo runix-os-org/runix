@@ -16,14 +16,14 @@ static const struct ext_api *E;
 int ext_loaded(void) { return E != 0; }
 static const char *why = "not loaded yet";
 
-int ext_load(void)
+static int load_from(const char *file)
 {
     u8 *base = (u8 *)EXT_BASE, *tmp = (u8 *)0xC00000;   /* 12 МБ: при загрузке свободно (потом там скачанные файлы) */
-    int n = fs_read_file("/sys/ext.bin", tmp, EXT_MAX);
-    if (n >= 12 && !memcmp(tmp, "RXZ1", 4)) {             /* сжатый (zlib): "RXZ1", размер, данные */
+    int n = fs_read_file(file, tmp, EXT_MAX);
+    if (n >= 12 && !memcmp(tmp, "RXZ1", 4)) {             /* сжатый (lzma.c): "RXZ1", размер, данные */
         u32 raw = tmp[4] | tmp[5] << 8 | tmp[6] << 16 | (u32)tmp[7] << 24;
         if (raw > EXT_MAX) { why = "/sys/ext.bin is too big"; return 0; }
-        int got = inflate(tmp + 10, n - 10, base, EXT_MAX);   /* +2 байта — заголовок zlib */
+        int got = rx_unpack(tmp, n, base, EXT_MAX);
         if (got != (int)raw) { why = "/sys/ext.bin is broken (can not unpack)"; return 0; }
         n = got;
     } else if (n > 0) memcpy(base, tmp, n);               /* старый, несжатый */
@@ -34,7 +34,16 @@ int ext_load(void)
     if (h->bss_end > EXT_BASE + EXT_MAX || h->bss_start < EXT_BASE) { why = "/sys/ext.bin is too big"; return 0; }
     memset((void *)h->bss_start, 0, h->bss_end - h->bss_start);
     E = h->api;
-    kbd_op(KBD_LOAD, 0, 0);
+    return n;
+}
+
+/* (4.7) свет пропал посреди обновления — модуль этого ядра может лежать ещё (или уже) в соседней папке (update.c) */
+int ext_load(void)
+{
+    int n = load_from("/sys/ext.bin");
+    if (!n) n = load_from("/sys/prev/ext.bin");
+    if (!n) n = load_from("/sys/new/ext.bin");
+    if (n) kbd_op(KBD_LOAD, 0, 0);
     return n;
 }
 
@@ -82,6 +91,7 @@ void webw_click(int x, int y)                          { if (E) E->webw_click(x,
 void webw_hover(int x, int y)                          { if (E) E->webw_hover(x, y); }
 int  webw_animating(void)                              { return E ? E->webw_animating() : 0; }
 void notepad_tick(void)                                { if (E) E->notepad_tick(); }
+int  clock_auto(void)                                  { return E ? E->clock_auto() : 0; }
 void weather_widget_refresh(void)                      { if (E) E->weather_widget_refresh(); }
 int  weather_widget_draw(int x, int y, int w)          { return E ? E->weather_widget_draw(x, y, w) : 0; }
 int  macclip_get(char *out, int max)                   { return E ? E->macclip_get(out, max) : -1; }
@@ -102,10 +112,7 @@ void home_xts(const u8 *k, u16 f, u32 i, u8 *d, int e)  { if (E) E->home_xts(k, 
 void cmd_homelock(char *a)                             { if (E) E->cmd_homelock(a); else kprintf("Needs /sys/ext.bin\n"); }
 void home_unlock(const char *n, const char *p)                                       /* при входе модуля может ещё не быть */
 {
-    if (!n || !n[0]) return;
-    char k[FS_PATH_MAX]; u32 z;
-    ksprintf(k, "/home/%s/.homekey", n);
-    if (fs_stat(k, &z) != 1) return;                    /* папка не зашифрована */
+    if (!n) return;
     if (!E) ext_load();
     if (E) E->home_unlock(n, p);
 }
@@ -287,6 +294,24 @@ void rtl_mac(u8 *m)                                     { E->rtl_mac(m); }
 int  rtl_send(const void *f, int n)                     { return E->rtl_send(f, n); }
 int  rtl_receive(void *f, int n)                        { return E->rtl_receive(f, n); }
 const char *rtl_name(void)                              { return E->rtl_name(); }
+void usb_rescan(void)                                   { if (E) E->usb_rescan(); }                      /* (4.7) сеть по USB и устройства на ходу */
+int  unet_init(void)                                    { return E ? E->unet_init() : 0; }
+void unet_mac(u8 *m)                                    { E->unet_mac(m); }
+int  unet_send(const void *f, int n)                    { return E->unet_send(f, n); }
+int  unet_receive(void *f, int n)                       { return E->unet_receive(f, n); }
+const char *unet_name(void)                             { return E->unet_name(); }
+void unet_info(void)                                    { if (E) E->unet_info(); }
+int  lan_init(void)                                     { return E ? E->lan_init() : 0; }              /* (4.7) новые проводные */
+void lan_mac(u8 *m)                                     { E->lan_mac(m); }
+int  lan_send(const void *f, int n)                     { return E->lan_send(f, n); }
+int  lan_receive(void *f, int n)                        { return E->lan_receive(f, n); }
+const char *lan_name(void)                              { return E->lan_name(); }
+void lan_info(void)                                     { if (E) E->lan_info(); }
+int  bcm_init(void)                                     { return E ? E->bcm_init() : 0; }              /* (4.7) Broadcom */
+void bcm_mac(u8 *m)                                     { E->bcm_mac(m); }
+int  bcm_send(const void *f, int n)                     { return E->bcm_send(f, n); }
+int  bcm_receive(void *f, int n)                        { return E->bcm_receive(f, n); }
+void bcm_stats(char *s, int n)                          { if (E) E->bcm_stats(s, n); }
 /* (4.5) Руни (runi.c) — в модуле: в 32-битном ядре освободилось ~25 КБ. У 64-битного наоборот: место есть
    в ядре, а на дискете Live CD для большего модуля его нет — там runi.c остаётся в ядре (make64.sh) */
 #ifndef __x86_64__
@@ -299,5 +324,6 @@ void runi_win_open(void)                               { if (E) E->runi_win_open
 void runi_draw(int x, int y, int w, int h)             { if (E) E->runi_draw(x, y, w, h); else gfx_text(x + 6, y + 6, "Needs /sys/ext.bin", RED); }
 void runi_click(int x, int y)                          { if (E) E->runi_click(x, y); }
 int  runi_key(int k)                                   { return E ? E->runi_key(k) : 0; }
+int  runi_reply(const char *q, char *o, int n)         { return E ? E->runi_reply(q, o, n) : 0; }
 #endif
 long kbd_op(int op, long a, long b)                     { return E ? E->kbd_do(op, a, b) : op == KBD_KEY ? -1 : 0; }   /* (4.5) раскладки: kbdlay.c */

@@ -34,13 +34,47 @@ void klog(const char *text)
     }
     memcpy(logbuf + log_len, line, n);
     log_len += n;
-    for (int i = 0; i < n; i++) {                       /* (4.4) копия в COM1: журнал виден снаружи (QEMU -serial file:...) */
+    for (int i = 0; i < n && !serial_on; i++) {         /* (4.4) копия в COM1: журнал виден снаружи (QEMU -serial file:...) */
         int w = 2000; while (!(inb(0x3FD) & 0x20) && --w) ;
         if (!w) break;
         outb(0x3F8, line[i]);
     }
     if (fl & 0x200) __asm__ volatile("sti");             /* включаем, только если были включены */
     if (klog_hook) klog_hook(text);                      /* (4.1) консоль разработчика в браузере */
+}
+
+/* ---------- (4.7) консоль через последовательный порт COM1 (115200) ----------
+   У облачного сервера экрана рядом нет: хозяин показывает COM1 в окне браузера ("Serial console").
+   Включается только в Runix Server: туда уходит всё, что на экране, оттуда приходят клавиши. */
+int serial_on;
+static void ser(u8 c) { int w = 20000; while (!(inb(0x3FD) & 0x20) && --w) ; outb(0x3F8, c); }
+void serial_start(void)
+{
+    if (serial_on || inb(0x3FD) == 0xFF) return;         /* порта нет */
+    outb(0x3F9, 0); outb(0x3FB, 0x80); outb(0x3F8, 1); outb(0x3F9, 0); outb(0x3FB, 3);   /* 115200, 8 бит, без прерываний */
+    outb(0x3FA, 7); outb(0x3FC, 3);
+    while (inb(0x3FD) & 1) inb(0x3F8);
+    serial_on = 1;
+}
+void serial_putch(char c)
+{
+    u32 u = (u8)c;
+    if (c == '\n') ser('\r');
+    if (u >= 0x80) u = code_to_cp(u);
+    if (u < 0x80) ser(u);
+    else { if (u < 0x800) ser(0xC0 | u >> 6); else { ser(0xE0 | u >> 12); ser(0x80 | (u >> 6 & 63)); } ser(0x80 | (u & 63)); }
+}
+void serial_poll(void)                                   /* каждый тик таймера */
+{
+    static u8 esc;
+    for (int i = 0; i < 16 && (inb(0x3FD) & 1); i++) {
+        u8 c = inb(0x3F8);
+        if (c == 27) { esc = 1; continue; }
+        if (esc == 1 && (c == '[' || c == 'O')) { esc = 2; continue; }
+        if (esc == 2) { if (c < '@') continue; esc = 0; if (c == 'A' || c == 'B') kbd_inject(c == 'A' ? KEY_UP : KEY_DOWN); continue; }   /* стрелки; остальное — мимо */
+        esc = 0;
+        if (c < 0x80) kbd_inject(c == '\r' ? '\n' : c == 127 ? '\b' : c);
+    }
 }
 
 void cmd_log(char *arg)

@@ -371,7 +371,7 @@ static const char *title(int l, char *out, int text)            /* "UK  Укра
 int kbd_install_step(void)
 {
     char t[60];
-    int sel = 0, field = 0;
+    int sel = 0;                                                /* (4.6) без режимов: буквы всегда печатаются в поле, стрелки выбирают язык, пробел — галочка */
     if (non <= 2 && fs_read_file("/etc/kbd.cfg", t, 4) <= 0) {  /* для начала: английская и язык установки */
         non = 1; cur = 0;
         int l = lang_cur() ? find(lang_code(lang_cur()), 2) : 0;
@@ -380,15 +380,16 @@ int kbd_install_step(void)
         if (!strcmp(lang_code(lang_cur()), "sr")) l = find("hr", 2);
         build();
         if (l > 0) { toggle(l); sel = l; }
-        cur = 0;
     }
+    cur = 0;
+    for (int i = 0; i < non; i++) if (on[i] == sel) cur = i;    /* подсвечен язык — на нём и печатаем */
     test_n = 0; test[0] = 0;
     for (;;) {
         install_page("Step 2 of 8: Keyboard layouts");
-        install_text(4, 4, "Space - tick, Tab - test field", 0x1F);
+        install_text(4, 4, "Arrows - language, Space - tick, letters - test", 0x1F);
         for (int i = 0; i < NLAY; i++) {
             int x = 4 + i / 8 * 25, y = 6 + i % 8;
-            u8 at = i == sel && !field ? (WHITE | (GREEN << 4)) : (WHITE | (BLUE << 4));
+            u8 at = i == sel ? (WHITE | (GREEN << 4)) : (WHITE | (BLUE << 4));
             for (int k = 0; k < 24; k++) screen_put(x + k, y, ' ', at);
             screen_put(x + 1, y, '[', at); screen_put(x + 2, y, is_on(i) ? 'x' : ' ', at); screen_put(x + 3, y, ']', at);
             title(i, t, 1); t[19] = 0;
@@ -400,17 +401,19 @@ int kbd_install_step(void)
         for (int k = 0; k < TEST_MAX; k++) screen_put(6 + k, 19, k < test_n ? test[k] : ' ', ft);
         ksprintf(t, "%c%c  %d/%d ", lays[on[cur]].id[0] - 32, lays[on[cur]].id[1] - 32, test_n, TEST_MAX);
         install_text(8 + TEST_MAX, 19, t, YELLOW | (BLUE << 4));
-        screen_cursor(6 + (test_n < TEST_MAX ? test_n : TEST_MAX - 1), 19); screen_cursor_visible(field);
+        screen_cursor(6 + (test_n < TEST_MAX ? test_n : TEST_MAX - 1), 19); screen_cursor_visible(1);
         int k = getkey();
         kbd_sync();
         if (k == '\n' || k == KEY_ESC) { screen_cursor_visible(0); cur = 0; save(); return k == '\n'; }
-        if (k == '\t') field = !field;
-        else if (k == KEY_UP) { field = 0; if (sel) sel--; }
-        else if (k == KEY_DOWN) { field = 0; if (sel < NLAY - 1) sel++; }
-        else if (k == KEY_LEFT) { field = 0; if (sel >= 8) sel -= 8; }
-        else if (k == KEY_RIGHT) { field = 0; if (sel + 8 < NLAY) sel += 8; }
-        else if (k == ' ' && !field) toggle(sel);
-        else if (test_key(k)) field = 1;                        /* начали печатать — это проверка */
+        int was = sel;
+        if (k == KEY_LANG) was = sel = on[cur];                 /* Ctrl+Пробел: подсветка идёт за раскладкой */
+        else if (k == KEY_UP) { if (sel) sel--; }
+        else if (k == KEY_DOWN) { if (sel < NLAY - 1) sel++; }
+        else if (k == KEY_LEFT) { if (sel >= 8) sel -= 8; }
+        else if (k == KEY_RIGHT) { if (sel + 8 < NLAY) sel += 8; }
+        else if (k == ' ') toggle(sel);
+        else test_key(k);
+        if (sel != was) for (int i = 0; i < non; i++) if (on[i] == sel) { cur = i; wait_dead = 0; }   /* встали на отмеченный язык — поле печатает на нём */
     }
 }
 
@@ -467,14 +470,22 @@ long kbd_do(int op, long a, long b)
     case KBD_KEY:   return key((int)a);
     case KBD_NEXT:  wait_dead = 0; cur = (cur + 1) % non; return 0;
     case KBD_NAME:  kbd_sync(); id[0] = lays[on[cur]].id[0] - 32; id[1] = lays[on[cur]].id[1] - 32; return cur ? (long)id : 0;
-    case KBD_LOAD:  load(); rux_tidy(); kguard_boot(); return 0;     /* при загрузке: и уборка старых программ (update.c), и проверка ядра (kguard.c) */
+    case KBD_LOAD:  ide_dma_init(); upd_boot(); load(); rux_tidy(); kguard_boot(); return 0;     /* при загрузке: и уборка старых программ (update.c), и проверка ядра (kguard.c) */
     case KBD_KRESTORE: return kguard_restore();
     case KBD_LXLOAD: return linux_load((const char *)a, (const char *)b);   /* (4.5) не раскладки: программы Linux (linux.c) */
     case KBD_LXSYS:  linux_sys((struct regs *)a); return 0;
     case KBD_RUXOK:  return rux_signed((const char *)a);
     case KBD_CAGEOK: return cage_ok((int)(b >> 1), (const char *)a, (int)(b & 1));
-    case KBD_TASKGONE: tls_task_gone((int)a); return 0;                       /* (4.5) задачу убили — её замок шифрования свободен */
+    case KBD_TASKGONE: box_gone((int)a); tls_task_gone((int)a); return 0;                       /* (4.5) задачу убили — её замок шифрования свободен */
     case KBD_CAGEDIR: return cage_dir((int)b, (char *)a);
+    case KBD_RIGHT: return right_get((const char *)a, (int)b);                /* (4.6) права программ (rights.c) */
+    case KBD_RIGHTSET: return right_set((const char *)a, (int)b);
+    case KBD_WINOP: return win7_op((int)a, (int *)b);
+    case KBD_DAILY: return crl_update(0);
+    case KBD_PANEL: return a < IG_LIGHT && panel_fit((int)a) ? 1 : igpu_do((int)a, b);                                 /* (4.7) не раскладки: родной размер экрана (panelfit.c) */
+    case KBD_RAID:  raid_cmd((char *)a); return 0;
+    case KBD_GNOME: return gnome_op((int)a, b);
+    case KBD_UPD:   return upd_op((int)a, (int *)b);                          /* (4.7) обновление (update.c) */
     case KBD_POPUP: return popup((int)a, (int)b);
     case KBD_DRAW:  kset_draw((int)a, (int)b); return 0;
     case KBD_CLICK: return kset_click((int)a, (int)b);

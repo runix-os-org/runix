@@ -30,7 +30,9 @@ static u32 palette[2048];                /* 0x00RRGGBB — так на экра�
 static u32 pal_true[2048];               /* (с 3.0) настоящие цвета — для смешивания */
 static int bright_pct = 100;
 int rgb16_on = 1;                        /* (4.0) картинки и видео — прямыми цветами (0 — как до 4.0, узором из палитры) */             /* программная яркость (brightness.c) */
-static u32 dim(u32 c) { if (bright_pct >= 100) return c; return ((c >> 16 & 255) * bright_pct / 100) << 16 | ((c >> 8 & 255) * bright_pct / 100) << 8 | (c & 255) * bright_pct / 100; }
+int gfx_warm;                            /* (4.7) тёплый экран: меньше синего и чуть меньше зелёного */
+static u32 dk[3] = { 256, 256, 256 };    /* во сколько раз (x256) темнее красный, зелёный, синий */
+static u32 dim(u32 c) { return (c >> 16 & 255) * dk[0] >> 8 << 16 | (c >> 8 & 255) * dk[1] >> 8 << 8 | (c & 255) * dk[2] >> 8; }
 static u8  low_map[2048];                /* какой из 256 цветов взять в режиме 320x200 */
 static u32 *lfb;                        /* видеопамять режима 640x480 (0 — режим 320x200) */
 static int off_x, off_y;
@@ -47,22 +49,25 @@ int gfx_scaled(void) { return sc != 256 && t == &screen; }
 #define PX(v) ((v) * sc >> 8)                /* логическая координата -> настоящая */
 
 /* закрасить настоящие точки [x0,x1) x [y0,y1) */
-static void prect(int x0, int y0, int x1, int y1, u16 c)
+static u32 bg24(int y);
+static inline u32 get(const u16 *p) { return *p | (t->e ? (u32)t->e[p - t->p] << 16 : 0); }
+static inline void put(u16 *p, u32 c) { *p = c; if (t->e) t->e[p - t->p] = c >> 16; }
+void gfx_put(u16 *p, u32 c) { put(p, c); }
+static void row_fill(u16 *p, int n, u32 c) { if (t->e) memset(t->e + (p - t->p), c >> 16, n); while (n-- > 0) *p++ = c; }
+static void prect(int x0, int y0, int x1, int y1, u32 c)
 {
     if (x0 < 0) x0 = 0;
     if (y0 < 0) y0 = 0;
     if (x1 >= PX(gfx_w) || x1 > pw) x1 = pw;   /* (4.4) до самого края: при дробном масштабе оставались 1-2 полоски */
     if (y1 >= PX(gfx_h) || y1 > ph) y1 = ph;
     for (int j = y0; j < y1; j++) {
-        u16 col = (c == COLOR_BG) ? gfx_bg_color(j * 256 / sc) : c;
-        u16 *row = back + j * pw;
-        for (int i = x0; i < x1; i++) row[i] = col;
+        if (x1 > x0) row_fill(back + j * pw + x0, x1 - x0, c == COLOR_BG ? bg24(j * 256 / sc) : c);
     }
 }
 
 /* точка в настоящих координатах с прозрачностью (буквы на большом экране) */
-static void blend_at(u16 *p, u16 c, int a);
-void gfx_blend_phys(int x, int y, u16 c, int a)
+static void blend_at(u16 *p, u32 c, int a);
+void gfx_blend_phys(int x, int y, u32 c, int a)
 {
     x += PX(off_x); y += PX(off_y);
     if (x < 0 || y < 0 || x >= pw || y >= ph || a <= 0) return;
@@ -80,8 +85,33 @@ static inline u32 c565(u16 c)
     u32 r = c >> 11, g = c >> 5 & 63, b = c & 31;
     return (r << 3 | r >> 2) << 16 | (g << 2 | g >> 4) << 8 | (b << 3 | b >> 2);
 }
-static inline u32 c_true(u16 c) { return c < 2048 ? pal_true[c] : c565(c); }
-static inline u32 c_scr(u16 c) { return c < 2048 ? palette[c] : dim(c565(c)); }
+static u32 c_deep(u32 c)                            /* (4.7) RGB565 + слой e */
+{
+    u32 b = c565(c), e = c >> 16;
+    if (!e) return b;
+    b ^= (e >> 3 & 3) << 8 | (e & 7);
+    return (c >> 11 & 31) == 1 ? (b & 0xFFFF) | ((e >> 5 ^ 4) << 17) : b ^ (e >> 5) << 16;   /* красный 0..15: у него код 1, а в слое — половина */
+}
+static inline u32 c_true(u32 c) { return (u16)c < 2048 ? pal_true[(u16)c] : c_deep(c); }
+static inline u32 c_scr(u32 c) { return (u16)c < 2048 ? palette[(u16)c] : dim(c_deep(c)); }
+u32 gfx_c24(int r, int g, int b)                    /* r, g, b — 0..255 */
+{
+    if (!screen.e) return rgb16_on ? rgb16(r, g, b) : rgb_color(r, g, b);
+    u32 v = (r < 16 ? 1 : r >> 3) << 11 | (g >> 2) << 5 | b >> 3, k = c565(v);
+    return v | (r < 16 ? r >> 1 ^ 4 : (r ^ k >> 16) & 7) << 21 | ((g ^ k >> 8) & 3) << 19 | ((b ^ k) & 7) << 16;
+}
+static u32 mix(u32 a, u32 b, int k)                 /* k: 0 — a, 256 — b */
+{
+    int n = 256 - k;
+    return gfx_c24(((a >> 16 & 255) * n + (b >> 16 & 255) * k) >> 8, ((a >> 8 & 255) * n + (b >> 8 & 255) * k) >> 8, ((a & 255) * n + (b & 255) * k) >> 8);
+}
+static u32 bg24(int y)                              /* фон стола: между оттенками палитры — свои */
+{
+    int k = gfx_bg_color(y) - 256, f = y * 128 * 32 / TASKBAR_Y & 255;
+    if (!t->e) return 256 + k;
+    k &= ~7;
+    return mix(pal_true[256 + k], pal_true[k < 120 ? 264 + k : 383], f);
+}
 u16 rgb16(int r, int g, int b)
 {
     if (r < 0) r = 0; if (g < 0) g = 0; if (b < 0) b = 0;
@@ -95,7 +125,7 @@ u16 rgb16(int r, int g, int b)
 }
 u16 gfx_pal_of(u16 c) { if (c < 2048) return c; u32 v = c565(c); return rgb_color(v >> 16 & 255, v >> 8 & 255, v & 255); }   /* ближайший из палитры */
 static u8 low_of(u16 c) { return low_map[gfx_pal_of(c)]; }
-u32  gfx_rgb(u16 c) { return c_true(c); }             /* настоящий цвет 0x00RRGGBB */
+u32  gfx_rgb(u32 c) { return c_true(c); }             /* настоящий цвет 0x00RRGGBB */
 
 /* Цвет r, g, b (0..255) -> номер в палитре из 2048 цветов: серые — из 64 оттенков,
    остальные — из куба 11x11x11 (по 11 уровней красного, зелёного и синего) */
@@ -129,7 +159,7 @@ u16 rgb_dither(int r, int g, int b, int x, int y)
 static int dark;
 void gfx_dark(int on) { dark = on; }
 int  gfx_dark_get(void) { return dark; }
-static u16 dark_bg(u16 c)
+static u32 dark_bg(u32 c)
 {
     if (!dark) return c;
     if (c == LIGHTGRAY) return 19;              /* #303030 — окно */
@@ -164,6 +194,8 @@ void gfx_set_mode_scaled(int w, int h, int s, u16 *buffer, u32 *fb)
     back = buffer ? buffer : small_back;
     if (buffer) memset(buffer, 0, (unsigned long)w * h * 2);   /* (4.4) настоящий компьютер: в памяти мусор — полоски у края */
     lfb = fb;
+    screen.e = fb && buffer && DEEP_OK ? DEEP_AT(0) : 0;
+    if (screen.e) memset(screen.e, 0, w * h);
     screen.p = back; screen.w = gfx_w; screen.h = gfx_h;
     t = &screen;
 }
@@ -204,7 +236,7 @@ static int zm_on, zm_x, zm_y, zm_sx, zm_sy;
 void gfx_zoom(int x, int y, int sx256, int sy256) { zm_on = 1; zm_x = x; zm_y = y; zm_sx = sx256; zm_sy = sy256; }
 void gfx_zoom_off(void) { zm_on = 0; }
 int  gfx_zooming(void) { return zm_on; }
-static void zoom_rect(int x, int y, int w, int h, u16 c)
+static void zoom_rect(int x, int y, int w, int h, u32 c)
 {
     if (c == TRANSPARENT) return;
     c = dark_bg(c);
@@ -218,7 +250,7 @@ static void zoom_rect(int x, int y, int w, int h, u16 c)
     if (y0 < 0) y0 = 0;
     if (x1 > t->w) x1 = t->w;
     if (y1 > t->h) y1 = t->h;
-    for (int j = y0; j < y1; j++) for (int i = x0; i < x1; i++) t->p[j * t->w + i] = c;
+    for (int j = y0; j < y1; j++) for (int i = x0; i < x1; i++) put(&t->p[j * t->w + i], c);
 }
 
 /* ---------- сглаженные фигуры для значков (в режиме увеличения) ----------
@@ -287,7 +319,7 @@ void gfx_aa_fill(int x, int y, int w, int h, int (*col)(int X, int Y, void *ctx)
                     u32 v = c_true(c);
                     R += v >> 16 & 255; G += v >> 8 & 255; B += v & 255; n++;
                 }
-            if (n) blend_at(&buf[py * bw + px], dark_bg(rgb16_on ? rgb16(R / n, G / n, B / n) : rgb_color(R / n, G / n, B / n)), n == 16 ? 255 : n * 16);
+            if (n) blend_at(&buf[py * bw + px], dark_bg(gfx_c24(R / n, G / n, B / n)), n == 16 ? 255 : n * 16);
         }
 }
 /* bx0..by1 — края в 1/256 настоящей точки */
@@ -334,15 +366,39 @@ void gfx_vgrad(int x, int y, int w, int h, u16 c1, u16 c2)
         int bw = t == &screen ? pw : t->w, bh = t == &screen ? ph : t->h;
         for (int j = Y0 < 0 ? 0 : Y0; j < Y1 && j < bh; j++) {
             int k = Y1 > Y0 + 1 ? (j - Y0) * 256 / (Y1 - Y0 - 1) : 0;
-            int r = ((a >> 16 & 255) * (256 - k) + (b >> 16 & 255) * k) >> 8, g = ((a >> 8 & 255) * (256 - k) + (b >> 8 & 255) * k) >> 8, bl = ((a & 255) * (256 - k) + (b & 255) * k) >> 8;
-            for (int i = X0 < 0 ? 0 : X0; i < X1 && i < bw; i++) buf[j * bw + i] = rgb_dither(r, g, bl, i, j);
+            u32 c = mix(a, b, k);
+            for (int i = X0 < 0 ? 0 : X0; i < X1 && i < bw; i++) put(&buf[j * bw + i], c);
         }
         return;
     }
     for (int j = 0; j < h; j++) {
         int k = h > 1 ? j * 256 / (h - 1) : 0;
-        gfx_rect(x, y + j, w, 1, rgb_color(((a >> 16 & 255) * (256 - k) + (b >> 16 & 255) * k) >> 8, ((a >> 8 & 255) * (256 - k) + (b >> 8 & 255) * k) >> 8, ((a & 255) * (256 - k) + (b & 255) * k) >> 8));
+        gfx_rect(x, y + j, w, 1, mix(a, b, k));
     }
+}
+
+/* (4.6) полупрозрачная заливка окна: сквозь неё видно то, что уже нарисовано. Без размытия */
+void gfx_glass(int x, int y, int w, int h, u16 c, u16 c2, int a)
+{
+    x += off_x; y += off_y;
+    if (w <= 0 || h <= 0) return;
+    int s = t == &screen ? sc : 256, bw = t == &screen ? pw : t->w, bh = t == &screen ? ph : t->h;
+    u16 *buf = t == &screen ? back : t->p;
+    int x0 = x * s / 256, y0 = y * s / 256, x1 = (x + w) * s / 256, y1 = (y + h) * s / 256, W = x1 - x0;
+    u32 p = c_true(dark_bg(c)), q = c_true(dark_bg(c2));
+    int na = 256 - a;
+    int r = (p >> 16 & 255) * a, g = (p >> 8 & 255) * a, b = (p & 255) * a;
+    for (int j = y0 < 0 ? 0 : y0; j < y1 && j < bh; j++)
+        for (int i = x0 < 0 ? 0 : x0; i < x1 && i < bw; i++) {
+            if (p != q) {                                       /* переход цвета (заголовок) */
+                int k = (i - x0) * 256 / W;
+                r = ((p >> 16 & 255) * (256 - k) + (q >> 16 & 255) * k) / 256 * a; g = ((p >> 8 & 255) * (256 - k) + (q >> 8 & 255) * k) / 256 * a; b = ((p & 255) * (256 - k) + (q & 255) * k) / 256 * a;
+            }
+            u16 *d = &buf[j * bw + i];
+            u32 u = c_true(get(d));
+            int R = (r + (int)(u >> 16 & 255) * na) >> 8, G = (g + (int)(u >> 8 & 255) * na) >> 8, B = (b + (int)(u & 255) * na) >> 8;
+            put(d, gfx_c24(R, G, B));
+        }
 }
 
 /* Затемнить прямоугольник (тени окон): a 0..255 */
@@ -361,7 +417,7 @@ void gfx_darken(int x, int y, int w, int h, int a)
 /* Скруглённые углы окон: до рисования окна запомнить, что под его углами,
    после — вернуть это за краем дуги (на краю — смешать: сглаживание) */
 #define CR_MAX 16
-static u16 cr_save[4][CR_MAX * CR_MAX];
+static u32 cr_save[4][CR_MAX * CR_MAX];
 static int cr_x0, cr_y0, cr_x1, cr_y1, cr_r, cr_on;
 void gfx_corners_save(int x, int y, int w, int h, int r)
 {
@@ -373,7 +429,7 @@ void gfx_corners_save(int x, int y, int w, int h, int r)
     if (cr_r < 2 || cr_x0 < 0 || cr_y0 < 0 || cr_x1 > pw || cr_y1 > ph) return;
     for (int k = 0; k < 4; k++) {
         int bx = k & 1 ? cr_x1 - cr_r : cr_x0, by = k & 2 ? cr_y1 - cr_r : cr_y0;
-        for (int j = 0; j < cr_r; j++) for (int i = 0; i < cr_r; i++) cr_save[k][j * cr_r + i] = back[(by + j) * pw + bx + i];
+        for (int j = 0; j < cr_r; j++) for (int i = 0; i < cr_r; i++) cr_save[k][j * cr_r + i] = get(&back[(by + j) * pw + bx + i]);
     }
     cr_on = 1;
 }
@@ -394,13 +450,12 @@ void gfx_corners_restore(int top_only)
                         n += dx * dx + dy * dy <= r * r * 64;
                     }
                 u16 *p = &back[(by + j) * pw + bx + i];
-                if (n == 0) *p = cr_save[k][j * r + i];
-                else if (n < 16) { u16 w = *p; *p = cr_save[k][j * r + i]; blend_at(p, w, n * 16); }
+                if (n < 16) { u32 w = get(p); put(p, cr_save[k][j * r + i]); if (n) blend_at(p, w, n * 16); }
             }
     }
 }
 
-void gfx_rect(int x, int y, int w, int h, u16 c)
+void gfx_rect(int x, int y, int w, int h, u32 c)
 {
     if (zm_on) { zoom_rect(x, y, w, h, c); return; }
     x += off_x; y += off_y;
@@ -411,20 +466,16 @@ void gfx_rect(int x, int y, int w, int h, u16 c)
     if (w <= 0 || h <= 0) return;
     c = dark_bg(c);
     if (t == &screen && sc != 256) { prect(PX(x), PX(y), PX(x + w), PX(y + h), c); return; }
-    for (int j = y; j < y + h; j++) {
-        u16 col = (c == COLOR_BG) ? gfx_bg_color(j) : c;
-        u16 *row = t->p + j * t->w + x;
-        for (int i = 0; i < w; i++) row[i] = col;
-    }
+    for (int j = y; j < y + h; j++) row_fill(t->p + j * t->w + x, w, c == COLOR_BG ? bg24(j) : c);
 }
 
-void gfx_pixel(int x, int y, u16 c)
+void gfx_pixel(int x, int y, u32 c)
 {
     if (zm_on) { zoom_rect(x, y, 1, 1, c); return; }
     x += off_x; y += off_y;
     if (x >= 0 && y >= 0 && x < t->w && y < t->h) {
         if (t == &screen && sc != 256) prect(PX(x), PX(y), PX(x + 1), PX(y + 1), c);
-        else t->p[y * t->w + x] = c;
+        else put(&t->p[y * t->w + x], c);
     }
 }
 
@@ -440,20 +491,65 @@ void gfx_blend(int x, int y, u16 c, int a)
     }
     blend_at(&t->p[y * t->w + x], c, a);
 }
-void gfx_blend_px(u16 *p, u16 c, int a) { if (a > 0) blend_at(p, c, a); }   /* точка буфера: смешать с цветом c (a 0..255) */
-static void blend_at(u16 *p, u16 c, int a)
+void gfx_blend_px(u16 *p, u32 c, int a) { if (a > 0) blend_at(p, c, a); }   /* точка буфера: смешать с цветом c (a 0..255) */
+static void blend_at(u16 *p, u32 c, int a)
 {
-    if (a >= 250) { *p = c; return; }
-    u32 f = c_true(c), b = c_true(*p);
+    if (a >= 250) { put(p, c); return; }
+    u32 f = c_true(c), b = c_true(get(p));
     int r = ((f >> 16 & 255) * a + (b >> 16 & 255) * (255 - a)) / 255;
     int g = ((f >> 8 & 255) * a + (b >> 8 & 255) * (255 - a)) / 255;
     int bl = ((f & 255) * a + (b & 255) * (255 - a)) / 255;
-    *p = rgb16_on ? rgb16(r, g, bl) : rgb_color(r, g, bl);   /* (4.0) края букв и значков — плавнее */
+    put(p, gfx_c24(r, g, bl));   /* (4.0) края букв и значков — плавнее */
+}
+
+/* (4.7) рисунок-маска n x n (1 бит на точку, n кратно 8) в прямоугольник значка; c0 -> c1 (0xRRGGBB) сверху вниз.
+   Каждая настоящая точка — среднее по своему кусочку маски: края гладкие при любом размере */
+void gfx_mask(const u8 *m, int n, int x, int y, int w, int h, u32 c0, u32 c1)
+{
+    int zx = zm_on ? zm_sx : 256, zy = zm_on ? zm_sy : 256, s = t == &screen ? sc : 256;
+    int X = ((zm_on ? zm_x : 0) + off_x) * 256 + x * zx, Y = ((zm_on ? zm_y : 0) + off_y) * 256 + y * zy;
+    int x0 = X * (s >> 2) >> 14, y0 = Y * (s >> 2) >> 14, W = ((X + w * zx) * (s >> 2) >> 14) - x0, H = ((Y + h * zy) * (s >> 2) >> 14) - y0;
+    int mw = t == &screen ? pw : t->w, mh = t == &screen ? ph : t->h;
+    u16 *base = t == &screen ? back : t->p;
+    for (int j = 0; j < H; j++) {
+        int a0 = j * n / H, a1 = (j + 1) * n / H, k = H > 1 ? j * 255 / (H - 1) : 0, v[3];
+        if (a1 <= a0) a1 = a0 + 1;
+        for (int i = 0; i < 3; i++) { int p = c0 >> (16 - i * 8) & 255, q = c1 >> (16 - i * 8) & 255; v[i] = p + (q - p) * k / 255; }
+        u32 c = gfx_c24(v[0], v[1], v[2]);
+        if (y0 + j < 0 || y0 + j >= mh) continue;
+        for (int i = 0; i < W; i++) {
+            int b0 = i * n / W, b1 = (i + 1) * n / W, sum = 0;
+            if (b1 <= b0) b1 = b0 + 1;
+            if (x0 + i < 0 || x0 + i >= mw) continue;
+            for (int q = a0; q < a1; q++) for (int p = b0; p < b1; p++) sum += m[(q * n + p) >> 3] >> (7 - (p & 7)) & 1;
+            int al = sum * 255 / ((a1 - a0) * (b1 - b0));
+            u16 *d = base + (y0 + j) * mw + x0 + i;
+            if (*d == TRANSPARENT) al = al > 127 ? 255 : 0;          /* под точкой пусто (маленький экран) — смешивать не с чем */
+            if (al) blend_at(d, c, al);
+        }
+    }
 }
 
 /* ---------- единый стиль (4.4): одна кнопка, одна карточка, одна тень на всю систему ----------
    gfx_square = 1 — прямые углы, как раньше (темы Windows 95 и «Классика», маленький экран) */
 int gfx_square;
+int gfx_style;                                      /* (4.7) ST_95 — Windows 95, ST_AERO — Frutiger Aero, ST_GNOME — Gnome, 0 — обычный */
+/* выпуклая (или вдавленная) рамка в духе Windows 95: свет слева сверху */
+void gfx_bevel(int x, int y, int w, int h, int down)
+{
+    gfx_rect(x, y, w, 1, down ? DARKGRAY : WHITE); gfx_rect(x, y, 1, h, down ? DARKGRAY : WHITE);
+    gfx_rect(x, y + h - 1, w, 1, down ? WHITE : BLACK); gfx_rect(x + w - 1, y, 1, h, down ? WHITE : BLACK);
+    if (h < 10) return;
+    if (down) { gfx_rect(x + 1, y + 1, w - 2, 1, BLACK); gfx_rect(x + 1, y + 1, 1, h - 2, BLACK); }
+    else { gfx_rect(x + 1, y + h - 2, w - 2, 1, DARKGRAY); gfx_rect(x + w - 2, y + 1, 1, h - 2, DARKGRAY); }
+}
+/* блик, как на стекле: верхняя половина светлее, снизу — отсвет */
+void gfx_gloss(int x, int y, int w, int h)
+{
+    u16 c = RGBX(250, 254, 255);
+    gfx_glass(x + 1, y + 1, w - 2, h / 2 - 1, c, c, 100);
+    gfx_glass(x + 2, y + h - 3, w - 4, 2, c, c, 60);
+}
 u16 gfx_accent = BLUE;                              /* цвет темы: все синие кнопки рисуются им */
 void gfx_round(int x, int y, int w, int h, int r, u16 c)
 {
@@ -471,6 +567,7 @@ void gfx_round(int x, int y, int w, int h, int r, u16 c)
 /* мягкая тень под прямоугольником */
 void gfx_shadow(int x, int y, int w, int h)
 {
+    if (gfx_style == ST_95) return;
     if (gfx_square || !lfb || t != &screen) { gfx_rect(x + 2, y + 2, w, h, BLACK); return; }
     for (int k = 0; k < 4; k++) {
         gfx_darken(x + w + k, y + 4 + k, 1, h - 4, 64 - k * 15);
@@ -480,27 +577,46 @@ void gfx_shadow(int x, int y, int w, int h)
 /* меню и окошки: тень, тонкая рамка, светлая середина */
 void gfx_box(int x, int y, int w, int h)
 {
+    if (gfx_style == ST_95) { gfx_rect(x, y, w, h, LIGHTGRAY); gfx_bevel(x, y, w, h, 0); return; }
     gfx_shadow(x, y, w, h);
-    gfx_round(x, y, w, h, 5, gfx_square ? BLACK : DARKGRAY);
+    gfx_round(x, y, w, h, 5, gfx_square ? BLACK : gfx_style == ST_AERO ? gfx_accent : DARKGRAY);
+    if (gfx_style && !dark) { gfx_round(x + 1, y + 1, w - 2, h - 2, 4, gfx_style == ST_AERO ? RGBX(232, 244, 252) : RGBX(250, 250, 250)); return; }
     gfx_round(x + 1, y + 1, w - 2, h - 2, 4, LIGHTGRAY);
 }
 /* карточка с заголовком: все виджеты стола */
 void gfx_card(int x, int y, int w, int h, const char *title)
 {
     gfx_shadow(x, y, w, h);
+    if (gfx_style == ST_95) gfx_bevel(x - 1, y - 1, w + 2, h + 2, 0);
     gfx_round(x, y, w, h, 5, WHITE);
     gfx_round(x, y, w, 12, 5, gfx_accent);
     gfx_rect(x, y + 6, w, 6, gfx_accent);
+    if (gfx_style == ST_AERO) gfx_gloss(x + 1, y, w - 2, 12);
     gfx_text_fit(x + 5, y + 2, title, WHITE, w - 8, 0);
 }
 void gfx_button(int x, int y, int w, int h, const char *s, u16 bg)
 {
-    gfx_round(x, y, w, h, 3, bg == BLUE ? gfx_accent : bg);
-    gfx_text_fit(x + 1, y + (h - 8) / 2, s, WHITE, w - 2, 1);
+    u16 ink = WHITE;
+    if (gfx_style == ST_95 && *s) {                 /* серая выпуклая; что выбрано — видно по цвету букв */
+        gfx_rect(x, y, w, h, LIGHTGRAY);
+        gfx_bevel(x, y, w, h, 0);
+        ink = dark || bg == DARKGRAY ? BLACK : bg == RED ? rgb_color(160, 0, 0) : bg == GREEN ? rgb_color(0, 100, 0) : rgb_color(0, 0, 128);
+    } else {
+        if (gfx_style == ST_GNOME && bg == DARKGRAY && !dark) { bg = RGBX(205, 205, 208); ink = BLACK; }
+        gfx_round(x, y, w, h, gfx_style == ST_GNOME ? 5 : 3, bg == BLUE ? gfx_accent : bg);
+        if (gfx_style == ST_AERO) gfx_gloss(x, y, w, h);
+    }
+    gfx_text_fit(x + 1, y + (h - 8) / 2, s, ink, w - 2, 1);
 }
 /* выключатель: включено — справа и в цвет темы */
 void gfx_switch(int x, int y, int on)
 {
+    if (gfx_style == ST_95) {                       /* галочка */
+        gfx_rect(x + 13, y, 13, 13, WHITE);
+        gfx_bevel(x + 13, y, 13, 13, 1);
+        if (on) for (int i = 0; i < 7; i++) gfx_rect(x + 16 + i, y + (i < 3 ? 5 + i : 9 - i), 1, 3, dark ? RGBX(232, 234, 236) : BLACK);
+        return;
+    }
     if (gfx_square || !lfb) { gfx_button(x, y, 40, 13, T(on ? "On" : "Off"), on ? GREEN : RED); return; }
     gfx_round(x + 6, y, 26, 13, 6, on ? gfx_accent : 25);
     gfx_aa_disc((x + (on ? 25 : 13)) * 256 - 128 + (on ? 0 : 0), y * 256 + 1664, 1152, WHITE);
@@ -567,8 +683,10 @@ void gfx_text(int x, int y, const char *s, u16 c)
 }
 
 /* Текст с тенью (для подписей на фоне) */
+int gfx_plain;                                       /* (4.6) светлые обои: подписи тёмные, без тени */
 void gfx_text_shadow(int x, int y, const char *s, u16 c)
 {
+    if (gfx_plain) { gfx_text(x, y, s, BLACK); return; }
     gfx_text(x + 1, y + 1, s, BLACK);
     gfx_text(x, y, s, c);
 }
@@ -636,6 +754,7 @@ void gfx_blit_scaled(struct surface *src, int x, int y, int w, int h, u16 transp
         }
 }
 
+static u16 xm[4096];   /* столбцы для gfx_blit8 и gfx_blit16 (обе рисует стол, по очереди). Номер < 4096: хватает 2 байт */
 /* Картинка из 8-битных номеров цветов src (sw x sh; map: номер -> цвет палитры)
    в прямоугольник (x, y, w, h), растянутая или сжатая. На большом экране —
    сразу по настоящим точкам (окна программ /bin, развёрнутые на весь экран) */
@@ -651,18 +770,18 @@ void gfx_blit8(const u8 *src, int sw, int sh, const u16 *map, int x, int y, int 
     if (dw <= 0 || dh <= 0) return;
     int i0 = x0 < 0 ? 0 : x0, i1 = x1 > bw ? bw : x1, j0 = y0 < 0 ? 0 : y0, j1 = y1 > bh ? bh : y1;
     if (i1 - i0 > 4096) i1 = i0 + 4096;
-    static u16 xm[4096];   /* (4.3) номер столбца < 4096: хватает 2 байт (переменным 64-битного ядра тесно) */
     for (int i = i0; i < i1; i++) xm[i - i0] = (i - x0) * sw / dw;
     for (int j = j0; j < j1; j++) {
         const u8 *sr = src + (j - y0) * sh / dh * sw;
         u16 *dr = buf + j * bw;
-        for (int i = i0; i < i1; i++) dr[i] = map[sr[xm[i - i0]]];
+        for (int i = i0; i < i1; i++) put(&dr[i], map[sr[xm[i - i0]]]);
     }
 }
 
 /* Картинка в цветах экрана src (sw x sh) в прямоугольник (x, y, w, h), растянутая или сжатая.
    На большом экране — сразу по настоящим точкам (видео во весь экран) */
-void gfx_blit16(const u16 *src, int sw, int sh, int x, int y, int w, int h)
+void gfx_blit16(const u16 *src, int sw, int sh, int x, int y, int w, int h) { gfx_blit24(src, 0, sw, sh, x, y, w, h); }
+void gfx_blit24(const u16 *src, const u8 *e, int sw, int sh, int x, int y, int w, int h)   /* e — слой младших битов или 0 */
 {
     x += off_x; y += off_y;
     if (w <= 0 || h <= 0 || sw <= 0 || sh <= 0) return;
@@ -674,13 +793,11 @@ void gfx_blit16(const u16 *src, int sw, int sh, int x, int y, int w, int h)
     if (dw <= 0 || dh <= 0) return;
     int i0 = x0 < 0 ? 0 : x0, i1 = x1 > bw ? bw : x1, j0 = y0 < 0 ? 0 : y0, j1 = y1 > bh ? bh : y1;
     if (i1 - i0 > 4096) i1 = i0 + 4096;
-    static u16 xm[4096];   /* (4.3) номер столбца < 4096: хватает 2 байт (переменным 64-битного ядра тесно) */
     for (int i = i0; i < i1; i++) xm[i - i0] = (i - x0) * sw / dw;
     for (int j = j0; j < j1; j++) {
         const u16 *sr = src + (j - y0) * sh / dh * sw;
         u16 *dr = buf + j * bw;
-        if (dw == sw) memcpy(dr + i0, sr + (i0 - x0), (i1 - i0) * 2);
-        else for (int i = i0; i < i1; i++) dr[i] = sr[xm[i - i0]];
+        for (int i = i0; i < i1; i++) { const u16 *q = sr + xm[i - i0]; put(&dr[i], *q | (e ? (u32)e[q - src] << 16 : 0)); }
     }
 }
 
@@ -696,29 +813,33 @@ void gfx_copy(struct surface *dst, struct surface *src)
             if (ly >= src->h) ly = src->h - 1;
             const u16 *sr = src->p + ly * src->w;
             u16 *dr = back + j * pw;
-            for (int i = 0; i < xmax; i++) dr[i] = sr[xm[i]];
+            for (int i = 0; i < xmax; i++) put(&dr[i], sr[xm[i]] | (src->e ? (u32)src->e[sr - src->p + xm[i]] << 16 : 0));
         }
         return;
     }
     memcpy(dst->p, src->p, src->w * src->h * 2);
+    if (dst->e) { if (src->e) memcpy(dst->e, src->e, src->w * src->h); else memset(dst->e, 0, src->w * src->h); }
 }
 
 /* ---------------- экран ---------------- */
 /* Одна точка — сразу на экран (номер цвета -> настоящий цвет) */
-static void put_screen(int k, u16 c)
+static u32 at(int k) { return back[k] | (screen.e ? (u32)screen.e[k] << 16 : 0); }
+static void put_screen(int k, u32 c)
 {
     if (lfb) lfb[k] = c_scr(c);
     else VGA_MEM[k] = low_of(c);
 }
 
 /* ---------------- указатель мыши ---------------- */
-static const char *cursor_shape[10] = {
+static const char *cursor_shape[12] = {             /* (4.6) с хвостиком */
     "X.......", "XX......", "XoX.....", "XooX....", "XoooX...",
-    "XooooX..", "XoooooX.", "XooXXXXX", "XoX.....", "XX......"
+    "XooooX..", "XoooooX.", "XooooXXX", "XoXooX..", "XX.XooX.",
+    "...XooX.", "....XX.."
 };
-static const char *busy_shape[10] = {        /* песочные часы: Runix занят */
+static const char *busy_shape[12] = {        /* песочные часы: Runix занят */
     "XXXXXXX.", "XoooooX.", ".XoooX..", "..XoX...", "...X....",
-    "..XoX...", ".XoooX..", "XoooooX.", "XXXXXXX.", "........"
+    "..XoX...", ".XoooX..", "XoooooX.", "XXXXXXX.", "........",
+    "........", "........"
 };
 static int cur_x = -1, cur_y, cur_shift, cur_xshift;
 int gfx_busy;                               /* 1 — рисовать часики вместо стрелки */
@@ -728,8 +849,23 @@ int gfx_busy;                               /* 1 — рисовать часик
    нижние строки (панель) — наверху экрана. Мышь (mouse_get)
    отвечает в координатах кадра, поэтому столу ничего не нужно знать. */
 int gfx_shift, gfx_xshift, panel_vert;
-static int phys_row(int y) { return gfx_shift ? (y + PX(gfx_shift)) % ph : y; }   /* строка кадра -> экрана (настоящие точки) */
-static int phys_col(int x) { return gfx_xshift ? (x + PX(gfx_xshift)) % pw : x; } /* столбец (панель слева) */
+/* (4.7) сдвиг — ровно настоящая ширина панели: PX(gfx_shift) при 150% на точку меньше, и у дальнего края оставалась полоска */
+static int shift_y(void) { return gfx_shift ? ph - PX(gfx_h - gfx_shift) : 0; }
+static int shift_x(void) { return gfx_xshift ? pw - PX(gfx_w - gfx_xshift) : 0; }
+static int phys_row(int y) { return gfx_shift ? (y + shift_y()) % ph : y; }   /* строка кадра -> экрана (настоящие точки) */
+static int phys_col(int x) { return gfx_xshift ? (x + shift_x()) % pw : x; } /* столбец (панель слева) */
+
+/* (4.7) Край панели к столу — одна толщина со всех сторон, в настоящих точках (100 и 150% — 1, 200% — 2).
+   Обычный gfx_rect шириной 1 при 150% давал то 1, то 2, то 3 точки: зависело от места */
+void gfx_panel_edge(u16 c)
+{
+    if (gfx_style == ST_GNOME) return;
+    int n = (sc + 64) >> 8, x = PX(gfx_w - (panel_vert ? PANEL_VW : 0)), y = PX(gfx_h - PANEL_H);
+    int x0 = 0, y0 = 0, x1 = pw, y1 = ph;
+    if (panel_vert) { x0 = gfx_xshift ? pw - n : x; x1 = x0 + n; }   /* слева кадр сдвинут: к столу обращён последний столбец */
+    else { y0 = gfx_shift ? ph - n : y; y1 = y0 + n; }
+    for (int j = y0; j < y1; j++) row_fill(back + j * pw + x0, x1 - x0, c);
+}
 
 /* Нарисовать указатель прямо на экране (x, y — в координатах кадра) */
 static int cur_z = 1;                       /* указатель на большом экране — крупнее */
@@ -738,25 +874,25 @@ static void cursor_draw(int x, int y)
     y = phys_row(PX(y));
     x = phys_col(PX(x));
     int z = sc >= 448 ? 2 : 1;
-    for (int j = 0; j < 10 * z; j++)
+    for (int j = 0; j < 12 * z; j++)
         for (int i = 0; i < 8 * z; i++) {
             char ch = (gfx_busy ? busy_shape : cursor_shape)[j / z][i / z];
             if (ch == '.' || x + i >= pw || y + j >= ph) continue;
             put_screen((y + j) * pw + x + i, ch == 'X' ? BLACK : WHITE);
         }
-    cur_x = x; cur_y = y; cur_shift = gfx_shift; cur_xshift = gfx_xshift; cur_z = z;
+    cur_x = x; cur_y = y; cur_shift = shift_y(); cur_xshift = shift_x(); cur_z = z;
 }
 
 /* Стереть указатель: вернуть те точки из заднего буфера */
 static void cursor_erase(void)
 {
     if (cur_x < 0) return;
-    int ps = PX(cur_shift), pxs = PX(cur_xshift);
-    for (int j = 0; j < 10 * cur_z && cur_y + j < ph; j++) {
+    int ps = cur_shift, pxs = cur_xshift;
+    for (int j = 0; j < 12 * cur_z && cur_y + j < ph; j++) {
         int by = (cur_y + j - ps + ph) % ph;                  /* какая это строка кадра */
         for (int i = 0; i < 8 * cur_z && cur_x + i < pw; i++) {
             int bx = (cur_x + i - pxs + pw) % pw;
-            put_screen((cur_y + j) * pw + cur_x + i, back[by * pw + bx]);
+            put_screen((cur_y + j) * pw + cur_x + i, at(by * pw + bx));
         }
     }
     cur_x = -1;
@@ -774,7 +910,7 @@ static void magnify(int mx, int my)
     if (ly < 2) ly = 2;
     for (int j = -2; j < H + 2; j++)
         for (int i = -2; i < W + 2; i++) {
-            u16 c;
+            u32 c;
             if (i < 0 || j < 0 || i >= W || j >= H) c = (i < -1 || j < -1 || i > W || j > H) ? BLACK : YELLOW;
             else {
                 int sx = cx - W / (2 * z) + i / z, sy = cy - H / (2 * z) + j / z;
@@ -782,7 +918,7 @@ static void magnify(int mx, int my)
                 if (sy < 0) sy = 0;
                 if (sx >= pw) sx = pw - 1;
                 if (sy >= ph) sy = ph - 1;
-                c = back[sy * pw + sx];
+                c = at(sy * pw + sx);
             }
             put_screen(phys_row(ly + j) * pw + phys_col(lx + i), c);
         }
@@ -799,7 +935,7 @@ void gfx_cursor(int x, int y)
 void gfx_show(void)
 {
     int n = pw * ph;
-    if (lfb) for (int k = 0; k < n; k++) lfb[k] = c_scr(back[k]);
+    if (lfb) for (int k = 0; k < n; k++) lfb[k] = c_scr(at(k));
     else for (int k = 0; k < n; k++) VGA_MEM[k] = low_of(back[k]);
     cur_x = -1;
 }
@@ -822,7 +958,7 @@ void gfx_present(int mx, int my)
             int k = phys_row(y) * pw, b = y * pw;
             for (int x = 0; x < pw; x++) {
                 int px = phys_col(x);
-                if (lfb) lfb[k + px] = c_scr(back[b + x]);
+                if (lfb) lfb[k + px] = c_scr(at(b + x));
                 else VGA_MEM[k + px] = low_of(back[b + x]);
             }
         }
@@ -838,12 +974,15 @@ void gfx_set_brightness(int pct)
     if (pct < 20) pct = 20;
     if (pct > 100) pct = 100;
     bright_pct = pct;
+    dk[0] = pct * 256 / 100; dk[1] = gfx_warm ? dk[0] * 7 / 8 : dk[0]; dk[2] = gfx_warm ? dk[0] * 5 / 8 : dk[0];
     for (int i = 0; i < 2048; i++) palette[i] = dim(pal_true[i]);
     if (!lfb && vga_is_graphics()) for (int i = 0; i < 256; i++) {   /* (4.1) в текстовом режиме палитру не трогаем (экран становился чёрным) */
         u32 c = palette[i];
         outb(0x3C8, i); outb(0x3C9, (c >> 16 & 255) >> 2); outb(0x3C9, (c >> 8 & 255) >> 2); outb(0x3C9, (c & 255) >> 2);
     }
 }
+
+void gfx_set_warm(int on) { if (on != gfx_warm) { gfx_warm = on; gfx_set_brightness(bright_pct); } }
 
 /* (с 3.1) надпись не шире maxw точек: не влезает — укоротить по буквам и поставить точку.
    center — по середине maxw. Работает и для Юникода (буквы не режутся пополам). */

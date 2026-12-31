@@ -204,7 +204,6 @@ Solid	Заливка
 Start	Пуск
 Stop	Стоп
 The host has no Wi-Fi	У хозяина нет Wi-Fi
-The list is empty.	Список пуст.
 The wired network works.	Проводная сеть работает.
 This page can not be bookmarked	Эту страницу нельзя в закладки
 Too many tabs (6)	Слишком много вкладок (6)
@@ -363,7 +362,7 @@ Night	Ночь
 Sunset	Закат
 Downloads folder	Папка Загрузки
 USB flash drive	USB-флешка
-new Runix from your Mac: update | update check	новая версия Runix с вашего Mac: update | update check
+update Runix: update | update check | update back	обновить Runix: update | update check | update back
 Reopen windows at start	Открывать окна прошлого сеанса
 Table	Таблица
 (new table)	(новая таблица)
@@ -386,8 +385,6 @@ Connecting to	Подключаюсь к
 Wrong name or password	Неверное имя или пароль
 letters	писем
 Saved. C - check mail	Сохранено. C - проверить почту
-POP3 server (e.g. pop.gmail.com)	Сервер POP3 (например pop.gmail.com)
-Port: 995 (TLS) or 110	Порт: 995 (TLS) или 110
 User name (e-mail)	Имя (адрес почты)
 Password (stored as plain text!)	Пароль (хранится открытым текстом!)
 run a program on the second processor: cpu2 primes	запустить программу на втором процессоре: cpu2 primes
@@ -504,8 +501,6 @@ Downloading	Скачивается
 The page will open when the download finishes	Страница откроется, когда файл докачается
 Decoding MP3...	Распаковка MP3...
 Saved. Runix plays WAV and MP3 sounds	Сохранено. Runix играет звуки WAV и MP3
-Open a .wav or .mp3 file from Files	Откройте файл .wav или .mp3 в Файлах
-Player - WAV and MP3	Проигрыватель WAV и MP3
 Auto	Авто
 Scale	Масштаб
 Needs more memory (or video memory)	Нужно больше памяти (или видеопамяти)
@@ -515,7 +510,6 @@ Race	Гонки
 Race - avoid the cars!	Гонки - не врежься!
 Mouse speed	Скорость мыши
 Wrong password. Try again.	Неверный пароль, попробуйте снова
-Click sound	Звук щелчков
 Sound card:	Звуковая карта:
 PC speaker	Динамик ПК
 Internet:	Интернет:
@@ -593,6 +587,9 @@ Runix plays videos up to 480p: choose a smaller size.	Runix показывает
 Not enough memory: the video is too long	Не хватает памяти: видео слишком длинное
 min	мин
 Runix can play videos up to about 25 minutes.	Runix может показать видео примерно до 25 минут.
+The memory of the browser is used by Chrome or Brave.	Память браузера сейчас у Chrome или Brave.
+Close it (or wait until it is installed).	Закрой его (или дождись конца установки).
+Close Chrome or Brave first: it uses the memory of the browser	Сначала закрой Chrome или Brave: у него память браузера
 The memory of the browser is used by a video.	Память браузера сейчас занята видео.
 Press any key or click here to get the page back.	Нажми любую клавишу или щёлкни — страница вернётся.
 The video was stopped: the browser needs its memory.	Видео остановлено: браузеру нужна его память.
@@ -643,12 +640,9 @@ Summer time: the clock moves by itself in spring and autumn.	Летнее вре
 No summer time here.	Здесь нет летнего времени.
 Enter - continue, Esc - choose again.	Enter - дальше, Esc - выбрать заново.
 Interface language	Язык интерфейса
-Use this language for Runix? (Y/N)	Включить этот язык в Runix? (Y/N)
-Step 5 of 8: Network	Шаг 5 из 8: Сеть
-The wired network is not connected.	Проводная сеть не подключена.
 Step 6 of 8: Install or try?	Шаг 6 из 8: Установить или попробовать?
 You can install Runix on the hard disk now, or just try it:	Можно установить Runix на жёсткий диск сейчас или просто попробовать:
-Runix keeps working from this floppy and nothing is written	Runix продолжит работать с этой дискеты, на жёсткий диск
+Runix keeps working from memory and nothing is written	Runix продолжит работать из памяти, на жёсткий диск
 to the hard disk. You can run install again at any time.	ничего не запишется. Установку можно запустить в любой момент.
 Left/Right - choose, Enter - OK, Esc - cancel	Влево/вправо - выбор, Enter - OK, Esc - отмена
 Step 7 of 8: Disk partitioning	Шаг 7 из 8: Разметка диска
@@ -680,7 +674,7 @@ Updates	Обновления
 Update all	Обновить всё
 is available - click to update the system	вышла - нажмите, чтобы обновить систему
 Search:	Поиск:
-Type to search. Tab - next list. Enter - install, Del - remove.	Пишите для поиска. Tab - другой список. Enter - установить, Del - удалить.
+Type to search. Enter - install or open, Del - remove.	Поиск - печатайте. Enter - поставить, открыть. Del - убрать
 Brightness	Яркость
 Document: only the text is shown	Документ: показан только текст
 Could not read this document	Не удалось прочитать документ
@@ -720,6 +714,7 @@ E: Not enough disk space for %s: needs %u KB, free %u KB.	Ошибка: не х�
    Free some space (ruinst remove NAME, trash empty) or install Runix on a hard disk.	   Освободите место (ruinst remove ИМЯ, trash empty) или установите Runix на жёсткий диск.
 E: Not enough memory for %s: needs %u MB, this computer has %u MB.	Ошибка: не хватает памяти для %s: нужно %u МБ, а у компьютера %u МБ.
 E: Only the administrator can install Runi.	Ошибка: Руни может установить только администратор.
+Get: %s -> memory (%d KB). This is a Live system: Runi works until you turn the computer off.	Скачано: %s -> в память (%d КБ). Это Live-система: Руни работает до выключения компьютера.
 E: Can not write the file (the disk is full?).	Ошибка: не получилось записать файл (диск полон?).
 E: This program is too big for the memory of Runix (more than 11 MB).	Ошибка: программа слишком большая для памяти Runix (больше 11 МБ).
 Runi	Руни
@@ -801,8 +796,8 @@ Selenium	Селен
 Each version is named after a chemical element: 3.4 = element 34, Selenium (Se).	Каждая версия названа химическим элементом: 3.4 = элемент 34, селен (Se).
 Niobium	Ниобий
 Molybdenum	Молибден
-Rhodium	Родий
-Each version is named after a chemical element: 4.5 = element 45, Rhodium (Rh).	Каждая версия названа химическим элементом: 4.5 = элемент 45, родий (Rh).
+Palladium	Палладий
+Each version is named after a chemical element: 4.6 = element 46, Palladium (Pd).	Каждая версия названа химическим элементом: 4.6 = элемент 46, палладий (Pd).
 Light	Светлая
 To USB flash	На флешку
 From USB flash	С флешки
@@ -819,7 +814,8 @@ Magnifier: 2x (F8 - 3x)	Лупа: 2x (F8 — 3x)
 Magnifier: 3x (F8 - off)	Лупа: 3x (F8 — выключить)
 Magnifier: off	Лупа выключена
 Copy some text (Ctrl+C), then press F7 - Runi reads it aloud	Скопируйте текст (Ctrl+C) и нажмите F7 — Руни прочитает вслух
-This needs the Runix 3.6 module /sys/ext2.bin (160 MB of memory)	Нужен модуль Runix 3.6 /sys/ext2.bin (160 МБ памяти)
+Runix module not found: plug in the Runix USB drive	Модуль Runix не найден: вставьте флешку с Runix
+Copying the big modules...	Копирование больших модулей...
 Send files	Передача файлов
 Send files - to another Runix	Передача файлов — на другой Runix
 This computer	Этот компьютер
@@ -1083,7 +1079,9 @@ Printing - see the Printer window	Печать — смотри окно «Пр�
 To print, install Printer: Store -> Printer (ruinst install printer)	Чтобы печатать, поставь «Принтер»: Магазин → Printer (ruinst install printer)
 Can not write /var/print-job.txt	Не удаётся записать /var/print-job.txt
 another city nearby	другой город рядом
-No rules: everyone may connect to every port.	Правил нет: подключаться можно всем и к любому порту.
+Other ports: your own network only; from the internet - only a site (80, 443)	Остальные порты: только своя сеть; из интернета — только сайт (80, 443)
+Cipher: AES-128. For AES-256 type homelock off, then homelock on.	Шифр: AES-128. Чтобы стал AES-256: homelock off, потом homelock on.
+Cipher: AES-256.	Шифр: AES-256.
 Connections refused:	Не пустил подключений:
 firewall allow PORT FROM | deny PORT FROM | remove N | clear   (PORT: 8100 or all; FROM: 192.168.1.0/24, 10.0.0.5 or all)	firewall allow ПОРТ ОТКУДА | deny ПОРТ ОТКУДА | remove N | clear   (ПОРТ: 8100 или all; ОТКУДА: 192.168.1.0/24, 10.0.0.5 или all)
 Only the administrator can change the firewall.	Менять брандмауэр может только администратор.
@@ -1162,6 +1160,7 @@ Birds	Птички
 Calm	Спокойная
 once	один раз
 The alarm will ring again in 5 minutes.	Будильник зазвонит снова через 5 минут.
+Close the other big program first	Сначала закройте другую большую программу
 Unpacking...	Распаковка...
 Pack into .zip	Упаковать в .zip
 Parade	Марш
@@ -1206,12 +1205,313 @@ Code from the phone:	Код с телефона:
 Leave for the text console?	Выйти в текстовую консоль?
 Step 2 of 8: Keyboard layouts	Шаг 2 из 8: Раскладки клавиатуры
 Keyboard layouts	Раскладки клавиатуры
-Space - tick, Tab - test field	Пробел - отметить, Tab - поле проверки
+Arrows - language, Space - tick, letters - test	Стрелки - язык, пробел - отметить, буквы - проверка
 Keyboard: Ctrl+Space switches layouts	Клавиатура: Ctrl+Пробел переключает раскладки
 Keyboard test:	Проверка клавиатуры:
 Add a layout...	Добавить раскладку...
 Unknown author	Неизвестный автор
 %s is not signed by Runix: unknown author. It will run in a cage: it sees only its own folder and the files you name. Run it?	%s не подписана Runix: автор неизвестен. Она будет работать в клетке: увидит только свою папку и файлы, которые вы назовёте. Запустить?
 %s wants to use the internet. Allow it?	%s хочет выйти в интернет. Разрешить?
+The browser is starting: %d s (usually about a minute)	Браузер запускается: %d с (обычно около минуты)
+Install Google Chrome (380 MB)?	Установить Google Chrome (380 МБ)?
+This browser needs %u MB of memory, this computer has %u MB. Runix Web (type web) works here.	Этому браузеру нужно %u МБ памяти, у этого компьютера %u МБ. Здесь работает свой браузер: команда web.
+This browser needs the 64-bit Runix. Runix Web (type web) works here.	Этому браузеру нужна 64-битная Runix. Здесь работает свой браузер: команда web.
+From: %s (the browser) and Debian (libraries). About 200 MB to download, 430 MB on the disk.	Откуда: %s (сам браузер) и Debian (библиотеки). Скачать около 200 МБ, на диске 430 МБ.
+%s is ready: type %s, or Runix menu - Programs - %s.	%s готов: команда %s или меню Runix - Программы - %s.
+A disk with 450 MB of free space is needed: a USB flash drive (/usb) or the Data partition (/data).	Нужен диск, где свободно 450 МБ: флешка (/usb) или раздел Data (/data).
+Can not download. Check the internet and try again: what is ready will not be downloaded twice.	Не скачивается. Проверьте интернет и повторите: готовое второй раз скачиваться не будет.
+writing	запись
+Stopped.	Остановлено.
+Not downloaded:	Не скачано:
+Not saved:	Не сохранено:
+Choose a file to send to the site	Выбери файл, чтобы отправить на сайт
+The browser could not save its data (sign-ins, history)	Браузер не смог сохранить своё (входы, историю)
 Allow	Разрешить
 %s: not signed by Runix. Run in a cage?	%s: не подписана Runix. Запустить в клетке?
+The site did not send this part of the video	Сайт не прислал эту часть видео
+Transparency	Прозрачность
+Lime	Лайм
+Disk space	Место на диске
+Disk space - what takes it up	Место на диске - что его занимает
+Bytes	Байты
+Bytes - look at a file and change it	Байты - посмотреть и изменить файл
+Program rights	Права программ
+Program rights - internet and files	Права программ - интернет и файлы
+Look at the bytes	Посмотреть байты
+What takes up space	Что занимает место
+Counting files:	Считаю файлы:
+Up	Вверх
+KB	КБ
+MB	МБ
+disk	диск
+In this folder	В этой папке
+free on the disk	свободно на диске
+(stopped: Esc)	(остановлено: Esc)
+Too many changes: save first (Ctrl+S)	Много правок: сначала сохраните (Ctrl+S)
+Open file (path)	Открыть файл (путь)
+The file is bigger than 15 MB: can only look	Файл больше 15 МБ: можно только смотреть
+The file has changed on the disk: open it again	Файл на диске изменился: откройте заново
+Save the changes?	Сохранить правки?
+Do not save	Не сохранять
+Go to byte (100 or 0x64)	К байту номер (100 или 0x64)
+This is not a number	Это не число
+Find: text or bytes like 0x4D5A	Найти: текст или байты вида 0x4D5A
+Found. N - next	Нашёл. N - дальше
+Not found below	Дальше такого нет
+Go to	Перейти
+Open a file: here, or the right button in Files	Откройте файл: здесь или правой кнопкой в Файлах
+Byte	Байт
+of	из
+Changed bytes	Изменено байтов
+Ctrl+S - save, Ctrl+Z - undo	Ctrl+S - сохранить, Ctrl+Z - отменить
+Type 0-9 a-f to change; Tab - letters; G - go to; S - find	0-9 a-f - менять; Tab - буквы; G - перейти; S - найти
+Only the administrator can change this	Менять это может только администратор
+Saved: works from the next start of the program	Сохранено: подействует со следующего запуска
+Forgotten: Runix will ask again	Забыто: Runix спросит снова
+yes	да
+no	нет
+Program	Программа
+Internet	Интернет
+My files	Мои файлы
+unknown author	чужой автор
+changed	изменено
+Click a switch. Del - forget (Runix will ask again)	Щёлкните выключатель. Del - забыть (спросит снова)
+Files opened in the box	В коробке файлов
+harmful stopped	вредных
+Revoked certificates	Отозванные сертификаты
+The list of revoked certificates is not loaded yet	Список отозванных сертификатов ещё не скачан
+Attacks from inside the box stopped	Остановлено попыток вырваться из коробки
+Downloading...	Скачиваю...
+The list is fresh	Список свежий
+Could not download the list	Не удалось скачать список
+%d letters, new: %d	Писем: %d, новых: %d
+Could not get the letter	Не удалось получить письмо
+This letter is broken or harmful: it was stopped	Письмо испорчено или вредное: остановлено
+Mail server (e.g. imap.gmail.com)	Почтовый сервер (например imap.gmail.com)
+Port: 993 - IMAP (as on the phone), 995 - POP3	Порт: 993 - IMAP (как в телефоне), 995 - POP3
+Open a .wav, .mp3 or .flac file from Files	Откройте музыку в Файлах
+Player - WAV, MP3, FLAC	Проигрыватель WAV, MP3, FLAC
+Decoding FLAC...	Распаковка FLAC...
+the file is broken or harmful: stopped	файл испорчен или вредный: остановлен
+not a FLAC file	это не FLAC
+this kind of FLAC is not supported	такой вид FLAC не поддерживается
+broken FLAC	испорченный FLAC
+User name (empty = cancel):	Имя (пусто - отмена):
+Repeat password:	Пароль ещё раз:
+Second password (Enter = skip):	Второй пароль (Enter - пропустить):
+Repeat second password:	Второй пароль ещё раз:
+Codes from the phone (Google Authenticator) as well? (y/n)	Ещё и коды с телефона (Google Authenticator)? (y/n)
+Yes: at the first login Runix shows the key for the app.	Да: при первом входе Runix покажет ключ для приложения.
+Copying Runix to the flash drive...	Копирую Runix на флешку...
+Done! Runix is on the flash drive.	Готово! Runix на флешке.
+Error writing to the flash drive.	Ошибка записи на флешку.
+Formatting the Data partition (FAT16)...	Готовлю раздел Data (FAT16)...
+On a computer: open the boot menu (often F12, F11 or Esc	На компьютере: откройте меню загрузки (F12, F11 или Esc
+right after switching on) and choose the USB drive.	сразу после включения) и выберите флешку.
+Please type a number of megabytes.	Введите число мегабайт.
+Runix runs from memory: changes are lost when you switch off.	Runix работает из памяти: после выключения изменения пропадут.
+WARNING: everything on the flash drive will be erased!	ВНИМАНИЕ: всё на флешке сотрётся!
+The picture is too big.	Картинка слишком большая.
+This is not a picture.	Это не картинка.
+Activities	Обзор
+Does it look good? No answer: back in 15 s	Всё хорошо видно? Иначе вернётся через 15 с
+Only this screen size works here	Здесь работает только этот размер экрана
+The BIOS gives only this screen size	BIOS даёт только этот размер экрана
+Display off: auto (15 min on battery)	Гасить экран: авто
+Installed. Press Open, or use the icon on the desktop.	Установлено. Нажмите "Открыть" или значок на рабочем столе.
+To open it, type: %s	Чтобы открыть, наберите: %s
+The list is empty. Click here to load it.	Список пуст. Щёлкните здесь, чтобы загрузить его.
+Asking the repository...	Загружаю список программ...
+No answer from the repository (network?).	Магазин не отвечает (нет сети?).
+The time is exact: checked with the internet.	Время точное: сверено с интернетом.
+Runix will set the exact time by itself when it is online.	Точное время Runix поставит сам, когда будет интернет.
+Step 5 of 8: Wi-Fi	Шаг 5 из 8: Wi-Fi
+Looking for Wi-Fi networks...	Ищу сети Wi-Fi...
+The internet by cable already works.	Интернет по проводу уже работает.
+Wi-Fi works. Runix will remember this network.	Wi-Fi работает. Runix запомнит эту сеть.
+Choose your network or continue without Wi-Fi.	Выберите свою сеть или продолжайте без Wi-Fi.
+Continue	Дальше
+Continue without Wi-Fi	Дальше без Wi-Fi
+not supported	не подходит
+with a password	с паролем
+A virtual machine takes the internet from the computer itself.	Виртуальная машина берёт интернет у самого компьютера.
+The Wi-Fi card did not start. Press U to try again.	Карта Wi-Fi не включилась. Нажмите U, чтобы повторить.
+Press the Wi-Fi button on the laptop, then U.	Нажмите кнопку Wi-Fi на ноутбуке, потом U.
+Up/Down - choose   Enter - OK   U - update the list   Esc - cancel	Вверх/вниз - выбрать   Enter - ОК   U - обновить   Esc - отмена
+Runix can not join this network: it needs WPA2.	К этой сети не подключиться: нужна защита WPA2.
+Type the password and press Enter. Empty - back to the list.	Напишите пароль и нажмите Enter. Пусто - назад к списку.
+Ctrl+Space changes the keyboard language.	Ctrl+Пробел меняет язык клавиатуры.
+This can take up to half a minute.	Это может занять до полуминуты.
+Wi-Fi is busy, try again	Wi-Fi занят, попробуйте ещё раз
+Password of the document	Пароль документа
+Wrong password, try again	Неверный пароль, ещё раз
+This file is not a text	Этот файл - не текст
+Some signs can not be shown	Не все знаки можно показать
+Remove the password?	Убрать пароль?
+The password is removed	Пароль убран
+New password (do not forget it!)	Новый пароль (не забудьте его!)
+The same password again	Тот же пароль ещё раз
+The passwords are different	Пароли не совпали
+Closed with a password	Закрыто паролем
+Password	Пароль
+Password for the document	Пароль на документ
+System update	Обновление
+A new version of Runix is out	Вышла новая версия Runix
+The system is updated	Система обновлена
+Runix runs from a flash drive. Install it on the disk first.	Runix работает с флешки. Сначала установите его на диск.
+Updates come from runix-os.org, no flash drive needed.	Обновления приходят с runix-os.org, флешка не нужна.
+You have the newest version.	У вас самая новая версия.
+New version	Новая версия
+Downloading the update...	Скачиваю обновление...
+Downloaded. It will be installed when the computer restarts.	Скачано. Установится при перезагрузке компьютера.
+Restart now	Перезагрузить сейчас
+or later	или позже
+Check for updates	Проверить обновления
+Go back to	Вернуть
+Click again:	Ещё раз:
+Looking for a new version...	Ищу новую версию...
+No answer from runix-os.org. Check the internet.	Сайт runix-os.org не отвечает. Проверьте интернет.
+This update is not signed by the author of Runix. Not installing it.	Обновление не подписано автором Runix. Не ставлю.
+Only an administrator can update Runix.	Обновлять Runix может только администратор.
+Not enough free space on the disk.	На диске мало свободного места.
+Stopped. The next time it will go on from the same place.	Остановлено. В следующий раз продолжу с этого места.
+The internet is gone. The old system is fine, press the button again later.	Интернет пропал. Система цела, нажмите кнопку ещё раз позже.
+A file was changed on the way. The old system is fine.	Файл испортился по дороге. Система цела.
+Going back to the previous version...	Возвращаю прошлую версию...
+Installing the update...	Устанавливаю обновление...
+stop	остановить
+Press Enter to try again.	Нажмите Enter, чтобы попробовать ещё раз.
+Making the Data disk from the unused space: %d MB (folder /data)...	Делаю диск Data из лишнего места: %d МБ (папка /data)...
+E: Disk error.	Ошибка диска.
+Formatting the Data partition...	Подготовка раздела Data...
+Data partition, MB (0 - none)	Раздел Data, МБ (0 - не нужен)
+E: Can not reach the repository. Check the internet and try again.	Ошибка: Магазин не отвечает. Проверьте интернет и попробуйте ещё раз.
+Recorded, but the microphone is silent	Записано, но микрофон молчит
+No microphone found	Микрофон не найден
+Open the calendar	Открыть календарь
+Find a program	Найти программу
+Warm screen	Тёплый экран
+Save battery	Экономия
+Evening	Вечером
+Always	Всегда
+Pipette	Пипетка
+Battery is low: saving power	Мало заряда: включена экономия
+Holds of the new one:	Держит от новой:
+Color from it	Цвет от них
+Cards	Карточки
+Cards - learn words	Карточки: учим слова
+Podcasts	Подкасты
+Screen time	Экранное время
+Another address...	Другой адрес...
+Delete a contact...	Удалить контакт...
+Remember this address? Name:	Запомнить адрес? Имя:
+Today	Сегодня
+7 days	7 дней
+h	ч
+Nothing yet: look here in a few minutes	Пока пусто: загляните через несколько минут
+New set	Новый набор
+Name of the new set	Имя нового набора
+The set is empty. Edit: word = translation	Набор пуст. «Править»: слово = перевод
+That is all for today!	На сегодня всё!
+Repeat all	Повторить все
+Left:	Осталось:
+Show the answer	Показать ответ
+I do not know	Не знаю
+I know	Знаю
+Find a podcast	Найти подкаст
+No answer. Is the internet on?	Нет ответа. Интернет включён?
+Loading the list...	Загружаю список...
+No sound in this podcast	В этом подкасте нет звука
+My podcasts	Мои подкасты
+Add to mine	В мои
+Found:	Найдено:
+Click a podcast to see its episodes	Щёлкните подкаст, чтобы увидеть выпуски
+Press Search and type a name	Нажмите «Поиск» и наберите название
+Nothing is playing	Ничего не играет
+Camera	Камера
+The camera needs 320 MB of memory	Камере нужно 320 МБ памяти
+No camera found. Plug in a USB camera.	Камера не найдена. Подключите USB-камеру.
+The camera does not answer	Камера не отвечает
+Turning the camera on...	Включаю камеру...
+Take a photo	Снять фото
+On only while this window is open	Работает, только пока окно открыто
+Photo saved to Pictures	Фото сохранено в Pictures
+Can't save the photo	Не удалось сохранить фото
+This site does not give a file in parts	Этот сайт не отдаёт звук по частям
+The sound does not load	Звук не загружается
+This sound is not MP3	Это не MP3
+This needs the Intel HD Audio sound card	Нужна звуковая карта Intel HD Audio
+Smileys	Смайлики
+Smileys...	Смайлики...
+Copy the text	Взять текст
+Reading the text...	Читаю текст...
+No text found here	Текста здесь не видно
+Text copied, Ctrl+V to paste:	Текст взят. Вставить: Ctrl+V.
+Rect	Рамка
+Oval	Овал
+Spray	Спрей
+Eraser	Ластик
+Select	Выделить
+Blend	Переход
+Outline	Контур
+Layer 1	Слой 1
+Layer 2	Слой 2
+Merge	Слить
+Size	Кисть
+Top layer	Верхний слой
+Bottom layer	Нижний слой
+Line	Линия
+Fill	Залить
+PEN	ПЕРО
+P:pen	P: перо
+Not a pic	Не рисунок
+Desktop	Рабочий стол
+None	Нет
+Flower	Цветок
+Ball	Мяч
+Atom	Атом
+Mountains	Горы
+Picture	Картинка
+Esc - leave the full screen	Esc - выйти из полного экрана
+Your virtual machine can run the Chrome browser.	Ваша виртуальная машина может работать с браузером Chrome.
+Your computer can run the Chrome browser.	Ваш компьютер может работать с браузером Chrome.
+Would you like to install it?	Предлагаем его установить.
+Later you can do it in the terminal: ruinst install chrome	Потом это можно сделать в терминале: ruinst install chrome
+The terminal is busy with another command.	Терминал занят другой командой.
+Chrome is installed.	Chrome установлен.
+Open it now?	Открыть его сейчас?
+Chrome is not installed yet.	Chrome пока не установлен.
+Check the internet and try again.	Проверьте интернет и попробуйте ещё раз.
+What is ready will not be downloaded twice.	То, что уже скачано, второй раз качать не придётся.
+Later	Позже
+Can not download the list of Debian packages.	Не получилось скачать список пакетов Debian.
+Dove	Сизый
+This card needs a driver from Broadcom.	Этой карте нужен драйвер от Broadcom.
+Free, 2.9 MB. No internet? The file can be on a USB drive.	Бесплатно, 2,9 МБ. Без интернета: файл с флешки.
+Install the driver	Установить драйвер
+The Wi-Fi card needs a driver: Settings - Wi-Fi	Карте Wi-Fi нужен драйвер: Настройки - Wi-Fi
+This card needs a driver from Broadcom: later, Settings - Wi-Fi.	Карте нужен драйвер Broadcom: потом, Настройки - Wi-Fi.
+This is only for Broadcom cards that need a closed driver.	Это только для карт Broadcom, которым нужен закрытый драйвер.
+Now choose a network: Settings - Wi-Fi	Теперь выберите сеть: Настройки - Wi-Fi
+The Broadcom driver is already installed.	Драйвер Broadcom уже установлен.
+Only the administrator can install drivers.	Ставить драйверы может только администратор.
+This Wi-Fi card works only with a driver made by Broadcom.	Эта карта Wi-Fi работает только с драйвером самой Broadcom.
+Runix does not contain it: the file is taken from Broadcom's own site.	В Runix его нет: файл берётся с сайта самой Broadcom.
+Size 2.9 MB. It is free, its code is closed.	Размер 2,9 МБ. Он бесплатный, код у него закрытый.
+Know before you agree: the driver is from 2015, Broadcom does not fix it any more,	Важно знать: драйвер 2015 года, Broadcom его больше не чинит,
+and it runs inside the kernel. Holes were found in it (CVE-2019-9501, CVE-2019-9502).	и работает он внутри ядра. В нём находили дыры (CVE-2019-9501, CVE-2019-9502).
+If you do not need Wi-Fi, a cable is safer.	Если Wi-Fi не нужен, кабель безопаснее.
+The file is already here:	Файл уже есть:
+Download it from Broadcom?	Скачать его с сайта Broadcom?
+No internet here? Download this file on another computer, put it on a USB drive and repeat: wifi driver	Нет интернета? Скачайте файл на другом компьютере, положите на флешку и повторите: wifi driver
+Can not download. This needs the internet through a cable or a phone (USB).	Не скачивается. Нужен интернет по кабелю или с телефона (USB).
+This is not the file Runix knows (the checksum is different). Nothing was installed.	Это не тот файл (контрольная сумма другая). Ничего не установлено.
+The file is genuine. Now Broadcom's licence:	Файл настоящий. Теперь лицензия Broadcom:
+Enter - more, q - to the question:	Enter - дальше, q - к вопросу:
+Do you accept Broadcom's licence?	Вы принимаете лицензию Broadcom?
+Not installed.	Не установлено.
+No disk to save it on (/data or /usb): it works until the computer is turned off.	Сохранить некуда (/data или /usb): проработает до выключения.
+The driver did not load. Details: wifi debug	Драйвер не загрузился. Подробности: wifi debug
+The driver file is on the Runix flash drive: put it back and repeat.	Модуль драйвера лежит на флешке Runix: вставьте её и повторите.
+New Year	Новый год
+4.6-NV	4.6 НВ

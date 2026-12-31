@@ -1,0 +1,34 @@
+unknown|тётя вяжет носки|мы испекли шарлотку|у брата новая причёска|в лесу много грибов|на море был шторм|наш учитель строгий|соседка поливает цветы|кран на кухне капает|я люблю кататься на лодке|в музее было тихо|our cat caught a mouse|he painted a portrait|the lake is deep|my aunt lives in rome|the soup smells good|where do polar bears live|как растёт банан|зачем жирафу длинная шея
+greeting|привет привет|добрый вечер подруга|hello there runi
+thanks|большое тебе спасибо|спасибо ты помогла|thanks a bunch
+who|скажи как тебя зовут|ты настоящая|what are you exactly
+howareyou|как настроение сегодня|how are things going
+help|чему ты научилась|покажи список того что умеешь|show me what you can do
+open|открой мне браузер|хочу написать текст в блокноте|покажи мои файлы|запусти проигрыватель музыки|open my files|i want to use the calculator|start the music player
+game|давай сыграем в крестики|запусти арканоид|хочу погонять в гонки|play tetris with me|start a chess game
+time|подскажи сколько сейчас времени|сколько время на часах|tell me what time it is
+date|какой сегодня день месяца|скажи сегодняшнее число|what day of the month is it
+weather|нужен ли сегодня зонт|какая будет погода в субботу|is it cold outside|what will the weather be like
+dark_on|сделай оформление тёмным|включи чёрный режим|set dark mode please
+dark_off|сделай светлый режим|верни дневную тему|turn dark mode off
+shutdown|выключи мой компьютер|пора спать выключай компьютер|please shut down the laptop
+reboot|перезапусти мой ноутбук|нужна перезагрузка компьютера|reboot this machine please
+lock|закрой экран паролем|заблокируй мой комп пожалуйста|lock the screen now
+shot|сделай снимок рабочего стола|сфоткай рабочий стол|take a screenshot of this
+sound_on|включи обратно звук|верни мне звук|turn sound back on
+sound_off|убери громкость совсем|сделай чтобы не пищал|turn off all sounds
+bright_up|прибавь яркость монитора|экран слишком тёмный|raise the brightness a bit
+bright_down|уменьши яркость экрана|экран слишком яркий убавь|dim the screen a little
+memory|сколько оперативной памяти свободно|how much memory is used
+battery|сколько заряда в батарее|is my battery charging
+wifi|есть ли у нас интернет|проверь вайфай|check my internet connection
+about|покажи информацию о системе|какой у меня процессор|what version of runix is this
+calc|сколько будет 48 разделить на 6|умножь тринадцать на два|what is 15 plus 27|посчитай 1000 - 365
+joke|рассмеши меня шуткой|давай ещё анекдот|make me laugh please
+find|найди файл с рецептом|где лежит моя презентация|поищи фото с дачи|find the budget file|where are my photos
+wallpaper|замени обои|поставь новый фон|give me another wallpaper
+theme|хочу новую тему оформления|поменяй цвета окон|change window colors
+trash|очисти всю корзину|вынеси мусор из корзины|empty my recycle bin
+backup|сделай резервную копию файлов|создай бэкап системы|back up all my files
+clear|очисти терминал полностью|сотри всё с экрана|clear my terminal
+bye|ну всё пока|до скорой встречи руни|see you soon

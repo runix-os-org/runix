@@ -78,9 +78,10 @@ NATIVE(obj_create)
     return jobjv(o);
 }
 NATIVE(obj_freeze) { UNUSED; if (ARG(0).t == JO) ARG(0).u.o->ext = 1; return ARG(0); }
+NATIVE(obj_freeze2) { struct jobj *o = ARG(0).t == JO ? ARG(0).u.o : 0; if (o) for (int i = 0; i < o->np; i++) if (!(o->p[i].fl & P_GET)) o->p[i].fl |= P_CONST; return obj_freeze(self, a, n, data); }   /* (4.7) freeze: и старые поля не меняются */
 NATIVE(obj_isfrozen) { UNUSED; return jbool(ARG(0).t != JO || ARG(0).u.o->ext == 1); }
 NATIVE(obj_getproto) { UNUSED; struct jobj *o = js_toobj(ARG(0)); return o->proto ? jobjv(o->proto) : js_null; }
-NATIVE(obj_setproto) { UNUSED; if (ARG(0).t == JO) ARG(0).u.o->proto = ARG(1).t == JO ? ARG(1).u.o : 0; return ARG(0); }
+NATIVE(obj_setproto) { UNUSED; if (ARG(0).t == JO) js_set_proto(ARG(0).u.o, ARG(1).t == JO ? ARG(1).u.o : 0); return ARG(0); }
 static void define_prop(jv o, struct jstr *k, jv d)
 {
     if (o.t != JO) js_throw_err("TypeError", "Object.defineProperty called on non-object");
@@ -138,7 +139,7 @@ NATIVE(obj_fromentries)
     for (int i = 0; i < cnt; i++) { jv p = l.u.o->a[i]; js_def(o, js_key(js_get_idx(p, jnum(0))), js_get_idx(p, jnum(1)), 0); }
     return jobjv(o);
 }
-NATIVE(obj_is) { UNUSED; jv x = ARG(0), y = ARG(1); if (x.t == JN && y.t == JN && js_isnan(x.u.n) && js_isnan(y.u.n)) return js_true; return jbool(js_strict_eq(x, y)); }
+NATIVE(obj_is) { UNUSED; jv x = ARG(0), y = ARG(1); if (x.t == JN && y.t == JN && js_isnan(x.u.n) && js_isnan(y.u.n)) return js_true; if (x.t == JN && y.t == JN && x.u.n == 0 && y.u.n == 0) return jbool((1 / x.u.n < 0) == (1 / y.u.n < 0)); return jbool(js_strict_eq(x, y)); }
 NATIVE(op_hasown)
 {
     UNUSED; if (self.t != JO) return js_false;
@@ -268,19 +269,20 @@ NATIVE(arr_from)
         l = js_iter_list(src, &cnt);
         for (int i = 0; i < cnt; i++) js_arr_push(r, l.u.o->a[i]);
     }
+    if (self.t == JO && self.u.o->cls == C_FUNC) { jv p = js_get_c(self, "prototype"); if (p.t == JO) r->proto = p.u.o; }   /* (4.7) class S extends Array: S.from() */
     if (js_callable(fn)) for (int i = 0; i < r->alen; i++) { jv args[2] = { r->a[i], jnum(i) }; r->a[i] = js_call(fn, js_undef, args, 2); }
     return jobjv(r);
 }
 NATIVE(arr_of) { UNUSED; struct jobj *r = js_arr_new(n); for (int i = 0; i < n; i++) r->a[i] = a[i]; r->alen = n; return jobjv(r); }
 NATIVE(arr_push) { UNUSED; struct jobj *o = arr_this(self); for (int i = 0; i < n; i++) js_arr_push(o, a[i]); return jnum(o->alen); }
-NATIVE(arr_pop) { UNUSED; struct jobj *o = arr_this(self); if (!o->alen) return js_undef; return o->a[--o->alen]; }
+NATIVE(arr_pop) { UNUSED; struct jobj *o = arr_this(self); if (!o->alen) return js_undef; jv v = o->a[--o->alen]; o->a[o->alen] = js_undef; return v; }
 NATIVE(arr_shift)
 {
     UNUSED; struct jobj *o = arr_this(self);
     if (!o->alen) return js_undef;
     jv v = o->a[0];
     memmove(o->a, o->a + 1, (o->alen - 1) * sizeof(jv));
-    o->alen--;
+    o->a[--o->alen] = js_undef;
     return v;
 }
 NATIVE(arr_unshift)
@@ -310,6 +312,9 @@ NATIVE(arr_splice)
     if (n == 0) del = 0;
     if (del < 0) del = 0;
     if (del > len - start) del = len - start;
+    if (len > o->alen) {                                 /* (4.6) valueOf() аргумента укоротил сам массив */
+        len = o->alen; if (start > len) start = len; if (del > len - start) del = len - start;
+    }
     int ins = n > 2 ? n - 2 : 0;
     struct jobj *r = js_arr_new(del);
     for (int i = 0; i < del; i++) r->a[r->alen++] = o->a[start + i];
@@ -317,7 +322,7 @@ NATIVE(arr_splice)
     if (nl > len) js_arr_set_len(o, nl);
     memmove(o->a + start + ins, o->a + start + del, (len - start - del) * sizeof(jv));
     for (int i = 0; i < ins; i++) o->a[start + i] = a[2 + i];
-    o->alen = nl;
+    js_arr_set_len(o, nl);
     return jobjv(r);
 }
 NATIVE(arr_concat)
@@ -334,10 +339,10 @@ NATIVE(arr_concat)
 static struct jstr *join(struct jobj *o, struct jstr *sep, int depth)
 {
     if (depth > 20) return js_atom_c("");
-    int total = 0;
-    struct jstr **parts = (struct jstr **)raw_arr(o->alen);
-    for (int i = 0; i < o->alen; i++) {
-        jv v = o->a[i];
+    int total = 0, cnt = o->alen;                         /* (4.6) toString() элемента мог удлинить массив — писали за parts */
+    struct jstr **parts = (struct jstr **)raw_arr(cnt);
+    for (int i = 0; i < cnt; i++) {
+        jv v = i < o->alen ? o->a[i] : js_undef;
         struct jstr *s = v.t == JU || v.t == JNULL ? js_atom_c("") : jis_obj(v, C_ARR) ? join(v.u.o, js_atom_c(","), depth + 1) : js_tostr(v);
         parts[i] = s; total += s->len + (i ? sep->len : 0);
     }
@@ -346,7 +351,7 @@ static struct jstr *join(struct jobj *o, struct jstr *sep, int depth)
         r = js_alloc(sizeof(struct jstr) + total + 1, G_STR);
         r->len = total; r->ascii = 1;
         int k = 0;
-        for (int i = 0; i < o->alen; i++) {
+        for (int i = 0; i < cnt; i++) {
             if (i) { memcpy(r->d + k, sep->d, sep->len); k += sep->len; if (!sep->ascii) r->ascii = 0; }
             memcpy(r->d + k, parts[i]->d, parts[i]->len); k += parts[i]->len;
             if (!parts[i]->ascii) r->ascii = 0;
@@ -494,6 +499,7 @@ NATIVE(arr_fill)
 }
 static void flat_into(struct jobj *r, struct jobj *o, int depth)
 {
+    JS_SP_CHECK();                                       /* a[0] = a; a.flat(Infinity) */
     for (int i = 0; i < o->alen; i++) {
         if (depth > 0 && jis_obj(o->a[i], C_ARR)) flat_into(r, o->a[i].u.o, depth - 1);
         else js_arr_push(r, o->a[i]);
@@ -526,9 +532,11 @@ NATIVE(str_ctor)
 }
 NATIVE(str_fromcharcode)
 {
-    UNUSED; char buf[1024]; int k = 0;
-    for (int i = 0; i < n && k < 1000; i++) {
-        unsigned c = js_touint(a[i]) & 0xFFFF;
+    UNUSED; char sb[256], *buf = n <= 60 ? sb : (char *)raw_arr(n * 4 / sizeof(jv) + 2); int k = 0;   /* (4.7) раньше после 1000 байт обрезалось */
+    int cps = data.t == JN;                              /* fromCodePoint */
+    for (int i = 0; i < n; i++) {
+        unsigned c = js_touint(a[i]);
+        if (!cps) c &= 0xFFFF; else if (c > 0x10FFFF) js_throw_err("RangeError", "Invalid code point");
         if (c >= 0xD800 && c < 0xDC00 && i + 1 < n) {
             unsigned lo = js_touint(a[i + 1]) & 0xFFFF;
             if (lo >= 0xDC00 && lo < 0xE000) { c = 0x10000 + ((c - 0xD800) << 10) + (lo - 0xDC00); i++; }
@@ -559,7 +567,8 @@ static int find_bytes(struct jstr *s, struct jstr *w, int from)
     for (int i = from; i + w->len <= s->len; i++) if (!memcmp(s->d + i, w->d, w->len)) return i;
     return -1;
 }
-static int byte_to_u(struct jstr *s, int b) { if (s->ascii) return b; int n = 0; for (int i = 0; i < b; ) { int l = (u8)s->d[i] < 0x80 ? 1 : (u8)s->d[i] < 0xE0 ? 2 : (u8)s->d[i] < 0xF0 ? 3 : 4; n += l == 4 ? 2 : 1; i += l; } return n; }
+int js_b2u(struct jstr *s, int b);
+#define byte_to_u js_b2u
 NATIVE(str_indexof)
 {
     UNUSED; struct jstr *s = this_str(self), *w = js_tostr(ARG(0));
@@ -569,7 +578,9 @@ NATIVE(str_indexof)
 NATIVE(str_lastindexof)
 {
     UNUSED; struct jstr *s = this_str(self), *w = js_tostr(ARG(0));
-    for (int i = s->len - w->len; i >= 0; i--) if (!memcmp(s->d + i, w->d, w->len)) return jnum(byte_to_u(s, i));
+    int st = s->len - w->len;
+    if (ARG(1).t != JU) { f64 f = js_tonum(ARG(1)); if (!js_isnan(f)) { int o = js_uoff(s, f < 0 ? 0 : js_toint(jnum(f))); if (o < st) st = o; } }   /* (4.7) откуда искать */
+    for (int i = st; i >= 0; i--) if (!memcmp(s->d + i, w->d, w->len)) return jnum(byte_to_u(s, i));
     return jnum(-1);
 }
 NATIVE(str_includes) { UNUSED; struct jstr *s = this_str(self); return jbool(find_bytes(s, js_tostr(ARG(0)), js_uoff(s, js_toint(ARG(1)))) >= 0); }
@@ -633,8 +644,9 @@ static jv trim(jv self, int l, int r)
 {
     struct jstr *s = this_str(self);
     int b = 0, e = s->len;
-    if (l) while (b < e && is_ws(s->d[b])) b++;
-    if (r) while (e > b && is_ws(s->d[e - 1])) e--;
+    /* (4.7) и неразрывный пробел (C2 A0), и метка BOM (EF BB BF) */
+    if (l) while (b < e) { const u8 *q = (const u8 *)s->d + b; if (is_ws(*q)) b++; else if (e - b >= 2 && q[0] == 0xC2 && q[1] == 0xA0) b += 2; else if (e - b >= 3 && q[0] == 0xEF && q[1] == 0xBB && q[2] == 0xBF) b += 3; else break; }
+    if (r) while (e > b) { const u8 *q = (const u8 *)s->d + e; if (is_ws(q[-1])) e--; else if (e - b >= 2 && q[-2] == 0xC2 && q[-1] == 0xA0) e -= 2; else if (e - b >= 3 && q[-3] == 0xEF && q[-2] == 0xBB && q[-1] == 0xBF) e -= 3; else break; }
     return jstrv(js_str_new(s->d + b, e - b));
 }
 NATIVE(str_trim) { UNUSED; return trim(self, 1, 1); }
@@ -643,7 +655,7 @@ NATIVE(str_trimend) { UNUSED; return trim(self, 0, 1); }
 NATIVE(str_repeat)
 {
     UNUSED; struct jstr *s = this_str(self); int k = js_toint(ARG(0));
-    if (k < 0 || (long)k * s->len > 8000000) js_throw_err("RangeError", "Invalid count value");
+    if (k < 0 || (u64)(u32)k * (u32)s->len > 8000000u) js_throw_err("RangeError", "Invalid count value");
     struct jstr *r = js_alloc(sizeof(struct jstr) + s->len * k + 1, G_STR);
     r->len = s->len * k; r->ascii = s->ascii;
     for (int i = 0; i < k; i++) memcpy(r->d + i * s->len, s->d, s->len);
@@ -656,8 +668,9 @@ static jv pad(jv self, jv *a, int n, int start)
     int want = js_toint(ARG(0)), have = js_ulen(s);
     struct jstr *f = ARG(1).t == JU ? js_atom_c(" ") : js_tostr(ARG(1));
     if (want <= have || !f->len) return jstrv(s);
-    struct jstr *p = js_atom_c("");
-    while (js_ulen(p) < want - have) p = js_str_cat(p, f);
+    if (want > 8000000) js_throw_err("RangeError", "Invalid string length");
+    struct jstr *p = f;
+    while (js_ulen(p) < want - have) p = js_str_cat(p, p);   /* (4.6) удваиваем: по одной букве до миллиона — часы */
     p = js_usub(p, 0, want - have);
     return jstrv(start ? js_str_cat(p, s) : js_str_cat(s, p));
 }
@@ -731,6 +744,11 @@ static struct jstr *subst(struct jstr *s, jv repl, jv m, int ms, int me)
             int g = c - '0';
             if (i + 2 < t->len && t->d[i + 2] >= '0' && t->d[i + 2] <= '9' && g * 10 + t->d[i + 2] - '0' < m.u.o->alen) { g = g * 10 + t->d[i + 2] - '0'; skip = 3; }
             if (g > 0 && g < m.u.o->alen) { jv v = m.u.o->a[g]; ins = v.t == JU ? js_atom_c("") : js_tostr(v); }
+        }
+        else if (c == '<' && m.t == JO) {                 /* (4.7) $<имя> */
+            jv gr = js_get_c(m, "groups"); int q = i + 2;
+            while (q < t->len && t->d[q] != '>') q++;
+            if (gr.t == JO && q < t->len) { jv v = js_get(gr, js_str_new(t->d + i + 2, q - i - 2)); ins = v.t == JU ? js_atom_c("") : js_tostr(v); skip = q + 1 - i; }
         }
         if (!ins) continue;
         r = js_str_cat(r, js_str_cat(js_str_new(t->d + last, i - last), ins));
@@ -836,42 +854,70 @@ NATIVE(num_tostring)
     if (fp > 0) { buf[k++] = '.'; for (int i = 0; i < 20 && fp > 0; i++) { fp *= radix; int d = (int)fp; buf[k++] = "0123456789abcdefghijklmnopqrstuvwxyz"[d]; fp -= d; } }
     return jstrv(js_str_new(buf, k));
 }
+int js_digits(f64 v, int prec, char *dig, int *e);
 NATIVE(num_tofixed)
 {
     UNUSED; f64 v = this_num(self);
-    int d = js_toint(ARG(0));
+    int d = js_toint(ARG(0)), pad = 0;
     if (d < 0 || d > 100) js_throw_err("RangeError", "toFixed() digits argument must be between 0 and 100");
     if (!js_isfinite(v) || v >= 1e21 || v <= -1e21) return jstrv(js_num_str(v));
-    char buf[160]; int k = 0;
+    char buf[420]; int k = 0;
     if (v < 0) { buf[k++] = '-'; v = -v; }
-    f64 sc = js_pow(10, d);
-    f64 r = js_floor(v * sc + 0.5);
-    if (r - v * sc > 0.5 + 1e-9) r -= 1;
-    char ib[40]; int il = js_snprintf_num(ib, r);
-    if (d == 0) { memcpy(buf + k, ib, il); k += il; }
+    while (d > 0 && v * js_pow(10, d) >= 1e17) { d--; pad++; }   /* (4.7) дальше точности нет — нули (раньше выходило "1.2e+22") */
+    long double x = (long double)v * (long double)js_pow(10, d);   /* (4.7) точнее: (1.45).toFixed(1) — это 1.4 */
+    f64 r = js_floor((f64)x);
+    if (r > x) r -= 1;
+    if (x - r >= 0.5L) r += 1;
+    char ib[200]; int il                                     /* (4.6) было 40: (1).toFixed(50) портил стек */
+        = js_snprintf_num(ib, r);
+    if (d == 0) { memcpy(buf + k, ib, il); k += il; if (pad) buf[k++] = '.'; }
     else {
         while (il <= d) { memmove(ib + 1, ib, il + 1); ib[0] = '0'; il++; }
         memcpy(buf + k, ib, il - d); k += il - d;
         buf[k++] = '.';
         memcpy(buf + k, ib + il - d, d); k += d;
     }
+    while (pad--) buf[k++] = '0';
     return jstrv(js_str_new(buf, k));
+}
+/* (4.7) p значащих цифр: обычная запись или с "e" */
+static jv exp_form(f64 v, int p, int force)
+{
+    char dig[24] = "0", out[260]; int e = 0, k = 0, have = p > 17 ? 17 : p;
+    if (v < 0) { out[k++] = '-'; v = -v; }
+    if (v == 0) have = 1; else js_digits(v, have, dig, &e);
+    #define DG(i) ((i) < have ? dig[i] : '0')
+    if (force || e < -6 || e >= p) {
+        out[k++] = DG(0);
+        if (p > 1) { out[k++] = '.'; for (int i = 1; i < p; i++) out[k++] = DG(i); }
+        ksprintf(out + k, "e%c%d", e < 0 ? '-' : '+', e < 0 ? -e : e); k += strlen(out + k);
+    } else if (e < 0) {
+        out[k++] = '0'; out[k++] = '.'; for (int i = -1; i > e; i--) out[k++] = '0';
+        for (int i = 0; i < p; i++) out[k++] = DG(i);
+    } else for (int i = 0; i < p; i++) { out[k++] = DG(i); if (i == e && i < p - 1) out[k++] = '.'; }
+    return jstrv(js_str_new(out, k));
 }
 NATIVE(num_toprecision)
 {
     UNUSED; f64 v = this_num(self);
     if (ARG(0).t == JU) return jstrv(js_num_str(v));
     int p = js_toint(ARG(0));
-    if (p < 1) p = 1;
-    if (v == 0 || !js_isfinite(v)) return jstrv(js_num_str(v));
-    f64 av = v < 0 ? -v : v;
-    int e = 0; f64 t = av;
-    while (t >= 10) { t /= 10; e++; }
-    while (t < 1) { t *= 10; e--; }
-    int d = p - 1 - e;
-    if (d < 0) d = 0;
-    jv arg = jnum(d);
-    return num_tofixed(jnum(v), &arg, 1, data);
+    if (!js_isfinite(v)) return jstrv(js_num_str(v));
+    if (p < 1 || p > 100) js_throw_err("RangeError", "toPrecision() argument must be between 1 and 100");
+    return exp_form(v, p, 0);
+}
+NATIVE(num_toexp)                                        /* (4.7) (1234.5).toExponential(2) -> "1.23e+3" */
+{
+    UNUSED; f64 v = this_num(self);
+    if (!js_isfinite(v)) return jstrv(js_num_str(v));
+    int d = js_toint(ARG(0));
+    if (d < 0 || d > 100) js_throw_err("RangeError", "toExponential() argument must be between 0 and 100");
+    if (ARG(0).t == JU) {                                /* сколько нужно цифр — по самой короткой записи */
+        char s[40]; js_snprintf_num(s, v < 0 ? -v : v);
+        int c = 0, z = 0; for (char *q = s; *q && *q != 'e'; q++) if (*q >= '0' && *q <= '9') { if (*q == '0') { if (c) z++; } else { c += z + 1; z = 0; } }
+        d = c > 1 ? c - 1 : 0;
+    }
+    return exp_form(v, d + 1, 1);
 }
 NATIVE(num_tolocale)
 {
@@ -887,6 +933,7 @@ NATIVE(num_tolocale)
     return jstrv(js_str_new(buf, k));
 }
 NATIVE(num_isinteger) { UNUSED; return jbool(ARG(0).t == JN && js_isfinite(ARG(0).u.n) && js_floor(ARG(0).u.n) == ARG(0).u.n); }
+NATIVE(num_issafe) { f64 v = ARG(0).t == JN ? ARG(0).u.n : 0; return jbool(num_isinteger(self, a, n, data).u.b && v <= 9007199254740991.0 && v >= -9007199254740991.0); }
 NATIVE(num_isnan2) { UNUSED; return jbool(ARG(0).t == JN && js_isnan(ARG(0).u.n)); }
 NATIVE(num_isfinite2) { UNUSED; return jbool(ARG(0).t == JN && js_isfinite(ARG(0).u.n)); }
 NATIVE(g_isnan) { UNUSED; return jbool(js_isnan(js_tonum(ARG(0)))); }
@@ -936,8 +983,8 @@ MATH1(m_atan, js_atan2(x, 1))
 MATH1(m_asin, js_atan2(x, js_sqrt(1 - x * x)))
 MATH1(m_acos, js_atan2(js_sqrt(1 - x * x), x))
 MATH1(m_log, js_log(x))
-MATH1(m_log2, js_log(x) / 0.6931471805599453)
-MATH1(m_log10, js_log(x) / 2.302585092994046)
+MATH1(m_log2, js_logb(x, 2))
+MATH1(m_log10, js_logb(x, 10))
 MATH1(m_exp, js_exp(x))
 MATH1(m_fround, x)
 NATIVE(m_atan2) { UNUSED; return jnum(js_atan2(js_tonum(ARG(0)), js_tonum(ARG(1)))); }
@@ -1188,16 +1235,21 @@ NATIVE(date_set)
 NATIVE(date_iso)
 {
     UNUSED; f64 t = date_of(self);
-    if (js_isnan(t)) js_throw_err("RangeError", "Invalid time value");
+    if (js_isnan(t)) {                                   /* (4.7) ошибка только у toISOString */
+        if (data.u.n == 7) return js_null;
+        if (data.u.n != 0) return jstrv(js_atom_c("Invalid Date"));
+        js_throw_err("RangeError", "Invalid time value");
+    }
     f64 days = js_floor(t / 86400000.0), ms = t - days * 86400000.0;
     int y, m, d; civil_from_days(days, &y, &m, &d);
-    char b[40];
+    char b[64];
     int kind = (int)data.u.n;
     static const char *wd[] = { "Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat" }, *mn[] = { "Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec" };
     int w = (int)js_fmod(days + 4, 7); if (w < 0) w += 7;
     int H = (int)(ms / 3600000), M = (int)(ms / 60000) % 60, S = (int)(ms / 1000) % 60;
-    if (kind == 0) ksprintf(b, "%04d-%02d-%02dT%02d:%02d:%02d.%03dZ", y, m, d, H, M, S, (int)ms % 1000);
-    else if (kind == 1) ksprintf(b, "%s %s %02d %04d %02d:%02d:%02d GMT", wd[w], mn[m - 1], d, y, H, M, S);
+    if (kind == 0 || kind == 7) ksprintf(b, "%04d-%02d-%02dT%02d:%02d:%02d.%03dZ", y, m, d, H, M, S, (int)ms % 1000);
+    else if (kind == 1) ksprintf(b, "%s %s %02d %04d %02d:%02d:%02d GMT+0000 (UTC)", wd[w], mn[m - 1], d, y, H, M, S);
+    else if (kind == 6) ksprintf(b, "%s, %02d %s %04d %02d:%02d:%02d GMT", wd[w], d, mn[m - 1], y, H, M, S);   /* (4.7) toUTCString: так пишут куки */
     else if (kind == 2) ksprintf(b, "%02d.%02d.%04d", d, m, y);
     else if (kind == 3) ksprintf(b, "%02d:%02d:%02d", H, M, S);
     else if (kind == 4) ksprintf(b, "%02d.%02d.%04d, %02d:%02d:%02d", d, m, y, H, M, S);
@@ -1255,7 +1307,7 @@ NATIVE(map_ctor)
 {
     UNUSED; int set = (int)data.u.n;
     struct jobj *m = js_obj_new(set ? P_Set : P_Map, set ? C_SET : C_MAP);
-    if (js_new_call == 2 && self.t == JO) { self.u.o->cls = m->cls; m = self.u.o; }
+    if (js_new_call == 2 && self.t == JO && (self.u.o->cls == C_OBJ || self.u.o->cls == m->cls)) { self.u.o->cls = m->cls; m = self.u.o; }
     if (ARG(0).t != JU && ARG(0).t != JNULL) {
         int cnt; jv l = js_iter_list(ARG(0), &cnt);
         for (int i = 0; i < cnt; i++) {
@@ -1276,21 +1328,21 @@ NATIVE(map_set) { UNUSED; struct jobj *m = coll(self, C_MAP); int f = coll_find(
 NATIVE(map_has) { UNUSED; struct jobj *m = self.t == JO ? self.u.o : 0; if (!m || (m->cls != C_MAP && m->cls != C_SET)) return js_false; return jbool(coll_find(m, ARG(0), m->cls == C_MAP ? 2 : 1) >= 0); }
 NATIVE(map_delete)
 {
-    UNUSED; if (self.t != JO) return js_false;
+    UNUSED; if (self.t != JO || (self.u.o->cls != C_MAP && self.u.o->cls != C_SET)) return js_false;
     struct jobj *m = self.u.o; int step = m->cls == C_MAP ? 2 : 1;
     int f = coll_find(m, ARG(0), step);
     if (f < 0) return js_false;
     memmove(m->a + f, m->a + f + step, (m->alen - f - step) * sizeof(jv));
-    m->alen -= step; m->x.coll.h = 0;
+    js_arr_set_len(m, m->alen - step); m->x.coll.h = 0;
     return js_true;
 }
-NATIVE(map_clear) { UNUSED; if (self.t == JO) { self.u.o->alen = 0; if (self.u.o->cls == C_MAP || self.u.o->cls == C_SET) self.u.o->x.coll.h = 0; } return js_undef; }
+NATIVE(map_clear) { UNUSED; if (self.t == JO && (self.u.o->cls == C_MAP || self.u.o->cls == C_SET)) { js_arr_set_len(self.u.o, 0); self.u.o->x.coll.h = 0; } return js_undef; }
 NATIVE(map_size) { UNUSED; if (self.t != JO) return jnum(0); return jnum(self.u.o->cls == C_MAP ? self.u.o->alen / 2 : self.u.o->alen); }
 NATIVE(set_add) { UNUSED; struct jobj *m = coll(self, C_SET); if (coll_find(m, ARG(0), 1) < 0) { js_arr_push(m, ARG(0)); coll_added(m, 1); } return self; }
 /* что вернуть: 0 ключи, 1 значения, 2 пары */
 NATIVE(coll_list)
 {
-    UNUSED; if (self.t != JO) return jobjv(js_arr_new(0));
+    UNUSED; if (self.t != JO || (self.u.o->cls != C_MAP && self.u.o->cls != C_SET)) return jobjv(js_arr_new(0));
     struct jobj *m = self.u.o, *r = js_arr_new(0);
     int kind = (int)data.u.n, isset = m->cls == C_SET, step = isset ? 1 : 2;
     for (int i = 0; i < m->alen; i += step) {
@@ -1303,7 +1355,7 @@ NATIVE(coll_list)
 }
 NATIVE(coll_foreach)
 {
-    UNUSED; if (self.t != JO) return js_undef;
+    UNUSED; if (self.t != JO || (self.u.o->cls != C_MAP && self.u.o->cls != C_SET)) return js_undef;
     struct jobj *m = self.u.o; int isset = m->cls == C_SET, step = isset ? 1 : 2;
     for (int i = 0; i < m->alen; i += step) {
         jv args[3] = { isset ? m->a[i] : m->a[i + 1], m->a[i], self };
@@ -1643,21 +1695,32 @@ static jv encode_uri(jv v, int comp)
     return jstrv(js_str_new(b, k));
 }
 static int hx(int c) { return c >= '0' && c <= '9' ? c - '0' : (c | 32) >= 'a' && (c | 32) <= 'f' ? (c | 32) - 'a' + 10 : -1; }
-static jv decode_uri(jv v, int plus)
+static jv decode_uri(jv v, int plus)                    /* plus: 1 — "+" это пробел, 2 — decodeURI, 3 — decodeURIComponent */
 {
     struct jstr *s = js_tostr(v);
     char *b = (char *)raw_arr(s->len / sizeof(jv) + 2);
     int k = 0;
     for (int i = 0; i < s->len; i++) {
-        if (s->d[i] == '%' && i + 2 < s->len && hx(s->d[i + 1]) >= 0 && hx(s->d[i + 2]) >= 0) { b[k++] = hx(s->d[i + 1]) * 16 + hx(s->d[i + 2]); i += 2; }
-        else if (plus && s->d[i] == '+') b[k++] = ' ';
+        if (s->d[i] == '%' && i + 2 < s->len && hx(s->d[i + 1]) >= 0 && hx(s->d[i + 2]) >= 0) {
+            int c = hx(s->d[i + 1]) * 16 + hx(s->d[i + 2]);
+            if (plus == 2 && c && mchr(";,/?:@&=+$#", c, 11)) { b[k++] = '%'; continue; }   /* (4.7) decodeURI их не трогает */
+            b[k++] = c; i += 2;
+        }
+        else if (plus >= 2 && s->d[i] == '%') js_throw_err("URIError", "URI malformed");   /* (4.7) сайты ловят эту ошибку */
+        else if (plus == 1 && s->d[i] == '+') b[k++] = ' ';
         else b[k++] = s->d[i];
+    }
+    if (plus >= 2) for (int i = 0; i < k; ) {            /* получилась не UTF-8 */
+        u8 c = b[i]; int l = c < 0x80 ? 1 : c >= 0xC2 && c < 0xE0 ? 2 : (c & 0xF0) == 0xE0 ? 3 : c >= 0xF0 && c < 0xF5 ? 4 : 0;
+        for (int j = 1; j < l; j++) if (i + j >= k || ((u8)b[i + j] & 0xC0) != 0x80) l = 0;
+        if (!l) js_throw_err("URIError", "URI malformed");
+        i += l;
     }
     return jstrv(js_str_new(b, k));
 }
 NATIVE(g_encodeuricomp) { UNUSED; return encode_uri(ARG(0), 1); }
 NATIVE(g_encodeuri) { UNUSED; return encode_uri(ARG(0), 0); }
-NATIVE(g_decodeuri) { UNUSED; return decode_uri(ARG(0), 0); }
+NATIVE(g_decodeuri) { UNUSED; return decode_uri(ARG(0), data.t == JN ? 2 : 3); }
 /* (4.4) btoa/atob — по стандарту: строка из символов 0..255 (Latin-1), внутри у нас UTF-8.
    Раньше atob отдавал сырые байты как UTF-8 — получались чужие символы (BotGuard YouTube читал не ту программу) */
 NATIVE(g_btoa)
@@ -1705,6 +1768,7 @@ NATIVE(g_symbol)
     char b[64]; ksprintf(b, "%%sym%d_%s", ++cnt, ARG(0).t == JU ? "" : js_tostr(ARG(0))->d);
     return jstrv(js_atom(js_str_c(b)));
 }
+NATIVE(g_symbolfor) { UNUSED; char b[64]; ksprintf(b, "%%symfor_%s", js_tostr(ARG(0))->d); return jstrv(js_atom(js_str_c(b))); }   /* (4.7) одно имя — один символ (раньше каждый раз новый) */
 NATIVE(g_structured) { UNUSED; return js_json_parse(js_tostr(js_json_stringify(ARG(0), js_undef))); }
 
 /* (4.0) настоящие итераторы: keys()/values()/entries(), [Symbol.iterator]() — объект с next() */
@@ -1786,7 +1850,7 @@ void js_lib_init(void)
 
     struct jobj *O = mk_ctor("Object", obj_ctor, P_Object);
     js_method(O, "keys", obj_keys, 1); js_method(O, "values", obj_values, 1); js_method(O, "entries", obj_entries, 1);
-    js_method(O, "assign", obj_assign, 2); js_method(O, "create", obj_create, 2); js_method(O, "freeze", obj_freeze, 1);
+    js_method(O, "assign", obj_assign, 2); js_method(O, "create", obj_create, 2); js_method(O, "freeze", obj_freeze2, 1);
     js_method(O, "seal", obj_freeze, 1); js_method(O, "preventExtensions", obj_freeze, 1); js_method(O, "isFrozen", obj_isfrozen, 1);
     js_method(O, "getPrototypeOf", obj_getproto, 1); js_method(O, "setPrototypeOf", obj_setproto, 2);
     js_method(O, "defineProperty", obj_defprop, 3); js_method(O, "defineProperties", obj_defprops, 2);
@@ -1814,7 +1878,7 @@ void js_lib_init(void)
     for (int i = 0; am[i].n; i++) js_method(P_Array, am[i].n, am[i].f, 1);
 
     struct jobj *S = mk_ctor("String", str_ctor, P_String);
-    js_method(S, "fromCharCode", str_fromcharcode, 1); js_method(S, "fromCodePoint", str_fromcharcode, 1); js_method(S, "raw", str_raw, 1);
+    js_method(S, "fromCharCode", str_fromcharcode, 1); js_def_c(S, "fromCodePoint", jobjv(js_fn_native("fromCodePoint", str_fromcharcode, 1, jnum(1))), P_HIDE); js_method(S, "raw", str_raw, 1);
     static const struct { const char *n; jnative f; } sm[] = {
         { "charAt", str_charat }, { "charCodeAt", str_charcodeat }, { "codePointAt", str_codepointat }, { "indexOf", str_indexof },
         { "lastIndexOf", str_lastindexof }, { "includes", str_includes }, { "startsWith", str_startswith }, { "endsWith", str_endswith },
@@ -1828,7 +1892,7 @@ void js_lib_init(void)
     for (int i = 0; sm[i].n; i++) js_method(P_String, sm[i].n, sm[i].f, 1);
 
     struct jobj *N = mk_ctor("Number", num_ctor, P_Number);
-    js_method(N, "isInteger", num_isinteger, 1); js_method(N, "isSafeInteger", num_isinteger, 1);
+    js_method(N, "isInteger", num_isinteger, 1); js_method(N, "isSafeInteger", num_issafe, 1);
     js_method(N, "isNaN", num_isnan2, 1); js_method(N, "isFinite", num_isfinite2, 1);
     js_method(N, "parseFloat", g_parsefloat, 1); js_method(N, "parseInt", g_parseint, 2);
     js_def_c(N, "MAX_SAFE_INTEGER", jnum(9007199254740991.0), P_HIDE); js_def_c(N, "MIN_SAFE_INTEGER", jnum(-9007199254740991.0), P_HIDE);
@@ -1836,7 +1900,7 @@ void js_lib_init(void)
     js_def_c(N, "MIN_VALUE", jnum(5e-324), P_HIDE); js_def_c(N, "NaN", jnum(JS_NAN), P_HIDE);
     js_def_c(N, "POSITIVE_INFINITY", jnum(JS_INF), P_HIDE); js_def_c(N, "NEGATIVE_INFINITY", jnum(-JS_INF), P_HIDE);
     js_method(P_Number, "toString", num_tostring, 1); js_method(P_Number, "toFixed", num_tofixed, 1);
-    js_method(P_Number, "toPrecision", num_toprecision, 1); js_method(P_Number, "toLocaleString", num_tolocale, 0);
+    js_method(P_Number, "toPrecision", num_toprecision, 1); js_method(P_Number, "toExponential", num_toexp, 1); js_method(P_Number, "toLocaleString", num_tolocale, 0);
     js_method(P_Number, "valueOf", op_valueof, 0);
     mk_ctor("Boolean", bool_ctor, P_Boolean);
     js_method(P_Boolean, "toString", str_tostring, 0); js_method(P_Boolean, "valueOf", op_valueof, 0);
@@ -1879,7 +1943,7 @@ void js_lib_init(void)
         }
     }
     static const char *dsn[] = { "toISOString", "toString", "toLocaleDateString", "toLocaleTimeString", "toLocaleString", "toDateString", "toJSON", "toUTCString", "toGMTString" };
-    static const int dsk[] = { 0, 1, 2, 3, 4, 5, 0, 1, 1 };
+    static const int dsk[] = { 0, 1, 2, 3, 4, 5, 7, 6, 6 };
     for (int i = 0; i < 9; i++) js_def_c(P_Date, dsn[i], jobjv(js_fn_native(dsn[i], date_iso, 0, jnum(dsk[i]))), P_HIDE);
     js_method(P_Date, "getTimezoneOffset", date_tzo, 0);
     js_def_c(P_Date, "getYear", jobjv(js_fn_native("getYear", date_get, 0, jnum(0))), P_HIDE);
@@ -1914,7 +1978,7 @@ void js_lib_init(void)
     js_method(G, "requestAnimationFrame", g_raf, 1); js_method(G, "cancelAnimationFrame", g_cleartimer, 1);
     js_method(G, "requestIdleCallback", g_ric, 1); js_method(G, "cancelIdleCallback", g_cleartimer, 1); js_method(G, "queueMicrotask", g_queuemicrotask, 1);
     js_method(G, "encodeURIComponent", g_encodeuricomp, 1); js_method(G, "encodeURI", g_encodeuri, 1);
-    js_method(G, "decodeURIComponent", g_decodeuri, 1); js_method(G, "decodeURI", g_decodeuri, 1);
+    js_method(G, "decodeURIComponent", g_decodeuri, 1); js_def_c(G, "decodeURI", jobjv(js_fn_native("decodeURI", g_decodeuri, 1, jnum(1))), P_HIDE);
     js_method(G, "escape", g_encodeuricomp, 1); js_method(G, "unescape", g_decodeuri, 1);
     js_method(G, "btoa", g_btoa, 1); js_method(G, "atob", g_atob, 1);
     js_method(G, "structuredClone", g_structured, 1);
@@ -1923,7 +1987,8 @@ void js_lib_init(void)
     js_def_c(Sy, "iterator", jstrv(js_atom_c("%iter")), P_HIDE);
     js_def_c(Sy, "asyncIterator", jstrv(js_atom_c("%aiter")), P_HIDE);
     js_def_c(Sy, "toStringTag", jstrv(js_atom_c("%tag")), P_HIDE);
-    js_method(Sy, "for", g_symbol, 1);
+    js_def_c(Sy, "toPrimitive", jstrv(js_atom_c("%prim")), P_HIDE);   /* (4.7) */
+    js_method(Sy, "for", g_symbolfor, 1);
 
     struct jobj *C = js_obj_new(P_Object, C_OBJ);
     js_def_c(G, "console", jobjv(C), P_HIDE);

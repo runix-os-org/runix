@@ -112,11 +112,11 @@ static jv resume(struct jobj *g, int mode, jv val)
     if (!cur) main_top = js_stack_top;
     c->back = cur; c->mode = mode; c->xfer = val; c->state = 2;
     cur = c;
-    js_stack_top = c->top;
+    js_stack_top = c->top; js_sp_sync();
     js_co_swap(back_spp(c), c->sp);
     /* генератор остановился на yield, закончил или бросил ошибку */
     cur = c->back;
-    js_trap = my_trap; js_stack_top = my_top; js_depth_set(my_depth);
+    js_trap = my_trap; js_stack_top = my_top; js_sp_sync(); js_depth_set(my_depth);
     jv x = c->xfer;
     c->xfer = js_undef;
     if (c->state == 3) { g->x.el = 0; c->fn = c->self = c->args = js_undef; }   /* стек больше не нужен: соберётся */

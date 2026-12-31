@@ -5,7 +5,7 @@
 #include "runix.h"
 
 const char *wall_names[WALL_COUNT] = {
-    "None", "Flower", "Ball", "Atom", "Saturn", "Night", "Mountains", "Picture", "Dawn", "Sea", "Hills", "Dunes"
+    "None", "Flower", "Ball", "Atom", "Saturn", "Night", "Mountains", "Picture", "Dawn", "Sea", "Hills", "Dunes", "Lime", "Frutiger"
 };
 
 /* Обои из своей картинки: копия картинки лежит здесь, на экран растягивается
@@ -18,12 +18,20 @@ static int pic_w, pic_h;
 #define WALL_FILE ((u8 *)0x5000000)
 #define WALL_PIX  ((u16 *)0x5800000)
 #define WALL_PIX_MAX (0x600000 / 2)
-static char big_path[FS_PATH_MAX];
+static char big_path[FS_PATH_MAX], my_path[FS_PATH_MAX];   /* что лежит в WALL_PIX; картинка человека */
 static int big_w, big_h, big_for_w, big_for_h;           /* размер картинки и для какого размера стола она готовилась */
 
+/* (4.7) размер — в настоящих точках экрана: при масштабе 150% картинка не становится «кубиками» */
+static int phys(void) { return vga_hires() && gfx_scale() != 256; }
+static int wall_w(void) { return phys() ? WORK_W * gfx_scale() / 256 : WORK_W; }
+int wall_full;                          /* (4.7) экран входа: панели нет, картинка до самого низа */
+#define WALL_Y (wall_full ? gfx_h : TASKBAR_Y)
+static int wall_h(void) { return phys() ? WALL_Y * gfx_scale() / 256 : WALL_Y; }
+static void wall_px(int i, int r, int g, int b) { u32 c = gfx_c24(r, g, b); WALL_PIX[i] = c; if (screen.e) DEEP_AT(4)[i] = c >> 16; }
 static int big_decode(void)
 {
-    int W = WORK_W, H = TASKBAR_Y;
+    int W = wall_w(), H = wall_h();
+    big_w = 0;
     int n = fs_read_file(big_path, (char *)WALL_FILE, 0x800000);
     if (n < 4) return 0;
     const u8 *f = WALL_FILE;
@@ -35,20 +43,27 @@ static int big_decode(void)
     /* "cover": картинка закрывает весь стол, лишнее по краям обрезаем */
     int ow, oh;
     if (w * H > h * W) { oh = H; ow = w * H / h; } else { ow = W; oh = h * W / w; }
-    if (ow > w) ow = w > W ? w : W;                         /* маленькую не растягиваем сверх нужного */
-    if (oh > h) oh = h > H ? h : H;
     if (ow < W) ow = W;
     if (oh < H) oh = H;
     if (ow * oh > WALL_PIX_MAX) return 0;
     for (int y = 0; y < oh; y++)
         for (int x = 0; x < ow; x++) {
             int x0 = x * w / ow, x1 = (x + 1) * w / ow, y0 = y * h / oh, y1 = (y + 1) * h / oh;
+            if (ow > w && oh > h) {                         /* (4.7) маленькая картинка: увеличить плавно */
+                int fx = x * (w - 1) % (ow - 1) * 64 / (ow - 1), fy = y * (h - 1) % (oh - 1) * 64 / (oh - 1), c[3];
+                const u8 *p = rgb + (y * (h - 1) / (oh - 1) * w + x * (w - 1) / (ow - 1)) * 3;
+                int rt = fx ? 3 : 0, dn = fy ? w * 3 : 0;
+                for (int k = 0; k < 3; k++)
+                    c[k] = ((p[k] * (64 - fx) + p[k + rt] * fx) * (64 - fy) + (p[k + dn] * (64 - fx) + p[k + dn + rt] * fx) * fy) >> 12;
+                wall_px(y * ow + x, c[0], c[1], c[2]);
+                continue;
+            }
             if (x1 <= x0) x1 = x0 + 1;
             if (y1 <= y0) y1 = y0 + 1;
             int r = 0, g = 0, b = 0, cnt = 0;
             for (int yy = y0; yy < y1; yy++)
                 for (int xx = x0; xx < x1; xx++) { const u8 *p = rgb + (yy * w + xx) * 3; r += p[0]; g += p[1]; b += p[2]; cnt++; }
-            WALL_PIX[y * ow + x] = rgb_dither(r / cnt, g / cnt, b / cnt, x, y);
+            wall_px(y * ow + x, r / cnt, g / cnt, b / cnt);
         }
     big_w = ow; big_h = oh; big_for_w = W; big_for_h = H;
     return 1;
@@ -58,8 +73,8 @@ int wall_set_picture(const char *path)
 {
     if (himem_ok()) {
         ksprintf(big_path, "%s", path);
-        if (big_decode()) { pic_w = 1; return 1; }
-        big_w = 0;
+        if (big_decode()) { ksprintf(my_path, "%s", path); pic_w = 1; return 1; }
+        big_w = my_path[0] = 0;
     }
     int w, h;
     if (!picture_copy(path, pic, 256 * 192, &w, &h)) return 0;
@@ -67,20 +82,30 @@ int wall_set_picture(const char *path)
     return 1;
 }
 
+static void calm_wall(int n);
 int wall_has_picture(void) { return pic_w > 0; }
 
-static void picture_wall(void)
+/* (4.7) обои к теме Frutiger Aero: картинка из /sys. Нет её или мало памяти — холмы */
+#define AERO_PIC "/sys/aero.web"
+static void picture_wall(const char *path)
 {
-    if (!pic_w) return;
-    int W = WORK_W, H = TASKBAR_Y;
-    if (big_w) {
-        if (big_for_w != W || big_for_h != H) big_decode();   /* другой размер стола — приготовить заново */
+    if (!path && !pic_w) return;
+    int W = WORK_W, H = WALL_Y;
+    if (!path) path = my_path;
+    if (path[0]) {
+        int s = phys();
+        W = wall_w(); H = wall_h();
+        if (!big_w || strcmp(big_path, path) || big_for_w != W || big_for_h != H) {   /* другая картинка или размер стола — приготовить заново */
+            ksprintf(big_path, "%s", path);
+            if (!himem_ok() || !big_decode()) { big_w = 0; if (path != my_path) calm_wall(10); return; }
+        }
         int ox = (big_w - W) / 2, oy = (big_h - H) / 2;
         if (ox < 0) ox = 0;
         if (oy < 0) oy = 0;
         for (int y = 0; y < H && y + oy < big_h; y++) {
             const u16 *srow = WALL_PIX + (y + oy) * big_w + ox;
-            for (int x = 0; x < W && x + ox < big_w; x++) gfx_pixel(x, y, srow[x]);
+            const u8 *e = DEEP_AT(4) + (y + oy) * big_w + ox;
+            for (int x = 0; x < W && x + ox < big_w; x++) { u32 c = srow[x] | (screen.e ? (u32)e[x] << 16 : 0); if (s) gfx_blend_phys(x, y, c, 255); else gfx_pixel(x, y, c); }
         }
         return;
     }
@@ -298,7 +323,7 @@ static void paint(struct shp *s)
             if (cv[py * cvw + px] == col) continue;                        /* уже этого цвета (фон поверх фона) */
             int c4 = inside(s, Xa, Ya) + inside(s, Xb, Ya) + inside(s, Xa, Yb) + inside(s, Xb, Yb);
             if (c4 == 0) continue;                                         /* все углы снаружи — пусто */
-            if (c4 == 4) { cv[py * cvw + px] = col; continue; }            /* все внутри — целиком */
+            if (c4 == 4) { gfx_put(&cv[py * cvw + px], col); continue; }            /* все внутри — целиком */
             int n = 0;
             for (int sy = 0; sy < 4; sy++) {
                 int Y = (((py - cy0) * 4 + sy) * 2 + 1) * 8 * 256 / cf;       /* подточка -> клетки * 64 */
@@ -402,7 +427,7 @@ static int wall_smooth(int n)
     live = wall_live_on() && (n == 2 || n == 3 || n == 5 || n == 6);
     if (n == 6) {                                           /* земля во всю ширину */
         int gy = hh_ - 16 * cf / 256;
-        for (int y = gy; y < hh_ && y < cvh; y++) for (int x = 0; x < ww_ && x < cvw; x++) cv[y * cvw + x] = GREEN;
+        for (int y = gy; y < hh_ && y < cvh; y++) for (int x = 0; x < ww_ && x < cvw; x++) gfx_put(&cv[y * cvw + x], GREEN);
     }
     smooth_wall(n);
     return 1;
@@ -501,12 +526,71 @@ static void calm_wall(int n)
                 r = g[0] + (g[3] - g[0]) * t / 256; gg = g[1] + (g[4] - g[1]) * t / 256; b = g[2] + (g[5] - g[2]) * t / 256;
                 if (k == 1 && ((y - edge) % 9 == 0) && ((x / 13 + y) % 7) < 3) { r += 18; gg += 18; b += 18; }   /* блики на воде */
             }
-            gfx_pixel(x, y, rgb_dither(r, gg, b, x, y));
+            gfx_pixel(x, y, gfx_c24(r, gg, b));
         }
     }
 }
+/* (4.6) «Лайм» — рисунок автора Runix. Не картинка, а кривые: x границы через каждые 100 точек по y (рисунок 2000 x 2000),
+   между ними — плавно, края сглажены. Поэтому чётко на любом экране. Прижат к низу, лишнее срезается сверху */
+static int lime_x(const short *g, int Y)              /* Y и ответ — в 1/16 точки рисунка */
+{
+    int k = Y / 1600, t = (Y % 1600) * 1024 / 1600;
+    if (k < 0 || Y < 0) { k = 0; t = 0; }
+    if (k > 19) { k = 19; t = 1024; }
+    int b = g[k] * 16, c = g[k + 1] * 16, a = k ? g[k - 1] * 16 : 2 * b - c, d = k < 19 ? g[k + 2] * 16 : 2 * c - b;
+    return b + ((((((3 * (b - c) + d - a) * t >> 10) + 2 * a - 5 * b + 4 * c - d) * t >> 10) + c - a) * t >> 11);
+}
+static int lime_a(int a) { return a < 0 ? 0 : a > 255 ? 255 : a; }
+static void lime(void)
+{
+    static const short g[5][21] = {
+        { -950, -900, -850, -800, -750, -700, -650, -600, -550, -500, -450, -380, -300, -215, -128, -42, 47, 136, 233, 329, 432 },     /* синий | голубой */
+        { -700, -620, -540, -460, -380, -300, -240, -170, -32, 44, 121, 191, 259, 333, 413, 526, 665, 826, 1010, 1267, 1527 },         /* голубой | бирюзовый */
+        { 130, 130, 140, 170, 231, 295, 357, 428, 512, 634, 791, 948, 1108, 1269, 1424, 1586, 1852, 2350, 2900, 3400, 3900 },          /* бирюзовый | зелёный */
+        { -380, -330, -280, -230, -180, -128, -26, 24, 71, 117, 168, 230, 299, 383, 484, 595, 714, 838, 965, 1095, 1228 },             /* белые линии */
+        { 19, 29, 42, 58, 80, 106, 138, 175, 223, 283, 355, 446, 560, 688, 818, 953, 1094, 1253, 1434, 1612, 1807 } };
+    static const u8 st[9][4] = { { 58, 43, 125, 125 }, { 48, 58, 113, 141 }, { 31, 66, 149, 118 }, { 45, 88, 125, 99 }, { 22, 101, 126, 82 },   /* звёздочка: 9 мазков */
+                                 { 41, 127, 122, 56 }, { 50, 138, 120, 34 }, { 76, 122, 97, 29 }, { 85, 143, 83, 43 } };
+    static const u8 col[5][3] = { { 0, 165, 255 }, { 0, 246, 255 }, { 0, 255, 212 }, { 0, 255, 76 }, { 255, 255, 255 } };
+    canvas(12);
+    int D = ww_ > hh_ ? ww_ : hh_, ps = 32000 / D;             /* ps — точка экрана в 1/16 точки рисунка */
+    if (ps < 1) ps = 1;
+    for (int y = 0; y < hh_ && y < cvh; y++) {
+        int Y = (D - hh_ + y) * 4000 / D * 8 + 8, gx[5], sl[5];
+        for (int i = 0; i < 5; i++) {
+            int s = (lime_x(g[i], Y + 80) - lime_x(g[i], Y - 80)) * 64 / 160;   /* наклон: по x на шаг по y, * 64 */
+            if (s > 2000) s = 2000;
+            gx[i] = lime_x(g[i], Y); sl[i] = isqrt(4096 + s * s);
+        }
+        for (int x = 0; x < ww_ && x < cvw; x++) {
+            int X = (x + (D - ww_) / 2) * 4000 / D * 8 + 8, c[3] = { 0, 165, 255 };
+            for (int i = 0; i < 14; i++) {
+                int a;
+                if (i < 5) {
+                    int d = (X - gx[i]) * 64 / sl[i];          /* расстояние до кривой */
+                    if (i > 2) d = 148 - (d < 0 ? -d : d);     /* линия шириной 18 точек */
+                    a = lime_a(128 + d * 256 / ps);
+                } else {                                       /* мазок: расстояние до отрезка */
+                    const u8 *s = st[i - 5];
+                    int px = X - (1570 + s[0]) * 16, py = Y - (1565 + s[1]) * 16, vx = s[2] - s[0], vy = s[3] - s[1];
+                    if (px < -2600 || px > 2600 || py < -2600 || py > 2600) continue;
+                    int k = (px * vx + py * vy) / 16 * 64 / (vx * vx + vy * vy);
+                    k = k < 0 ? 0 : k > 64 ? 64 : k;
+                    px -= vx * k / 4; py -= vy * k / 4;
+                    a = lime_a(128 + (152 - isqrt(px * px + py * py)) * 256 / ps) * 168 / 255;
+                }
+                const u8 *n = col[i < 3 ? i + 1 : 4];
+                if (a) for (int q = 0; q < 3; q++) c[q] += (n[q] - c[q]) * a / 255;
+            }
+            gfx_put(&cv[y * cvw + x], gfx_c24(c[0], c[1], c[2]));
+        }
+    }
+}
+
 void wall_draw(int n)
 {
+    if (n == 12) { lime(); return; }
+    if (n == 13) { picture_wall(AERO_PIC); return; }
     if (n >= 8 && n <= 11) { calm_wall(n); return; }
     if (vga_hires() && wall_smooth(n)) return;          /* большой экран — гладкие */
     if (n >= 1 && n <= 6 && SCREEN_W > 320) {
@@ -540,7 +624,7 @@ void wall_draw(int n)
     case 4: saturn(); break;
     case 5: night(); break;
     case 6: mountains(); break;
-    case 7: gfx_offset(0, 0); picture_wall(); break;
+    case 7: gfx_offset(0, 0); picture_wall(0); break;
     }
     gfx_offset(0, 0);
 }

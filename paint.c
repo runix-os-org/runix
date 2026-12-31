@@ -31,8 +31,9 @@
 #define FILE_Y (PAL_Y + 20)
 
 enum { T_PEN, T_LINE, T_RECT, T_OVAL, T_FILL, T_SPRAY, T_ERASE, T_SELECT, T_GRAD };
-static const char *tool_names[9] = { "Pen", "Line", "Rect", "Oval", "Fill", "Spry", "Eras", "Sel", "Grad" };
-#define TOOLS_X2 (TOOLS_X + 40)          /* вторая колонка кнопок */
+static const char *tool_names[9] = { "Pen", "Line", "Rect", "Oval", "Fill", "Spray", "Eraser", "Select", "Blend" };
+#define TW 70                            /* (4.7) кнопка: слова целиком */
+#define TOOLS_X2 (TOOLS_X + TW + 4)          /* вторая колонка кнопок */
 static int bsize = 1;                   /* толщина кисти: 1..4 */
 static int filled;                      /* фигуры закрашенные */
 static int sel_on, sel_x0, sel_y0, sel_x1, sel_y1;    /* выделение: прямоугольник */
@@ -78,7 +79,7 @@ static void load(void)
     layer = 0; pic = layer0; top_used = 0;
     for (int i = 0; i < PW * PH; i++) top[i] = CLEAR;
     clear_pic();
-    int n = fs_read_file(name, buf, sizeof(buf));
+    int n = fs_read_file(name, buf, 8 + PIC_BYTES);
     if (n == 80 * 50) {                                  /* старая картинка 80x50 */
         for (int y = 0; y < 50; y++) for (int x = 0; x < 80; x++) pic[y * PW + x] = buf[y * 80 + x];
         msg = "Old pic";
@@ -101,7 +102,7 @@ static void save(void)
     buf[4] = PW; buf[5] = 0; buf[6] = PH; buf[7] = 0;
     flatten(tmp_pic);                                   /* в файл — оба слоя вместе */
     memcpy(buf + 8, tmp_pic, PIC_BYTES);
-    msg = fs_write_file(name, buf, sizeof(buf)) ? "Saved!" : "Can't save";
+    msg = fs_write_file(name, buf, 8 + PIC_BYTES) ? "Saved!" : "Can't save";
 }
 
 /* Сохранить ещё и в PNG: имя — то же, но .png */
@@ -148,26 +149,26 @@ void paint_draw(int x, int y, int w, int h)
             i += run;
         }
     }
-    small_button(x + TOOLS_X, y + 130, 36, tool_names[T_GRAD], tool == T_GRAD ? GREEN : BLUE);   /* слои и переход */
-    small_button(x + TOOLS_X2, y + 130, 36, layer ? "Lay2" : "Lay1", layer ? COLOR_ORANGE : BROWN);
-    small_button(x + TOOLS_X, y + 145, 36, "Mrge", top_used ? BLUE : DARKGRAY);
-    gfx_text(x + TOOLS_X, y + 162, layer ? "top" : "bottom", DARKGRAY);
-    gfx_text(x + TOOLS_X, y + 172, "layer", DARKGRAY);
+    small_button(x + TOOLS_X, y + 130, TW, tool_names[T_GRAD], tool == T_GRAD ? GREEN : BLUE);   /* слои и переход */
+    small_button(x + TOOLS_X2, y + 130, TW, layer ? "Layer 2" : "Layer 1", layer ? COLOR_ORANGE : BROWN);
+    small_button(x + TOOLS_X, y + 145, TW, "Merge", top_used ? BLUE : DARKGRAY);
+    gfx_text(x + TOOLS_X, y + 162, layer ? "Top layer" : "Bottom layer", DARKGRAY);
+    small_button(x + TOOLS_X, y + 188, TW * 2 + 4, T("Pipette"), BLUE);   /* (4.7) цвет любой точки экрана */
     gfx_frame(x + 302, y + PAL_Y + 3, 12, 12, BLACK);        /* второй цвет (начало перехода) */
     gfx_rect(x + 303, y + PAL_Y + 4, 10, 10, color2);
     for (int t = 0; t < 5; t++)                              /* инструменты: первая колонка */
-        small_button(x + TOOLS_X, y + 2 + t * 15, 36, tool_names[t], t == tool ? GREEN : BLUE);
+        small_button(x + TOOLS_X, y + 2 + t * 15, TW, tool_names[t], t == tool ? GREEN : BLUE);
     for (int t = 5; t < 8; t++)                              /* вторая колонка: Spray, Erase, Select */
-        small_button(x + TOOLS_X2, y + 2 + (t - 5) * 15, 36, tool_names[t], t == tool ? GREEN : BLUE);
-    char sz[8];
-    ksprintf(sz, "Sz %d", bsize);
-    small_button(x + TOOLS_X2, y + 47, 36, sz, BROWN);
-    small_button(x + TOOLS_X2, y + 62, 36, filled ? "Solid" : "Line", filled ? GREEN : DARKGRAY);
-    small_button(x + TOOLS_X2, y + 77, 36, "Copy", BLUE);
-    small_button(x + TOOLS_X2, y + 92, 36, "Cut", BLUE);
-    small_button(x + TOOLS_X2, y + 107, 36, pasting ? "Here" : "Past", pasting ? RED : BLUE);
-    small_button(x + TOOLS_X, y + 82, 36, "Undo", can_undo ? BROWN : DARKGRAY);
-    small_button(x + TOOLS_X, y + 97, 36, "New", RED);
+        small_button(x + TOOLS_X2, y + 2 + (t - 5) * 15, TW, tool_names[t], t == tool ? GREEN : BLUE);
+    char sz[40];
+    ksprintf(sz, "%s %d", T("Size"), bsize);
+    small_button(x + TOOLS_X2, y + 47, TW, sz, BROWN);
+    small_button(x + TOOLS_X2, y + 62, TW, filled ? "Solid" : "Outline", filled ? GREEN : DARKGRAY);
+    small_button(x + TOOLS_X2, y + 77, TW, "Copy", BLUE);
+    small_button(x + TOOLS_X2, y + 92, TW, "Cut", BLUE);
+    small_button(x + TOOLS_X2, y + 107, TW, pasting ? "Here" : "Paste", pasting ? RED : BLUE);
+    small_button(x + TOOLS_X, y + 82, TW, "Undo", can_undo ? BROWN : DARKGRAY);
+    small_button(x + TOOLS_X, y + 97, TW, "New", RED);
     if (sel_on) {                                            /* рамка выделения */
         int x0, y0, x1, y1;
         sel_norm(&x0, &y0, &x1, &y1);
@@ -189,10 +190,10 @@ void paint_draw(int x, int y, int w, int h)
     int nl = strlen(name), from = nl > 15 ? nl - 15 : 0;     /* длинное имя — хвост */
     gfx_text(x + CANVAS_X + 3, y + FILE_Y + 2, name + from, BLACK);
     if (typing) gfx_rect(x + CANVAS_X + 3 + (nl - from) * 8, y + FILE_Y + 2, 2, 8, RED);
-    small_button(x + 136, y + FILE_Y, 40, "Open", BLUE);
-    small_button(x + 180, y + FILE_Y, 40, "Save", GREEN);
-    small_button(x + 224, y + FILE_Y, 40, "PNG", BROWN);           /* сохранить и как .png (откроется и на Mac) */
-    gfx_text(x + 270, y + FILE_Y + 2, typing ? "Enter=ok" : msg ? msg : "", typing ? RED : BLACK);
+    small_button(x + 136, y + FILE_Y, 70, "Open", BLUE);
+    small_button(x + 210, y + FILE_Y, 80, "Save", GREEN);
+    small_button(x + 294, y + FILE_Y, 40, "PNG", BROWN);           /* сохранить и как .png (откроется и на Mac) */
+    gfx_text(x + 340, y + FILE_Y + 2, typing ? "Enter=ok" : msg ? msg : "", typing ? RED : BLACK);
 }
 
 /* Координаты окна -> точка картинки. 0 — мимо холста */
@@ -394,28 +395,29 @@ void paint_click(int x, int y)
         else { shaping = 1; moved = 0; start_x = px; start_y = py; put(px, py); }
     }
     pending = 0;
-    for (int t = 0; t < 5; t++) if (in(x, y, TOOLS_X, 2 + t * 15, 36, 12)) { tool = t; pen = 0; }
-    for (int t = 5; t < 8; t++) if (in(x, y, TOOLS_X2, 2 + (t - 5) * 15, 36, 12)) { tool = t; pen = 0; if (t != T_SELECT) sel_on = 0; }
-    if (in(x, y, TOOLS_X2, 47, 36, 12)) bsize = bsize % 4 + 1;
-    if (in(x, y, TOOLS_X2, 62, 36, 12)) filled = !filled;
-    if (in(x, y, TOOLS_X2, 77, 36, 12)) do_copy(0);
-    if (in(x, y, TOOLS_X2, 92, 36, 12)) do_copy(1);
-    if (in(x, y, TOOLS_X2, 107, 36, 12)) { if (clip_w) { pasting = 1; msg = "Click to paste"; } else msg = "Nothing copied"; }
-    if (in(x, y, TOOLS_X, 130, 36, 12)) { tool = T_GRAD; pen = 0; }
-    if (in(x, y, TOOLS_X2, 130, 36, 12)) { layer = !layer; pic = layer ? top : layer0; can_undo = 0; msg = layer ? "Top layer" : "Bottom layer"; }
-    if (in(x, y, TOOLS_X, 145, 36, 12) && top_used) {        /* слить слои: верхний — на нижний */
+    for (int t = 0; t < 5; t++) if (in(x, y, TOOLS_X, 2 + t * 15, TW, 12)) { tool = t; pen = 0; }
+    for (int t = 5; t < 8; t++) if (in(x, y, TOOLS_X2, 2 + (t - 5) * 15, TW, 12)) { tool = t; pen = 0; if (t != T_SELECT) sel_on = 0; }
+    if (in(x, y, TOOLS_X2, 47, TW, 12)) bsize = bsize % 4 + 1;
+    if (in(x, y, TOOLS_X2, 62, TW, 12)) filled = !filled;
+    if (in(x, y, TOOLS_X2, 77, TW, 12)) do_copy(0);
+    if (in(x, y, TOOLS_X2, 92, TW, 12)) do_copy(1);
+    if (in(x, y, TOOLS_X2, 107, TW, 12)) { if (clip_w) { pasting = 1; msg = "Click to paste"; } else msg = "Nothing copied"; }
+    if (in(x, y, TOOLS_X, 130, TW, 12)) { tool = T_GRAD; pen = 0; }
+    if (in(x, y, TOOLS_X2, 130, TW, 12)) { layer = !layer; pic = layer ? top : layer0; can_undo = 0; msg = layer ? "Top layer" : "Bottom layer"; }
+    if (in(x, y, TOOLS_X, 145, TW, 12) && top_used) {        /* слить слои: верхний — на нижний */
         for (int i = 0; i < PW * PH; i++) if (top[i] != CLEAR) { layer0[i] = top[i]; top[i] = CLEAR; }
         top_used = 0; layer = 0; pic = layer0; can_undo = 0; msg = "Merged";
     }
-    if (in(x, y, TOOLS_X, 82, 36, 12)) undo();
-    if (in(x, y, TOOLS_X, 97, 36, 12)) { snapshot(); clear_pic(); }
+    if (in(x, y, TOOLS_X, 188, TW * 2 + 4, 12)) { int r, g, b; if (pipette(&r, &g, &b)) { color2 = color; color = rgb16(r, g, b); } }
+    if (in(x, y, TOOLS_X, 82, TW, 12)) undo();
+    if (in(x, y, TOOLS_X, 97, TW, 12)) { snapshot(); clear_pic(); }
     for (int c = 0; c < 48; c++)
         if (in(x, y, CANVAS_X + (c % 24) * 10, PAL_Y + (c / 24) * 9, 9, 8) && pal_color(c) != 0xFFFF && pal_color(c) != color) { color2 = color; color = pal_color(c); }
     if (in(x, y, 268, PAL_Y + 3, 30, 12)) page = (page + 1) % 4;      /* ещё цвета */
     if (in(x, y, CANVAS_X, FILE_Y, 130, 12)) typing = 1;
-    if (in(x, y, 136, FILE_Y, 40, 12)) { can_undo = 0; load(); }
-    if (in(x, y, 180, FILE_Y, 40, 12)) save();
-    if (in(x, y, 224, FILE_Y, 40, 12)) save_png();
+    if (in(x, y, 136, FILE_Y, 70, 12)) { can_undo = 0; load(); }
+    if (in(x, y, 210, FILE_Y, 80, 12)) save();
+    if (in(x, y, 294, FILE_Y, 40, 12)) save_png();
     desk_redraw();
 }
 

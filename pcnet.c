@@ -27,10 +27,12 @@ struct desc { u32 addr, flags, misc, user; };
 
 static u16 io;
 static u8  mac[6];
-static struct desc rx_ring[RX_COUNT] __attribute__((aligned(16)));
-static struct desc tx_ring[TX_COUNT] __attribute__((aligned(16)));
-static u8  rx_buf[RX_COUNT][BUF_SIZE];
-static u8  tx_buf[TX_COUNT][BUF_SIZE];
+static struct { struct desc rx_ring[RX_COUNT], tx_ring[TX_COUNT]; u8 rx_buf[RX_COUNT][BUF_SIZE], tx_buf[TX_COUNT][BUF_SIZE]; } M __attribute__((aligned(16)));   /* (4.7) одним куском — для virtio.c */
+#define rx_ring M.rx_ring
+#define tx_ring M.tx_ring
+#define rx_buf M.rx_buf
+#define tx_buf M.tx_buf
+void *pcnet_mem(int *n) { *n = sizeof(M); return &M; }
 static int rx_next, tx_next;
 
 /* "Блок инициализации" — карта читает его один раз при старте */
@@ -40,7 +42,7 @@ static struct {
     u8  mac[6];
     u16 reserved;
     u8  filter[8];              /* какие групповые адреса принимать */
-    u32 rx_ring, tx_ring;
+    u32 rx_addr, tx_addr;
 } __attribute__((packed, aligned(4))) init_block;
 
 static void csr_write(int n, u32 v) { outl(io + 0x14, n); outl(io + 0x10, v); }
@@ -80,8 +82,8 @@ int pcnet_init(void)
     init_block.tlen = 3 << 4;
     memcpy(init_block.mac, mac, 6);
     memset(init_block.filter, 0xFF, 8);                 /* (4.3) групповые адреса — все (mDNS) */
-    init_block.rx_ring = (u32)rx_ring;
-    init_block.tx_ring = (u32)tx_ring;
+    init_block.rx_addr = (u32)rx_ring;
+    init_block.tx_addr = (u32)tx_ring;
 
     u32 ib = (u32)&init_block;
     csr_write(1, ib & 0xFFFF);              /* адрес блока инициализации */

@@ -399,6 +399,7 @@ static struct jobj *find_tag(struct jobj *root, struct jstr *t)
 }
 static void text_of(struct jobj *o, struct jobj *acc, int inner)   /* acc: массив кусков */
 {
+    JS_SP_CHECK();
     struct del *d = D(o);
     if (d->type == 3) { js_arr_push(acc, jstrv(d->text)); return; }
     if (d->type == 8) return;
@@ -1438,6 +1439,7 @@ static void clone_content(struct jobj *from, struct jobj *to)
 }
 static struct jobj *clone(struct jobj *o, int deep)
 {
+    JS_SP_CHECK();
     struct del *d = D(o);
     struct jobj *c = node_new(d->type, d->tag);
     if (d->text) D(c)->text = d->text;

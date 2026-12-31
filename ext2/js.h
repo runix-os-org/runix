@@ -82,7 +82,7 @@ struct jobj {
 };
 
 /* окружение (область видимости) */
-struct jenv { struct gch h; struct jenv *up; struct jstr **name; jv *val; u8 *fl; int n, cap; int *hx, hcap, hn; };   /* (4.3) hx — хэш имён, когда их много */
+struct jenv { struct gch h; struct jenv *up; struct jstr **name; jv *val; u8 *fl; int n, cap; int *hx, hcap, hn, isfn; };   /* (4.3) hx — хэш имён, когда их много */
 
 /* ---------- дерево программы ---------- */
 enum {
@@ -241,6 +241,12 @@ jv   js_await(jv v);
 jv   js_iter_list(jv v, int *n);                       /* for-of: массив значений */
 void js_stack_mark(void);                              /* где начинается стек JS (для сборки мусора) */
 extern unsigned long js_stack_top;
+extern unsigned long js_sp_lo;                          /* (4.6) ниже этого адреса стек трогать нельзя */
+void js_sp_sync(void);                                 /* пересчитать js_sp_lo (сменился стек) */
+void js_sp_over(void) __attribute__((noreturn));
+/* проверка стека для рекурсий: два действия, можно ставить даже в eval() */
+#define JS_SP_CHECK() do { if ((unsigned long)__builtin_frame_address(0) < js_sp_lo) js_sp_over(); } while (0)
+void js_set_proto(struct jobj *o, struct jobj *p);
 
 /* библиотека */
 void js_lib_init(void);
@@ -298,6 +304,7 @@ f64  js_cos(f64 x);
 f64  js_tan(f64 x);
 f64  js_atan2(f64 y, f64 x);
 f64  js_log(f64 x);
+f64  js_logb(f64 x, int base);
 f64  js_exp(f64 x);
 f64  js_nan(void);
 f64  js_inf(void);

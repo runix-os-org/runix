@@ -46,6 +46,7 @@ static inline int absi(int v) { return v < 0 ? -v : v; }
 struct bits { const hu8 *p; int pos, size, stop; };
 static hu32 peek(struct bits *b, int n)              /* n <= 25 */
 {
+    if (b->pos >= b->size) return 0;                 /* (4.6) данные кончились: дальше — нули (в конце rbsp 8 запасных байт) */
     int o = b->pos >> 3;
     hu32 v = ((hu32)b->p[o] << 24) | ((hu32)b->p[o + 1] << 16) | ((hu32)b->p[o + 2] << 8) | b->p[o + 3];
     return (v << (b->pos & 7)) >> (32 - n);
@@ -56,13 +57,15 @@ static hu32 getb(struct bits *b, int n)
     if (n > 24) { hu32 hi = getb(b, n - 16); return (hi << 16) | getb(b, 16); }
     hu32 v = peek(b, n); b->pos += n; return v;
 }
-static int get1(struct bits *b) { int v = (b->p[b->pos >> 3] >> (7 - (b->pos & 7))) & 1; b->pos++; return v; }
+static int get1(struct bits *b) { if (b->pos >= b->size) { b->pos = b->size + 1; return 0; } int v = (b->p[b->pos >> 3] >> (7 - (b->pos & 7))) & 1; b->pos++; return v; }
 static hu32 ue(struct bits *b)
 {
     int z = 0;
     while (!get1(b)) { if (++z > 31 || b->pos > b->size) return 0; }
     return z ? ((1u << z) - 1 + getb(b, z)) : 0;
 }
+/* (4.6) число не больше max; больше — max + 1 (вызывающий проверит). Раньше огромные числа из файла становились отрицательными и проходили проверки */
+static int uem(struct bits *b, int max) { hu32 v = ue(b); return v > (hu32)max ? max + 1 : (int)v; }
 static int se(struct bits *b) { hu32 k = ue(b); return (k & 1) ? (int)((k + 1) >> 1) : -(int)(k >> 1); }
 static int more_rbsp(struct bits *b) { return b->pos < b->stop; }
 
@@ -212,7 +215,13 @@ int h264_peek_size(struct h264 *d, int *w, int *h)   /* размер кадра 
 void h264_add_mem(struct h264 *d, void *mem, int size) { d->mem2 = (hu8 *)mem; d->msize2 = size; d->mused2 = 0; }
 static int mem_left(struct h264 *d) { return d->msize - d->mused + (d->mem2 ? d->msize2 - d->mused2 : 0); }
 
-struct h264 *h264_open(void *mem, int size)
+/* (4.6) разбор заголовков — коротким кодом: скорость тут не нужна, а место в модуле кончается */
+#ifdef __clang__
+#define COLD __attribute__((minsize, noinline))
+#else
+#define COLD
+#endif
+COLD struct h264 *h264_open(void *mem, int size)
 {
     if (size < (int)sizeof(struct h264)) return 0;
     struct h264 *d = (struct h264 *)mem;
@@ -265,7 +274,7 @@ static void scaling_matrices(struct bits *b, hu8 sl4[6][16], hu8 sl8[6][64], int
 }
 static void skip_hrd(struct bits *b)
 {
-    int n = ue(b) + 1; getb(b, 4); getb(b, 4);
+    int n = uem(b, 31) + 1; getb(b, 4); getb(b, 4);
     for (int i = 0; i < n; i++) { ue(b); ue(b); get1(b); }
     getb(b, 20);
 }
@@ -280,9 +289,9 @@ static int parse_sps(struct h264 *d, struct bits *b)
     memset(t.sl4, 16, sizeof(t.sl4)); memset(t.sl8, 16, sizeof(t.sl8));
     if (t.profile == 100 || t.profile == 110 || t.profile == 122 || t.profile == 244 || t.profile == 44 || t.profile == 83 ||
         t.profile == 86 || t.profile == 118 || t.profile == 128 || t.profile == 138 || t.profile == 139 || t.profile == 134 || t.profile == 135) {
-        t.chroma_format = ue(b);
+        t.chroma_format = uem(b, 3);
         if (t.chroma_format == 3) get1(b);
-        t.bit_depth = 8 + ue(b); ue(b); get1(b);
+        t.bit_depth = 8 + uem(b, 6); ue(b); get1(b);
         t.scaling_present = get1(b);
         if (t.scaling_present) {
             hu8 d4[6][16], d8[6][64];
@@ -291,21 +300,26 @@ static int parse_sps(struct h264 *d, struct bits *b)
             scaling_matrices(b, t.sl4, t.sl8, t.chroma_format == 3 ? 6 : 2, (const hu8 (*)[16])d4, (const hu8 (*)[64])d8);
         }
     }
-    t.log2_max_frame_num = ue(b) + 4;
-    t.poc_type = ue(b);
-    if (t.poc_type == 0) t.log2_max_poc_lsb = ue(b) + 4;
+    t.log2_max_frame_num = uem(b, 12) + 4;
+    t.poc_type = uem(b, 2);
+    if (t.log2_max_frame_num > 16 || t.poc_type > 2) return -1;
+    if (t.poc_type == 0) { t.log2_max_poc_lsb = uem(b, 12) + 4; if (t.log2_max_poc_lsb > 16) return -1; }
     else if (t.poc_type == 1) {
         t.delta_pic_order_always_zero = get1(b); t.offset_for_non_ref_pic = se(b); t.offset_for_top_to_bottom = se(b);
-        t.num_ref_frames_in_poc_cycle = ue(b);
+        t.num_ref_frames_in_poc_cycle = uem(b, 255);
         if (t.num_ref_frames_in_poc_cycle > 255) return -1;
         for (int i = 0; i < t.num_ref_frames_in_poc_cycle; i++) t.offset_for_ref_frame[i] = se(b);
     }
-    t.max_num_ref_frames = ue(b); get1(b);
-    t.mbw = ue(b) + 1; t.mbh = ue(b) + 1;
+    t.max_num_ref_frames = uem(b, 16); get1(b);
+    if (t.max_num_ref_frames > 16) return -1;
+    t.mbw = uem(b, MAXW_MB) + 1; t.mbh = uem(b, MAXH_MB) + 1;
     t.frame_mbs_only = get1(b);
     if (!t.frame_mbs_only) { t.mbaff = get1(b); t.mbh *= 2; }
     t.direct_8x8 = get1(b);
-    if (get1(b)) { t.crop_l = ue(b) * 2; t.crop_r = ue(b) * 2; t.crop_t = ue(b) * 2; t.crop_b = ue(b) * 2; }
+    if (get1(b)) {
+        t.crop_l = uem(b, 960) * 2; t.crop_r = uem(b, 960) * 2; t.crop_t = uem(b, 544) * 2; t.crop_b = uem(b, 544) * 2;
+        if (t.crop_l + t.crop_r >= t.mbw * 16 || t.crop_t + t.crop_b >= t.mbh * 16) t.crop_l = t.crop_r = t.crop_t = t.crop_b = 0;
+    }
     t.reorder = t.profile == 66 ? 0 : (t.max_num_ref_frames > 0 ? t.max_num_ref_frames : 1);
     if (get1(b)) {                                   /* VUI: нужен только num_reorder_frames */
         if (get1(b)) { if (getb(b, 8) == 255) getb(b, 32); }
@@ -317,7 +331,7 @@ static int parse_sps(struct h264 *d, struct bits *b)
         int vcl_hrd = get1(b); if (vcl_hrd) skip_hrd(b);
         if (nal_hrd || vcl_hrd) get1(b);
         get1(b);
-        if (get1(b)) { get1(b); ue(b); ue(b); ue(b); ue(b); t.reorder = ue(b); t.max_dec_buf = ue(b); }
+        if (get1(b)) { get1(b); ue(b); ue(b); ue(b); ue(b); t.reorder = uem(b, 16); t.max_dec_buf = uem(b, 16); if (t.reorder > 16) t.reorder = 16; }
     }
     if (t.mbw > MAXW_MB || t.mbh > MAXH_MB || t.chroma_format != 1 || t.bit_depth != 8 || !t.frame_mbs_only) { d->err = "unsupported SPS"; return -1; }
     t.ok = 1;
@@ -331,12 +345,13 @@ static int parse_pps(struct h264 *d, struct bits *b)
     struct h264_pps t;
     memset(&t, 0, sizeof(t));
     unsigned id = ue(b);
-    t.sps_id = ue(b);
+    t.sps_id = uem(b, 31);
     if (id >= 256 || t.sps_id >= 32 || !d->sps[t.sps_id].ok) return -1;
     t.cabac = get1(b); t.bottom_field_pic_order = get1(b);
-    t.slice_groups = ue(b) + 1;
+    t.slice_groups = uem(b, 7) + 1;
     if (t.slice_groups > 1) { d->err = "slice groups (FMO)"; return -1; }
-    t.num_ref_idx_l0 = ue(b) + 1; t.num_ref_idx_l1 = ue(b) + 1;
+    t.num_ref_idx_l0 = uem(b, 31) + 1; t.num_ref_idx_l1 = uem(b, 31) + 1;
+    if (t.num_ref_idx_l0 > 32 || t.num_ref_idx_l1 > 32) return -1;
     t.weighted_pred = get1(b); t.weighted_bipred = getb(b, 2);
     t.init_qp = 26 + se(b); t.init_qs = 26 + se(b);
     t.cqp_off = se(b);
@@ -716,6 +731,7 @@ static int residual_block(struct bits *b, hs16 *out, int start, int end, int max
     if (tok < 0) return -1;
     int tc = tok >> 2, t1 = tok & 3;
     if (!tc) return 0;
+    if (tc > end - start + 1) return -1;             /* (4.6) чисел больше, чем мест */
     int level[16], run[16];
     int suf = (tc > 10 && t1 < 3) ? 1 : 0;
     for (int i = 0; i < tc; i++) {
@@ -740,7 +756,7 @@ static int residual_block(struct bits *b, hs16 *out, int start, int end, int max
         if (zeros < 0) return -1;
     }
     for (int i = 0; i < tc - 1; i++) {
-        if (zeros > 0) { run[i] = vt_read(b, &vt_run[(zeros > 7 ? 7 : zeros) - 1]); if (run[i] < 0) return -1; zeros -= run[i]; }
+        if (zeros > 0) { run[i] = vt_read(b, &vt_run[(zeros > 7 ? 7 : zeros) - 1]); if (run[i] < 0 || run[i] > zeros) return -1; zeros -= run[i]; }
         else run[i] = 0;
     }
     run[tc - 1] = zeros;
@@ -1233,7 +1249,7 @@ static void direct_pred(struct h264 *d, struct mbctx *m, int q8)
 }
 
 /* ---------- один макроблок ---------- */
-static int read_te(struct bits *b, int range) { return range == 1 ? !get1(b) : (int)ue(b); }
+static int read_te(struct bits *b, int range) { return range == 1 ? !get1(b) : uem(b, 32); }
 
 static void mb_begin(struct h264 *d, struct mbctx *m, int addr)
 {
@@ -1313,7 +1329,7 @@ static void residual_cabac(struct h264 *d, struct mbctx *m)
     int a = m->addr;
     static const hu8 zz4r[16] = { 0, 1, 4, 8, 5, 2, 3, 6, 9, 12, 13, 10, 7, 11, 14, 15 };
     static hu8 zz4ac[15];
-    static hu8 zzc[4] = { 0, 1, 2, 3 };
+    static const hu8 zzc[4] = { 0, 1, 2, 3 };
     for (int i = 0; i < 15; i++) zz4ac[i] = zz4r[i + 1];
     if (m->type == MB_I16) {
         if (cab_residual(d, m, m->dc, 0, 16, 0, 0, 0, zz4r, 1)) d->cbf[a] |= 1 << 16;
@@ -1484,7 +1500,7 @@ static int decode_mb(struct h264 *d, struct bits *b, int addr, int *qp)
             }
         }
     } else {
-        t = ue(b);
+        t = uem(b, 63);
         if (st == 2) intra_t = t;
         else if (st == 0) { if (t < 5) m->bt = t; else intra_t = t - 5; }
         else { if (t < 23) m->bt = t; else intra_t = t - 23; }
@@ -1507,6 +1523,7 @@ static int decode_mb(struct h264 *d, struct bits *b, int addr, int *qp)
             /* в CABAC: после mb_type декодер "съел" 9 бит вперёд; PCM начинается с байта, где сейчас указатель (9.3.1.2) */
             src = d->cab.p;                                /* после terminate=1 позиция = конец кода; дальше — до байта */
             if (d->cab.bits_left != 8) src++;
+            if (d->cab.end - src < 384) { d->err = "PCM cut"; return -1; }   /* (4.6) */
             memcpy(pcm, src, 384);
             cab_start(&d->cab, src + 384, d->cab.end);
         } else {
@@ -1548,7 +1565,7 @@ static int decode_mb(struct h264 *d, struct bits *b, int addr, int *qp)
             }
             memcpy(d->im[addr], m->im, 16);
         } else memset(d->im[addr], 2, 16);
-        m->cmode = cab ? cab_cmode(d, m) : (int)ue(b);
+        m->cmode = cab ? cab_cmode(d, m) : uem(b, 3);
         if (m->cmode > 3) { d->err = "bad chroma mode"; return -1; }
         d->mb_cmode[addr] = m->cmode;
     } else {
@@ -1567,8 +1584,8 @@ static int decode_mb(struct h264 *d, struct bits *b, int addr, int *qp)
             direct_pred(d, m, -1);
         } else if (shape == 3) {
             for (int i = 0; i < 4; i++) {
-                if (st == 0) m->sub[i] = cab ? cab_p_sub(d) : (int)ue(b);
-                else m->sub[i] = cab ? cab_b_sub(d) : (int)ue(b);
+                if (st == 0) m->sub[i] = cab ? cab_p_sub(d) : uem(b, 12);
+                else m->sub[i] = cab ? cab_b_sub(d) : uem(b, 12);
                 if ((st == 0 && m->sub[i] > 3) || m->sub[i] > 12) { d->err = "bad sub_mb_type"; return -1; }
                 partpred[i] = st == 0 ? 1 : b_sub_pred[m->sub[i]];
             }
@@ -2089,16 +2106,16 @@ void h264_flush(struct h264 *d)
 }
 
 /* ---------- срез ---------- */
-static int slice(struct h264 *d, struct bits *b, int nal_type, int nal_ref)
+COLD static int slice(struct h264 *d, struct bits *b, int nal_type, int nal_ref)
 {
     struct slice t;
     memset(&t, 0, sizeof(t));
-    t.first_mb = ue(b);
+    t.first_mb = uem(b, MAXW_MB * MAXH_MB);
     int st = ue(b) % 5;
     if (st == 3) st = 0;
     if (st == 4) { d->err = "SI slices"; return -1; }
     t.type = st;
-    t.pps_id = ue(b);
+    t.pps_id = uem(b, 255);
     if (t.pps_id >= 256 || !d->pps[t.pps_id].ok) { d->err = "no PPS"; return -1; }
     struct h264_pps *p = &d->pps[t.pps_id];
     struct h264_sps *s = &d->sps[p->sps_id];
@@ -2134,7 +2151,7 @@ static int slice(struct h264 *d, struct bits *b, int nal_type, int nal_ref)
     if (st == 1) sl->direct_spatial = get1(b);
     sl->num_ref[0] = p->num_ref_idx_l0; sl->num_ref[1] = p->num_ref_idx_l1;
     if (st == 0 || st == 1) {
-        if (get1(b)) { sl->num_ref[0] = ue(b) + 1; if (st == 1) sl->num_ref[1] = ue(b) + 1; }
+        if (get1(b)) { sl->num_ref[0] = uem(b, 32) + 1; if (st == 1) sl->num_ref[1] = uem(b, 32) + 1; }
         if (sl->num_ref[0] > 32 || sl->num_ref[1] > 32) { d->err = "too many refs"; return -1; }
     }
     sl->frame_num = t.frame_num;
@@ -2146,7 +2163,8 @@ static int slice(struct h264 *d, struct bits *b, int nal_type, int nal_ref)
     sl->wmode = 0;
     if ((p->weighted_pred && st == 0) || (p->weighted_bipred == 1 && st == 1)) {
         sl->wmode = 1;
-        sl->wt.llog = ue(b); sl->wt.clog = ue(b);
+        sl->wt.llog = uem(b, 7); sl->wt.clog = uem(b, 7);
+        if (sl->wt.llog > 7 || sl->wt.clog > 7) { d->err = "bad weights"; return -1; }
         for (int l = 0; l < (st == 1 ? 2 : 1); l++)
             for (int i = 0; i < sl->num_ref[l]; i++) {
                 sl->wt.w[l][i][0] = 1 << sl->wt.llog; sl->wt.o[l][i][0] = 0;
@@ -2171,12 +2189,12 @@ static int slice(struct h264 *d, struct bits *b, int nal_type, int nal_ref)
             sl->n_mmco = n;
         }
     }
-    if (p->cabac && st != 2) sl->cabac_idc = ue(b);
+    if (p->cabac && st != 2) { sl->cabac_idc = uem(b, 2); if (sl->cabac_idc > 2) { d->err = "bad cabac_init_idc"; return -1; } }
     int qp = p->init_qp + se(b);
     if (qp < 0 || qp > 51) { d->err = "bad slice qp"; return -1; }
     sl->dis_deblock = 0; sl->alpha_off = sl->beta_off = 0;
     if (p->deblock_ctl) {
-        sl->dis_deblock = ue(b);
+        sl->dis_deblock = uem(b, 2);
         if (sl->dis_deblock != 1) { sl->alpha_off = se(b) * 2; sl->beta_off = se(b) * 2; }
     }
     DBG("slice type %d first %d frame_num %d poc %d qp %d refs %d/%d cabac %d ds %d wm %d\n", st, t.first_mb, t.frame_num, d->cur->poc, qp, sl->num_ref[0], sl->num_ref[1], p->cabac, sl->direct_spatial, sl->wmode);
@@ -2211,7 +2229,7 @@ static int slice(struct h264 *d, struct bits *b, int nal_type, int nal_ref)
     }
     for (;;) {
         if (st != 2) {
-            int run = ue(b);
+            int run = uem(b, MAXW_MB * MAXH_MB);
             while (run-- > 0 && addr < d->nmb) skip_mb(d, addr++, qp);
             if (addr >= d->nmb || !more_rbsp(b)) break;
         }
@@ -2222,7 +2240,7 @@ static int slice(struct h264 *d, struct bits *b, int nal_type, int nal_ref)
     return 0;
 }
 
-int h264_nal(struct h264 *d, const hu8 *nal, int len)
+COLD int h264_nal(struct h264 *d, const hu8 *nal, int len)
 {
     if (len < 1) return 0;
     int type = nal[0] & 31, ref = (nal[0] >> 5) & 3;

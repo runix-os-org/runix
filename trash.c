@@ -120,14 +120,15 @@ int trash_put(const char *path)
     return 1;
 }
 
-/* Стереть папку со всем содержимым */
+/* Стереть папку со всем содержимым. (4.7) Список — по 4 имени: было по 32 на каждый уровень,
+   и у глубокой папки (Chrome — 7 уровней) кончался стек задачи */
 static int remove_tree(const char *path, int depth)
 {
     u32 sz;
-    if (fs_stat(path, &sz) == 2 && depth < 6) {
-        struct fs_item items[32];
+    if (fs_stat(path, &sz) == 2 && depth < 10) {
+        struct fs_item items[4];
         int n;
-        while ((n = fs_list(path, items, 32)) > 0)
+        while ((n = fs_list(path, items, 4)) > 0)
             for (int i = 0; i < n; i++) {
                 char p[FS_PATH_MAX * 2];
                 ksprintf(p, "%s/%s", path, items[i].name);
@@ -136,6 +137,8 @@ static int remove_tree(const char *path, int depth)
     }
     return fs_remove(path);
 }
+
+int fs_rm_tree(const char *path) { return remove_tree(path, 0); }
 
 /* Очистить корзину текущего пользователя насовсем. Сколько стёрто, или -1 */
 /* (4.3) вещи старше 30 дней — стереть насовсем (как в Windows/macOS). Вызывается при входе и из trash */

@@ -21,7 +21,7 @@
 
 #ifndef IMG_RGB
 #define IMG_RGB   ((u8 *)0xC00000)      /* 12..20 МБ: готовая картинка RGB */
-#define IMG_WORK  ((u8 *)0x1400000)     /* 20..28 МБ: рабочая память распаковщиков (дальше — модуль) */
+#define IMG_WORK  ((u8 *)0x1400000)     /* 20..28 МБ: рабочая память распаковщиков (последние 256 КБ — переменные коробки, box.h) */
 #endif
 #define MAX_PIXELS IMG_MAXPX
 
@@ -52,8 +52,9 @@ static int decode_png(const u8 *d, int n, int *w, int *h)
     for (int pos = 8; pos + 12 <= n; ) {
         u32 len = img_be32(d + pos);
         const u8 *type = d + pos + 4, *body = d + pos + 8;
-        if (pos + 12 + (int)len > n) break;
+        if (len > (u32)(n - pos - 12)) break;                /* (4.5) длина блока — из файла: без знака и не дальше конца */
         if (!memcmp(type, "IHDR", 4)) {
+            if (len < 13) return fail_i("broken PNG");
             W = img_be32(body); H = img_be32(body + 4); depth = body[8]; ctype = body[9]; interlace = body[12];
         } else if (!memcmp(type, "PLTE", 4)) {
             for (u32 i = 0; i < len / 3 && i < 256; i++) { pal[i][0] = body[i * 3]; pal[i][1] = body[i * 3 + 1]; pal[i][2] = body[i * 3 + 2]; }
@@ -68,13 +69,13 @@ static int decode_png(const u8 *d, int n, int *w, int *h)
     }
     if (!W || !H) return fail_i("this PNG has no header");
     if (interlace) return fail_i("interlaced PNG is not supported");
-    if (W > 4096 || H > 4096 || (u32)W * H > MAX_PIXELS) return fail_i("picture is too big");
+    if (W < 1 || H < 1 || W > 4096 || H > 4096 || (u32)W * H > MAX_PIXELS) return fail_i("picture is too big");
     static const u8 chans[7] = { 1, 0, 3, 1, 2, 0, 4 };
-    if (ctype > 6 || !chans[ctype] || (depth != 8 && depth != 16 && !(depth < 8 && (ctype == 0 || ctype == 3))))
+    if (ctype > 6 || !chans[ctype] || (depth != 8 && depth != 16 && !((depth == 1 || depth == 2 || depth == 4) && (ctype == 0 || ctype == 3))))
         return fail_i("this kind of PNG is not supported");
     int ch = chans[ctype], bpp_bits = ch * depth, stride = (W * bpp_bits + 7) / 8, bpp = (bpp_bits + 7) / 8;
     if (idat_len < 2) return fail_i("broken PNG");
-    if ((u32)(stride + 1) * H > 0x400000) return fail_i("picture is too big");   /* строки должны влезть в рабочую память */
+    if ((u32)(stride + 1) * H > 0x3C0000) return fail_i("picture is too big");   /* строки должны влезть в рабочую память */
     int got = inflate(idat + 2, idat_len - 2, raw, (stride + 1) * H);   /* +2: заголовок zlib */
     if (!got) return fail_i(inflate_error);
     if (got < (stride + 1) * H) return fail_i("broken PNG");
@@ -155,6 +156,7 @@ static int jbit(void)
 static int jreceive(int n)
 {
     int v = 0;
+    if (n > 16) n = 16;
     for (int i = 0; i < n; i++) v = (v << 1) | jbit();
     return v;
 }
@@ -206,6 +208,7 @@ static int decode_block(int c, u8 *out, int stride)
     for (int i = 0; i < 64; i++) blk[i] = 0;
     int t = jdecode(&jdc[comp[c].td]);
     if (t < 0) return 0;
+    if (t > 16) return 0;
     int diff = t ? jextend(jreceive(t), t) : 0;
     comp[c].pred += diff;
     blk[0] = comp[c].pred * qt[comp[c].tq][0];
@@ -237,7 +240,7 @@ static int dc_scan(int c, short *b, int ah, int al)
 {
     if (!ah) {
         int t = jdecode(&jdc[comp[c].td]);
-        if (t < 0) return 0;
+        if (t < 0 || t > 16) return 0;
         comp[c].pred += t ? jextend(jreceive(t), t) : 0;
         b[0] = (short)(comp[c].pred * (1 << al));
     } else if (jbit()) b[0] |= (short)(1 << al);
@@ -371,7 +374,7 @@ static void jpeg_rgb(void)
 
 static int decode_jpeg(const u8 *d, int n, int *w, int *h)
 {
-    int pos = 2, ready = 0;
+    int pos = 2, ready = 0, scans = 0;
     ncomp = 0; restart_int = 0; jw = jh = 0; progressive = 0;
     idct_init();
     while (pos + 4 <= n) {
@@ -381,14 +384,17 @@ static int decode_jpeg(const u8 *d, int n, int *w, int *h)
         if (m == 0xD9) break;
         int len = d[pos + 2] << 8 | d[pos + 3];
         const u8 *s = d + pos + 4;
-        if (pos + 2 + len > n) break;
+        if (len < 2 || pos + 2 + len > n) break;
+        const int sl = len - 2;                                          /* (4.5) сколько байт в s: дальше не читаем */
         if (m == 0xDB) {                                                 /* таблицы квантования */
-            for (int k = 0; k < len - 2; ) {
+            for (int k = 0; k < sl; ) {
                 int pq = s[k] >> 4, tq = s[k] & 3;
                 k++;
+                if (k + (pq ? 128 : 64) > sl) return fail_i("broken JPEG");
                 for (int i = 0; i < 64; i++) { qt[tq][i] = pq ? (s[k] << 8 | s[k + 1]) : s[k]; k += pq ? 2 : 1; }
             }
         } else if (m == 0xC0 || m == 0xC1 || m == 0xC2) {                /* размер и компоненты */
+            if (ncomp || sl < 6 || sl < 6 + s[5] * 3) return fail_i("broken JPEG");   /* второй заголовок размера — обман: память уже размечена */
             progressive = m == 0xC2;
             jh = s[1] << 8 | s[2]; jw = s[3] << 8 | s[4]; ncomp = s[5];
             if (ncomp != 1 && ncomp != 3) return fail_i("this kind of JPEG is not supported");
@@ -402,13 +408,13 @@ static int decode_jpeg(const u8 *d, int n, int *w, int *h)
         } else if (m == 0xC3 || (m >= 0xC5 && m <= 0xCF && m != 0xC8 && m != 0xCC)) {
             return fail_i("this kind of JPEG is not supported");
         } else if (m == 0xC4) {                                          /* таблицы Хаффмана */
-            for (int k = 0; k < len - 2; ) {
+            for (int k = 0; k + 17 <= sl; ) {
                 int tc = s[k] >> 4, th = s[k] & 3;
                 struct jhuff *hf = tc ? &jac[th] : &jdc[th];
                 const u8 *cnt = s + k + 1;
                 int total = 0;
                 for (int i = 0; i < 16; i++) total += cnt[i];
-                if (total > 256) return fail_i("broken JPEG");
+                if (total > 256 || k + 17 + total > sl) return fail_i("broken JPEG");
                 memcpy(hf->vals, s + k + 17, total);
                 int code = 0, idx = 0;
                 for (int l = 1; l <= 16; l++) {
@@ -423,6 +429,7 @@ static int decode_jpeg(const u8 *d, int n, int *w, int *h)
                 k += 17 + total;
             }
         } else if (m == 0xDD) {
+            if (sl < 2) return fail_i("broken JPEG");
             restart_int = s[0] << 8 | s[1];
         } else if (m == 0xDA) {                                          /* начало данных */
             if (!jw || !jh) return fail_i("broken JPEG");
@@ -438,15 +445,18 @@ static int decode_jpeg(const u8 *d, int n, int *w, int *h)
                     coef[c] = (short *)mem;
                     mem += comp[c].w * comp[c].hh * 2;
                 }
-                if (mem > IMG_WORK + IMG_WORK_SIZE) return fail_i("picture is too big");
+                if (mem > IMG_WORK + 0x7C0000) return fail_i("picture is too big");
                 if (progressive) memset(coef[0], 0, mem - (u8 *)coef[0]);
                 ready = 1;
             }
-            int ns = s[0], ci[3] = { 0, 0, 0 };
-            if (ns < 1 || ns > ncomp) return fail_i("broken JPEG");
-            for (int i = 0; i < ns; i++)
+            int ns = sl ? s[0] : 0, ci[3] = { 0, 0, 0 };
+            if (ns < 1 || ns > ncomp || sl < 4 + ns * 2 || ++scans > 200) return fail_i("broken JPEG");
+            for (int i = 0; i < ns; i++) {
+                int have = 0;
                 for (int c = 0; c < ncomp; c++)
-                    if (comp[c].id == s[1 + i * 2]) { comp[c].td = s[2 + i * 2] >> 4; comp[c].ta = s[2 + i * 2] & 15; ci[i] = c; }
+                    if (comp[c].id == s[1 + i * 2]) { comp[c].td = (s[2 + i * 2] >> 4) & 3; comp[c].ta = s[2 + i * 2] & 3; ci[i] = c; have = 1; }   /* таблиц — по 4 */
+                if (!have) return fail_i("broken JPEG");
+            }
             jp = d; jlen = n; jpos = pos + 2 + len; jcnt = 0; jmarker = 0;
             if (progressive) {
                 int ss = s[1 + ns * 2], se = s[2 + ns * 2], ah = s[3 + ns * 2] >> 4, al = s[3 + ns * 2] & 15;
@@ -525,7 +535,7 @@ static int gif_frames(const u8 *d, int n, int *w, int *h, int (*cb)(int w, int h
             int ix = d[pos] | d[pos + 1] << 8, iy = d[pos + 2] | d[pos + 3] << 8;
             int iw = d[pos + 4] | d[pos + 5] << 8, ih = d[pos + 6] | d[pos + 7] << 8, fl = d[pos + 8];
             pos += 9;
-            if (pdisp == 2 || pdisp == 3)                                /* прошлый кадр — стереть до фона */
+            if ((pdisp == 2 || pdisp == 3) && prx < W)                                /* прошлый кадр — стереть до фона */
                 for (int yy = pry; yy < pry + prh && yy < H; yy++)
                     memset(IMG_RGB + (yy * W + prx) * 3, 255, (prx + prw > W ? W - prx : prw) * 3);
             const u8 *ct = gct;
@@ -571,6 +581,7 @@ static int gif_frames(const u8 *d, int n, int *w, int *h, int (*cb)(int w, int h
                 }
                 old = in;
             }
+            const u8 *ctend = d + n;
             int interlace = fl & 0x40, row = 0, pass = 0;
             static const int istart[4] = { 0, 4, 2, 1 }, istep[4] = { 8, 8, 4, 2 };
             for (int r = 0; r < ih; r++) {
@@ -585,7 +596,7 @@ static int gif_frames(const u8 *d, int n, int *w, int *h, int (*cb)(int w, int h
                     int k = r * iw + x;
                     if (k >= outn) break;
                     int c = idx[k];
-                    if (c == transp) continue;
+                    if (c == transp || ct + c * 3 + 3 > ctend) continue;
                     u8 *o = IMG_RGB + ((iy + y) * W + ix + x) * 3;
                     o[0] = ct[c * 3]; o[1] = ct[c * 3 + 1]; o[2] = ct[c * 3 + 2];
                 }
@@ -618,15 +629,45 @@ int image_gif_frames(const u8 *data, int len, int (*cb)(const u8 *rgb, int w, in
     return nframes;
 }
 
-/* Распаковать данные zlib (2 байта заголовка + deflate) — для PDF. Длина или 0 */
-int zlib_inflate(const u8 *src, int len, u8 *dst, int max)
-{
-    if (len < 3) return 0;
-    return inflate(src + 2, len - 2, dst, max);
-}
-
 int svg_decode(const u8 *data, int len, u8 **rgb, int *pw, int *ph, const char **err);   /* svg.c */
 int webp_decode(const u8 *data, int len, u8 **rgb, int *w, int *h, const char **err); /* webp.c */
+/* (4.7) BMP: раньше его разбирал только Просмотр (до 256x192 и прямо в ядре), теперь — вместе со всеми, в коробке.
+   Без сжатия: 1, 4, 8, 16, 24, 32 бита на точку; битовые маски — обычные (5-5-5, 5-6-5, 8-8-8) */
+static int decode_bmp(const u8 *d, int len, int *pw, int *ph)
+{
+    #define L16(o) (d[o] | d[(o) + 1] << 8)
+    #define L32(o) (d[o] | d[(o) + 1] << 8 | d[(o) + 2] << 16 | (u32)d[(o) + 3] << 24)
+    if (len < 54) return fail_i("BMP: the file is too short");
+    u32 off = L32(10), hs = L32(14), comp = L32(30), ncol = L32(46);
+    int w = (int)L32(18), h = (int)L32(22), bpp = L16(28), up = h > 0;
+    if (w < 1 || w > 16384 || h == 0 || h < -16384 || h > 16384) return fail_i("BMP: bad size");
+    if (h < 0) h = -h;
+    if (w * h > MAX_PIXELS) return fail_i("the picture is too big");
+    if (hs < 40 || hs > (u32)len - 14 || (comp != 0 && !(comp == 3 && (bpp == 16 || bpp == 32))) ||
+        (bpp != 1 && bpp != 4 && bpp != 8 && bpp != 16 && bpp != 24 && bpp != 32)) return fail_i("this kind of BMP is not supported");
+    int row = (w * bpp + 31) / 32 * 4, g6 = 0;
+    if (off > (u32)len || (u32)row * h > (u32)len - off) return fail_i("BMP: the file is cut off");
+    if (comp == 3 && bpp == 16 && len >= 62) g6 = L32(58) == 0x7E0;
+    const u8 *pal = d + 14 + hs;
+    if (bpp <= 8) { if (!ncol || ncol > 1u << bpp) ncol = 1u << bpp; if (ncol * 4 > (u32)len - 14 - hs) return fail_i("BMP: no palette"); }
+    u8 *o = IMG_RGB;
+    for (int y = 0; y < h; y++) {
+        const u8 *p = d + off + (up ? h - 1 - y : y) * row;
+        for (int x = 0; x < w; x++, o += 3) {
+            if (bpp <= 8) {
+                u32 i = p[x * bpp / 8] >> (8 - bpp - x * bpp % 8) & ((1 << bpp) - 1);
+                const u8 *c = pal + (i < ncol ? i : 0) * 4;
+                o[0] = c[2]; o[1] = c[1]; o[2] = c[0];
+            } else if (bpp == 16) {
+                int v = p[x * 2] | p[x * 2 + 1] << 8, r = v >> (g6 ? 11 : 10) & 31, b = v & 31, g = g6 ? v >> 5 & 63 : (v >> 5 & 31) * 63 / 31;
+                o[0] = r * 255 / 31; o[1] = g * 255 / 63; o[2] = b * 255 / 31;
+            } else { const u8 *c = p + x * (bpp / 8); o[0] = c[2]; o[1] = c[1]; o[2] = c[0]; }
+        }
+    }
+    *pw = w; *ph = h;
+    return 1;
+}
+
 static int svg_like(const u8 *d, int len)                   /* текст, и в начале есть "<svg" */
 {
     int i = 0;
@@ -645,6 +686,7 @@ int image_decode(const u8 *data, int len, u8 **rgb, int *w, int *h, const char *
     if (len >= 8 && data[0] == 0x89 && !memcmp(data + 1, "PNG", 3)) ok = decode_png(data, len, w, h);
     else if (len >= 4 && data[0] == 0xFF && data[1] == 0xD8) ok = decode_jpeg(data, len, w, h);
     else if (len >= 6 && !memcmp(data, "GIF8", 4)) ok = decode_gif(data, len, w, h);
+    else if (len >= 54 && data[0] == 'B' && data[1] == 'M' && !memcmp(data + 6, "\0\0\0\0", 4)) ok = decode_bmp(data, len, w, h);
     else if (svg_like(data, len)) { int r = svg_decode(data, len, rgb, w, h, err); return r; }   /* SVG — svg.c */
     else if (len >= 16 && !memcmp(data, "RIFF", 4) && !memcmp(data + 8, "WEBP", 4)) return webp_decode(data, len, rgb, w, h, err);   /* webp.c */
     else ok = 0;

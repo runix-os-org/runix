@@ -325,7 +325,6 @@ void calc_click(int x, int y)
     for (int r = 0; r < 6; r++)
         for (int c = 0; c < 5; c++)
             if (x >= 6 + c * 38 && x < 6 + c * 38 + 34 && y >= 44 + r * 26 && y < 44 + r * 26 + 22) {
-                sound_fx(698, 30);
                 press(inserts[r][c]);
                 desk_redraw();
                 return;

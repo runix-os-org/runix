@@ -140,11 +140,11 @@ static void cmd_fbcon(char *a)
 static void cmd_about(char *arg)
 {
     (void)arg;
-    kprintf("Runix %s \"%s\" (%s) - kernel written in C.\n", RUNIX_VERSION, T(RUNIX_ELEMENT), RUNIX_BITS);
+    kprintf("Runix %s \"%s\" (%s) - kernel written in C.\n", T(RUNIX_VERSION), T(RUNIX_ELEMENT), RUNIX_BITS);
 #ifdef DISTRO
     kprintf("Based on Runix " RUNIX_BASE ". Source code: github.com/runix-os-org/runix\n");
 #else
-    kprintf("%s\n", T("Each version is named after a chemical element: 4.5 = element 45, Rhodium (Rh)."));
+    kprintf("%s\n", T("Each version is named after a chemical element: 4.6 = element 46, Palladium (Pd)."));
 #endif
     kprintf("Released " RUNIX_DATE ". Author: " RUNIX_AUTHOR ".\n");
     kprintf("Own drivers for the screen, disks, network, sound,\n");
@@ -267,6 +267,7 @@ static void cmd_reboot(char *arg)
         reboot_menu_keep();
     }
     kprintf("Rebooting...\n");
+    lx_quit_wait();
     reboot();
 }
 
@@ -274,6 +275,7 @@ static void cmd_shutdown(char *arg)
 {
     (void)arg;
     kprintf("Shutting down...\n");
+    lx_quit_wait();
     shutdown();
     sleep_ms(500);
     set_color(LIGHTRED, BLACK);
@@ -556,7 +558,7 @@ static void cmd_net(char *arg)
     (void)arg;
     if (!net_up()) {
         kprintf("Starting the network (DHCP)...\n");
-        if (!net_init()) { if (bcm_diag[0]) kprintf("%s\n", bcm_diag); error("No network: no card or no DHCP answer."); return; }
+        if (!net_init()) { if (bcm_diag[0]) kprintf("%s\n", bcm_diag); lan_info(); error("No network: no card or no DHCP answer."); return; }
     }
     u8 mac[6]; u32 ip, gw, mask, dns;
     char a[16], b[16], c[16], d[16];
@@ -566,6 +568,7 @@ static void cmd_net(char *arg)
             mac[0], mac[1], mac[2], mac[3], mac[4], mac[5]);
     kprintf("Address: %s  mask %s\n", a, b);
     kprintf("Gateway: %s  DNS %s\n", c, d);
+    lan_info();
     if (bcm_diag[0]) { char t[200]; bcm_stats(t, sizeof(t)); kprintf("%s\n", t); }
 }
 
@@ -628,9 +631,34 @@ static void cmd_count(char *arg)
 /* Программе нужно окно? (метка RUNIX_WINDOW_APP из prog/app.h внутри файла) */
 /* где программа: /bin, потом /data/bin, /usb/bin, /mac/bin (большие программы из Store не влезают на дискету);
    полный путь (/mac/doom) — как есть. 1 — нашли (путь в path) */
+/* (4.6) Chrome и Brave: ставит ruinst install chrome (ext2/chrome.c) — на раздел Data или на флешку */
+static int browser_at(const char *name, char *out)
+{
+#ifdef __x86_64__
+    static const char *const at[] = { "/data", "/usb" };
+    char p[48]; u32 z;
+    for (int i = 0; i < 2; i++) { ksprintf(p, "%s/%s/%s", at[i], name, name); if (fs_stat(p, &z) == 1 && z > 100000000) { if (out) memcpy(out, p, strlen(p) + 1); return 1; } }
+#else
+    (void)name; (void)out;
+#endif
+    return 0;
+}
+int chrome_path(char *out) { return browser_at("chrome", out); }
+int brave_path(char *out) { return browser_at("brave", out); }
+int browser_path(char *out) { return (!parental_blocked("chrome") && chrome_path(out)) || (!parental_blocked("brave") && brave_path(out)); }
+int chrome_fit(void)                            /* 64 бита и достаточно памяти (её измеряем при включении) */
+{
+#ifdef __x86_64__
+    return (1024 + BOOT_MEM_KB) / 1024 >= CHROME_MB && !retro_mode() && !kids_mode();
+#else
+    return 0;
+#endif
+}
 int find_program(const char *name, char *path)
 {
     u32 size;
+    if (!strcmp(name, "chrome") && chrome_path(path)) return 1;
+    if (!strcmp(name, "brave") && brave_path(path)) return 1;
     if (name[0] == '/') { ksprintf(path, "%s", name); return fs_stat(path, &size) == 1; }
     static const char *dirs[] = { "/bin", "/data/bin", "/usb/bin", "/mac/bin", 0 };
     for (int i = 0; dirs[i]; i++) {
@@ -638,7 +666,7 @@ int find_program(const char *name, char *path)
         ksprintf(path, "%s/%s.rux", dirs[i], name); if (fs_stat(path, &size) == 1) return 1;   /* (4.5) chess -> chess.rux */
     }
     ksprintf(path, "%s%s%s", fs_cwd(), fs_cwd()[1] ? "/" : "", name);    /* игра.rux в текущей папке */
-    { int l = strlen(name); if (l > 4 && !strcmp(name + l - 4, ".rux") && fs_stat(path, &size) == 1) return 1; }
+    { int l = strlen(name); if (l > 4 && (!strcmp(name + l - 4, ".rux") || exe_name(name)) && fs_stat(path, &size) == 1) return 1; }
     ksprintf(path, "/bin/%s", name);
     return 0;
 }
@@ -817,7 +845,7 @@ static const struct command commands[] = {
     { "read",     cmd_read,     "read a big text in the Reader window (search: Ctrl+F)" },
     { "res",      cmd_res,      "desktop screen size: res auto | res 1280x720" },
     { "pdf",      cmd_pdf,      "the text of a PDF file: pdf FILE.pdf" },
-    { "update",   cmd_update,   "new Runix from your Mac: update | update check" },
+    { "update",   cmd_update,   "update Runix: update | update check | update back" },
     { "wav",      cmd_wav,      "play a WAV sound file: wav FILE.wav" },
     { "voice",    cmd_voice,    "voice commands: voice learn, then voice (or F6 on the desktop)" },
     { "log",      cmd_log,      "system log: log | log save | log clear" },
@@ -881,7 +909,7 @@ static const struct command commands[] = {
     { "passwd",   cmd_passwd,   "change the password" },
     { "passwd2",  cmd_passwd2,  "second password (optional): add, change or remove it" },
     { "parent",   cmd_parent,   "parental control: parent kid time 60 | hours 8-21 | block doom" },
-    { "install",  cmd_install,  "install Runix on the hard disk" },
+    { "install",  cmd_install,  "install Runix (from a flash drive or CD)" },
     { "win",      cmd_win,      "in RuniDesk: run a program in its own window" },
     { "run",      cmd_run,      "run a program: run /bin/hello" },
     { "ruinst",   cmd_ruinst,   "package manager: ruinst update|install NAME" },
@@ -895,8 +923,8 @@ static const struct command commands[] = {
     { "powerbutton", cmd_powerbutton, "what the power button does: powerbutton sleep | powerbutton off" },
     { "sleep",    power_sleep_cmd, "sleep: screen off until a key, the mouse or the power button" },
     { "brightness", cmd_brightness, "screen brightness: brightness 20..100" },
-    { "display",  cmd_display,  "external VGA monitor: display both | monitor | laptop" },
-    { "gma",      cmd_gma,      "Intel GMA 950/X3100/4500MHD laptop graphics: info" },
+    { "display",  cmd_display,  "second monitor (VGA, HDMI): display both | monitor | laptop" },
+    { "gma",      cmd_gma,      "Intel graphics (GMA, HD, UHD, Iris): info" },
     { "guest",    cmd_guest,    "guest login without a password: guest on / guest off" },
     { "userdel",  cmd_userdel,  "remove a user: userdel NAME" },
     { "su",       cmd_su,       "work as another user: su NAME" },
@@ -1009,7 +1037,12 @@ void shell_run(void)
     bt_boot();                                          /* (3.3) Bluetooth: сопряжённые джойстики и клавиатуры подключатся сами */
     if (vcs_mode()) { shell_autodesk = 0; vcs_menu(); }   /* (3.3) флешка Runix VCS: сразу меню для джойстика */
     if (server_mode()) { shell_autodesk = 0; server_boot(); }   /* (3.5) Runix Server: службы, без рабочего стола */
-    if (shell_autodesk) { shell_autodesk = 0; desk_run(); }
+    if (shell_autodesk) {
+        int setup = shell_autodesk == 2;
+        shell_autodesk = 0;
+        if (setup) { char a[] = "first"; cmd_install(a); }   /* (4.7) первый запуск с флешки или CD: установка, потом стол */
+        desk_run();
+    }
     for (;;) {
         const char *user = user_name();
         if (fs_ready() && user[0]) {            /* "имя@runix:/папка> " */
@@ -1025,7 +1058,6 @@ void shell_run(void)
         set_color(text_color, BLACK);
         read_line(line);
         remember(line);
-        if (line[0]) desk_undo_ready = 0;   /* Ctrl+Z работает только сразу */
         shell_exec(line);
     }
 }
@@ -1277,6 +1309,7 @@ int shell_is_long(const char *line)
     if (l && line[l - 1] == '&') return 0;              /* фон — как раньше */
     if (!strcmp(w, "sh") || (n > 3 && !strcmp(w + n - 3, ".sh"))) return 1;
     if (script_wants(line)) return 1;
+    if (!strcmp(line, "ruinst install chrome") || !strcmp(line, "ruinst remove chrome") || !strcmp(line, "ruinst install brave") || !strcmp(line, "ruinst remove brave")) return 1;   /* (4.6) несколько минут */
     if (!strcmp(w, "hwtest")) return 1;                  /* (4.4) долгая (минута с лишним) — в своей задаче, стол не замирает */
     for (int i = 0; commands[i].name; i++) if (!strcmp(w, commands[i].name)) return 0;   /* встроенная команда */
     char path[FS_PATH_MAX];

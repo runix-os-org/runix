@@ -125,9 +125,6 @@ void sound_note(int freq, int ms)
     if (!sb16 && !hda) speaker(0);
 }
 
-/* Щелчок после изменения в Настройках, Часах: можно выключить (Настройки > Звук) */
-void sound_click(int freq, int ms) { if (fs_setting_get(SET_CLICK_OFF) != 1) sound_fx(freq, ms); }
-
 /* Короткий звук для игр: со звуковой картой не ждём */
 void sound_fx(int freq, int ms)
 {

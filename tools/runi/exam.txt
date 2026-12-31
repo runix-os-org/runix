@@ -1,0 +1,34 @@
+unknown|почему трава зелёная|сколько стоит самолёт|кто придумал телефон|приготовь мне ужин|как поймать рыбу|зачем людям сны|сколько ног у паука|нарисуй мне лошадь|кто написал войну и мир|what is the capital of peru|how do birds fly|sing me a song|who is the president|buy a new car
+greeting|приветствую|хеллоу|доброго времени суток|здорова|привет как там тебя|good afternoon|howdy|hello my friend
+thanks|спасибо тебе огромное|благодарствую|вот спасибо|ты супер|you rock thanks|many thanks|thank you so much
+who|ты вообще кто такая|какое у тебя имя|ты человек или машина|кто твой создатель|расскажи о себе|tell me about yourself|are you a human|who created you
+howareyou|как твои дела|как самочувствие|как ты там поживаешь|как сама|how are you doing today|how do you do|are you ok
+help|в чём ты можешь помочь|что ты вообще умеешь делать|нужна помощь|расскажи что умеешь|какие у тебя функции|what are your features|i need help|teach me how to use you
+open|открой-ка мне калькулятор|врубай браузер|хочу порисовать в пейнте|запусти пожалуйста блокнот|мне бы календарь|нужен терминал|покажи настройки системы|could you start the terminal|i need the calculator|let me see the calendar|please launch notepad|включи музыкальный плеер
+game|хочу в тетрис|давай сыграем в шашки|включи какую-нибудь игру|погнали в змейку|запусти шахматы|скучно мне|can we play chess|give me some game|i want tetris|let's have a game of snake
+time|сколько время|скажи который час|а времени сколько|который сейчас час|подскажи пожалуйста сколько времени|do you know what time it is|got the time|show me the current time
+date|какое число сегодня|какой нынче день|скажи дату|сегодня какой день недели|какое у нас число|which day of the week is it|tell me today's date|what is the day today
+weather|какая сегодня погода|на улице тепло|идёт ли дождь|что там с погодой на завтра|будет ли снег|брать ли зонтик|will it snow tomorrow|how is the weather today|is it warm outside|is it raining
+dark_on|включи ночную тему|хочу тёмное оформление|сделай окна тёмными|сделай потемнее окна|переключи на тёмную тему|enable dark mode|switch to dark theme|i want dark windows
+dark_off|верни светлую тему|отключи тёмный режим|сделай окна светлыми|включи светлую тему|хочу светлое оформление|switch to light mode|disable dark mode|bring back the light theme
+shutdown|выключай комп|выруби компьютер|заверши работу системы|можешь выключить компьютер|отключай систему|please turn the computer off|power down the machine|shut the computer down
+reboot|перезагрузи систему|сделай перезагрузку|перезапусти комп|давай перезагрузимся|restart my computer|do a reboot|restart the system please
+lock|поставь блокировку|заблокируй компьютер|закрой доступ к компьютеру|запри экран|please lock my screen|lock my pc|lock it
+shot|сфотографируй экран|сделай скрин|нужен скриншот|сохрани картинку экрана|make a screenshot|take a picture of the screen|grab the screen
+sound_on|включи звуки обратно|хочу слышать звук|сделай чтобы был звук|верни звуки|turn the audio on|give me the sound back|please unmute
+sound_off|выключи все звуки|сделай тихо|замолчи|не шуми|отключи звуки|turn the audio off|no sound please|make it silent
+bright_up|сделай экран ярче|добавь яркости|повысь яркость|экран тусклый|turn up the brightness|make the screen brighter|the screen is too dim
+bright_down|сделай экран темнее|убавь яркость экрана|понизь яркость|слишком яркий экран|turn down the brightness|make the screen dimmer|lower the brightness
+memory|сколько памяти занято|хватает ли памяти|покажи оперативную память|сколько осталось оперативки|show memory usage|how much ram is free|is there enough memory
+battery|сколько осталось заряда|какой заряд у батареи|надолго хватит батареи|пора ли заряжать|how much charge is left|show battery level|do i need to charge
+wifi|я подключён к интернету|почему нет интернета|работает ли сеть|какой у меня айпи|есть ли сеть|is wifi working|what is my ip address|am i connected to the internet
+about|какая у меня версия системы|что это за система|какой тут процессор|покажи сведения о компьютере|which version is this|tell me about this system|show computer info
+calc|сколько получится 15 * 4|посчитай пожалуйста 200 / 8|чему равно 7 + 8|45 умножить на 3 это сколько|сложи 5 и 6|what do you get for 9 * 9|please calculate 100 - 37|how much will 12 + 30 be
+joke|расскажи что-нибудь смешное|знаешь анекдоты|хочу посмеяться|давай шутку|пошути ещё|do you know any jokes|tell me something funny|cheer me up
+find|помоги найти реферат|куда делся мой дневник|не могу найти фото|поищи файл отчёт|где у меня лежит курсовая|i can not find my report|help me find photo.jpg|where did my notes go
+wallpaper|поставь другие обои|хочу новые обои|обои надоели|поменяй фон рабочего стола|set another wallpaper|i want a new wallpaper|change my desktop picture
+theme|поставь другую тему|хочу другие цвета окон|измени тему оформления|тема надоела|set another theme|i want different colors|switch the theme
+trash|выброси мусор|опустоши корзину|почисти корзину|удали мусор из корзины|please empty the bin|throw out the trash|delete everything in the trash
+backup|сделай копию моих файлов|создай резервную копию|нужен бэкап|сохрани копию всех файлов|create a backup|i need a backup|make a copy of my files
+clear|почисти экран|убери всё с экрана|очисти консоль|clear the console|wipe the screen|clear everything on the screen
+bye|прощай|до встречи|ну пока|всего хорошего|бывай|see you later|good bye runi|bye bye

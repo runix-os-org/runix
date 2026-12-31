@@ -12,7 +12,7 @@
 #include "js.h"
 
 /* ---------------- фильтры картинки ---------------- */
-static u16 fbuf[256 * 192];
+#define fbuf ((u16 *)0x1400000)                  /* (4.6) 20 МБ — рабочая память распаковщиков картинок (image.c): только на время фильтра */
 static int clamp(int v) { return v < 0 ? 0 : v > 255 ? 255 : v; }
 static void picture_filter(int f, u16 *img, int w, int h)
 {
@@ -376,6 +376,8 @@ int x2_say(const char *t) { return say(t, 0); }
 int x2_op(int op, int n, char *buf, const char *s)
 {
     if (op == 30) { picture_filter(n, (u16 *)buf, (int)((unsigned long)s & 0xFFFF), (int)((unsigned long)s >> 16 & 0xFFFF)); desk_redraw(); return 1; }
+    if (op == 125) { extern int chrome_install(int which); return chrome_install(n); }   /* (4.6) ruinst install chrome */
+    if (op >= 120 && op < 127) { extern int lxbig_op(int, int, char *, const char *); return lxbig_op(op, n, buf, s); }   /* (4.6) большие программы Linux */
     if (op == 100) return say(buf, n);
     if (op == 101) { wav_mem(0, 0); return 1; }
     if (op >= 60 && op < 76) { extern int apps2_op(int, int, char *); return apps2_op(op, n, buf); }

@@ -182,6 +182,10 @@ int puts(const char *s) { fputs(s, stdout); return putchar('\n'); }
 void perror(const char *s) { if (s && *s) fprintf(stderr, "%s: ", s); fprintf(stderr, "%s\n", strerror(errno)); }
 
 /* ---------- printf ---------- */
+#ifdef RX_EXE
+int rx_wide;                                               /* wprintf: %s — широкая строка */
+int rx_w2u(const unsigned short *w, int n, char *o);       /* UTF-16 -> UTF-8 (win.c) */
+#endif
 struct sink { char *p; size_t n, len; FILE *f; };
 static void emit(struct sink *k, char c)
 {
@@ -238,7 +242,11 @@ static int vformat(struct sink *k, const char *fmt, va_list ap)
         if (*fmt != '%') { emit(k, *fmt); continue; }
         fmt++;
         int left = 0, plus = 0, space = 0, alt = 0, width = 0, prec = -1, lng = 0;
+#ifdef RX_EXE
+        int hh = 0;
+#endif
         char pad = ' ';
+        int ldbl = 0;                                      /* (4.7) %Lf — long double (C++) */
         for (;; fmt++) {
             if (*fmt == '-') left = 1; else if (*fmt == '+') plus = 1; else if (*fmt == ' ') space = 1;
             else if (*fmt == '#') alt = 1; else if (*fmt == '0') pad = '0'; else break;
@@ -247,15 +255,21 @@ static int vformat(struct sink *k, const char *fmt, va_list ap)
         else while (isdigit((unsigned char)*fmt)) width = width * 10 + (*fmt++ - '0');
         if (*fmt == '.') { fmt++; prec = 0; if (*fmt == '*') { prec = va_arg(ap, int); fmt++; } else while (isdigit((unsigned char)*fmt)) prec = prec * 10 + (*fmt++ - '0'); }
         for (;; fmt++) {
-            if (*fmt == 'l') lng++; else if (*fmt == 'h') ; else if (*fmt == 'z' || *fmt == 't' || *fmt == 'j') lng = *fmt == 'j' ? 2 : lng; else if (*fmt == 'L') lng = 2; else break;
+#ifdef RX_EXE                                               /* (4.6) printf как у Windows: %I64d, %ls, %S */
+            if (*fmt == 'I') { if (fmt[1] == '6' && fmt[2] == '4') { lng = 2; fmt += 2; } else if (fmt[1] == '3' && fmt[2] == '2') fmt += 2; continue; }
+            if (*fmt == 'h') { hh = 1; continue; }
+            if (*fmt == 'w') { lng = 1; continue; }
+#endif
+            if (*fmt == 'l') lng++; else if (*fmt == 'h') ; else if (*fmt == 'z' || *fmt == 't' || *fmt == 'j') lng = *fmt == 'j' ? 2 : lng; else if (*fmt == 'L') { lng = 2; ldbl = 1; } else break;
         }
         if (left) pad = ' ';
+        if (prec > 200) prec = 200;                         /* (4.6) "%.900f" переполнял buf */
         char buf[400]; int n = 0;
         switch (*fmt) {
         case 'd': case 'i': {
             long long v = lng >= 2 ? va_arg(ap, long long) : lng ? va_arg(ap, long) : va_arg(ap, int);
             unsigned long long u = v < 0 ? -(unsigned long long)v : (unsigned long long)v;
-            char t[24]; int m = 0;
+            char t[208]; int m = 0;
             do { t[m++] = '0' + u % 10; u /= 10; } while (u);
             while (m < prec) t[m++] = '0';
             if (v < 0) buf[n++] = '-'; else if (plus) buf[n++] = '+'; else if (space) buf[n++] = ' ';
@@ -269,13 +283,32 @@ static int vformat(struct sink *k, const char *fmt, va_list ap)
             if (*fmt == 'p') { u = (unsigned)va_arg(ap, void *); buf[n++] = '0'; buf[n++] = 'x'; }
             else u = lng >= 2 ? va_arg(ap, unsigned long long) : lng ? va_arg(ap, unsigned long) : va_arg(ap, unsigned);
             if (alt && *fmt == 'x' && u) { buf[n++] = '0'; buf[n++] = 'x'; }
-            char t[24]; int m = 0;
+            char t[208]; int m = 0;
             const char *dg = *fmt == 'X' ? "0123456789ABCDEF" : "0123456789abcdef";
             do { t[m++] = dg[u % base]; u /= base; } while (u);
             while (m < prec) t[m++] = '0';
             while (m) buf[n++] = t[--m];
             emit_str(k, buf, n, width, left, prec >= 0 ? ' ' : pad);
             break; }
+#ifdef RX_EXE
+        case 'C': case 'S': case 'c': case 's': {
+            int big = *fmt == 'C' || *fmt == 'S', wide = hh ? 0 : lng ? 1 : big ? !rx_wide : rx_wide;
+            unsigned short one[2] = { 0, 0 };
+            const void *p;
+            if (*fmt == 'c' || *fmt == 'C') { one[0] = (unsigned short)va_arg(ap, int); if (!wide) one[0] &= 0xFF; p = one; if (prec < 1) prec = 1; }
+            else p = va_arg(ap, const void *);
+            if (!p) { p = "(null)"; wide = 0; }
+            if (wide) {
+                const unsigned short *w = p; int l = 0;
+                while ((prec < 0 || l < prec) && w[l]) l++;
+                char *u = malloc(l * 3 + 1);
+                if (!u) break;
+                int b = rx_w2u(w, l, u);
+                emit_str(k, u, b, width, left, ' ');
+                free(u);
+            } else emit_str(k, p, p == (void *)one ? 1 : prec >= 0 ? (int)strnlen(p, prec) : (int)strlen(p), width, left, ' ');
+            break; }
+#else
         case 'c': buf[0] = (char)va_arg(ap, int); emit_str(k, buf, 1, width, left, ' '); break;
         case 's': {
             const char *s = va_arg(ap, const char *);
@@ -283,8 +316,9 @@ static int vformat(struct sink *k, const char *fmt, va_list ap)
             int l = prec >= 0 ? (int)strnlen(s, prec) : (int)strlen(s);
             emit_str(k, s, l, width, left, ' ');
             break; }
+#endif
         case 'f': case 'F': case 'e': case 'E': case 'g': case 'G': {
-            double v = va_arg(ap, double);
+            double v = ldbl ? (double)va_arg(ap, long double) : va_arg(ap, double);
             int m = 0;
             if (plus && v >= 0) buf[m++] = '+'; else if (space && v >= 0) buf[m++] = ' ';
             m += fmt_double(buf + m, v, prec, *fmt == 'F' ? 'f' : *fmt, alt);

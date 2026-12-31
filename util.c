@@ -159,6 +159,5 @@ void util_click(int x, int y)
         if (memtest(mem_progress, &kb, &bad)) { ksprintf(l, "Memory OK: %u MB tested", kb / 1024); log_add(l); }
         else { ksprintf(l, "Memory ERROR at %08x", bad); log_add(l); }
     }
-    sound_fx(880, 40);
     desk_redraw();
 }

@@ -1,26 +1,29 @@
 /* ============================================================
-   mail.c — "Почта": читать письма по POP3 (в модуле /sys/ext.bin).
+   mail.c — "Почта" (в модуле /sys/ext.bin): забрать письма и отправить.
 
-   POP3 — простой разговор с почтовым сервером строками:
-     USER имя / PASS пароль   — войти
-     STAT                     — сколько писем
-     TOP n 0                  — заголовки письма n (от кого, тема)
-     RETR n                   — письмо целиком
-     QUIT
-   Ответ "+OK ..." — хорошо, "-ERR ..." — ошибка. Письмо кончается
-   строкой из одной точки. Порт 995 — то же самое через TLS
-   (шифрование, как в https), порт 110 — без шифрования.
-   Темы вида =?UTF-8?B?...?= (base64) и =?UTF-8?Q?...?= раскодируем,
-   русские буквы показываем. Письмо открывается в окне Reader.
-   Ящик (сервер, порт, имя, пароль) — в файле .mail в домашней
-   папке. ВНИМАНИЕ: пароль там лежит открытым текстом.
+   IMAP (порт 993, 143 — без шифрования): письма живут на сервере, и
+   телефон видит то же самое — прочитано, удалено, отправлено:
+     a1 LOGIN имя пароль, a2 LIST (какие есть папки), a3 SELECT папка,
+     a4 FETCH 1:20 (UID FLAGS BODY.PEEK[...]) — заголовки,
+     UID FETCH n BODY[] — письмо, UID COPY / STORE / EXPUNGE — в корзину.
+     Длинное сервер шлёт как {число}, а потом ровно столько байт.
+   POP3 (порт 995 или 110): просто забрать — USER, PASS, STAT, TOP, RETR, DELE.
+   Отправка — SMTP (ниже).
+   Разбирает письма не ядро, а коробка (mime.c, box.c): их пишут чужие люди.
+   Ящик (сервер, порт, имя, пароль) — в файле .mail в домашней папке.
+   ВНИМАНИЕ: пароль там лежит открытым текстом (программам он не виден: kguard.c).
    ============================================================ */
 #include "runix.h"
+#include "box/box.h"
 
+#define RAW    ((char *)0xD00000)               /* письмо как пришло: до 14 МБ */
+#define RAW_MAX 0xE00000
+#define TEXT   ((char *)0xC00000)               /* письмо текстом: до 1 МБ */
+#define TEXT_MAX 0xF0000
 #define MAXMSG 20
 static char server[64], user[64], pass[64], smtp[64];
-static int port = 995, loaded, smtp_port = 465;
-static struct { int num; char from[48], subject[64]; } msgs[MAXMSG];
+static int port = 993, loaded, smtp_port = 465;
+static struct { u32 num; int seen; char from[48], subject[64]; } msgs[MAXMSG];   /* num: POP3 — номер, IMAP — UID */
 static int nmsg, total, sel;
 /* (4.1) папки: 0 Входящие (на сервере), 1 Отправленные, 2 Сохранённые, 3 Корзина —
    письма текстом в ~/Mail/Sent, ~/Mail/Saved, ~/Mail/Trash */
@@ -30,7 +33,11 @@ static int folder;
 static struct { char file[28], from[36], subject[56]; } loc[MAXMSG];
 static int nloc, del_arm = -1;
 static char status[80];
+static char f_sent[64], f_trash[64];            /* папки на сервере IMAP: как их там зовут ("" — нет) */
+static struct mime_res mres;
 static int secure_conn;
+static int imap(void) { return port == 993 || port == 143; }
+static int remote(void) { return !folder || (imap() && ((folder == 1 && f_sent[0]) || (folder == 3 && f_trash[0]))); }   /* эта папка — на сервере */
 static u8 rbuf[2048];
 static int rn, rp;
 
@@ -118,113 +125,189 @@ static int open_to(const char *host, int prt, int tls)
     rn = rp = 0;
     return 1;
 }
-static int open_conn(void) { return open_to(server, port, port == 995); }
+static int open_conn(void) { return open_to(server, port, port == 995 || port == 993); }
 
 static void close_conn(void)
 {
     char r[128];
-    cmd("QUIT\r\n", r, sizeof(r));
+    if (imap()) c_write("zz LOGOUT\r\n"); else cmd("QUIT\r\n", r, sizeof(r));
     if (secure_conn) tls_close();
     tcp_finish();
     tcp_unlock();
 }
 
-/* ---------- раскодировать ---------- */
-static int b64v(int c)
-{
-    if (c >= 'A' && c <= 'Z') return c - 'A';
-    if (c >= 'a' && c <= 'z') return c - 'a' + 26;
-    if (c >= '0' && c <= '9') return c - '0' + 52;
-    if (c == '+') return 62;
-    if (c == '/') return 63;
-    return -1;
-}
-
-static int b64_decode(const char *s, int n, u8 *out)
-{
-    int k = 0, bitsv = 0, nb = 0;
-    for (int i = 0; i < n; i++) {
-        int v = b64v((u8)s[i]);
-        if (v < 0) continue;
-        bitsv = bitsv << 6 | v; nb += 6;
-        if (nb >= 8) { nb -= 8; out[k++] = (u8)(bitsv >> nb); }
-    }
-    return k;
-}
-
-static int hexv(int c) { return c >= '0' && c <= '9' ? c - '0' : (c | 32) >= 'a' && (c | 32) <= 'f' ? (c | 32) - 'a' + 10 : -1; }
-
-/* UTF-8 -> наши буквы (русские), прочее UTF-8 — '?' */
+/* UTF-8 -> наши буквы; можно на месте (out == s) */
 static int utf8_ours(const u8 *s, int n, char *out, int max)
 {
     int k = 0;
     for (int i = 0; i < n && k < max - 1; i++) {
         u8 c = s[i];
-        if ((c == 0xD0 || c == 0xD1) && i + 1 < n) { out[k++] = (char)cyr_from_utf8(c, s[i + 1]); i++; }
-        else if (c >= 0xC0) { out[k++] = '?'; while (i + 1 < n && (s[i + 1] & 0xC0) == 0x80) i++; }
-        else if (c >= 0x80) continue;
-        else out[k++] = c;
+        if (c < 0x80) { out[k++] = c; continue; }
+        if (c < 0xC0) continue;
+        int m = c < 0xE0 ? 1 : c < 0xF0 ? 2 : 3;
+        u32 cp = c & (0x3F >> m);
+        while (m-- && i + 1 < n && (s[i + 1] & 0xC0) == 0x80) cp = cp << 6 | (s[++i] & 0x3F);
+        const char *sm = cp >= 0x2600 ? smile_of(cp) : 0;                         /* (4.7) смайлик -> " :) " */
+        if (sm && k < max - 5 && (out != (const char *)s || k + 4 <= i + 1)) { if (k && out[k - 1] != ' ' && out[k - 1] != '\n') out[k++] = ' '; out[k++] = sm[0]; out[k++] = sm[1]; if (i + 1 < n && s[i + 1] > ' ') out[k++] = ' '; continue; }
+        out[k++] = cp == 0xA0 ? ' ' : (char)cp_to_code(cp);
     }
     out[k] = 0;
     return k;
 }
+static void ours(const char *u, char *out, int max) { utf8_ours((const u8 *)u, strlen(u), out, max); }
 
-/* Заголовок: "=?UTF-8?B?...?=" и "=?UTF-8?Q?...?=" — по-человечески */
-static void header_text(const char *s, char *out, int max)
+/* ---------- IMAP ---------- */
+static int im_tag, lit;                             /* lit — сколько байт пришло в RAW (-1 — не было) */
+static char im[1024];                               /* строка ответа; после {число} — её продолжение */
+static int im_line(void)
 {
-    static u8 tmp[512];
-    int k = 0;
-    for (const char *p = s; *p && k < 500; ) {
-        if (p[0] == '=' && p[1] == '?') {
-            const char *q1 = p + 2;
-            while (*q1 && *q1 != '?') q1++;
-            if (!*q1) break;
-            int enc = q1[1] | 32;
-            const char *data = q1 + 3, *end = data;
-            while (*end && !(end[0] == '?' && end[1] == '=')) end++;
-            if (enc == 'b') k += b64_decode(data, end - data, tmp + k);
-            else for (const char *d = data; d < end && k < 500; d++) {
-                if (*d == '_') tmp[k++] = ' ';
-                else if (*d == '=' && hexv(d[1]) >= 0 && hexv(d[2]) >= 0) { tmp[k++] = hexv(d[1]) * 16 + hexv(d[2]); d += 2; }
-                else tmp[k++] = *d;
-            }
-            p = *end ? end + 2 : end;
-            while (*p == ' ' && p[1] == '=' && p[2] == '?') p++;   /* пробел между двумя кусками — лишний */
-            continue;
-        }
-        tmp[k++] = *p++;
+    int n = 0;
+    lit = -1;
+    for (;;) {
+        int g = c_line(im + n, sizeof(im) - n);
+        if (g < 0) return 0;
+        n += g;
+        if (!n || im[n - 1] != '}') return 1;
+        int k = n - 2, len = 0, mul = 1;
+        for (; k >= 0 && im[k] >= '0' && im[k] <= '9' && mul <= 100000000; k--, mul *= 10) len += (im[k] - '0') * mul;
+        if (k < 0 || im[k] != '{') return 1;
+        for (int i = 0; i < len; i++) { int c = c_getc(); if (c < 0) return 0; if (i < RAW_MAX) RAW[i] = c; }
+        lit = len < RAW_MAX ? len : RAW_MAX;
+        n = k;
+        im[n] = 0;
+        if (n > (int)sizeof(im) - 200) return 1;
     }
-    utf8_ours(tmp, k, out, max);
 }
+static int im_run(const char *line, void (*on)(void))   /* команда; on — на каждую строку "* ...". 1 — "OK" */
+{
+    char t[12];
+    int tl;
+    ksprintf(t, "a%d ", ++im_tag); tl = strlen(t);
+    if (!c_write(t) || !c_write(line) || !c_write("\r\n")) return 0;
+    while (im_line()) {
+        if (!strncmp(im, t, tl)) return !strncmp(im + tl, "OK", 2);
+        if (im[0] == '*' && on) on();
+    }
+    ksprintf(im, "a0 connection lost");
+    return 0;
+}
+static const char *im_find(const char *s, const char *w) { int l = strlen(w); for (; *s; s++) if (!strncmp(s, w, l)) return s + l; return 0; }
+static void quote(const char *s, char *o, int max)      /* "строка" с \" и \\ */
+{
+    int n = 0;
+    o[n++] = '"';
+    for (; *s && n < max - 3; s++) { if (*s == '"' || *s == '\\') o[n++] = '\\'; o[n++] = *s; }
+    o[n++] = '"'; o[n] = 0;
+}
+static void on_list(void)                               /* * LIST (\HasNoChildren \Sent) "/" "Sent Items" */
+{
+    char *to = im_find(im, "\\Sent") ? f_sent : im_find(im, "\\Trash") ? f_trash : 0;
+    if (!to || lit >= 0) return;
+    int e = strlen(im), b = e, n = 0;
+    if (e && im[e - 1] == '"') { b = --e; while (b > 0 && !(im[b - 1] == '"' && (b < 2 || im[b - 2] != '\\'))) b--; }
+    else while (b > 0 && im[b - 1] != ' ') b--;
+    for (; b < e && n < 62; b++) to[n++] = im[b];       /* внутри кавычек — уже с \", так и вернём */
+    to[n] = 0;
+}
+static int im_open(void)                                /* войти и узнать папки */
+{
+    if (!open_conn()) return 0;
+    char u[132], p[132], c[280];
+    if (!im_line() || strncmp(im, "* OK", 4)) { ksprintf_n(status, sizeof(status), "server: %s", im); close_conn(); return 0; }
+    quote(user, u, sizeof(u)); quote(pass, p, sizeof(p));
+    ksprintf(c, "LOGIN %s %s", u, p);
+    if (!im_run(c, 0)) { ksprintf(status, "%s", T("Wrong name or password")); close_conn(); return 0; }
+    if (!f_sent[0] && !f_trash[0]) im_run("LIST \"\" \"*\"", on_list);
+    return 1;
+}
+static void on_exists(void) { const char *e = im_find(im, " EXISTS"); if (e && !*e) { int ok; char t[12]; int n = 0; for (const char *q = im + 2; *q >= '0' && *q <= '9' && n < 9; q++) t[n++] = *q; t[n] = 0; total = atoi(t, &ok); } }
+static int im_select(void)
+{
+    char c[90];
+    ksprintf(c, "SELECT \"%s\"", folder == 1 ? f_sent : folder == 3 ? f_trash : "INBOX");
+    total = 0;
+    if (im_run(c, on_exists)) return 1;
+    ksprintf_n(status, sizeof(status), "%s", im);
+    close_conn();
+    return 0;
+}
+static u32 num_after(const char *w) { const char *s = im_find(im, w); u32 v = 0; while (s && *s >= '0' && *s <= '9') v = v * 10 + *s++ - '0'; return v; }
+static void set_head(int i, int len)                    /* заголовки письма (в RAW) -> строка i списка */
+{
+    mime_parse(RAW, len, TEXT, 0, &mres);
+    ours(folder == 1 ? mres.to : mres.from, msgs[i].from, sizeof(msgs[0].from));
+    ours(mres.subject, msgs[i].subject, sizeof(msgs[0].subject));
+    if (!msgs[i].from[0]) ksprintf(msgs[i].from, "?");
+}
+static void on_head(void)                               /* * 12 FETCH (UID 345 FLAGS (\Seen) BODY[...] {200} */
+{
+    int i = total - (int)num_after("* ");
+    if (!im_find(im, " FETCH ") || lit < 0 || i < 0 || i >= MAXMSG) return;
+    msgs[i].num = num_after("UID ");
+    msgs[i].seen = im_find(im, "\\Seen") != 0;
+    set_head(i, lit);
+    if (i >= nmsg) nmsg = i + 1;
+}
+static int got_len;
+static void on_body(void) { if (lit >= 0) got_len = lit; }
 
 /* ---------- проверить почту ---------- */
+static int pop_open(void)                               /* POP3: войти */
+{
+    if (!open_conn()) return 0;
+    char r[256], c[160];
+    int ok = cmd(0, r, sizeof(r));                      /* приветствие */
+    if (!ok) ksprintf_n(status, sizeof(status), "server: %s", r);
+    ksprintf(c, "USER %s\r\n", user);
+    if (ok) ok = cmd(c, r, sizeof(r));
+    ksprintf(c, "PASS %s\r\n", pass);
+    if (ok && !cmd(c, r, sizeof(r))) { ksprintf(status, "%s", T("Wrong name or password")); ok = 0; }
+    if (!ok) close_conn();
+    return ok;
+}
+static int pop_text(void)                               /* строки до "." -> RAW */
+{
+    static char r[1024];
+    int n = 0;
+    for (;;) {
+        int l = c_line(r, sizeof(r));
+        if (l < 0 || !strcmp(r, ".")) return n;
+        char *q = r[0] == '.' ? r + 1 : r;              /* ".." в начале — это "." */
+        l = strlen(q);
+        if (n + l + 1 < RAW_MAX) { memcpy(RAW + n, q, l); n += l; RAW[n++] = '\n'; }
+    }
+}
 static void check(void)
 {
     if (!server[0]) { ksprintf(status, "%s", T("Set up your mailbox first (A)")); return; }
     ksprintf(status, "%s %s:%d ...", T("Connecting to"), server, port);
     desk_redraw(); desk_flush();
-    if (!open_conn()) return;
-    char r[512], c[160];
-    if (!cmd(0, r, sizeof(r))) { ksprintf(status, "server: %s", r); close_conn(); return; }   /* приветствие */
-    ksprintf(c, "USER %s\r\n", user);
-    if (!cmd(c, r, sizeof(r))) { ksprintf(status, "USER: %s", r); close_conn(); return; }
-    ksprintf(c, "PASS %s\r\n", pass);
-    if (!cmd(c, r, sizeof(r))) { ksprintf(status, "%s", T("Wrong name or password")); close_conn(); return; }
-    if (!cmd("STAT\r\n", r, sizeof(r))) { ksprintf(status, "STAT: %s", r); close_conn(); return; }
+    char r[512], c[96];
+    if (imap()) {
+        if (!im_open()) return;
+        if (!remote()) folder = 0;
+        if (!im_select()) return;
+        nmsg = 0;
+        memset(msgs, 0, sizeof(msgs));
+        ksprintf(c, "FETCH %d:%d (UID FLAGS BODY.PEEK[HEADER.FIELDS (FROM TO SUBJECT)])", total > MAXMSG ? total - MAXMSG + 1 : 1, total);
+        if (total && !im_run(c, on_head)) ksprintf_n(r, 70, "%s", im); else r[0] = 0;
+        close_conn();
+        int fresh = 0;
+        for (int i = 0; i < nmsg; i++) fresh += !msgs[i].seen;
+        sel = 0;
+        if (r[0]) ksprintf(status, "%s", r); else ksprintf(status, T("%d letters, new: %d"), total, fresh);
+        return;
+    }
+    if (!pop_open()) return;
+    if (!cmd("STAT\r\n", r, sizeof(r))) { ksprintf_n(status, sizeof(status), "STAT: %s", r); close_conn(); return; }
     int ok;
     total = atoi(r + 4, &ok);
     nmsg = 0;
     for (int m = total; m >= 1 && nmsg < MAXMSG; m--) {   /* новые — сверху */
         ksprintf(c, "TOP %d 0\r\n", m);
         if (!cmd(c, r, sizeof(r))) break;
-        msgs[nmsg].num = m;
-        ksprintf(msgs[nmsg].from, "?");
-        ksprintf(msgs[nmsg].subject, "(no subject)");
-        for (;;) {
-            if (c_line(r, sizeof(r)) < 0 || !strcmp(r, ".")) break;
-            if (!memcmp(r, "From: ", 6) || !memcmp(r, "from: ", 6)) header_text(r + 6, msgs[nmsg].from, sizeof(msgs[0].from));
-            if (!memcmp(r, "Subject: ", 9) || !memcmp(r, "subject: ", 9)) header_text(r + 9, msgs[nmsg].subject, sizeof(msgs[0].subject));
-        }
+        msgs[nmsg].num = m; msgs[nmsg].seen = 1;
+        set_head(nmsg, pop_text());
         nmsg++;
     }
     close_conn();
@@ -304,7 +387,7 @@ static void show_pictures(const char *t, int n)
         int k = 0;
         while (i + k < n && t[i + k] != ',' && t[i + k] != ']' && t[i + k] != '\n' && k < FS_PATH_MAX - 1) { path[k] = t[i + k]; k++; }
         path[k] = 0;
-        static const char *ext[] = { ".png", ".jpg", ".jpeg", ".gif", ".bmp", ".PNG", ".JPG", 0 };
+        static const char *ext[] = { ".png", ".jpg", ".jpeg", ".gif", ".bmp", ".webp", ".PNG", ".JPG", ".JPEG", 0 };
         for (int e = 0; ext[e]; e++) {
             int el = strlen(ext[e]);
             u32 sz;
@@ -317,20 +400,22 @@ static void show_pictures(const char *t, int n)
 /* вложение -> папка Downloads; в текст письма — строка, куда сохранили. Сколько букв дописали */
 static int save_attachment(const char *name, const u8 *d, int n, char *out, int room, int k)
 {
-    char dir[FS_PATH_MAX], fn[28], path[FS_PATH_MAX + 32], line[200];
+    char dir[FS_PATH_MAX], fn[48], path[FS_PATH_MAX + 50], line[240];
     const char *u = user_name();
     if (u[0]) ksprintf(dir, "/home/%s/Downloads", u); else ksprintf(dir, "/Downloads");
     u32 sz;
     if (fs_stat(dir, &sz) != 2) fs_mkdir(dir);
     int l = 0;
-    for (const char *q = name; *q && l < 23; q++) fn[l++] = *q == '/' || *q == '\\' || *q == ':' ? '_' : *q;
+    for (const char *q = name; *q && l < 42; q++) fn[l++] = *q == '/' || *q == '\\' || *q == ':' || (*q == '.' && q == name) ? '_' : *q;
     fn[l] = 0;
     if (!l) ksprintf(fn, "attachment%d", k + 1);
     ksprintf(path, "%s/%s", dir, fn);
+    for (int i = 2; i < 100 && fs_stat(path, &sz); i++) ksprintf(path, "%s/%d-%s", dir, i, fn);   /* (4.6) такой файл уже есть: не затирать */
     int ok = fs_write_file(path, d, n);
     ksprintf(line, ok ? "\n[%s: %s, %d KB]\n" : "\n[%s: %s - can not save]\n", T("Attachment saved"), path, (n + 1023) / 1024);
     int ll = strlen(line);
     if (ll > room) ll = room;
+    if (ll <= 0) return 0;
     memcpy(out, line, ll);
     return ll;
 }
@@ -340,121 +425,72 @@ static void read_msg_to(int i, int show)
 {
     last_len = -1;
     if (i < 0 || i >= nmsg) return;
-    if (!open_conn()) return;
-    char r[1024], c[64];
-    char *out = (char *)0xC00000;                      /* текст письма — в рабочую память */
-    u8 *att = (u8 *)0xD00000;                          /* вложение — следом (до 8 МБ) */
-    int on = 0, in_body = 0, b64 = 0, qp = 0;
-    int parts = 0, in_phdr = 0, p_b64 = 0, p_qp = 0, p_att = 0, p_html = 0, att_n = 0, saved = 0;
-    char p_name[64];
-    p_name[0] = 0;
-    static u8 dec[1024];
-    if (!cmd(0, r, sizeof(r))) { close_conn(); return; }
-    ksprintf(c, "USER %s\r\n", user); cmd(c, r, sizeof(r));
-    ksprintf(c, "PASS %s\r\n", pass);
-    if (!cmd(c, r, sizeof(r))) { close_conn(); ksprintf(status, "%s", T("Wrong name or password")); return; }
-    ksprintf(c, "RETR %d\r\n", msgs[i].num);
-    if (!cmd(c, r, sizeof(r))) { close_conn(); ksprintf(status, "RETR: %s", r); return; }
-    for (;;) {
-        int n = c_line(r, sizeof(r));
-        if (n < 0 || !strcmp(r, ".")) break;
-        char *line = r[0] == '.' ? r + 1 : r;           /* ".." в начале — это "." */
-        if (on > 0xF0000) continue;
-        if (!in_body) {
-            if (!line[0]) { in_body = 1; out[on++] = '\n'; continue; }
-            if (!memcmp(line, "Content-Transfer-Encoding: base64", 33)) b64 = 1;
-            if (!memcmp(line, "Content-Transfer-Encoding: quoted-printable", 43)) qp = 1;
-            if (!memcmp(line, "From: ", 6) || !memcmp(line, "To: ", 4) || !memcmp(line, "Subject: ", 9) || !memcmp(line, "Date: ", 6)) {
-                char h[200];
-                int hl = line[0] == 'S' ? 9 : line[0] == 'T' ? 4 : 6;
-                header_text(line + hl, h, sizeof(h));
-                memcpy(out + on, line, hl); on += hl;
-                int l = strlen(h); memcpy(out + on, h, l); on += l;
-                out[on++] = '\n';
-            }
-            continue;
-        }
-        if (!memcmp(line, "--", 2) && line[2] && line[2] != ' ') {        /* граница части письма (multipart) */
-            if (p_att && att_n > 0) on += save_attachment(p_name, att, att_n, out + on, 0xF0000 - on, saved++);
-            parts = 1; in_phdr = 1; p_b64 = p_qp = p_att = p_html = att_n = 0; p_name[0] = 0;
-            continue;
-        }
-        if (in_phdr) {                                  /* заголовки части: кодировка, имя файла */
-            if (!line[0]) { in_phdr = 0; if (p_name[0]) p_att = 1; continue; }
-            if (!memcmp(line, "Content-Transfer-Encoding: base64", 33) || !memcmp(line, "Content-Transfer-Encoding: BASE64", 33)) p_b64 = 1;
-            if (!memcmp(line, "Content-Transfer-Encoding: quoted-printable", 43)) p_qp = 1;
-            if (!memcmp(line, "Content-Type: text/html", 23)) p_html = 1;
-            if (!memcmp(line, "Content-Disposition: attachment", 31)) p_att = 1;
-            for (char *q = line; *q; q++)                /* filename="..." или name="..." */
-                if ((!memcmp(q, "filename=", 9) || (!memcmp(q, "name=", 5) && (q == line || q[-1] == ' ' || q[-1] == ';')))) {
-                    char *v = q + (q[0] == 'f' ? 9 : 5);
-                    if (*v == '"') v++;
-                    char raw[120];
-                    int k = 0;
-                    while (v[k] && v[k] != '"' && v[k] != ';' && k < 119) { raw[k] = v[k]; k++; }
-                    raw[k] = 0;
-                    header_text(raw, p_name, sizeof(p_name));
-                    break;
-                }
-            continue;
-        }
-        if (parts && p_att) {                           /* вложение: копим (base64 -> байты) */
-            if (p_b64 && att_n < 0x7F0000) att_n += b64_decode(line, strlen(line), att + att_n);
-            else if (!p_b64 && att_n < 0x7F0000) { int ll = strlen(line); memcpy(att + att_n, line, ll); att_n += ll; att[att_n++] = '\n'; }
-            continue;
-        }
-        if (parts && p_html) continue;                  /* та же буква в HTML — уже есть простым текстом */
-        int l;
-        int ub64 = parts ? p_b64 : b64, uqp = parts ? p_qp : qp;
-        if (ub64) l = b64_decode(line, strlen(line), dec);
-        else if (uqp) {
-            l = 0;
-            int soft = 0, ll = strlen(line);
-            if (ll && line[ll - 1] == '=') { soft = 1; ll--; }
-            for (int k = 0; k < ll; k++)
-                if (line[k] == '=' && hexv(line[k + 1]) >= 0 && hexv(line[k + 2]) >= 0) { dec[l++] = hexv(line[k + 1]) * 16 + hexv(line[k + 2]); k += 2; }
-                else dec[l++] = line[k];
-            if (!soft) dec[l++] = '\n';
-        } else { l = strlen(line); memcpy(dec, line, l); dec[l++] = '\n'; }
-        on += utf8_ours(dec, l, out + on, 0xF0000 - on);
+    char c[64];
+    int n = -1;
+    if (imap()) {
+        if (!im_open() || !im_select()) return;
+        got_len = -1;
+        ksprintf(c, "UID FETCH %u %s", msgs[i].num, show ? "BODY[]" : "BODY.PEEK[]");
+        if (im_run(c, on_body)) n = got_len;
+        if (n >= 0 && show) msgs[i].seen = 1;
+    } else {
+        char r[256];
+        if (!pop_open()) return;
+        ksprintf(c, "RETR %d\r\n", (int)msgs[i].num);
+        if (cmd(c, r, sizeof(r))) n = pop_text();
     }
-    if (p_att && att_n > 0) on += save_attachment(p_name, att, att_n, out + on, 0xF0000 - on, saved++);
     close_conn();
+    if (n < 0) { ksprintf(status, "%s", T("Could not get the letter")); return; }
+    if (!mime_parse(RAW, n, TEXT, TEXT_MAX, &mres)) { ksprintf(status, "%s", T("This letter is broken or harmful: it was stopped")); return; }
+    int on = utf8_ours((u8 *)TEXT, mres.text_len, TEXT, TEXT_MAX + 1);
+    for (int k = 0; k < mres.natt && show; k++) {
+        char nm[64];
+        ours(mres.att[k].name, nm, sizeof(nm));
+        on += save_attachment(nm, (u8 *)RAW + mres.att[k].off, mres.att[k].len, TEXT + on, TEXT_MAX - on, k);
+    }
     last_len = on;
     if (!show) return;
-    if (fs_write_file("/tmp/mail.txt", out, on)) reader_open("/tmp/mail.txt");
-    show_pictures(out, on);
+    if (fs_write_file("/tmp/mail.txt", TEXT, on)) reader_open("/tmp/mail.txt");
+    show_pictures(TEXT, on);
 }
 static void read_msg(int i) { read_msg_to(i, 1); }
 
 /* (4.1) S — сохранить письмо в "Сохранённые"; Del — в корзину (с сервера — удалить там) */
 static void save_letter(void)
 {
-    if (folder != 0 || sel >= nmsg) return;
+    if (!remote() || sel >= nmsg) return;
     read_msg_to(sel, 0);
-    if (last_len > 0 && save_to(2, (char *)0xC00000, last_len)) ksprintf(status, "%s", T("Saved in the folder Saved"));
+    if (last_len > 0 && save_to(2, TEXT, last_len)) ksprintf(status, "%s", T("Saved in the folder Saved"));
 }
 static void delete_letter(void)
 {
-    int cnt = folder ? nloc : nmsg;
+    int cnt = remote() ? nmsg : nloc;
     if (sel >= cnt) return;
     if (del_arm != sel) { del_arm = sel; ksprintf(status, "%s", T(folder == 3 ? "Delete forever? Press Del again" : "To the trash? Press Del again")); return; }
     del_arm = -1;
-    if (folder == 0) {                                   /* с сервера: копию — в корзину, потом DELE */
-        read_msg_to(sel, 0);
-        if (last_len <= 0 || !save_to(3, (char *)0xC00000, last_len)) { ksprintf(status, "%s", T("Could not delete")); return; }
-        if (!open_conn()) return;
-        char r[256], c[64];
-        int ok = cmd(0, r, sizeof(r));
-        ksprintf(c, "USER %s\r\n", user); if (ok) ok = cmd(c, r, sizeof(r));
-        ksprintf(c, "PASS %s\r\n", pass); if (ok) ok = cmd(c, r, sizeof(r));
-        ksprintf(c, "DELE %d\r\n", msgs[sel].num); if (ok) ok = cmd(c, r, sizeof(r));
-        close_conn();                                    /* QUIT — сервер удаляет только теперь */
-        if (!ok) { ksprintf(status, "DELE: %s", r); return; }
+    if (remote()) {                                      /* с сервера: копию — в корзину, потом удалить там */
+        int there = imap() && (folder == 3 || f_trash[0]);   /* корзина — на самом сервере */
+        if (!there) read_msg_to(sel, 0);
+        if (!there && (last_len <= 0 || !save_to(3, TEXT, last_len))) { ksprintf(status, "%s", T("Could not delete")); return; }
+        char c[96];
+        int ok = 1;
+        if (imap()) {
+            if (!im_open() || !im_select()) return;
+            ksprintf(c, "UID COPY %u \"%s\"", msgs[sel].num, f_trash);
+            if (there && folder != 3) ok = im_run(c, 0);
+            ksprintf(c, "UID STORE %u +FLAGS (\\Deleted)", msgs[sel].num);
+            if (ok) ok = im_run(c, 0) && im_run("EXPUNGE", 0);
+        } else {
+            if (!pop_open()) return;
+            ksprintf(c, "DELE %d\r\n", (int)msgs[sel].num);
+            ok = cmd(c, im, sizeof(im));
+        }
+        close_conn();                                    /* POP3: сервер удаляет только после QUIT */
+        if (!ok) { ksprintf_n(status, sizeof(status), "%s: %s", T("Could not delete"), im); return; }
         for (int k = sel; k < nmsg - 1; k++) msgs[k] = msgs[k + 1];
         nmsg--;
         if (sel >= nmsg && sel) sel--;
-        ksprintf(status, "%s", T("Moved to the trash"));
+        ksprintf(status, "%s", T(folder == 3 ? "Deleted" : "Moved to the trash"));
         return;
     }
     char p[FS_PATH_MAX], f[FS_PATH_MAX + 50], t[FS_PATH_MAX], to[FS_PATH_MAX + 50];
@@ -473,15 +509,16 @@ static void open_local(int i)
     fold_path(folder, p);
     ksprintf(f, "%s/%s", p, loc[i].file);
     reader_open(f);
-    char *t = (char *)0xC00000;
+    char *t = TEXT;
     int n = fs_read_file(f, t, 0xF0000);
     if (n > 0) show_pictures(t, n);
 }
 static void set_folder(int f)
 {
     folder = f & 3; sel = 0; del_arm = -1;
-    if (folder) load_folder();
     status[0] = 0;
+    if (imap() && folder != 2 && server[0] && nmsg >= 0) { nmsg = 0; check(); if (folder == (f & 3) && remote()) return; folder = f & 3; status[0] = 0; }   /* папка на сервере */
+    if (folder) load_folder();
 }
 
 /* ---------- окно ---------- */
@@ -507,8 +544,14 @@ static void b64_encode(const u8 *s, int n, char *out)
 
 static int to_utf8(const char *s, char *out, int max)   /* наши русские буквы -> UTF-8 */
 {
-    int n = 0;
-    for (const u8 *p = (const u8 *)s; *p && n < max - 3; p++) {
+    int n = 0, sm, l = strlen(s);
+    for (const u8 *p = (const u8 *)s; *p && n < max - 4; p++) {
+        if ((sm = smile_at(s, (const char *)p - s, l)) >= 0) {                      /* (4.7) ":)" -> настоящий смайлик */
+            u32 cp = smile_cp(sm);
+            if (cp > 0xFFFF) { out[n++] = 0xF0 | cp >> 18; out[n++] = 0x80 | (cp >> 12 & 63); } else out[n++] = 0xE0 | cp >> 12;
+            out[n++] = 0x80 | (cp >> 6 & 63); out[n++] = 0x80 | (cp & 63);
+            p++; continue;
+        }
         if (letter_key(*p)) {
             int cp = code_to_cp(*p);
             out[n++] = 0xC0 | (cp >> 6); out[n++] = 0x80 | (cp & 0x3F);
@@ -542,6 +585,26 @@ static const char *mime_of(const char *name)
 }
 
 static char attach[FS_PATH_MAX];                    /* путь к вложению ("" — без него) */
+
+/* IMAP: копию отправленного — в папку "Отправленные" на сервере, чтобы её видел и телефон */
+static int sent_up(const char *to, const char *subject, const char *body)
+{
+    static char m[1700];
+    char b[420], u[300];
+    if (!imap() || im_find(server, "gmail") || !im_open()) return 0;   /* Gmail кладёт копию сам */
+    int ok = 0;
+    if (f_sent[0]) {
+        b64_encode((const u8 *)u, to_utf8(subject, u, sizeof(u)), b);
+        to_utf8(body, u, sizeof(u));
+        ksprintf(m, "From: <%s>\r\nTo: <%s>\r\nSubject: =?UTF-8?B?%s?=\r\nMIME-Version: 1.0\r\nContent-Type: text/plain; charset=utf-8\r\n\r\n%s\r\n", user, to, b, u);
+        if (attach[0]) { int l = strlen(m); to_utf8(attach, u, sizeof(u)); ksprintf(m + l, "\r\n[%s]\r\n", u); }
+        ksprintf(b, "zy APPEND \"%s\" (\\Seen) {%d}\r\n", f_sent, strlen(m));
+        if (c_write(b) && im_line() && im[0] == '+' && c_write(m) && c_write("\r\n"))
+            while (im_line()) if (!strncmp(im, "zy ", 3)) { ok = !strncmp(im + 3, "OK", 2); break; }
+    }
+    close_conn();
+    return ok;
+}
 
 static int smtp_send(const char *to, const char *subject, const char *body)
 {
@@ -615,7 +678,7 @@ static int smtp_send(const char *to, const char *subject, const char *body)
         rtc_read(&d);
         ksprintf(cp, "To: %s\nSubject: %s\nDate: %02d.%02d.%04d %02d:%02d\n\n%s\n", to, subject, d.day, d.month, d.year, d.hour, d.min, body);
         if (attach[0]) { int l = strlen(cp); ksprintf(cp + l, "\n[%s: %s]\n", T("Attachment"), attach); }
-        save_to(1, cp, strlen(cp));
+        if (!sent_up(to, subject, body)) save_to(1, cp, strlen(cp));
     }
     return ok;
 }
@@ -624,7 +687,8 @@ static void compose(void)
 {
     load_cfg();
     static char to[64], subject[64], body[200];
-    if (!desk_prompt("To (e-mail address)", to, 60) || !to[0]) return;
+    int c = contacts_pick(to, 60);                 /* (4.7) из контактов или набрать */
+    if (c < 0 || (!c && !desk_prompt("To (e-mail address)", to, 60)) || !to[0]) return;
     if (!desk_prompt("Subject", subject, 60)) return;
     body[0] = 0;
     if (!desk_prompt("Text of the letter", body, 196)) return;
@@ -632,7 +696,7 @@ static void compose(void)
     if (!desk_prompt("Attach a file (path; empty - no file)", attach, FS_PATH_MAX - 2)) return;
     { int l = strlen(attach); if (l && attach[l - 1] == '/') attach[0] = 0; }   /* только папка — значит, без файла */
     status[0] = 0;
-    smtp_send(to, subject, body);
+    if (smtp_send(to, subject, body) > 0 && !c) contacts_learn(to);
     attach[0] = 0;                                  /* следующее письмо — снова без файла */
 }
 
@@ -651,7 +715,7 @@ void mail_draw(int x, int y, int w, int h)
         gfx_text_fit(x + 5 + f * 82, y + 21, T(fold_names[f]), f == folder ? BLUE : DARKGRAY, 74, 1);
     }
     gfx_rect(x, y + 31, w, h - 43, WHITE);
-    int cnt = folder ? nloc : nmsg;
+    int rem = remote(), cnt = rem ? nmsg : nloc;
     if (!cnt) gfx_text(x + 6, y + 37, T(folder ? "The folder is empty" : "No letters yet. A - mailbox, C - check, W - write"), DARKGRAY);
     else if (!status[0]) gfx_text(x + w - 4 - gfx_tw(T("S - save, Del - trash, Tab - folder")), y + h - 10, T("S - save, Del - trash, Tab - folder"), DARKGRAY);
     for (int i = 0; i < cnt && 35 + i * 11 < h - 14; i++) {
@@ -659,11 +723,12 @@ void mail_draw(int x, int y, int w, int h)
         if (i == sel) gfx_rect(x + 1, ry - 1, w - 2, 11, i == del_arm ? LIGHTRED : LIGHTCYAN);
         char f[20];
         int k = 0;
-        for (const char *p = folder ? loc[i].from : msgs[i].from; *p && k < 18; p++) f[k++] = *p;
+        if (rem && !msgs[i].seen) gfx_rect(x + 151, ry + 2, 3, 3, RED);   /* непрочитанное */
+        for (const char *p = !rem ? loc[i].from : msgs[i].from; *p && k < 18; p++) f[k++] = *p;
         f[k] = 0;
         gfx_text(x + 4, ry, f, BLUE);
         char sub[60];
-        ksprintf(sub, "%s", folder ? loc[i].subject : msgs[i].subject);
+        ksprintf(sub, "%s", !rem ? loc[i].subject : msgs[i].subject);
         sub[(w - 160) / 8 > 0 && (w - 160) / 8 < 59 ? (w - 160) / 8 : 59] = 0;
         gfx_text(x + 156, ry, sub, BLACK);
     }
@@ -674,10 +739,10 @@ static void setup(void)
 {
     char b[64];
     ksprintf(b, "%s", server);
-    if (!desk_prompt("POP3 server (e.g. pop.gmail.com)", b, 60)) return;
+    if (!desk_prompt("Mail server (e.g. imap.gmail.com)", b, 60)) return;
     ksprintf(server, "%s", b);
     ksprintf(b, "%d", port);
-    if (desk_prompt("Port: 995 (TLS) or 110", b, 6)) { int ok; port = atoi(b, &ok); }
+    if (desk_prompt("Port: 993 - IMAP (as on the phone), 995 - POP3", b, 6)) { int ok; port = atoi(b, &ok); }
     ksprintf(b, "%s", user);
     if (desk_prompt("User name (e-mail)", b, 60)) ksprintf(user, "%s", b);
     b[0] = 0;
@@ -686,6 +751,7 @@ static void setup(void)
     if (desk_prompt("SMTP server for sending (e.g. smtp.gmail.com)", b, 60)) ksprintf(smtp, "%s", b);
     ksprintf(b, "%d", smtp_port);
     if (desk_prompt("SMTP port: 465 (TLS), 587 (STARTTLS) or 25", b, 6)) { int ok; smtp_port = atoi(b, &ok); }
+    f_sent[0] = f_trash[0] = 0; nmsg = 0;
     save_cfg();
     ksprintf(status, "%s", T("Saved. C - check mail"));
 }
@@ -696,7 +762,7 @@ void mail_click(int x, int y)
     else if (y < 18 && x < 168) check();
     else if (y < 18 && x < 252) compose();
     else if (y < 31 && x < 330) set_folder(x / 82);
-    else if (y >= 33) { int i = (y - 33) / 11; if (i < (folder ? nloc : nmsg)) { if (i == sel) { if (folder) open_local(i); else read_msg(i); } sel = i; del_arm = -1; } }
+    else if (y >= 33) { int i = (y - 33) / 11; if (i < (remote() ? nmsg : nloc)) { if (i == sel) { if (!remote()) open_local(i); else read_msg(i); } sel = i; del_arm = -1; } }
     desk_redraw();
 }
 
@@ -706,8 +772,8 @@ int mail_key(int k)
     else if (k == 'c' || k == 'C') check();
     else if (k == 'w' || k == 'W') compose();
     else if (k == KEY_UP && sel > 0) sel--;
-    else if (k == KEY_DOWN && sel < (folder ? nloc : nmsg) - 1) sel++;
-    else if (k == '\n') { if (folder) open_local(sel); else read_msg(sel); }
+    else if (k == KEY_DOWN && sel < (remote() ? nmsg : nloc) - 1) sel++;
+    else if (k == '\n') { if (!remote()) open_local(sel); else read_msg(sel); }
     else if (k == '\t') set_folder(folder + 1);
     else if (k == 's' || k == 'S') save_letter();
     else if (k == KEY_DELETE) delete_letter();

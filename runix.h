@@ -20,14 +20,14 @@ typedef signed int     i32;
 #ifdef DISTRO                             /* своя система на базе Runix: distro.conf -> tools/distro.py -> distro.h */
 #include "distro.h"
 #endif
-#define RUNIX_BASE    "4.5"               /* версия самого Runix */
+#define RUNIX_BASE    "4.6-NV"             /* версия самого Runix */
 #ifndef RUNIX_VERSION
 #define RUNIX_VERSION RUNIX_BASE
-#define RUNIX_DATE    "20.12.2026"        /* дата выпуска */
+#define RUNIX_DATE    "31.12.2026"        /* дата выпуска */
 /* (с 3.3) у каждой версии — имя химического элемента: номер версии без точки = атомный номер
    (3.3 — 33 мышьяк, 3.4 — 34 селен ... 11.8 — 118 оганесон). Перевод — в lang_ru.txt */
-#define RUNIX_ELEMENT "Rhodium"
-#define RUNIX_SYMBOL  "Rh"
+#define RUNIX_ELEMENT "Palladium"
+#define RUNIX_SYMBOL  "Pd"
 #define RUNIX_AUTHOR  "Runix"
 #endif
 #ifndef DISTRO_UPDATE_URL
@@ -211,6 +211,7 @@ int  macfs_size(const char *path);
 int  macfs_read_at(const char *path, u32 off, void *buf, int len);   /* модуль: кусок файла в общей папке Mac (путь без /mac) */
 int  macfs_write_at(const char *path, u32 off, const void *buf, int len, int create);
 int  desk_confirm(const char *question);    /* вопрос в окне на столе */
+extern u32 desk_ask_until;                      /* (4.7) до этого тика ждать ответа, потом — "нет"; 0 — ждать сколько угодно */
 int  desk_ask(const char *title, const char *question, const char *yes, const char *no, int warn);   /* (4.3) свои кнопки; warn — знак ⚠ */
 void desk_urchin_icon(int x, int y, int w, int h);   /* (4.3) морской ёж */
 void desk_warn(const char *title, const char *text);   /* предупреждение с кнопкой OK */
@@ -351,7 +352,12 @@ extern int gfx_w, gfx_h;     /* размер экрана: 640x480 или 320x20
 #define SCREEN_W     gfx_w
 #define SCREEN_H     gfx_h
 #define PANEL_H 16                                          /* высота панели (4.4: было 12) */
-#define TASKBAR_Y    (gfx_h - (panel_vert ? 0 : PANEL_H))   /* низ рабочей области */
+#define TASKBAR_Y    (gfx_h - (panel_vert == 1 ? 0 : PANEL_H))   /* низ рабочей области */
+enum { ST_95 = 1, ST_AERO, ST_GNOME };
+extern int gfx_style;                                       /* (4.7) особый вид: Windows 95, Frutiger Aero, Gnome */
+#define RGBX(r, g, b) rgb_dither(r, g, b, 1, 1)             /* точный цвет (65 тысяч цветов) или ближайший из палитры */
+void gfx_bevel(int x, int y, int w, int h, int down);
+void gfx_gloss(int x, int y, int w, int h);
 extern int gfx_square; extern u16 gfx_accent;               /* (4.4) единый стиль: gfx.c */
 void gfx_round(int x, int y, int w, int h, int r, u16 c);
 void gfx_shadow(int x, int y, int w, int h);
@@ -359,9 +365,9 @@ void gfx_box(int x, int y, int w, int h);
 void gfx_card(int x, int y, int w, int h, const char *title);
 void gfx_button(int x, int y, int w, int h, const char *s, u16 bg);
 void gfx_switch(int x, int y, int on);
-#define PANEL_VW     64                                 /* ширина панели сбоку */
+#define PANEL_VW     (panel_vert == 2 ? 40 : 64)                                 /* ширина панели сбоку */
 #define WORK_W       (gfx_w - (panel_vert ? PANEL_VW : 0))   /* ширина рабочей области */
-extern int panel_vert;       /* gfx.c: панель задач сбоку (слева или справа) */
+extern int panel_vert;       /* gfx.c: 1 — панель задач сбоку (слева или справа); 2 — полоса сверху и док слева (Gnome) */
 #define COLOR_ORANGE 42      /* свой цвет в палитре */
 #define COLOR_BG     254     /* "цвет фона стола в этой строке" */
 #define TRANSPARENT  255     /* "прозрачный" для картинок */
@@ -471,6 +477,9 @@ extern const int city_count;
 extern int city_version;                     /* растёт, когда выбрали другой город (погода перечитает) */
 void clock_set_city(int c);                  /* clock.c: пояс, летнее время, погода */
 void clock_host_sync(void);                  /* clock.c: часы = время Mac (VirtualBox) */
+void clock_add(int min);                     /* clock.c: подвинуть часы на min минут */
+int  nearest_city(int lat, int lon);          /* install.c: ближайший город (градусы x10) */
+int  clock_auto(void);                       /* weather.c: сверить часы самим, когда есть сеть */
 int  clock_sync(void);                       /* clock.c: сверить с сервером времени (NTP) */
 void acpi_init(void);                        /* power.c: кнопка питания ACPI */
 int  power_button(void);                     /* 1 — нажали кнопку питания (один раз) */
@@ -486,7 +495,17 @@ int  vga_hires(void);
 
 
 /* ---- gfx.c: рисование ---- */
-struct surface { u16 *p; int w, h; };
+struct surface { u16 *p; int w, h; u8 *e; };
+/* (4.7) 16,7 миллиона цветов. Точка — 2 байта, как раньше (номер палитры или RGB565), и третий байт в отдельном
+   слое e: младшие биты красного (3), зелёного (2) и синего (3), сложенные (xor) с тем, что даёт сам RGB565.
+   Поэтому e = 0 — "ровно как раньше", и код, который о слое не знает, работает. Цвет целиком: точка | e << 16.
+   Слои — 12 МБ со 164 МБ, если памяти от 512 МБ: экран, фон стола, два кадра редактора снимков, обои */
+#define DEEP_MB  12
+#define DEEP_OK  (1 + BOOT_MEM_KB / 1024 >= 500)
+#define DEEP_AT(i)  ((u8 *)0xA400000 + (i) * 0x240000)
+u32  gfx_c24(int r, int g, int b);
+void gfx_put(u16 *p, u32 c);                /* точка текущей поверхности */
+void gfx_blit24(const u16 *src, const u8 *e, int sw, int sh, int x, int y, int w, int h);
 extern struct surface screen;
 const u8 *vga_font16(int ch);
 void gfx_char16(int x, int y, char ch, u16 c);
@@ -497,6 +516,8 @@ void gfx_target(struct surface *s);
 struct surface *gfx_current(void);
 u16 *desk_scratch(void);
 void desk_make_shortcut(const char *what, const char *label);
+extern int bg_dirty;                    /* desk.c: фон со значками — нарисовать заново */
+extern char desk_dir[];                 /* desk.c: папка стола */
 extern int gfx_busy;                         /* указатель — часики (занят) */
 void desk_file_icon(const char *name, int is_dir, int x, int y, int w, int h);
 int  picture_thumb(const char *path, u16 *dst, int tw, int th, int *w, int *h);         /* куда рисовать (0 — экран) */
@@ -504,9 +525,10 @@ void gfx_offset(int dx, int dy);
 void gfx_set_mode(int w, int h, u16 *buffer, u32 *fb);
 void gfx_set_mode_scaled(int w, int h, int s, u16 *buffer, u32 *fb);   /* настоящий размер и масштаб (256 = 100%) */
 int  gfx_phys_w(void), gfx_phys_h(void);    /* настоящий размер экрана (gfx_w/gfx_h — логический) */
-void gfx_blend_px(u16 *p, u16 c, int a);    /* смешать точку буфера с цветом (a 0..255) */
+void gfx_blend_px(u16 *p, u32 c, int a);    /* смешать точку буфера с цветом (a 0..255) */
 void gfx_rrect(int x, int y, int w, int h, int r, u16 c);   /* скруглённый прямоугольник (значки) */
 void gfx_vgrad(int x, int y, int w, int h, u16 c1, u16 c2);  /* переход цвета сверху вниз */
+void gfx_glass(int x, int y, int w, int h, u16 c, u16 c2, int a);   /* (4.6) полупрозрачная заливка: переход c -> c2 слева направо, a 0..255 */
 void gfx_darken(int x, int y, int w, int h, int a);          /* затемнить (тень), a 0..255 */
 void gfx_corners_save(int x, int y, int w, int h, int r);    /* скруглённые углы окна: запомнить, что под ними */
 void gfx_corners_restore(int top_only);                      /* ... и вернуть за краем дуги */
@@ -519,18 +541,19 @@ extern const char *inflate_error;
 void gfx_blit16(const u16 *src, int sw, int sh, int x, int y, int w, int h);   /* картинка в цветах экрана, растянутая */   /* 8-битная картинка, растянутая */
 int  gfx_scale(void);                       /* масштаб: 256 — 100%, 384 — 150% */
 int  gfx_scaled(void);                      /* рисуем на экран с масштабом (не 100%) */
-void gfx_blend_phys(int x, int y, u16 c, int a);   /* точка в настоящих координатах (чёткие буквы) */
+void gfx_blend_phys(int x, int y, u32 c, int a);   /* точка в настоящих координатах (чёткие буквы) */
 void gfx_set_color(int i, int r, int g, int b);
 void gfx_show(void);
 void gfx_blank(void);
 u16  gfx_bg_color(int y);
-void gfx_rect(int x, int y, int w, int h, u16 c);
+void gfx_rect(int x, int y, int w, int h, u32 c);
 void gfx_frame(int x, int y, int w, int h, u16 c);
-void gfx_pixel(int x, int y, u16 c);
+void gfx_pixel(int x, int y, u32 c);
 void gfx_char(int x, int y, char ch, u16 c);
 void gfx_text(int x, int y, const char *s, u16 c);
 void gfx_text_fit(int x, int y, const char *s, u16 c, int maxw, int center);   /* не шире maxw (с 3.1) */
 void gfx_text_shadow(int x, int y, const char *s, u16 c);
+extern int gfx_plain;
 void gfx_disc(int cx, int cy, int r, u16 c);
 void gfx_ellipse(int cx, int cy, int rx, int ry, u16 c);
 void gfx_line(int x0, int y0, int x1, int y1, u16 c);
@@ -544,7 +567,7 @@ int  isin(int deg);         /* sin * 256 */
 int  icos(int deg);
 
 /* ---- wall.c: обои ---- */
-#define WALL_COUNT 12                 /* (4.4) + Рассвет, Море, Холмы, Дюны */
+#define WALL_COUNT 14                 /* (4.4) + Рассвет, Море, Холмы, Дюны */
 extern const char *wall_names[WALL_COUNT];
 void wall_draw(int n);
 
@@ -563,6 +586,7 @@ void mouse_move(int dx, int dy);
 #define SET_PASS_HASH  24    /* 2 байта: отпечаток пароля */
 #define SET_PASS_SET   26
 #define SET_COLOR      27
+#define THEMES 17                             /* сколько тем (desk.c) */
 #define SET_THEME      28
 #define SET_SOUND_OFF  29
 #define SET_WELCOME_OFF 30
@@ -593,22 +617,25 @@ int  disk_write(u32 lba, const void *buf);
 int  ata_init(void);
 u32  ata_sectors(void);
 int  ata_read(u32 lba, void *buf);
+int  ata_read_n(u32 lba, u8 *b, int n);      /* (4.7) подряд n секторов */
 int  ata_write(u32 lba, const void *buf);
 
 /* ---- sound.c ---- */
 int  sound_init(void);
 int  sound_card(void);
 int  sound_hda(void);
-void sound_click(int freq, int ms);         /* звук щелчка (если не выключен в Настройках) */                        /* 1 — звук идёт через Intel HD Audio */
 int  hda_init(void);                         /* hda.c: Intel HD Audio */
 int  hda_present(void);
 void hda_tone(int freq, int ms);
 void hda_stop(void);
 void hda_stream_start(void);
 int  hda_stream_space(void);
+void hda_stream_quiet(void);
+void hda_stop(void);
 void hda_stream_write(const short *lr, int frames);
 void hda_pause(int on);
 int  hda_playing(void);
+int  wav_record(void);
 int  hda_rec_start(void);                    /* hda.c: запись с микрофона */
 int  hda_rec_read(short *lr, int max);
 void hda_rec_stop(void);
@@ -648,7 +675,12 @@ void cmd_logout(char *arg);
 void cmd_chown(char *arg);
 void cmd_passwd(char *arg);
 u16  hash_str(const char *s);
-#define PW_LEN 88                               /* "$r1$соль$хеш" (pwhash.c, с 3.0) */
+#define PW_LEN 112                              /* "$r2$соль$повторы$хеш" (pwhash.c, с 4.6) */
+void wipe(void *p, unsigned long n);            /* стереть секрет: компилятор это не выбросит */
+void kdf(const char *pass, int pl, const u8 *salt, int sl, u32 iter, u8 *out, int olen);   /* PBKDF2-HMAC-SHA256 */
+u32  kdf_iter(void);                            /* сколько повторов по силам этому компьютеру (~0,3 с) */
+int  pw_old(const char *stored);
+extern int pw_net;
 void pw_make(const char *pass, char out[PW_LEN]);
 int  pw_verify(const char *pass, const char *stored);
 int  users_set_main_password(const char *pass); /* пароль главного пользователя -> /etc/shadow */
@@ -695,6 +727,7 @@ void shell_set_color(u8 c);
 void screen_cursor_visible(int on);
 
 /* ---- screen.c: перехват печати (для окна Terminal) ---- */
+extern int serial_on; void serial_start(void); void serial_putch(char c); void serial_poll(void);   /* (4.7) log.c: консоль на COM1 */
 extern void (*putch_hook)(char c);
 extern void (*putch_capture)(char c);
 extern int capture_task;
@@ -719,7 +752,7 @@ struct app {
     int  (*pen)(void);                        /* 1 — стрелки рисуют (Paint) */
 };
 enum { APP_CALC, APP_FILES, APP_PAINT, APP_CAL, APP_TERMINAL, APP_SETTINGS, APP_SYSTEM,
-       APP_MONITOR, APP_UTIL, APP_WIFI, APP_CLOCK, APP_VIEWER, APP_TASKS, APP_STORE, APP_BROWSER, APP_READER, APP_WEATHER, APP_PLAYER, APP_NOTEPAD, APP_SHEET, APP_COMPOSER, APP_MAIL, APP_PROG0 = 67 /* окна программ — после всех иконок */ };
+       APP_MONITOR, APP_UTIL, APP_WIFI, APP_CLOCK, APP_VIEWER, APP_TASKS, APP_STORE, APP_BROWSER, APP_READER, APP_WEATHER, APP_PLAYER, APP_NOTEPAD, APP_SHEET, APP_COMPOSER, APP_MAIL, APP_PROG0 = 74 /* окна программ — после всех иконок */ };
 #define APP_LEARN (APP_PROG0 - 7)            /* (3.6) "Учёба" (модуль ext2/learn.c) */
 #define APP_LAN   (APP_PROG0 - 6)            /* (3.6) "Передача файлов" (окно — в модуле ext2/lan.c) */
 int  desk_has_window(int app);               /* (3.6) desk.c: такое окно открыто */
@@ -753,6 +786,8 @@ void gma_display_boot(void), cmd_display(char *arg);
 void vga_vesa_start(void);
 void vga_vesa_map(void);
 int vga_vesa_w(void);
+void vga_vesa_size(int w, int h);               /* (4.7) panelfit.c сменил размер экрана ноутбука */
+int panel_fit(int op);
 int vga_vesa_h(void);
 u32 *vga_lfb(void);
 #define APP_TEXTWIN (APP_PROG0 - 1)          /* окно консольной игры (textwin.c) */
@@ -803,6 +838,14 @@ void files_open_path(const char *dir, const char *name);
 int  files_path_at(int x, int y, char *path, int *is_dir);
 void files_rclick(int x, int y, int sx, int sy);
 int  desk_menu(const char **items, int n, int x, int y);    /* выбранный пункт или -1 */
+extern int desk_prompt_hide;                 /* 1 — вводить звёздочками */
+int  text_is_utf8(const char *s, int n);      /* uni.c: текст в UTF-8 (есть хоть одна не латинская буква) */
+int  doc_read(const char *path, char *out, int max);              /* office.c: текст любого вида -> наши буквы */
+int  doc_write(const char *path, const char *t, int len);
+int  doc_locked(const char *path);
+int  doc_unlock(const char *path, const char *pass, char *out, int max);
+int  doc_lock_write(const char *path, const char *t, int len, const char *pass);
+int  wlan_setup(int op, int i, const char *pass, char *out);       /* wlan.c: Wi-Fi в установщике */
 int  desk_prompt(const char *title, char *buf, int max);     /* 1 — ввели, 0 — отмена */
 void paint_draw(int x, int y, int w, int h);
 void paint_click(int x, int y);
@@ -827,6 +870,11 @@ void cmd_temp(char *arg);
 int  sensors_get(u32 *o, char *cpu_name, char *gpu_name);   /* (4.3) пакет «Датчики» */
 
 /* ---- pcnet.c: сетевая карта ---- */
+int  vnet_init(void); void vnet_mac(u8 *m); int vnet_send(const void *f, int len); int vnet_receive(void *f, int max);   /* (4.7) virtio.c: сеть и диск облака */
+int  vdisk_init(void); u32 vdisk_sectors(void); int vdisk_read(u32 lba, void *b); int vdisk_write(u32 lba, const void *b, int flush);
+extern int vio_busy;
+void *nvme_mem(int *n); void *pcnet_mem(int *n); void *e1000_mem(int *n);   /* память карт, которых нет, — очередям VirtIO */
+const char *disk_kind(void);                     /* ata.c: "IDE", "NVMe"... */
 int  e1000_init(void);                   /* e1000.c: Intel PRO/1000 */
 void e1000_mac(u8 *mac);
 int  e1000_send(const void *frame, int len);
@@ -917,6 +965,10 @@ const char *tls_error(void);
 typedef unsigned long long u64;
 struct sha256 { u32 h[8]; u64 len; u8 buf[64]; int n; };
 struct aes128 { u8 rk[176]; };
+struct aes256 { u8 rk[240]; };                 /* (4.6) */
+void aes256_init(struct aes256 *a, const u8 key[32]);
+void aes256_encrypt(const struct aes256 *a, const u8 in[16], u8 out[16]);
+void aes256_decrypt(const struct aes256 *a, const u8 in[16], u8 out[16]);
 void sha256_init(struct sha256 *c);
 void sha256_update(struct sha256 *c, const void *data, int len);
 void sha256_final(struct sha256 *c, u8 out[32]);
@@ -934,6 +986,7 @@ struct wpa_sta {
     u8 pmk[32], ptk[48], gtk[16], anonce[32], snonce[32], replay[8], aa[6], spa[6];
     int state, gtk_id, have_gtk, snonce_set, replay_ok;
     const char *error;
+    const u8 *rsn;                                  /* описание защиты, которое ушло роутеру (0 — wpa_rsn_ie) */
 };
 extern const u8 wpa_rsn_ie[22];
 void sha1(const void *d, int n, u8 out[20]);
@@ -984,8 +1037,40 @@ int ath5k_known(u32 ven, u32 dev);           /* (4.4) эту Wi-Fi карту у
 #define ATH9_MAGIC 0x39544152                /* "RAT9": (4.5) модуль /sys/ath9.bin — Wi-Fi Atheros 802.11n (ath9k) */
 #define ATH9_BASE  0xA000000                 /* 160..164 МБ, только при 320 МБ и больше (там память JavaScript начинается с 164 МБ, ext2/js.c) */
 #define ATH9_MAX   0x80000
+#define RTW88_MAX  0x100000                  /* (4.7) модуль /sys/rtw88.bin — Wi-Fi Realtek 802.11ac, вместо ath9.bin на том же месте */
+#define RTW89_BASE 0xB000000                 /* (4.7) модули rtw89a/b/c.bin — Wi-Fi 6 Realtek: 176..188 МБ, при 500 МБ и больше и только когда такая карта есть (wifi_mb) */
+#define RTW89_MAX  0x300000
+#define IWX_MAX    0x100000                  /* (4.7) модули iwx.bin (Wi-Fi 6 Intel) и mwx.bin (MediaTek), на том же месте; его память — следующие 11 МБ */
+#define IWX_PACK   (ATH9_BASE + 0x200000)    /* сжатая группа прошивок для него, до 2 МБ: модуль к этому времени уже распакован */
+#define LAN_BASE   0xBC00000                 /* (4.7) модуль lan.bin — новые проводные карты: 188..190 МБ, при 500 МБ и больше и только когда такая карта есть */
+#define LAN_MAX    0x100000                  /* за ним — его кольца и пакеты */
+#define LAN_MEM_MAX 0x100000
+#define IGPU_BASE  0xBE00000                 /* (4.7) модуль igpu.bin — видеокарты Intel HD, UHD, Iris: 190..191 МБ, при 500 МБ и больше и только когда такая карта есть */
+#define IGPU_PA    (0x80000000u | 2 << 11)   /* она всегда на шине PCI 00:02.0 */
+int igpu_card(void);                         /* wifi.c: есть ли она */
+int radeon_card(u32 *pa);                    /* видеокарта AMD, которую умеет модуль radeon.bin (на том же месте, что igpu.bin); pa — где она */
+long igpu_do(int op, long b);                /* igpumod.c; из ядра — kbd_op(KBD_PANEL, IG_..., b) */
+enum { IG_LIGHT = 10, IG_LIGHTGET, IG_PANEL, IG_INFO, IG_DISPLAY };
+struct lan_ops { int (*tx)(const u8 *f, int len); int (*rx)(u8 *f, int max); const char *name; u8 mac[6]; };   /* отдаёт модуль: rx 0 — пусто, -1 — испорченный пакет */
+int lan_known(u32 id);                       /* wifi.c: эту карту (номер << 16 | производитель) умеет lan.bin */
+int lan_card(u32 *pa);                       /* есть ли такая карта в компьютере, где она на шине PCI */
+int wfw_read(const char *name, u8 *t, u32 max, int from); void *mod_load(const char *name, u32 at, u32 max, int n, const u8 *t);   /* wlan.c */
+#define WL_BASE    0xC000000                 /* (4.7) закрытый драйвер Broadcom (wl/): 192..216 МБ, только 64 бита и только когда такая карта есть */
+#define WL_MAX     0x1800000
+#define WL_FILE    "hybrid-v35_64-nodebug-pcoem-6_30_223_271.tar.gz"      /* его качает хозяин с сайта Broadcom ("wifi driver"); размер и адрес: wlan.c, ext2 */
+#define WL_KEPT    "broadcom-wl.tar.gz"      /* он же, когда хозяин принял лицензию: включается сам */
+#define WL_LEN     2928541
+u32 wifi_mb(void);                           /* wifi.c: сколько МБ после 176 МБ заняты под карту Wi-Fi 6 (12), новую проводную (14) или видеокарту Intel (15), 0 — нисколько; память JavaScript и Linux начинается за ними */
 #define ATH9_USB   2880                      /* с этого сектора флешки Runix (между разделами) лежит ath9.bin: "RATH9BIN", длина, сборка, данные */
 int ath9k_known(u32 ven, u32 dev);           /* wifi.c: эту карту умеет ath9.bin */
+/* (4.7) прошивки и модули Wi-Fi (Intel, Realtek): на флешке — после раздела EFI, на диске — WFW_SECT секторов перед ним.
+   Первые 4 КБ: "RUNIX-FW", с байта 32 — записи wfw_ent (tools/mkfw.py). Ищет и отдаёт модулю ядро: wlan.c, wfw_read */
+#define WFW_SECT 4096
+#define WFW_MAX  126
+struct wfw_ent { char name[16]; u32 at, len, sum, build; };   /* at — в секторах от начала, sum: s = s * 31 + байт, build — 0 или сборка (модуль) */
+#define WFW_BUF  (ATH9_BASE + 0x390000)         /* сюда ядро кладёт сжатую прошивку (до 448 КБ) */
+int wifi_files(const char **n);                 /* wifi.c: какие файлы нужны карте этого компьютера: сколько (0..2), сначала модуль, потом прошивка */
+struct wradio { const char *name; u8 mac[6]; int (*tx)(const u8 *f, int len); int (*rx)(u8 *f, int max, int *rssi); void (*channel)(int ch); int (*key)(const u8 *tk, const u8 *gtk, int gtk_id); const u8 *rsn; };   /* key — карта шифрует сама (Broadcom): отдать ей ключи */   /* радио: wlan.c и модули; rsn — что карта сама написала роутеру о защите (0 — wpa_rsn_ie) */
 int js2(int op, int n, char *buf, const char *s);
 int x2(int op, int n, char *buf, const char *s);    /* (3.6) остальное в модуле: 30 фильтр картинки, 40.. приложения, 100 голос; -1 — модуля нет */   /* 1 страница, 2 щелчок, 3 таймеры, 4 ввод в поле, 5 отправка формы */
 extern int js2_live;                          /* у открытой страницы работает JavaScript */
@@ -1054,6 +1139,7 @@ struct ext_api {
     int  (*webw_animating)(void);
     void (*notepad_tick)(void);
     void (*weather_widget_refresh)(void);
+    int  (*clock_auto)(void);
     int  (*weather_widget_draw)(int, int, int);
     int  (*macclip_get)(char *, int), (*macclip_put)(const char *, int);
     void (*web_tick)(void);
@@ -1135,12 +1221,16 @@ struct ext_api {
     int  (*zip_extract)(const char *, const char *, int, int), (*zip_create1)(const char *, const char *), (*zip_skipped)(void);
     void (*zip_default_dest)(const char *, char *);
     int  (*rtl_init)(void); void (*rtl_mac)(u8 *); int (*rtl_send)(const void *, int), (*rtl_receive)(void *, int); const char *(*rtl_name)(void);   /* (4.4) rtl.c */
+    int  (*bcm_init)(void); void (*bcm_mac)(u8 *); int (*bcm_send)(const void *, int), (*bcm_receive)(void *, int); void (*bcm_stats)(char *, int);   /* (4.7) bcm.c переехал из ядра */
+    void (*usb_rescan)(void); int (*unet_init)(void); void (*unet_mac)(u8 *); int (*unet_send)(const void *, int), (*unet_receive)(void *, int); const char *(*unet_name)(void); void (*unet_info)(void);   /* (4.7) usbnet.c */
+    int  (*lan_init)(void); void (*lan_mac)(u8 *); int (*lan_send)(const void *, int), (*lan_receive)(void *, int); const char *(*lan_name)(void); void (*lan_info)(void);   /* (4.7) lanmod.c */
     int  (*wlan_ui)(int, int, int, int);                                                 /* wlan.c: Settings > Wi-Fi, автоподключение */
     void (*cmd_runi)(char *); int (*runi_try)(const char *);                              /* (4.5) runi.c переехал из ядра в модуль */
     int  (*runi_installed)(void); const char *(*runi_path)(void);
     void (*runi_open)(void), (*runi_win_open)(void), (*runi_draw)(int, int, int, int), (*runi_click)(int, int);
     int  (*runi_key)(int);
     long (*kbd_do)(int, long, long);                                                      /* (4.5) kbdlay.c */
+    int  (*runi_reply)(const char *, char *, int);                                        /* (4.7) Руни — программам */
 };
 void cmd_zip(char *a); void cmd_unzip(char *a);
 int  zip_extract(const char *archive, const char *dest, int list_only, int verbose);   /* (4.4) archive.c: число файлов или -1 (pak_error) */
@@ -1153,7 +1243,8 @@ void fs_home_key_keep(const char *name);
 void home_xts(const u8 *key, u16 first, u32 idx, u8 *d, int enc);
 void cmd_homelock(char *arg);
 void home_unlock(const char *name, const char *pass);
-int  fs_home_key(const char *name, const u8 *key);
+int  fs_home_key(const char *name, const u8 *key, int len);
+int  vault_key(u8 out[64]);                      /* (4.6) homelock.c: ключ для данных браузера */
 void fs_home_key_pause(int off);
 void fs_home_wipe(int on);
 int  fs_home_crypt_path(const char *path);
@@ -1170,6 +1261,7 @@ int  fs_abs(const char *path, char *out);       /* (4.5) полный путь (
 void prog_task_fresh(int t);                    /* (4.5) prog.c: номер задачи начинают заново */
 void net_task_gone(int t);                      /* (4.5) net.c: замки сети убитой задачи */
 void fs_system_task(int task);                  /* (3.5) fs.c: у этой задачи — права системы (server.c) */
+extern int login_skip;       /* users.c: login() без вопроса о пароле (первый запуск, установщик) */
 extern int login_cleared;
 void cmd_server(char *a);
 void server_boot(void);
@@ -1182,6 +1274,7 @@ const char *httpd_header(const char *name);
 const char *httpd_body(int *len);
 void httpd_send(int code, const char *status, const char *type, const char *body, int len);
 void httpd_send_raw(const char *head, const char *body, int len);
+int  httpd_secure(void);
 int  users_check_admin(const char *name, const char *pass);
 int  users_check_any(const char *name, const char *pass);   /* users.c: имя+пароль администратора (вход на /admin) */
 int  users_admin_with_password(void);           /* есть ли администратор с паролем */
@@ -1193,16 +1286,49 @@ int  wav_listen_poll(void);
 const u8 *wav_listen_stop(int *n);
 void runi_voice(const char *utf8, int on_desk);  /* (3.4) runi.c: фраза, узнанная голосом — Руни */
 int  web_fetch_big(const char *u, u8 **data);   /* модуль: скачать (http/https) — длина или -1 */
+#define MODS_USB  2880                          /* (4.7) большие модули на флешке Runix: сектор и сколько места (make_usb.sh) */
+#define MODS_SECT 1216
+void parts_reread(void);                        /* fs.c: заново прочитать таблицу разделов */
+int  data_make(int make, void (*step)(int));    /* install.c: раздел Data из лишнего места (0 — сколько МБ выйдет) */
+int  upd_op(int op, int *a);                     /* (4.7) update.c: 0 рисовать, 1 щелчок, 2 проверка раз в день, 3 вернуть прошлую версию */
+void upd_boot(void);                            /* поставить скачанное (при включении) */
+int  kguard_good(const char *sg, const char *file), kguard_save(const char *file), kguard_put(const char *sg, const char *file);
+void settings_update_tab(void);                 /* apps.c */
 int  update_check(char *ver);                   /* модуль: на Mac есть Runix новее? (тихо) */
 /* (4.5) раскладки клавиатуры: kbdlay.c (модуль) */
-enum { KBD_KEY, KBD_NEXT, KBD_NAME, KBD_LOAD, KBD_POPUP, KBD_DRAW, KBD_CLICK, KBD_TEST, KBD_KRESTORE, KBD_LXLOAD, KBD_LXSYS, KBD_RUXOK, KBD_CAGEOK, KBD_CAGEDIR, KBD_TASKGONE };   /* KBD_KRESTORE — (4.5) не раскладка: kguard_restore в модуле */
+enum { KBD_KEY, KBD_NEXT, KBD_NAME, KBD_LOAD, KBD_POPUP, KBD_DRAW, KBD_CLICK, KBD_TEST, KBD_KRESTORE, KBD_LXLOAD, KBD_LXSYS, KBD_RUXOK, KBD_CAGEOK, KBD_CAGEDIR, KBD_TASKGONE, KBD_RIGHT, KBD_RIGHTSET, KBD_WINOP, KBD_DAILY, KBD_PANEL, KBD_UPD, KBD_RAID, KBD_GNOME };   /* KBD_KRESTORE — (4.5) не раскладка: kguard_restore в модуле */
 long kbd_op(int op, long a, long b);
+void raid_cmd(char *arg);                       /* raid.c */
+void ide_dma_init(void);                        /* idedma.c */
+long gnome_op(int op, long b);                  /* gnome.c */
+#define RD_BUF  ((char *)0x3F00000)              /* reader.c: текст в Читалке */
+#define SHOT_FRAME ((u16 *)0x7000000)            /* кадр редактора снимков (desk.c) */
+long ocr_screen(const int *a);                  /* ocr.c: кадр редактора снимков -> буфер обмена */
+void gfx_mask(const u8 *m, int n, int x, int y, int w, int h, u32 c0, u32 c1);   /* gfx.c: гладкий рисунок из маски */
+void ai_logo(int claude);                                /* ailogo.c */
+int  rx_unpack(const u8 *t, int n, u8 *dst, u32 max);   /* lzma.c: модуль из файла */
+int  smile_at(const char *t, int i, int n);      /* smile.c */
+void smile_draw(int x, int y, int k, int z);
+u32  smile_cp(int k);
+const char *smile_of(u32 cp);
+void smile_pick(void);
+extern int smile_req;
+long extras_op(int op, int *a);                 /* extras.c */
+void usage_minute(void);
+int  contacts_pick(char *to, int max);
+void contacts_learn(const char *addr);
+long comfort_op(int op, int *a);                /* comfort.c */
+int  pipette(int *r, int *g, int *b);
+void gfx_set_warm(int on); extern int gfx_warm;
+int  ath_call(int op, int n, char *buf);
 const char *pw_bytes(const char *pass);
 const char *rux_path(const char *path, char *buf);   /* (4.5) .rux — программа Runix */
 int rux_head(const char *path, u8 *h);
+int exe_name(const char *n);                /* (4.6) имя кончается на .exe */
 void rux_tidy(void);
 extern int kernel_unlock, kernel_check;            /* (4.5) замок ядра: fs.c, kguard.c (0 не проверяли, 1 подпись верна, 2 ядро изменено, 3 подписи нет) */
 int  paging_smep(void);
+void user_access(int on);                       /* (4.7) SMAP */
 int  kguard_menu(void);
 void kguard_boot(void);
 extern u32 lx_stack; extern u8 lx_on[]; extern unsigned long lx_fs[];   /* (4.5) программы Linux: prog.c + linux.c */
@@ -1221,6 +1347,7 @@ struct ext_header { u32 magic, build_id; unsigned long bss_start, bss_end; const
 int  ext_load(void);
 int  ext_ready(void);
 extern char http_location[160];
+extern char *http_loc_full; extern int http_loc_max;
 void web_set_url(const char *u);
 void web_browser(void);
 void cmd_get(char *arg);
@@ -1310,6 +1437,7 @@ int  data_partition(u32 *start, u32 *size);     /* fs.c: раздел Data (FAT)
 u32  swap_partition_mb(void);
 int  swap_partition(u32 *start, u32 *size);   /* fs.c: раздел подкачки Runix */
 int  ata_write_fast(u32 lba, const void *buf);
+int  ata_write_n(u32 lba, const u8 *b, int n, int flush); int ahci_write_n(u32 lba, const void *buf, int k);   /* (4.7) */
 int  prog_swap_fault(struct regs *r);
 int  task_waiting(int id);                    /* task.c: задача спит или ждёт клавишу */         /* prog.c: ошибка страницы — программа на диске? вернуть */
 void cmd_swap(char *arg);
@@ -1334,6 +1462,7 @@ int  rec_key(int k);
 int  pak_create(const char *archive, const char *path);   /* archive.c */
 int  cal_key(int k);                 /* apps.c: календарь с напоминаниями */
 void cal_check_reminders(void);   /* users.c: окно входа (имя и пароль) в графике */
+void gfx_panel_edge(u16 c);  /* gfx.c: край панели одной толщины */
 extern int gfx_shift;        /* gfx.c: на сколько строк "прокрутить" кадр (панель сверху) */
 extern int gfx_xshift;       /* gfx.c: на сколько столбцов (панель слева) */
 void desk_apply_panel(void);
@@ -1350,6 +1479,16 @@ void cmd_fan(char *arg); int acpi_mode(int on);  /* (4.5) */
 void cmd_battery(char *arg);                    /* usb.c: вставлен адаптер Bluetooth */ /* desk.c: панель — куда сказано в настройках (SET_PANEL_TOP: 0 низ, 1 верх, 2 лево, 3 право) */
 int  desk_widget_on(int k);  /* desk.c: 0 часы, 1 календарь, 2 заметка, 3 "компьютер" */        /* gfx.c: на сколько строк "прокрутить" кадр (панель сверху) */
 int  disk_write(u32 lba, const void *buf);   /* shot.c: картинка -> PNG */
+extern int box_on; extern int (*box_trap)(struct regs *);      /* (4.6) box.c: разбор чужих файлов вне ядра */
+extern u32 box_runs, box_stops;
+u32  task_get_cr3(void); u32 task_get_esp0(void);
+void box_gone(int task);
+int  box_selftest(int *all);
+void space_open(const char *path), space_draw(int x, int y, int w, int h), space_click(int x, int y); int space_key(int k);
+void hex_open(const char *path), hex_draw(int x, int y, int w, int h), hex_click(int x, int y); int hex_key(int k);
+long win7_op(int op, int *a), right_get(const char *path, int task), right_set(const char *path, int v);
+void tools_open(int app, const char *path);              /* desk.c: открыть одно из этих окон */
+int  crl_info(u32 *day), crl_update(int now);            /* x509.c: отозванные сертификаты */
 int  image_gif_frames(const u8 *data, int len, int (*cb)(const u8 *rgb, int w, int h, int delay), const char **err);
 int  viewer_animating(void);
 void cmd_usbdisk(char *arg);
@@ -1379,6 +1518,8 @@ void uhci_init(void);                           /* (4.4) uhci.c: USB 1.1 на п
 u32  uhci_disk_sectors(void); int uhci_disk_rw(u32 lba, int count, void *buf, int write);
 void usb_hid_found(int kind); void usb_hid_tick(void);
 int  rtl_init(void); void rtl_mac(u8 *m); int rtl_send(const void *f, int len); int rtl_receive(void *f, int max); const char *rtl_name(void);   /* (4.4) rtl.c: Realtek */
+void usb_rescan(void); int unet_init(void); void unet_mac(u8 *m); int unet_send(const void *f, int len); int unet_receive(void *f, int max); const char *unet_name(void);   /* (4.7) usbnet.c */
+int  lan_init(void); void lan_mac(u8 *m); int lan_send(const void *f, int len); int lan_receive(void *f, int max); const char *lan_name(void); void lan_info(void);   /* (4.7) lanmod.c */
 int  xhci_init(void);                            /* xhci.c: USB 3.0 */
 int  xhci_disk_present(void);
 u32  xhci_disk_sectors(void);
@@ -1404,7 +1545,7 @@ int  sound_card(void);
 extern void (*sound_irq_hook)(void);
 void usb_hid_input(int kind, const u8 *report, int n);   /* usb.c: отчёт клавиатуры/мыши от xHCI */
 extern void (*timer_hook2)(void);
-u32  gfx_rgb(u16 c);
+u32  gfx_rgb(u32 c);
 
 /* ---- ruinst.c ---- */
 void cmd_ruinst(char *arg);
@@ -1431,6 +1572,46 @@ void task_exit(void);
 int  task_kill(int id);
 void tcp_task_gone(int id);                      /* (3.5) tcp.c: убитая задача держала сетевой замок */
 int  task_current(void);
+void task_wake(int id);
+void task_nap(u32 end);
+int lx_busy(void); extern int lx_owner;
+#define SET_WARM   99    /* (4.7) тёплый экран (comfort.c) */
+#define SET_ECO    100   /* (4.7) экономный режим: 1 — выключен */
+#define SET_AUTOCOL 102  /* (4.7) цвет заголовков и кнопок — от обоев */
+#define SET_ECO_B  101   /* яркость до экономного режима; 0 — он не включён */
+#define SET_NATIVE 98    /* (4.7) экран ноутбука точка в точку (panelfit.c): 0 и 1 — да, 2 — нет (выбрали растянутую) */
+#define SET_GLASS  97    /* (4.6) 1 — полупрозрачные окна (15%) */
+#define SET_CHROME 96                        /* (4.6) бит 0 — не предлагать Chrome, бит 1 — поставлен через ruinst (интернет разрешён) */
+#define CHROME_MB  1000                      /* меньше памяти — Chrome не предлагаем: не запустится */
+int brave_path(char *out);                   /* shell.c: то же для Brave */
+int browser_path(char *out);                 /* любой из них: Chrome, нет его — Brave */
+int chrome_path(char *out);                  /* shell.c: где Chrome; 0 — не установлен */
+int pwin_is_ext(int i);
+void lx_quit_wait(void);                     /* js2.c: перед выключением — закрыть Chrome и дождаться, пока он сохранит своё */
+int chrome_fit(void);                        /* shell.c: компьютер потянет Chrome */
+int fs_rm_tree(const char *path);            /* trash.c: стереть папку со всем содержимым */
+extern int lx_big;                          /* (4.6) большая программа Linux (ext2/lxbig.c) */
+#ifdef __x86_64__
+extern u8 lx_on[];                          /* задача выполняет программу Linux: 1 — маленькую (linux.c), 2 — большую */
+int lx_thread_enter(u32 tramp, u32 sp);
+void lx_thread_ready(int on);
+void lx_stop(int t);
+int cage_net_ask(int t);
+void prog_die(void); int pwin_ext_open(const char *title, int me); void pwin_ext_bye(int i); void pwin_ext_end(int i, int code);
+u32 tcp_x_mem(u8 *mem); int tcp_x_open(u32 ip, u16 port); int tcp_x_state(int i); int tcp_x_avail(int i); int tcp_x_eof(int i); u32 tcp_x_gen(int i); u16 tcp_x_port(int i);
+int tcp_x_room(int i); int tcp_x_read(int i, u8 *buf, int max, int peek); int tcp_x_write(int i, const u8 *d, int len); void tcp_x_close(int i);
+extern int (*net_udp_more)(u32 src, u16 sport, u16 dport, const u8 *d, int len);
+int net_udp_to(u32 dst, u16 sport, u16 dport, const void *data, int len);
+int task_create_more(const char *name, void (*func)(void));
+u32 task_more_size(int n);
+void task_more(u8 *mem, int n);
+u32 task_more_table(int id);
+#endif
+#ifdef __x86_64__
+#define TASK_ALL 128                    /* (4.6) вместе с потоками больших программ Linux (номера 32..127: task_more) */
+#else
+#define TASK_ALL TASK_MAX
+#endif
 #define TASK_MAX 32                     /* (4.3) было 16; 16..31 — только при памяти от 128 МБ (task_limit) */
 #define HI_TASK_MEM 0x7C00000            /* (4.3) 124..128 МБ: приём TCP 32x64 КБ, стеки и таблицы задач 16..31 */
 int task_limit(void);
@@ -1451,16 +1632,21 @@ u32  paging_readonly_kb(void);
 u32  paging_kernel_dir(void);
 void paging_map_wc(u32 phys); void paging_pat(void);
 void paging_map_4mb(u32 phys);
+u32  paging_high(u32 lo, u32 hi);        /* (4.7) регистры выше 4 ГБ -> адрес окна ниже 4 ГБ или 0 */
+u32  pci_bar_map(u32 pa, int r);         /* wifi.c: регистры устройства (0x80000000 | шина..., BAR) готовы к работе: адрес или 0 */
 void paging_map_4mb_nc(u32 phys);       /* то же без кэша (регистры устройств) */
 void paging_exec(unsigned long a, unsigned long len);   /* (4.4) 64 бита: снять NX с этих страниц (модуль ath.bin) */
 int  ahci_init(void);                   /* ahci.c: диск SATA (AHCI) */
 u32  ahci_sectors(void);
 int  ahci_read(u32 lba, void *buf);
+int  ahci_read_n(u32 lba, void *buf, int k);
+extern u8 *disk_buf;
 int  ahci_write(u32 lba, const void *buf, int flush);
 int  ata_is_ahci(void);                 /* ata.c: диск — через AHCI (1) или NVMe (2) */
 int  nvme_init(void);                   /* nvme.c: диск NVMe */
 u32  nvme_sectors(void);
 int  nvme_read(u32 lba, void *buf);
+int  nvme_read_n(u32 lba, void *buf, int k);
 int  nvme_write(u32 lba, const void *buf, int flush);          /* сделать видимыми 4 МБ по адресу phys (видеопамять) */
 u32  paging_slot_dir(int task, u32 phys);   /* каталог страниц программы задачи task */
 u32  paging_slot_dir_of(int task);
@@ -1512,6 +1698,11 @@ void cmd_lang(char *arg);
 #define SET_MYTHEME    80    /* (4.1) 80..92 своя тема: заголовок RGB, кнопки RGB, фон сверху RGB (0..63), фон снизу RGB (0..63), 92: 1 — тёмная панель */
 #define SET_GFX        72    /* (4.1) 1 — графика только процессором (без драйверов видеокарт: BGA, VMware SVGA, Intel GMA) */
 void cmd_set(char *arg);
+#define APP_CAM    (APP_PROG0 - 23)       /* (4.7) "Камера" (uvc.c) */
+#define APP_PODS   (APP_PROG0 - 21)       /* (4.7) "Подкасты" (extras.c) */
+#define APP_SPACE  (APP_PROG0 - 19)       /* (4.6) "Место на диске", "Байты", "Права программ" (модуль: space.c, hex.c, rights.c) */
+#define APP_HEX    (APP_PROG0 - 18)
+#define APP_RIGHTS (APP_PROG0 - 17)
 #define APP_G3D    (APP_PROG0 - 16)       /* (4.1) "Crystals 3D" — свой 3D-движок (ext2/g3d.c) */
 #define APP_DUEL   (APP_PROG0 - 15)       /* (4.1) "Дуэль" — танки по сети (ext2/duel.c) */
 #define APP_VEDIT  (APP_PROG0 - 14)       /* (4.1) "Видеоредактор" (ext2/vedit.c) */
@@ -1603,6 +1794,7 @@ int  usb_mouse_present(void);
 int  mouse_present(void);              /* mouse.c: есть ли мышь (PS/2) */
 int  usb_keyboard_present(void);
 int  usb_disk_present(void);
+extern int usb_disk_gen;                    /* usb.c: номер вставленной флешки */
 u32  usb_disk_sectors(void);
 int  usb_disk_read(u32 lba, int count, void *buf);
 int  usb_disk_write(u32 lba, int count, const void *buf);
@@ -1709,6 +1901,7 @@ void wifi_draw_bars(int x, int y, int rssi, int known);
 
 /* ---- power.c ---- */
 void reboot(void);
+void cpu_reset(void);                           /* (4.7) power.c: сброс сразу, без записи на диск */
 void shutdown(void);
 
 /* ---- runi.c: Руни, ассистент-нейросеть (с 3.3) ---- */
@@ -1731,9 +1924,37 @@ int  sign_file_ok(const char *list, int n, const char *name, const void *data, i
 int  runi_installed(void);                     /* есть runi.net (ставится из Магазина) */
 extern const char *const runi_places[];        /* /sys/runi.net, /data/..., /usb/..., /mac/... */
 const char *runi_path(void);
+#define RUNI_RAM_MAX 0x180000
+int  runi_reply(const char *q, char *out, int max);   /* (4.7) Руни — программам: SYS_DESK 2, 3 */
+int  runi_ram_put(const void *buf, int n);    /* (4.7) Live CD: Руни в памяти до выключения */
 void runi_open(void);                          /* open runi: окно-чат или разговор в консоли */
 int  vcs_choose(const char *title, const char **items, int n, int sel);   /* vcs.c: меню джойстиком (UTF-8), -1 — назад */
 /* (3.3) Bluetooth: bt.c (модуль) <-> xhci.c */
+/* (4.7) сеть по USB: usbnet.c <-> xhci.c, ehci.c */
+#define UNET_MEM   (usb_mem() + 0xA0000)      /* 384 КБ в памяти контроллеров USB, только когда usb_low == 0: приём 256 КБ, отправка 64 КБ, записи EHCI */
+#define UNET_RX    0x40000
+#define UNET_NTX   32
+struct unet_hw {
+    int  (*ctrl)(u8 rt, u8 req, u32 val, u32 idx, int len, void *buf);                    /* длина или -1 */
+    int  (*open)(int bin, int bin_mps, int bout, int bout_mps, int cfg);                  /* трубы и SET_CONFIGURATION; размер приёма — rxsz */
+    void (*run)(void), (*close)(void);                                                    /* начать приём; бросить */
+    int  (*rx)(u8 **p); void (*rx_done)(void);                                            /* *p = 0 — пусто; -1 — ошибка */
+    u8  *(*txbuf)(void); int (*tx)(int len);                                              /* буфер 2 КБ (0 — все заняты), отправить */
+    int  rxsz;
+};
+int  unet_probe(struct unet_hw *h, const u8 *dd); void unet_gone(void); void unet_info(void);
+/* (4.7) веб-камеры: uvc.c <-> xhci.c, ehci.c. Память — 3 МБ под usb_mem (ext2/js.c и ext2/lxbig.c её обходят), когда usb_low == 0 */
+#define CAM_MEM    (usb_mem() - 0x300000)
+#define CAM_PKT    (CAM_MEM + 0x10000)           /* 1152 КБ: пакеты */
+struct uvc_hw {
+    int  (*ctrl)(u8 rt, u8 req, u32 val, u32 idx, int len, void *buf);                    /* длина (до 4 КБ) или -1 */
+    int  (*open)(int ep, int iso, int mps, int burst, int mult, int interval, int size);  /* точка; size — байт за раз */
+    void (*run)(void), (*close)(void);
+};
+int  uvc_probe(struct uvc_hw *h, const u8 *dd); void uvc_gone(void); void uvc_tick(void); long uvc_win(int op, int *a);
+void uvc_packet(const u8 *p, int n); void uvc_bulk(const u8 *p, int n, int last);
+void i2ctp_init(void);                        /* i2ctp.c: тачпад на шине I2C (один раз, после acpi_init) */
+void xhci_rescan(void); void ehci_rescan(void); void net_usb(int on);
 #define BT_MEM (BIG(7) + 0x38000)              /* 48 КБ: состояние Bluetooth и буферы USB (BIG(7): 0 — ruinst, 0x30000 — чат Руни) */
 void bt_usb_attach(u16 vid, u16 pid);
 void bt_usb_rx(int acl, const u8 *p, int n);

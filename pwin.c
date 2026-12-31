@@ -29,7 +29,9 @@ struct pwin {
     u32  fb;                        /* кадр большой программы (Doom): физический адрес, 0 — нет */
     int  fbw, fbh;
     u16  fbmap[256];                /* его палитра -> цвета Runix */
+    int  bye;                       /* (4.6) Chrome закрылся сам: окно убрать */
     int  fbnew;                     /* (3.6) первый кадр: окно наверх и побольше — это сделает стол (pwin_desk_tick) */
+    u8   ext;                       /* (4.6) окно ведёт модуль (Chrome, ext2/lxwin.inc) */
     int  ox, oy;                    /* (4.3) где картинка на экране (для мыши: наведение, перетаскивание) */
 };
 
@@ -133,12 +135,30 @@ void pwin_fb(int i, u32 phys, int w, int h, const u8 *pal)
                                                        desk_open отсюда портил список окон (окно 0x0 -> calc_draw(-4) -> memcpy на 4 ГБ) */
     desk_redraw();
 }
+/* (4.6) окно, которое рисует модуль: своё у программы уже есть или берём свободное. -1 — нет места */
+int pwin_ext_open(const char *title, int me)        /* me — задача программы */
+{
+    int i = -1;
+    for (int k = 0; k < PWIN_COUNT; k++) if (pw[k].used && !pw[k].finished && pw[k].task == me) i = k;
+    for (int k = 0; k < PWIN_COUNT && i < 0; k++) if (!pw[k].used) { i = k; memset(&pw[k], 0, sizeof(pw[k])); pw[k].used = 1; pw[k].color = LIGHTGRAY; pw[k].task = me; }
+    if (i < 0) return -1;
+    ksprintf_n(pwin_title[i], 24, "%s", title);
+    pw[i].ext = 1; pw[i].fbnew = 1;
+    desk_redraw();
+    return i;
+}
+void pwin_ext_end(int i, int code) { if (!pw[i].used || !pw[i].ext || pw[i].task != task_current()) return; pw[i].ext = 0; pw[i].bye = code == 0; pwin_finished(i, code); }
+void pwin_ext_bye(int i) { if (pw[i].used && pw[i].ext) pw[i].bye = 1; }     /* закрыть окно на следующем круге стола */
+int pwin_is_ext(int i) { return pw[i].used && pw[i].ext; }
 void pwin_desk_tick(void)                           /* (3.6) зовёт стол, в своей задаче */
 {
+    for (int i = 0; i < PWIN_COUNT; i++) if (pw[i].used && pw[i].ext) x2q(126, 3, 0, 0);
     for (int i = 0; i < PWIN_COUNT; i++) {
         struct pwin *p = &pw[i];
+        if (p->used && p->bye) { p->bye = 0; desk_close_app(APP_PROG0 + i); continue; }   /* Chrome закрылся сам — окно не нужно */
         if (!p->used || !p->fbnew) continue;
         p->fbnew = 0;
+        if (p->ext) { desk_open(APP_PROG0 + i); desk_set_app_size(APP_PROG0 + i, SCREEN_W > 1100 ? 1000 : SCREEN_W - 80, SCREEN_H > 760 ? 640 : SCREEN_H - 70); continue; }
         int z = p->fbw >= 400 ? 1 : 2;              /* большой кадр (RunixBox 640x480) — как есть */
         desk_open(APP_PROG0 + i);                   /* игра — наверх, окно побольше */
         desk_set_app_size(APP_PROG0 + i, p->fbw * z + 8, p->fbh * z + 24);
@@ -190,6 +210,7 @@ u32 pwin_mouse_rel(int i)
 /* Программа закончилась (сама или с ошибкой) */
 void pwin_finished(int i, int code)
 {
+    if (!pw[i].used || pw[i].task != task_current()) return;   /* (4.6) окно уже закрыли, место могло достаться другой */
     pw[i].fb = 0;                                    /* память кадра возвращается браузеру — не рисовать её */
     struct pwin *w = &pw[i];
     w->finished = 1;
@@ -217,6 +238,7 @@ int pwin_start(const char *path, const char *args)
     int l = strlen(name);
     if (l > 4 && !strcmp(name + l - 4, ".rux")) l -= 4;     /* (4.5) chess.rux -> chess */
     if (l > 22) l = 22;
+    if (!strcmp(name, "newyear")) { name = T("New Year"); l = strlen(name); }   /* (4.7) */
     memcpy(pwin_title[i], name, l);
     pwin_title[i][l] = 0;
     pw_big[i] = 0;
@@ -233,6 +255,7 @@ void pwin_close(int i)
 {
     struct pwin *w = &pw[i];
     if (!w->used) return;
+    if (w->ext) { w->ext = 0; w->used = 0; x2q(126, 4, 0, 0); return; }   /* Chrome закроется сам, допишет своё */
     if (!w->finished && task_alive(w->task)) task_kill(w->task);
     w->used = 0;
 }
@@ -244,6 +267,22 @@ int pwin_wants_esc(int app)
     return i >= 0 && i < PWIN_COUNT && pw[i].used && !pw[i].finished;
 }
 
+/* (4.7) Игра на весь экран: форма экрана другая — растянуть чуть неровно (до 15%, глазу не видно),
+   а что останется по краям — цветом фона самой игры: его больше всего по краю картинки. -1 — обычное окно */
+extern int desk_full_on;
+static int full_fit(int *dw, int *dh, int cw, int ch, const u8 *p, int W, int H)
+{
+    if (!desk_full_on) return -1;
+    int a = *dw * 115 / 100, b = *dh * 115 / 100, best = 0;
+    if (*dw < cw) *dw = a < cw ? a : cw;
+    if (*dh < ch) *dh = b < ch ? b : ch;
+    u16 *n = desk_scratch();                        /* увеличение окон сейчас не нужно: игра занимает весь экран */
+    memset(n, 0, 512);
+    for (int i = 0; i < W; i++) { n[p[i]]++; n[p[(H - 1) * W + i]]++; }
+    for (int j = 0; j < H; j++) { n[p[j * W]]++; n[p[j * W + W - 1]]++; }
+    for (int i = 1; i < 256; i++) if (n[i] > n[best]) best = i;
+    return best;
+}
 static void draw(int i, int x, int y, int cw, int ch)
 {
     struct pwin *w = &pw[i];
@@ -254,6 +293,7 @@ static void draw(int i, int x, int y, int cw, int ch)
         if (w->cx) pwin_putc(i, '\n');
         for (const char *p = "[stopped]"; *p; p++) pwin_putc(i, *p);
     }
+    if (w->ext) { int q[4] = { x, y, cw, ch }; x2q(126, 0, (char *)q, 0); return; }
     static u16 pmap[256];                           /* цвета программ: 0..15 как у букв, 16..231 куб 6x6x6, 232..255 серые */
     if (!pmap[255]) for (int v = 0; v < 256; v++) {
         if (v < 16) pmap[v] = v;
@@ -265,8 +305,9 @@ static void draw(int i, int x, int y, int cw, int ch)
         if (s2 < s) s = s2;
         int dw = w->fbw * s / 256, dh = w->fbh * s / 256;
         if (dw < 1 || dh < 1) return;
+        int bk = full_fit(&dw, &dh, cw, ch, (const u8 *)w->fb, w->fbw, w->fbh);
         w->vx = (cw - dw) / 2; w->vy = (ch - dh) / 2; w->vw = dw; w->vh = dh;
-        if (dw != cw || dh != ch) gfx_rect(x, y, cw, ch, BLACK);
+        if (dw != cw || dh != ch) gfx_rect(x, y, cw, ch, bk < 0 ? BLACK : w->fbmap[bk]);
         gfx_blit8((const u8 *)w->fb, w->fbw, w->fbh, w->fbmap, x + w->vx, y + w->vy, dw, dh);
         w->ox = x + w->vx; w->oy = y + w->vy;
         return;
@@ -277,8 +318,9 @@ static void draw(int i, int x, int y, int cw, int ch)
     if (s >= 256 && s < 256 * 5 / 4) s = 256;       /* чуть больше — не растягивать: буквы останутся ровными */
     int dw = PW_W * s / 256, dh = PW_H * s / 256;
     if (dw < 1 || dh < 1) return;
+    int bk = full_fit(&dw, &dh, cw, ch, w->pix, PW_W, PW_H);
     w->vx = (cw - dw) / 2; w->vy = (ch - dh) / 2; w->vw = dw; w->vh = dh;
-    if (dw != cw || dh != ch) gfx_rect(x, y, cw, ch, BLACK);
+    if (dw != cw || dh != ch) gfx_rect(x, y, cw, ch, bk < 0 ? BLACK : pmap[bk]);
     gfx_blit8(w->pix, PW_W, PW_H, pmap, x + w->vx, y + w->vy, dw, dh);
     w->ox = x + w->vx; w->oy = y + w->vy;
 }
@@ -287,6 +329,7 @@ static int key(int i, int k)
 {
     struct pwin *w = &pw[i];
     if (w->finished) return 0;
+    if (w->ext) { x2q(126, 2, (char *)&k, 0); return 1; }
     int next = (w->qt + 1) % QLEN;
     if (next != w->qh) { w->keys[w->qt] = k; w->qt = next; }
     return 1;                                       /* все клавиши — программе */
@@ -304,7 +347,7 @@ static void to_pix(struct pwin *w, int *x, int *y)
     if (*x >= W) *x = W - 1;
     if (*y >= H) *y = H - 1;
 }
-static void click(int i, int x, int y) { to_pix(&pw[i], &x, &y); pw[i].mx = x; pw[i].my = y; pw[i].click = 1; }
+static void click(int i, int x, int y) { if (pw[i].ext) { int q[2] = { x, y }; x2q(126, 1, (char *)q, 0); return; } to_pix(&pw[i], &x, &y); pw[i].mx = x; pw[i].my = y; pw[i].click = 1; }
 
 /* Правая кнопка мыши (desk.c): например, флажок в Сапёре */
 void pwin_rclick(int app, int x, int y)

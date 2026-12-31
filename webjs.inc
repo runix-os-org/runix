@@ -211,6 +211,7 @@ static void js_run(const char *p, const char *e, int self)
         else if (starts_ci(x, "document.body")) { el = rbody; x += 13; }
         else if (starts_ci(x, "this.parentnode") || starts_ci(x, "this.parentelement")) { el = self > 0 ? rnd[self].parent : -1; x += starts_ci(x, "this.parentnode") ? 15 : 18; }
         else if (starts_ci(x, "this")) { el = self; x += 4; }
+        if (!x) continue;                                 /* (4.7) getElementById(имя) без кавычек: дальше читался адрес 0 */
         if (el >= 0 && x) {
             if (!el) continue;
             x = js_skip(x, se);

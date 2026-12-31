@@ -131,25 +131,6 @@ static void list_reset(void)
 }
 
 /* ---------- поиск ---------- */
-static void url_query(char *out, int max)              /* слова -> UTF-8 с %XX */
-{
-    static const char hx[] = "0123456789ABCDEF";
-    int n = 0;
-    for (const u8 *q = (const u8 *)query; *q && n < max - 10; q++) {
-        int cp = *q < 128 ? *q : code_to_cp(*q);
-        u8 b[4]; int k = 0;
-        if (cp < 0x80) b[k++] = cp;
-        else if (cp < 0x800) { b[k++] = 0xC0 | cp >> 6; b[k++] = 0x80 | (cp & 63); }
-        else { b[k++] = 0xE0 | cp >> 12; b[k++] = 0x80 | (cp >> 6 & 63); b[k++] = 0x80 | (cp & 63); }
-        for (int i = 0; i < k; i++) {
-            u8 c = b[i];
-            if ((c >= 'a' && c <= 'z') || (c >= 'A' && c <= 'Z') || (c >= '0' && c <= '9') || c == '-' || c == '_' || c == '.') out[n++] = c;
-            else if (c == ' ') out[n++] = '+';
-            else { out[n++] = '%'; out[n++] = hx[c >> 4]; out[n++] = hx[c & 15]; }
-        }
-    }
-    out[n] = 0;
-}
 /* ---------- поиск: страница результатов YouTube (данные ytInitialData), превью — i.ytimg.com ---------- */
 /* из куска JSON после "videoRenderer": строка в "runs":[{"text":"..."}] или "simpleText":"..." после ключа key */
 static void yt_text(const char *e, const char *end, const char *key, char *out, int max)
@@ -165,18 +146,65 @@ static void yt_text(const char *e, const char *end, const char *key, char *out, 
     t = *t == '"' && t[1] == 't' ? t + 7 : t + 13;
     jstr(t, out, max, 0);
 }
+/* (4.7) качает своя задача (окно не замирает), и не страницу в 1,5 МБ, а только сам список — тот же запрос,
+   что делает youtube.com. Обрыв Wi-Fi — ещё две попытки. Разбирает ответ окно (yt_parse) */
+static volatile int s_run, s_gen, s_len;
+static char s_body[1400];
+static char w_ver[32];                                /* версия сайта YouTube: берём из его страницы */
+static int yt_host_fetch(const char *path, u8 *buf, int max, const char *post, int plen);
+static const char *find_s(const char *p, const char *end, const char *w);
+#define WBUF     ((u8 *)0x6E00000)                    /* 1 МБ свободной памяти (там раньше качались ролики PeerTube) */
+#define WBUF_MAX 0xFA000
+static void s_task(void)
+{
+    static char body[1400];
+    int g;
+again:
+    g = s_gen;
+    memcpy(body, s_body, sizeof(body));
+    int n = -1;
+    for (int k = 0; k < 3 && n <= 0 && g == s_gen; k++) {
+        if (k) sleep_ms(1000);
+        n = yt_host_fetch("/youtubei/v1/search?prettyPrint=false", WBUF, WBUF_MAX, body, strlen(body));
+        if (n > 0 && !find_s((const char *)WBUF, (const char *)WBUF + n, "\"videoRenderer\":{\"videoId\":\"") && k < 2) n = -1;   /* пришла не вся */
+    }
+    irq_off();
+    int same = g == s_gen;
+    if (same) { s_len = n > 0 ? n : -1; s_run = 0; }
+    irq_on();
+    if (!same) goto again;
+    desk_redraw();
+    task_exit();
+}
 static void yt_search(void)
 {
-    char q[200], url[300];
-    url_query(q, sizeof(q));
-    ksprintf(url, "https://www.youtube.com/results?search_query=%s&hl=%s", q, lang_cur() == 1 ? "ru" : lang_cur() == 2 ? "uk" : "en");
-    ksprintf(status, "%s", T("Searching YouTube..."));
-    desk_redraw(); desk_flush();
-    u8 *d;
-    int n = web_fetch_big(url, &d);
+    char q[400]; int o = 0;
+    for (const u8 *c = (const u8 *)query; *c && o < 380; c++) {      /* слова -> строка JSON */
+        int cp = *c < 128 ? *c : code_to_cp(*c);
+        if (cp < 32 || cp == '"' || cp == '\\' || cp > 126) { ksprintf(q + o, "\\u%04x", cp & 0xFFFF); o += 6; }
+        else q[o++] = cp;
+    }
+    q[o] = 0;
     list_reset();
     memcpy(last_q, query, sizeof(query));
-    if (n <= 0) { ksprintf(status, "%s %s", T("No answer from YouTube."), web_fetch_error()); return; }
+    irq_off();
+    ksprintf_n(s_body, sizeof(s_body), "{\"context\":{\"client\":{\"clientName\":\"WEB\",\"clientVersion\":\"%s\",\"hl\":\"%s\"}},\"query\":\"%s\"}",
+             w_ver[0] ? w_ver : "2.20260101.00.00", lang_cur() == 1 ? "ru" : lang_cur() == 2 ? "uk" : "en", q);
+    s_gen++; s_len = 0;
+    int start = !s_run;
+    s_run = 1;
+    irq_on();
+    ksprintf(status, "%s", T("Searching YouTube..."));
+    if (start) task_create("tubesearch", s_task);
+    desk_redraw();
+}
+static void yt_parse(void)                              /* в окне: ответ пришёл */
+{
+    int n = s_len;
+    if (!n) return;
+    s_len = 0;
+    if (n < 0) { ksprintf(status, "%s %s", T("No answer from YouTube."), T("Press Enter to try again.")); return; }
+    u8 *d = WBUF;
     d[n] = 0;
     const char *p = (const char *)d, *endp = (const char *)d + n;
     while (nres < NRES) {
@@ -216,8 +244,6 @@ static void yt_search(void)
    Ролик играет в браузере (настоящий встроенный плеер), а здесь — то, что под ним на youtube.com.
    Страницу ролика (первый мегабайт: там описание, ключ комментариев и похожие ролики) и комментарии
    (открытый запрос youtubei/v1/next) качает своя задача — окно не замирает. */
-#define WBUF     ((u8 *)0x6E00000)                    /* 1 МБ свободной памяти (там раньше качались ролики PeerTube) */
-#define WBUF_MAX 0xFA000
 #define WDESC    ((char *)0x6F90000)                  /* описание: 8 КБ */
 #define WCOM     ((char *)0x6F92000)                  /* комментарии: "автор\x01когда\x01текст\0" подряд, 24 КБ */
 #define WCOM_MAX 0x6000
@@ -225,7 +251,7 @@ static void yt_search(void)
 #define HIST_FILE "/var/youtube-history.txt"
 static int view;                                      /* 0 список (поиск), 1 страница ролика, 2 история */
 static int wtab, wscroll, autonext = 1;               /* вкладка страницы: 0 описание, 1 комментарии, 2 следующее */
-static char w_id[16], w_title[96], w_who[64], w_meta[64], w_ver[32];
+static char w_id[16], w_title[96], w_who[64], w_meta[64];
 static volatile int w_state, w_ncom, w_gen;           /* w_state: 0 нет, 1 качаем, 2 готово, 3 без комментариев */
 static int s_nres, s_sel, s_top;
 
@@ -246,6 +272,11 @@ static void watch_task(void)
 {
     int gen = w_gen;
     char path[80];
+    {                                                /* (4.6) сначала видео, описание (страница в 1 МБ) — когда оно пошло или через 12 с */
+        extern int yt_autostart; int video_js(int op, int arg);
+        for (int i = 0; i < 120 && gen == w_gen && (i < 15 || yt_autostart || !(video_js(0, 0) & 1)); i++) sleep_ms(100);
+        if (gen != w_gen) goto out;
+    }
     ksprintf(path, "/watch?v=%s&hl=%s", w_id, lang_cur() == 1 ? "ru" : lang_cur() == 2 ? "uk" : "en");
     int n = yt_host_fetch(path, WBUF, WBUF_MAX, 0, 0);
     if (gen != w_gen) goto out;
@@ -618,6 +649,7 @@ void tube_open(void) { if (!nres && !last_q[0] && view == 0) yt_run_first(); }
 void tube_draw(int x, int y, int w, int h)
 {
     ww = w; wh = h;
+    yt_parse();
     th_decode_one();
     yt_draw(x, y, w, h);
 }
@@ -650,7 +682,7 @@ int tube_key(int k)
     if (k == KEY_ESC) return 0;
     int page = view == 1 && wtab != 2;                  /* текст: описание или комментарии */
     if (k == '\n') {
-        if (qlen && (strcmp(query, last_q) || !nres || view != 0)) { w_gen++; view = 0; yt_search(); }
+        if (qlen && (strcmp(query, last_q) || (!nres && !s_run) || view != 0)) { w_gen++; view = 0; yt_search(); }
         else if (!page && sel >= 0) yt_watch(sel);
     } else if (k == '\t') {
         if (view == 1) { wtab = (wtab + 1) % 3; wscroll = 0; }

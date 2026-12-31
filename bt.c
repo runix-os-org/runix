@@ -645,7 +645,6 @@ static int pair_with(int i)
     }
     pairs_save();
     kprintf("%s\n", R("Готово! Устройство работает и в следующий раз подключится само.", "Done! The device works and will connect by itself next time."));
-    sound_fx(880, 60);
     return 1;
 }
 

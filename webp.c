@@ -518,17 +518,39 @@ static int vp8_decode(const u8 *d, int n, int *pw, int *ph, const char **err)
 
 int vp8l_decode(const u8 *d, int n, int *pw, int *ph, const char **err);   /* webpl.c */
 
+u8 *vp8l_alpha(const u8 *d, int n, int w, int h);
+
+/* (4.7) прозрачность картинки "с потерями": кусочек ALPH. Прозрачное — на белый фон, как у PNG */
+static void apply_alpha(const u8 *a, int n, int w, int h)
+{
+    if (n < 1) return;
+    int comp = a[0] & 3, filt = a[0] >> 2 & 3;
+    u8 *p;
+    if (comp == 0) { if (n - 1 < w * h) return; p = WEBP_WORK; memcpy(p, a + 1, w * h); }
+    else if (comp != 1 || !(p = vp8l_alpha(a + 1, n - 1, w, h))) return;
+    for (int y = 0; filt && y < h; y++)                    /* хранится разница с соседом: слева, сверху или наклон */
+        for (int x = 0; x < w; x++) {
+            u8 *q = p + y * w + x;
+            int pr = !x && !y ? 0 : !x ? q[-w] : !y ? q[-1] : filt == 1 ? q[-1] : filt == 2 ? q[-w] : clip255(q[-1] + q[-w] - q[-w - 1]);
+            *q += pr;
+        }
+    u8 *o = WEBP_RGB;
+    for (int i = 0; i < w * h; i++, o += 3) for (int k = 0; k < 3; k++) o[k] = (o[k] * p[i] + 255 * (255 - p[i])) / 255;
+}
+
 /* файл WebP: "RIFF" размер "WEBP", дальше кусочки: "VP8 " (с потерями), "VP8L" (без потерь), "VP8X" (расширенный) */
 int webp_decode(const u8 *data, int len, u8 **rgb, int *w, int *h, const char **err)
 {
     *rgb = WEBP_RGB;
     if (len < 20 || memcmp(data, "RIFF", 4) || memcmp(data + 8, "WEBP", 4)) { *err = "not a WebP picture"; return 0; }
+    const u8 *al = 0; int aln = 0;
     for (int off = 12; off + 8 <= len; ) {
         u32 sz = data[off + 4] | data[off + 5] << 8 | data[off + 6] << 16 | (u32)data[off + 7] << 24;
         const u8 *c = data + off + 8;
         int avail = len - off - 8;
-        if ((int)sz > avail) sz = avail;
-        if (!memcmp(data + off, "VP8 ", 4)) return vp8_decode(c, sz, w, h, err);
+        if (sz > (u32)avail) sz = avail;       /* (4.6) без знака: размер 0xFFFFFFF8 зацикливал браузер */
+        if (!memcmp(data + off, "VP8 ", 4)) { int ok = vp8_decode(c, sz, w, h, err); if (ok && al) apply_alpha(al, aln, *w, *h); return ok; }
+        if (!memcmp(data + off, "ALPH", 4)) { al = c; aln = sz; }
         if (!memcmp(data + off, "VP8L", 4)) return vp8l_decode(c, sz, w, h, err);
         off += 8 + ((sz + 1) & ~1u);
     }

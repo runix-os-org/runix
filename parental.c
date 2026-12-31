@@ -198,7 +198,7 @@ void parental_time_up(void)
         gfx_text((W - gfx_tw(T("Time is up"))) / 2, H / 2 - 20, T("Time is up"), YELLOW);
         gfx_text((W - gfx_tw(T(why))) / 2, H / 2, T(why), WHITE);
         gfx_show();
-        sound_fx(523, 200); sound_fx(392, 300);
+        sound_note(523, 200); sound_note(392, 300);
         sleep_ms(5000);
         return;
     }

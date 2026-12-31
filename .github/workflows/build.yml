@@ -3,7 +3,7 @@
 name: Build
 on:
   push:
-    branches: [main]
+    branches: [main, own-os]
   pull_request:
   workflow_dispatch:
 permissions:

@@ -1,0 +1,26 @@
+unknown|когда наступит новый год|с наступающим тебя|мы вчера нарядили ёлку|а кто придумал фейерверк|зачем верблюду горб|расскажи про капибару|почему фламинго розовый|где живёт дед мороз|я снял новое видео|у меня получилось сделать игру|столица исландии|кто первый вышел в открытый космос|что такое полярное сияние|мне сегодня одиноко|какая самая маленькая страна|на ужин будет оливье|бабушка передаёт тебе привет|сколько зубов у человека|почему корабль не тонет|загадай мне загадку|what is a black hole|my sister bakes cookies|happy new year runi|why do cats sleep so much
+greeting|хай руни|приветик|good morning runi
+thanks|спасибки|благодарю тебя|thank you so much
+open|открой пожалуйста настройки|мне нужен калькулятор|запусти терминал|open the store
+game|включи змейку|хочу поиграть в танки|let me play chess
+time|который сейчас час|what's the time now
+date|какое нынче число|what is the date today
+weather|что там с погодой|будет ли завтра дождь|weather for tomorrow
+dark_on|включи тёмную тему|make it dark
+dark_off|верни светлую тему|turn off dark mode
+shutdown|выключи компьютер|power off the pc
+reboot|перезагрузи комп|restart please
+lock|заблокируй экран|lock my screen
+shot|сделай скриншот|take a screenshot
+sound_off|выключи звук|mute the sound
+sound_on|включи звук обратно|unmute
+bright_up|сделай экран поярче|increase brightness
+bright_down|убавь яркость|dim the screen
+memory|сколько свободной памяти|how much ram is free
+battery|сколько осталось заряда|battery level
+calc|сколько будет 17 умножить на 6|посчитай 250 минус 75|what is 12 plus 30
+joke|расскажи анекдот|пошути|tell me a joke
+find|найди файл с рефератом|find my report
+wallpaper|поменяй обои|change the wallpaper
+trash|очисти корзину|empty the trash
+bye|пока руни|goodbye

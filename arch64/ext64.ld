@@ -5,10 +5,11 @@ ENTRY(ext_header)
 SECTIONS
 {
     . = 0x1C00000;
-    .text : { *(.ext_header) *(.text*) }
+    .text : { *(.ext_header) . = ALIGN(4096); __box_at = .; *(.box) . = ALIGN(4096); *(.text*) }
     .rodata : { *(.rodata*) }
     .data : { *(.data*) }
     __ext_image_end = .;
     .bss : { __ext_bss_start = .; *(.bss*) *(COMMON) __ext_bss_end = .; }
+    ASSERT(__box_at == 0x1C01000, "the box must be on the second page (box/box.h)")
     /DISCARD/ : { *(.comment) *(.eh_frame) *(.note*) }
 }

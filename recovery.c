@@ -62,6 +62,7 @@ static int recovery_menu(void)
         put(4, 12, "6  Reboot", bg);
         put(4, 14, "7  Restore files and settings from the newest backup", bg);
         put(4, 15, "   (made with the backup command or Settings > System > Backup now)", LIGHTGRAY | (BLUE << 4));
+        put(4, 17, "8  Go back to the previous version of Runix (after an update)", bg);
         put(2, 23, "Tip: press F8 while Runix starts to open this menu at any time.", LIGHTGRAY | (BLUE << 4));
         int k = getkey();
         screen_cursor_visible(1);
@@ -80,6 +81,7 @@ static int recovery_menu(void)
         if (k == '4') return 1;
         if (k == '5') return 0;
         if (k == '6') reboot_menu_keep();
+        if (k == '8') { kbd_op(KBD_UPD, 3, 0); put(4, 18, "   There is no previous version on this disk.", YELLOW | (BLUE << 4)); sleep_ms(2000); }   /* (4.7) получилось — уже перезагрузились */
         if (k == '7') {                                  /* последняя резервная копия */
             set_color(LIGHTGRAY, BLACK);
             screen_clear();

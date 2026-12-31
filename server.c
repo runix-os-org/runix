@@ -357,7 +357,10 @@ void server_boot(void)
     if (!started) {
         started = 1;
         conf_load();
-        server_log("Runix Server started");
+        /* (4.7) сервер не спит: ни заставки, ни гашения экрана, ни сна от крышки — даже если на нём открыли рабочий стол */
+        static const u8 awake[3][2] = { { SET_SAVER, SAVER_OFF }, { SET_DISPLAY_OFF, 255 }, { SET_LID_OFF, 1 } };
+        for (int i = 0; i < 3; i++) if (fs_setting_get(awake[i][0]) != awake[i][1]) fs_setting_set(awake[i][0], awake[i][1]);
+        server_log(panic_last ? "Runix Server started again after a kernel panic - see /var/panic.txt" : "Runix Server started");
         if (cf.web || cf.admin || cf.store) {
             if (httpd_start_quiet()) server_log("web server started");
             else server_log("web server: no network yet - the watchdog will retry");
@@ -514,6 +517,17 @@ void server_admin_page(int post)
             "<h1>Runix Server</h1><p>The admin page is off until the administrator has a password. On the server type <b>passwd</b>.</p>"));
         P("</body></html>");
         send_page();
+        return;
+    }
+    /* (4.7) сервер в интернете: пароль открытым текстом не спрашиваем — только через HTTPS (своя сеть — как раньше) */
+    u32 pi = tcp_peer_ip(); int p0 = pi & 255, p1 = pi >> 8 & 255;
+    if (!httpd_secure() && !(p0 == 10 || p0 == 127 || (p0 == 192 && p1 == 168) || (p0 == 172 && (p1 & 0xF0) == 16) || (p0 == 169 && p1 == 254))) {
+        const char *hh = httpd_header("Host");
+        char host[80], b[260]; int n = 0;
+        for (; hh && n < 79 && ((hh[n] >= '0' && hh[n] <= '9') || ((hh[n] | 32) >= 'a' && (hh[n] | 32) <= 'z') || hh[n] == '.' || hh[n] == '-'); n++) host[n] = hh[n];
+        host[n] = 0;
+        ksprintf(b, "HTTP/1.0 302 Found\r\nServer: Runix\r\nLocation: https://%s/admin\r\nContent-Length: 0\r\nConnection: close\r\n\r\n", host);
+        httpd_send_raw(b, "", 0);
         return;
     }
     u32 now = timer_ticks();

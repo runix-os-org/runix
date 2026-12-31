@@ -17,6 +17,9 @@
 
 #define BK_BUF ((u8 *)0xC00000)                 /* 12..28 МБ: та же память, что у распаковки картинок */
 #define BK_MAX 0x1000000
+#define BK_ROOM (BK_MAX - 0x10000)              /* собираем до этого места: последние 64 КБ — списки папок (4.7: раньше 30 КБ в ядре) */
+#define BK_DEPTH 8
+_Static_assert(sizeof(struct fs_item) * 64 * BK_DEPTH <= 0x10000, "backup: списки папок не влезают");
 #define NAME_LEN 64
 struct pak_head { char name[NAME_LEN]; u32 size; } __attribute__((packed));
 
@@ -26,7 +29,7 @@ static const char *bk_err;
 static int put(const char *name, const void *data, u32 size)
 {
     if (strlen(name) >= NAME_LEN) { bk_skipped++; return 1; }
-    if (bk_len + sizeof(struct pak_head) + size > BK_MAX) { bk_err = "the backup would be bigger than 16 MB"; return 0; }
+    if (bk_len + sizeof(struct pak_head) + size > BK_ROOM) { bk_err = "the backup would be bigger than 16 MB"; return 0; }
     struct pak_head h;
     memset(&h, 0, sizeof(h));
     memcpy(h.name, name, strlen(name));
@@ -47,8 +50,8 @@ static int skip_dir(const char *path)
 
 static int add_tree(const char *path, int depth)
 {
-    if (depth > 8) return 1;
-    static struct fs_item items[8][64];             /* по списку на каждый уровень вложенности */
+    if (depth >= BK_DEPTH) return 1;                /* (4.7) было > 8: девятый список писался за край */
+    struct fs_item (*const items)[64] = (void *)(BK_BUF + BK_ROOM);             /* по списку на каждый уровень вложенности */
     int n = fs_list(path, items[depth], 64);
     for (int i = 0; i < n; i++) {
         char p[FS_PATH_MAX + 32];
@@ -58,9 +61,9 @@ static int add_tree(const char *path, int depth)
             if (!add_tree(p, depth + 1)) return 0;
             continue;
         }
-        if (bk_len + sizeof(struct pak_head) + items[depth][i].size > BK_MAX) { bk_err = "the backup would be bigger than 16 MB"; return 0; }
+        if (bk_len + sizeof(struct pak_head) + items[depth][i].size > BK_ROOM) { bk_err = "the backup would be bigger than 16 MB"; return 0; }
         u8 *dst = BK_BUF + bk_len + sizeof(struct pak_head);
-        int len = fs_read_file(p, dst, BK_MAX - bk_len - sizeof(struct pak_head));
+        int len = fs_read_file(p, dst, BK_ROOM - bk_len - sizeof(struct pak_head));
         if (len < 0) { bk_skipped++; continue; }
         if (!put(p + 1, dst, len)) return 0;        /* без "/" в начале */
     }

@@ -11,8 +11,9 @@ struct ttf_face {
     u32 cmap_len, hmtx_len, loca_len, glyf_len;
     int upem, locfmt, nglyphs, nhm, asc, desc, cmapfmt;
 };
-struct ttf_gent { u32 off; u16 xs; u8 px, fid, code, w, h; signed char left, top; };
+struct ttf_gent { u32 off; u16 xs, code; u8 px, fid, w, h; signed char left, top; };
 struct ttf_cache { struct ttf_gent *tab; u8 *pool, *work; u32 size, used; };
+void ttf_cache_clear(struct ttf_cache *c);
 int ttf_gid(const struct ttf_face *f, u32 cp);
 int ttf_scale(const struct ttf_face *f, int px);
 int ttf_fs(int v, int S);

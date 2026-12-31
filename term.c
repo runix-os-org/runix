@@ -120,6 +120,7 @@ void term_putc_pub(char c) { term_putc(c); }
    весь экран сама (kilo) — показываем строки с первой, а не последние. */
 static int app_mode, vis_rows = 20;
 int term_key(int k);
+int term_pct = -1;                                  /* (4.7) идёт установка: полоска внизу окна, 0..100 (ext2/chrome.c) */
 void term_type(const char *s) { term_open(); while (*s) term_key(*s++); }   /* (4.4) набрать команду (меню "Отчёт о железе") */
 int term_size(void) { return (cols - 1) | vis_rows << 16; }   /* (на столбец меньше: перенос в последнем столбце сдвинул бы строки) */
 void term_ansi(int op, int a, int b)
@@ -172,8 +173,19 @@ void term_open(void)
 }
 
 static void term_draw_inner(int x, int y, int w, int h);
+/* (4.6) задачу команды убили (kill, Диспетчер задач) — Терминал снова свободен */
+static void revive(void)
+{
+    if (!busy || task_alive(job_task)) return;
+    busy = 0; app_mode = 0;
+    void (*old)(char) = putch_hook;
+    putch_hook = term_putc;
+    kprintf("\n[stopped]\n"); prompt();
+    putch_hook = old;
+}
 void term_draw(int x, int y, int w, int h)
 {
+    revive();
     sysfont_mono = 1;                           /* Терминал — моноширинным шрифтом */
     term_draw_inner(x, y, w, h);
     sysfont_mono = 0;
@@ -193,6 +205,14 @@ static void term_draw_inner(int x, int y, int w, int h)
     if (ntabs < TABS) { gfx_rect(x + 2 + ntabs * 34, y + 1, 16, BAR - 1, 19); gfx_text(x + 6 + ntabs * 34, y + 3, "+", WHITE); }
     sysfont_mono = 1;
     y += BAR; h -= BAR;
+    if (term_pct >= 0 && h > 60) {
+        char pc[8]; int bw = w - 56, p = term_pct > 100 ? 100 : term_pct;
+        h -= 18;
+        ksprintf(pc, "%d%%", p);
+        gfx_round(x + 6, y + h + 4, bw, 10, 4, DARKGRAY);
+        if (bw * p / 100 > 8) gfx_round(x + 6, y + h + 4, bw * p / 100, 10, 4, LIGHTGREEN);
+        gfx_text(x + bw + 14, y + h + 5, pc, WHITE);
+    }
     cols = (w - 8) / 8;
     if (cols > COLS) cols = COLS;
     if (cols < 10) cols = 10;
@@ -217,6 +237,7 @@ static void term_draw_inner(int x, int y, int w, int h)
 /* щелчок по полоске вкладок */
 void term_click(int x, int y)
 {
+    revive();
     if (y >= BAR || busy) return;                     /* пока команда работает, вкладки не переключаем */
     int i = (x - 2) / 34;
     if (x < 2 || i < 0) return;
@@ -260,12 +281,14 @@ static void job_main(void)
 
 int term_key(int k)
 {
+    revive();
     if (busy) {                                       /* команда работает: клавиши — ей */
         if (k == 3) { intr = 1; prog_request_stop(job_task); return 1; }   /* Ctrl+C */
         int n = (tq_head + 1) % TQ;
         if (n != tq_tail) { tq[tq_head] = (u8)k; tq_head = n; }
         return 1;
     }
+    if (k == 21) { while (input_len > 0) term_key('\b'); return 1; }   /* (4.7) Ctrl+U: стереть строку */
     if (k == 20) { tab_new(); desk_redraw(); return 1; }          /* Ctrl+T */
     if (k == 23) { tab_close(); return 1; }                       /* Ctrl+W */
     if (k == 14) { tab_switch((cur_tab + 1) % ntabs); return 1; } /* Ctrl+N */

@@ -16,14 +16,33 @@
 #include "runix.h"
 
 static int running, task_id = -1, served;
-static int secure;                                      /* (4.3) это соединение — HTTPS (порт 443) */
+/* (4.7) несколько гостей сразу: одинаковых задач httpd — до HW, у каждой своё соединение (tcp.c), свой запрос,
+   свои буферы и своё шифрование. Кто медленный — держит только свою задачу. Память: у первой — BIG(10), у остальных —
+   161..163 МБ. Там же драйвер Wi-Fi ath9: он работает — у нас одна задача; нас много — он не грузится (wlan.c) */
+#define HW 8
+#define HW_MEM   0xA100000u
+#define HW_STEP  0x40000u
+struct hwork { int secure_, req_len_, body_at_; char req_[4096]; };
+static volatile int wt[HW];                              /* номер задачи + 1 */
+int httpd_many;                                          /* память 161..163 МБ занята */
+u8 *httpd_mem(void) { int t = task_current() + 1; for (int i = 1; i < HW; i++) if (wt[i] == t) return (u8 *)(unsigned long)(HW_MEM + (i - 1) * HW_STEP); return (u8 *)BIG(10); }
+#define WK ((struct hwork *)(httpd_mem() + 0x3C000))
+#define secure  (WK->secure_)
+#define req     (WK->req_)
+#define req_len (WK->req_len_)
+#define body_at (WK->body_at_)
+/* страница управления, прокси и скрипты сервера — по одному */
+static volatile int one_t;
+static void one(int on)
+{
+    if (!on) { one_t = 0; return; }
+    for (;;) { irq_off(); int ok = !one_t || !task_alive(one_t - 1); if (ok) one_t = task_current() + 1; irq_on(); if (ok) return; sleep_ms(10); }
+}
 int tlss_accept(void); int tlss_write(const void *d, int len); int tlss_read(u8 *b, int max, int t); void tlss_close(void);
 static int w_(const void *d, int len) { return secure ? tlss_write(d, len) : tcp_write(d, len); }
 static int r_(u8 *b, int max, int t) { return secure ? tlss_read(b, max, t) : tcp_read(b, max, t); }
 int httpd_secure(void) { return secure; }
 static char root[FS_PATH_MAX] = "/www";
-static char req[4096];                                  /* (3.5) больше: формы страницы управления (POST) */
-static int req_len, body_at;                            /* (3.5) где кончились заголовки */
 
 /* Есть ли w внутри s? */
 static int strstr_simple(const char *s, const char *w)
@@ -41,7 +60,10 @@ static const char *mime(const char *p)
     if (!strcmp(e, ".txt") || !strcmp(e, ".bas") || !strcmp(e, ".mus")) return "text/plain";
     if (!strcmp(e, ".bmp")) return "image/bmp";
     if (!strcmp(e, ".png")) return "image/png";
-    if (!strcmp(e, ".jpg")) return "image/jpeg";
+    if (!strcmp(e, ".jpg") || !strcmp(e, "jpeg")) return "image/jpeg";
+    if (!strcmp(e, ".gif")) return "image/gif";          /* (4.7) эти картинки браузер предлагал скачать */
+    if (!strcmp(e, "webp")) return "image/webp";
+    if (!strcmp(e, ".svg")) return "image/svg+xml";
     if (!strcmp(e, ".css")) return "text/css";
     return "application/octet-stream";
 }
@@ -68,8 +90,8 @@ static int esc(char *o, int max, const char *s)          /* (4.5) имя фай�
 /* Список файлов папки — маленькая HTML-страница */
 static void send_listing(const char *dir, const char *url)
 {
-    char *page = (char *)BIG(10);                      /* (4.5) тот же буфер, что у send_file: модулю тесно */
-    struct fs_item *items = (struct fs_item *)(BIG(10) + 0x10000);
+    char *page = (char *)httpd_mem();                  /* (4.5) тот же буфер, что у send_file: модулю тесно */
+    struct fs_item *items = (struct fs_item *)(httpd_mem() + 0x10000);
     int n = fs_list(dir, items, 200), k = 0;
     char u[600], nm[300];
     esc(u, sizeof u, url);
@@ -125,10 +147,9 @@ static void send_file(const char *path, u32 size)
                           mime(path), len, from, to, size);
     else ksprintf(head, "HTTP/1.0 200 OK\r\nServer: Runix\r\nContent-Type: %s\r\nContent-Length: %u\r\nAccept-Ranges: bytes\r\nConnection: close\r\n\r\n", mime(path), len);
     w_(head, strlen(head));
-    u8 *buf = (u8 *)BIG(10);                            /* тот же большой буфер, что у копирования (trash.c) */
+    u8 *buf = httpd_mem();
     while (len) {
-        int want = len > 0x40000 ? 0x40000 : (int)len;
-        if (secure && want > 0x20000) want = 0x20000;    /* (4.3) выше 128 КБ — буферы HTTPS */
+        int want = len > 0x20000 ? 0x20000 : (int)len;   /* выше 128 КБ — буферы HTTPS и сертификат (tlss.c): не трогать и без шифрования */
         int got = fs_read_at(path, from, buf, want);
         if (got <= 0) break;
         if (w_(buf, got) <= 0) break;                /* гость ушёл */
@@ -141,8 +162,8 @@ static void handle(void)
     int n = 0;
     body_at = 0;
     u32 t0 = timer_ticks();                             /* (4.5) на весь запрос — 20 секунд: гость "по букве" не держит сервер вечно */
-    while (n < (int)sizeof(req) - 1 && timer_ticks() - t0 < 20 * TIMER_HZ) {   /* заголовки кончаются пустой строкой */
-        int r = r_((u8 *)req + n, sizeof(req) - 1 - n, 3000);
+    while (n < (int)4096 - 1 && timer_ticks() - t0 < 20 * TIMER_HZ) {   /* заголовки кончаются пустой строкой */
+        int r = r_((u8 *)req + n, 4096 - 1 - n, 3000);
         if (r <= 0) break;
         n += r;
         req[n] = 0;
@@ -156,14 +177,14 @@ static void handle(void)
         const char *cl = httpd_header("Content-Length");
         int want = 0;
         if (cl) while (*cl >= '0' && *cl <= '9') { want = want * 10 + *cl++ - '0'; if (want > 1000000) want = 1000000; }
-        while (req_len - body_at < want && req_len < (int)sizeof(req) - 1 && timer_ticks() - t0 < 20 * TIMER_HZ) {
-            int r = r_((u8 *)req + req_len, sizeof(req) - 1 - req_len, 3000);
+        while (req_len - body_at < want && req_len < (int)4096 - 1 && timer_ticks() - t0 < 20 * TIMER_HZ) {
+            int r = r_((u8 *)req + req_len, 4096 - 1 - req_len, 3000);
             if (r <= 0) break;
             req_len += r;
         }
         req[req_len] = 0;
     }
-    { int pp = proxy_port(httpd_header("Host")); if (pp) { proxy_pass(pp, req, req_len, w_, secure); served++; return; } }   /* (4.3) обратный прокси (debsrv.c) */
+    { int pp = proxy_port(httpd_header("Host")); if (pp) { one(1); proxy_pass(pp, req, req_len, w_, secure); one(0); served++; return; } }   /* (4.3) обратный прокси (debsrv.c) */
     int post = !memcmp(req, "POST ", 5);
     if (memcmp(req, "GET ", 4) != 0 && !post) { send_text(400, "Bad Request", "text/plain", "Only GET\n", 9); return; }
     char url[128], path[FS_PATH_MAX * 2];
@@ -171,7 +192,7 @@ static void handle(void)
     for (const char *p = req + (post ? 5 : 4); *p && *p != ' ' && *p != '?' && i < 127; p++) url[i++] = *p;
     url[i] = 0;
     if (strstr_simple(url, "..")) { send_text(403, "Forbidden", "text/plain", "No\n", 3); return; }   /* не выпускать за /www */
-    if (!memcmp(url, "/admin", 6) && (url[6] == 0 || url[6] == '/')) { server_admin_page(post); served++; return; }   /* (3.5) Runix Server */
+    if (!memcmp(url, "/admin", 6) && (url[6] == 0 || url[6] == '/')) { one(1); server_admin_page(post); one(0); served++; return; }   /* (3.5) Runix Server */
     if (post) { send_text(405, "Method Not Allowed", "text/plain", "Only GET\n", 9); return; }
     {
         const char *repo = server_store_dir();           /* (3.5) зеркало Магазина: http://СЕРВЕР/repo/... */
@@ -196,9 +217,9 @@ static void handle(void)
         else { send_listing(path, url); served++; return; }
     }
     if (t == 1 && l > 4 && !strcmp(path + l - 4, ".rjs")) {   /* (4.3) JavaScript на сервере: скрипты страницы — здесь, браузеру — готовый HTML */
-        char *o; int m = rjs_render(path, req + (post ? 5 : 4), &o);
+        one(1); char *o; int m = rjs_render(path, req + (post ? 5 : 4), &o);
         if (m < 0) send_text(500, "Error", "text/plain", "JavaScript: no module or memory\n", 32); else send_text(200, "OK", "text/html; charset=utf-8", o, m);
-        served++; return;
+        one(0); served++; return;
     }
     if (t != 1) {
         static const char nf[] = "<html><body><h1>404 - not found</h1><p>Runix has no such page.</p></body></html>";
@@ -211,16 +232,28 @@ static void handle(void)
 
 static void server_task(void)
 {
+    int me = -1; irq_off();
+    for (int i = 0; i < (httpd_many ? HW : 1) && me < 0; i++) if (!wt[i] || !task_alive(wt[i] - 1)) { me = i; wt[i] = task_current() + 1; }
+    irq_on();
+    if (me < 0) return;
+    memset(WK, 0, sizeof(struct hwork));
     while (running) {
         int got = tcp_accept2(80, 443, 500);            /* (4.3) своё соединение: замок не нужен */
         secure = got == 443;
-        if (secure) tcp_lock_wait();                     /* шифрование TLS — общее: по очереди с браузером */
         if (got && (!secure || tlss_accept())) { handle(); if (secure) tlss_close(); }
         if (got) tcp_finish();
-        if (secure) tcp_unlock();
         secure = 0;
     }
-    task_id = -1;
+    if (!me) task_id = -1;
+    wt[me] = 0;
+}
+static int tasks_start(void)                             /* первая — главная: без неё сервера нет; остальных — сколько вышло */
+{
+    httpd_many = BOOT_MEM_KB >= 319 * 1024 && *(volatile u32 *)ATH9_BASE != ATH9_MAGIC;
+    task_id = task_create("httpd", server_task);
+    if (task_id < 0) return 0;
+    for (int i = 1; httpd_many && i < HW; i++) if ((!wt[i] || !task_alive(wt[i] - 1)) && task_create("httpd", server_task) < 0) break;
+    return 1;
 }
 
 static void make_default_site(void)
@@ -232,7 +265,7 @@ static void make_default_site(void)
         "<html><head><title>Hello from Runix!</title></head><body>"
         "<h1>Hello from Runix!</h1>"
         "<p>This page is served by the Runix web server - a tiny operating system "
-        "running in VirtualBox. The file is /www/index.html: edit it in Runix and reload.</p>"
+        "written from scratch. The file is /www/index.html: edit it in Runix and reload.</p>"
         "<ul><li><a href=\"/files/\">Files in /www/files</a></li></ul>"
         "</body></html>";
     char p[FS_PATH_MAX];
@@ -255,8 +288,7 @@ int httpd_start_quiet(void)
     if (!net_up() && !net_init()) return 0;
     make_default_site();
     running = 1;
-    task_id = task_create("httpd", server_task);
-    if (task_id < 0) { running = 0; return 0; }
+    if (!tasks_start()) { running = 0; return 0; }
     return 1;
 }
 
@@ -271,8 +303,7 @@ void cmd_httpd(char *arg)
         make_default_site();
         running = 1;
         hand_stop = 0;
-        task_id = task_create("httpd", server_task);
-        if (task_id < 0) { running = 0; kprintf("Too many tasks.\n"); return; }
+        if (!tasks_start()) { running = 0; kprintf("Too many tasks.\n"); return; }
         char ip[16]; u8 mac[6]; u32 a, g, m, d;
         net_info(mac, &a, &g, &m, &d); ip_to_str(a, ip);
         shell_set_color(LIGHTGREEN);

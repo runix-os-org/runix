@@ -343,7 +343,7 @@ int wpa_eapol_rx(struct wpa_sta *s, const u8 *f, int fl, u8 *out)
         if (!s->snonce_set) { random_bytes(s->snonce, 32); s->snonce_set = 1; }
         wpa_ptk(s->pmk, s->aa, s->spa, s->anonce, s->snonce, s->ptk);
         s->state = 1;
-        return eapol_reply(s, f, 2 | KI_PAIR | KI_MIC, s->snonce, wpa_rsn_ie, sizeof(wpa_rsn_ie), out);
+        return eapol_reply(s, f, 2 | KI_PAIR | KI_MIC, s->snonce, s->rsn ? s->rsn : wpa_rsn_ie, s->rsn ? s->rsn[1] + 2 : (int)sizeof(wpa_rsn_ie), out);
     }
     if (!eapol_mic_ok(s->ptk, f, fl)) { s->error = "wrong Wi-Fi password"; return 0; }
     memcpy(s->replay, f + 9, 8); s->replay_ok = 1;

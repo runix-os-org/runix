@@ -12,6 +12,7 @@
   84  палитра значка: 16 цветов RGB (48)   132 точки значка 16x16 по 4 бита (128) — только если значок свой
  84/260  сама программа (RUNX или RUN6), как её делает objcopy"""
 import sys, struct, zlib, os, argparse, re
+import rzip
 def main(argv):
   a = argparse.ArgumentParser()
   a.add_argument('src'); a.add_argument('dst')
@@ -23,7 +24,7 @@ def main(argv):
   ver = o.version or re.search(r'#define RUNIX_BASE +"([^"]+)"', open(os.path.join(here, '..', 'runix.h'), encoding='utf-8').read())[1]
   name = o.name or os.path.basename(o.src).split('.')[0]
   flags = (1 if b'@@RUNIX-WINDOW-APP@@' in d else 0) | (2 if d[:4] == b'RUN6' else 0) | (8 if o.net or b'@@RUNIX-INTERNET@@' in d else 0)
-  z = zlib.compress(d, 9)[2:-4]
+  z = rzip.compress(d)[2:-4]
   if len(z) < len(d): flags |= 4
   else: z = d
   h = 2166136261
@@ -52,7 +53,7 @@ def main(argv):
   if o.icon: pal, pix, has = *icon(), 1
   else: pal, pix, has = b'', b'', 2
   t = lambda s, n: s.encode('utf-8')[:n - 1].ljust(n, b'\0')
-  need = [int(x) for x in ver.split('.')[:2]] + [0, 0]
+  need = [int(re.match(r'\d+', x)[0]) for x in ver.split('.')[:2]] + [0, 0]
   hd = b'RUX1' + struct.pack('<HBBIII', 260 if has == 1 else 84, flags, has, len(z), len(d), h) + t(name, 24) + t(ver, 12) + t(o.author, 24) + bytes([need[0], need[1], 0, 0]) + pal + pix
   assert len(hd) in (84, 260)
   open(o.dst, 'wb').write(hd + z)

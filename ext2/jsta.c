@@ -107,7 +107,8 @@ NATIVE(ta_ctor)
         u32 blen = x.u.o->x.ta.len, off = n > 1 ? (u32)js_toint(a[1]) : 0;
         if (off % ksize[kind] || off > blen) js_throw_err("RangeError", "start offset should be a multiple of the element size");
         u32 len = n > 2 && a[2].t != JU ? (u32)js_toint(a[2]) : (blen - off) / ksize[kind];
-        if (off + len * ksize[kind] > blen) js_throw_err("RangeError", "Invalid typed array length");
+        if (len > (blen - off) / ksize[kind])            /* (4.6) умножение переполнялось: 0x40000000 * 4 = 0 — массив на всю память */
+            js_throw_err("RangeError", "Invalid typed array length");
         return jobjv(ta_make(kind, x.u.o, off, len));
     }
     if (x.t == JO) {                                       /* массив, другой типизированный, итерируемое */
@@ -235,7 +236,8 @@ NATIVE(ta_via_array)                                       /* data: имя ме�
     jv r = js_call(f, arr, a, n);
     int back = !strcmp(m->d, "map") || !strcmp(m->d, "filter") || !strcmp(m->d, "sort") || !strcmp(m->d, "toSorted") || !strcmp(m->d, "toReversed") || !strcmp(m->d, "with");
     if (!strcmp(m->d, "sort")) {                          /* sort — на месте */
-        for (u32 i = 0; i < t->x.ta.len; i++) js_ta_set(t, i, r.u.o->a[i]);
+        if (r.t != JO || r.u.o->cls != C_ARR) return self;   /* (4.6) Array.prototype.sort могли подменить */
+        for (u32 i = 0; i < t->x.ta.len && i < (u32)r.u.o->alen; i++) js_ta_set(t, i, r.u.o->a[i]);
         return self;
     }
     if (back && r.t == JO && r.u.o->cls == C_ARR) {
@@ -270,7 +272,7 @@ NATIVE(dv_ctor)
     if (b.t != JO || b.u.o->cls != C_ABUF) js_throw_err("TypeError", "First argument to DataView constructor must be an ArrayBuffer");
     u32 blen = b.u.o->x.ta.len, off = n > 1 ? (u32)js_toint(a[1]) : 0;
     u32 len = n > 2 && a[2].t != JU ? (u32)js_toint(a[2]) : blen - off;
-    if (off > blen || off + len > blen) js_throw_err("RangeError", "Start offset is outside the bounds of the buffer");
+    if (off > blen || len > blen - off) js_throw_err("RangeError", "Start offset is outside the bounds of the buffer");
     volatile struct jobj *keep = b.u.o;
     struct jobj *d = js_obj_new(P_DView, C_DV);
     d->x.ta.buf = (struct jobj *)keep; d->x.ta.off = off; d->x.ta.len = len;
@@ -282,7 +284,7 @@ NATIVE(dv_get)                                             /* data: размер
     struct jobj *d = self.u.o;
     int code = (int)data.u.n, sz = code >> 4, kind = code & 15;
     int at = js_toint(ARG(0)), le = n > 1 && js_truthy(a[1]);
-    if (at < 0 || at + sz > (int)d->x.ta.len) js_throw_err("RangeError", "Offset is outside the bounds of the DataView");
+    if (at < 0 || (u32)sz > d->x.ta.len || (u32)at > d->x.ta.len - sz) js_throw_err("RangeError", "Offset is outside the bounds of the DataView");
     u8 *p = abuf_data(d->x.ta.buf) + d->x.ta.off + at, b[8];
     for (int i = 0; i < sz; i++) b[i] = le ? p[i] : p[sz - 1 - i];   /* в b — младший байт первым */
     u64 v = 0; for (int i = sz - 1; i >= 0; i--) v = v << 8 | b[i];
@@ -296,7 +298,7 @@ NATIVE(dv_set)
     struct jobj *d = self.u.o;
     int code = (int)data.u.n, sz = code >> 4, kind = code & 15;
     int at = js_toint(ARG(0)), le = n > 2 && js_truthy(a[2]);
-    if (at < 0 || at + sz > (int)d->x.ta.len) js_throw_err("RangeError", "Offset is outside the bounds of the DataView");
+    if (at < 0 || (u32)sz > d->x.ta.len || (u32)at > d->x.ta.len - sz) js_throw_err("RangeError", "Offset is outside the bounds of the DataView");
     f64 x = js_tonum(ARG(1));
     u64 v;
     if (kind == 2) { if (sz == 4) { float f = (float)x; u32 u; memcpy(&u, &f, 4); v = u; } else memcpy(&v, &x, 8); }

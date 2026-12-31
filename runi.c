@@ -4,7 +4,7 @@
    "сколько будет 12*7", "найди отчёт" - Руни понимает, чего ты хочешь,
    и делает это. Понимает нейросеть (файл /sys/runi.net, обучена на Mac:
    tools/runi/gen.py + train.c): фраза -> признаки (runi_feat.h) ->
-   40 нейронов -> одно из желаний (runi_ids.inc). Без интернета.
+   5760 нейронов (до 4.7 — 40) -> одно из желаний (runi_ids.inc). Без интернета.
    Название программы, файл, пример - ищем отдельно, по словам фразы.
 
    runi ФРАЗА - один вопрос; runi - разговор (пустая строка - выход).
@@ -22,59 +22,176 @@ static int ru;                          /* отвечать по-русски */
 
 /* ---------- нейросеть ----------
    Веса - файл /sys/runi.net (делает tools/runi/train.c):
-   "RUNI", H, K, ONE (по 4 байта), w1[1024*H], w2[K*H] (int8), b1[H] (int16), b2[K] (int32).
-   Читаем его на время вопроса в рабочий буфер команд (BIG(3)): ядру 32 бит
-   не хватает места держать 50 КБ всегда. */
-#define NET_BUF ((u8 *)BIG(3))
-static int RUNI_H, RUNI_OUT, RUNI_ONE = 1;
+   "RXZ1", "RUN3", H, K, ONE, ROWS (по 4 байта), длины кусков, куски (deflate): первый — w2[K*H] (int8), b1[H] (int16), b2[K] (int32),
+   дальше w1 по ROWS признаков: на вес два бита (0, 1, 2 = минус один), h = 16 * сумма + b1. В хвосте файла — разговор (pack.py).
+   Распаковываем по одному куску: всей сети сразу в памяти нет. Прежний вид (40 нейронов, до 4.7) — "RXZ1", размер, zlib:
+   "RUNI", H, K, ONE, w1[RUNI_IN*H] (int8), w2, b1, b2.
+   "RUN4" (5760 нейронов): то же, но ядро не держит файл целиком: "RXZ1", "RUN4", H, K, ONE, ROWS, длины кусков, куски:
+   w1 по ROWS признаков; b1 + b2; w2 по строке на желание. Читаем с диска только нужные куски, по одному.
+   Файл читаем на время вопроса в рабочий буфер команд (BIG(3)): ядру тесно держать его всегда. */
+#define NET_BUF  ((u8 *)BIG(3))                          /* кусок распакованный */
+#define NET_MAX  0x12000
+#define NET_SUM  ((int *)(NET_BUF + NET_MAX))            /* нейроны */
+#define NET_H    1024
+#define NET_FILE (NET_BUF + 0x14000)                     /* сам файл, до NET_FMAX */
+#define NET_FMAX 0x30000
+_Static_assert(0x14000 + NET_FMAX <= BIG_SIZE && NET_MAX + NET_H * 4 <= 0x14000, "runi: сеть не влезает в BIG(3)");
+static int RUNI_H, RUNI_OUT, RUNI_ONE = 1, runi_new;     /* runi_new — сеть 4.7 (спокойнее: порог уверенности ниже) */
 static const signed char *runi_w1, *runi_w2;
 static const short *runi_b1;
 static const int *runi_b2;
 
-static int net_load(void)
+/* (4.7) Live CD: на диске в памяти места почти нет — сеть лежит за ним (57..60 МБ никто больше не берёт: prog.c slot_usable) и живёт до выключения */
+#define RUNI_RAM ((u8 *)0x3A00000)
+static int ram_len, net_n, net4;                        /* net4 — сеть "RUN4": оценки желаний уже в net_L */
+static int net_L[RI_COUNT];
+#define N4_IN (NET_BUF + 0x18000)                       /* сжатый кусок, до N4_MAX */
+#define N4_MAX 0x2C000
+#define N4_H 6144
+_Static_assert(0x18000 + N4_MAX <= BIG_SIZE && NET_MAX + N4_H * 4 <= 0x18000, "runi: RUN4 не влезает в BIG(3)");
+static int net_part(const char *path, u32 off, void *b, int n)      /* кусок файла сети (или сети в памяти) */
 {
-    u8 *z = NET_BUF + 0x10000;                          /* файл сжат: "RXZ1", размер, zlib */
+    if (!ram_len) return fs_read_at(path, off, b, n) == n;
+    if (off > (u32)ram_len || n > ram_len - (int)off) return 0;
+    memcpy(b, RUNI_RAM + off, n);
+    return 1;
+}
+/* 1 — посчитали, 0 — файл испорчен */
+static int net_run4(const char *path, int size, const int *f, int nf)
+{
+    u32 v[4], len[256], at;
+    int *h = NET_SUM, b2[RI_COUNT];
+    if (!net_part(path, 8, v, 16)) return 0;
+    int H = v[0], K = v[1], R = v[3], parts;
+    if (H < 4 || H > N4_H || (H & 3) || K != RI_COUNT || (int)v[2] < 1 || R < 8 || R > RUNI_IN || R * H / 4 > NET_MAX) return 0;
+    parts = (RUNI_IN + R - 1) / R;
+    if (parts + 1 + K > 256 || !net_part(path, 24, len, 4 * (parts + 1 + K))) return 0;
+    at = 24 + 4 * (parts + 1 + K);
+    memset(h, 0, H * 4);
+    for (int p = 0; p < parts + 1 + K; at += len[p++]) {
+        int from = p * R, w1 = p < parts, used = !w1;
+        if (len[p] > N4_MAX || at + len[p] > (u32)size) return 0;
+        for (int a = 0; w1 && a < nf; a++) if (f[a] >= from && f[a] < from + R) used = 1;
+        if (!used) continue;
+        int want = w1 ? (from + R > RUNI_IN ? RUNI_IN - from : R) * (H / 4) : p == parts ? 2 * H + 4 * K : H;
+        if (!net_part(path, at, N4_IN, len[p]) || inflate(N4_IN, len[p], NET_BUF, NET_MAX) != want) return 0;
+        if (w1) for (int a = 0; a < nf; a++) {
+            if (f[a] < from || f[a] >= from + R) continue;
+            const u8 *q = NET_BUF + (f[a] - from) * (H / 4);
+            for (int j = 0; j < H; j += 4, q++) if (*q) for (int b = 0; b < 4; b++) { int w = *q >> 2 * b & 3; h[j + b] += w == 2 ? -16 : w << 4; }
+        } else if (p == parts) {
+            for (int j = 0; j < H; j++) h[j] += ((const short *)NET_BUF)[j];
+            memcpy(b2, NET_BUF + 2 * H, 4 * K);
+        } else {
+            int s = b2[p - parts - 1];
+            const signed char *w = (const signed char *)NET_BUF;
+            for (int j = 0; j < H; j++) if (h[j] > 0) s += w[j] * h[j];
+            net_L[p - parts - 1] = s;
+        }
+    }
+    RUNI_H = H; RUNI_OUT = K; RUNI_ONE = v[2];
+    runi_new = net4 = 1;
+    net_n = size;
+    return 1;
+}
+
+/* net_n — размер прочитанного файла (хвост — разговор) */
+static int net_head(const u8 *w2, int h, int k, int one)
+{
+    if (h < 1 || h > NET_H || (h & 3) || k != RI_COUNT || one < 1) return 0;
+    RUNI_H = h; RUNI_OUT = k; RUNI_ONE = one;
+    runi_w2 = (const signed char *)w2;
+    runi_b1 = (const short *)(w2 + k * h);
+    runi_b2 = (const int *)(w2 + k * h + 2 * h);
+    return k * h + 2 * h + 4 * k;                       /* сколько всё это занимает */
+}
+/* Прочитать файл и посчитать нейроны для признаков f (nf штук) в NET_SUM (без b1). 0 — сети нет или файл испорчен */
+static int net_run(const int *f, int nf)
+{
+    u8 *z = NET_FILE;
     const char *path = runi_path();
-    int n = path ? fs_read_file(path, z, 0x10000) : -1;
-    if (n < 12 || memcmp(z, "RXZ1", 4)) return 0;
-    u32 sz = z[4] | z[5] << 8 | z[6] << 16 | (u32)z[7] << 24;
-    if (sz > 0x10000 || inflate(z + 10, n - 10, NET_BUF, 0x10000) != (int)sz) return 0;
-    n = sz;
-    const int *h = (const int *)NET_BUF;
-    if (n < 16 || h[0] != 0x494E5552 || h[1] > 64 || h[2] > 64 || h[2] != RI_COUNT) return 0;
-    RUNI_H = h[1]; RUNI_OUT = h[2]; RUNI_ONE = h[3];
-    if (n != 16 + RUNI_IN * RUNI_H + RUNI_OUT * RUNI_H + 2 * RUNI_H + 4 * RUNI_OUT) return 0;
-    runi_w1 = (const signed char *)(NET_BUF + 16);
-    runi_w2 = runi_w1 + RUNI_IN * RUNI_H;
-    runi_b1 = (const short *)(runi_w2 + RUNI_OUT * RUNI_H);
-    runi_b2 = (const int *)(runi_b1 + RUNI_H);
+    u32 fsz = 0;
+    net4 = 0;
+    if (path && (ram_len || fs_stat(path, &fsz) == 1) && net_part(path, 0, z, 8) && !memcmp(z, "RXZ1RUN4", 8)) return net_run4(path, ram_len ? ram_len : (int)fsz, f, nf);
+    int n = path && !ram_len ? fs_read_file(path, z, NET_FMAX) : -1, *sum = NET_SUM;
+    if (ram_len && ram_len <= NET_FMAX) memcpy(z, RUNI_RAM, n = ram_len);
+    net_n = 0;
+    if (n < 100 || memcmp(z, "RXZ1", 4)) return 0;
+    memset(sum, 0, NET_H * 4);
+    u32 v[6];
+    memcpy(v, z + 4, sizeof v - 4);
+    if (memcmp(z + 4, "RUN3", 4)) {                     /* прежняя сеть */
+        if (v[0] > NET_MAX || inflate(z + 10, n - 10, NET_BUF, NET_MAX) != (int)v[0]) return 0;
+        const int *h = (const int *)NET_BUF;
+        if (h[0] != 0x494E5552 || h[1] < 1 || h[1] > 64) return 0;
+        runi_w1 = (const signed char *)(NET_BUF + 16);
+        int l = net_head(NET_BUF + 16 + RUNI_IN * h[1], h[1], h[2], h[3]);
+        if (!l || 16 + RUNI_IN * RUNI_H + l != (int)v[0]) return 0;
+        for (int a = 0; a < nf; a++) for (int j = 0; j < RUNI_H; j++) sum[j] += runi_w1[f[a] * RUNI_H + j];
+        runi_new = 0;
+        net_n = n;
+        return 1;
+    }
+    int H = v[1], K = v[2], one = v[3], R = v[4];
+    if (H < 4 || H > NET_H || (H & 3) || R < 16 || R > RUNI_IN || R * H / 4 > NET_MAX || K != RI_COUNT) return 0;
+    int parts = 1 + (RUNI_IN + R - 1) / R, at = 24 + 4 * parts, at0 = at;
+    if (at > n) return 0;
+    for (int p = 0; p <= parts; p++) {                  /* сначала веса по кускам, голова — последней: она должна остаться в памяти */
+        int k = p == parts ? 0 : p;
+        u32 l;
+        memcpy(&l, z + 24 + 4 * k, 4);
+        if (p == parts) at = at0;
+        if (l > (u32)(n - at)) return 0;
+        if (p) {
+            int want = k ? ((k * R > RUNI_IN ? RUNI_IN : k * R) - (k - 1) * R) * (H / 4) : K * H + 2 * H + 4 * K, from = (k - 1) * R, used = !k;
+            for (int a = 0; a < nf; a++) if (f[a] >= from && f[a] < from + R) used = 1;
+            if (used && (want > NET_MAX || inflate(z + at, l, NET_BUF, NET_MAX) != want)) return 0;
+            if (k) for (int a = 0; a < nf; a++) {
+                if (f[a] < from || f[a] >= from + R) continue;
+                const u8 *q = NET_BUF + (f[a] - from) * (H / 4);
+                for (int j = 0; j < H; j += 4, q++) for (int b = 0; b < 4; b++) { int w = *q >> 2 * b & 3; sum[j + b] += w == 2 ? -16 : w << 4; }
+            }
+        }
+        at += l;
+    }
+    if (!net_head(NET_BUF, H, K, one)) return 0;
+    runi_new = 1;
+    net_n = n;
     return 1;
 }
 
 /* где лежит нейросеть: на системном диске, а если там тесно (дискета) — на /data, флешке или папке Mac */
 const char *const runi_places[] = { "/sys/runi.net", "/data/runi.net", "/usb/runi.net", "/mac/runi.net", 0 };
+int runi_ram_put(const void *buf, int n)                /* n = 0 — забыть; 1 — получилось */
+{
+    ram_len = 0;
+    if (!n) return 1;
+    if (!ramdisk_active() || n > RUNI_RAM_MAX) return 0;
+    memcpy(RUNI_RAM, buf, n);
+    ram_len = n;
+    return 1;
+}
 const char *runi_path(void)
 {
     u32 sz;
+    if (ram_len) return "memory";
     if (!fs_ready()) return 0;
     for (int i = 0; runi_places[i]; i++) if (fs_stat(runi_places[i], &sz) == 1) return runi_places[i];
     return 0;
 }
 int runi_installed(void) { return runi_path() != 0; }
+static int neurons(void) { return RUNI_H ? RUNI_H : 360; }   /* сколько их в файле */
 
 /* -1 - нет файла с весами */
 static int runi_classify(const char *s, int *margin)
 {
-    if (!net_load()) return -1;
     int f[RUNI_MAXF], n = runi_features(s, f);
-    int h[64], L[64] = { 0 };
-    for (int j = 0; j < RUNI_H; j++) h[j] = runi_b1[j];
-    for (int a = 0; a < n; a++) {
-        const signed char *w = runi_w1 + f[a] * RUNI_H;
-        for (int j = 0; j < RUNI_H; j++) h[j] += w[j];
-    }
+    if (!net_run(f, n)) return -1;
+    int *h = NET_SUM, L[RI_COUNT] = { 0 };
     int best = 0, second = -1;
+    for (int j = 0; !net4 && j < RUNI_H; j++) h[j] += runi_b1[j];
     for (int k = 0; k < RUNI_OUT; k++) {
+        if (net4) { L[k] = net_L[k]; if (L[k] > L[best]) best = k; continue; }
         int v = runi_b2[k];
         const signed char *w = runi_w2 + k * RUNI_H;
         for (int j = 0; j < RUNI_H; j++) if (h[j] > 0) v += w[j] * h[j];
@@ -88,7 +205,8 @@ static int runi_classify(const char *s, int *margin)
 
 /* ---------- слова фразы ---------- */
 #define MAXW 24
-static unsigned wl[MAXW][24];           /* буквы слова (маленькие) */
+#define RUNI_MEM (BIG(7) + 0x30000)     /* 32 КБ до BT_MEM: переписка, строки окна, с 0x6800 — буферы слов и вывода (4.7: ядру 64 бит тесно) */
+static unsigned (*const wl)[24] = (unsigned (*)[24])(RUNI_MEM + 0x7000);   /* буквы слова (маленькие) */
 static int wn[MAXW], nw;
 
 static void split_words(const char *s)
@@ -240,7 +358,7 @@ static void open_alias(int a)
    Строки в этом файле — UTF-8, а экран Runix ждёт свои коды букв (cyr.c) */
 static const char *C(const char *u)
 {
-    static char b[4][512];
+    char (*const b)[512] = (char (*)[512])(RUNI_MEM + 0x6800);   /* 4 штуки */
     static int k;
     char *o = b[k++ & 3];
     utf8_to_codes(u, o, sizeof b[0]);
@@ -293,13 +411,118 @@ static int weekday(int y, int m, int d)
     return (y + y / 4 - y / 100 + y / 400 + t[m - 1] + d) % 7;
 }
 
-static void do_calc(const char *s)
+/* (4.7) числа словами — цифрами: "двадцать пять плюс три" -> "25 плюс 3". Падежи: конечная "и" = "ь" (пяти, двадцати) */
+static const struct { const char *w; int v; } num_w[] = {
+    { "ноль", 0 }, { "нуль", 0 }, { "один", 1 }, { "одна", 1 }, { "одного", 1 }, { "два", 2 }, { "две", 2 }, { "двух", 2 }, { "три", 3 }, { "трех", 3 },
+    { "четыре", 4 }, { "четырех", 4 }, { "пять", 5 }, { "шесть", 6 }, { "семь", 7 }, { "восемь", 8 }, { "восьмь", 8 }, { "девять", 9 }, { "десять", 10 },
+    { "одиннадцать", 11 }, { "двенадцать", 12 }, { "тринадцать", 13 }, { "четырнадцать", 14 }, { "пятнадцать", 15 }, { "шестнадцать", 16 },
+    { "семнадцать", 17 }, { "восемнадцать", 18 }, { "девятнадцать", 19 }, { "двадцать", 20 }, { "тридцать", 30 }, { "сорок", 40 }, { "сорока", 40 },
+    { "пятьдесят", 50 }, { "шестьдесят", 60 }, { "семьдесят", 70 }, { "восемьдесят", 80 }, { "девяносто", 90 }, { "девяноста", 90 }, { "сто", 100 }, { "ста", 100 },
+    { "двести", 200 }, { "триста", 300 }, { "четыреста", 400 }, { "пятьсот", 500 }, { "шестьсот", 600 }, { "семьсот", 700 }, { "восемьсот", 800 }, { "девятьсот", 900 },
+    { "двухсот", 200 }, { "трехсот", 300 }, { "четырехсот", 400 }, { "пятисот", 500 }, { "шестисот", 600 }, { "семисот", 700 }, { "восьмисот", 800 }, { "девятисот", 900 },
+    { "пятидесять", 50 }, { "шестидесять", 60 }, { "семидесять", 70 }, { "восьмидесять", 80 }, { "одну", 1 }, { "одной", 1 }, { "тысяча", 1000 }, { "тысячи", 1000 }, { "тысяч", 1000 }, { "тысячу", 1000 }, { "миллион", 1000000 }, { "миллиона", 1000000 }, { "миллионов", 1000000 },
+    { "zero", 0 }, { "one", 1 }, { "two", 2 }, { "three", 3 }, { "four", 4 }, { "five", 5 }, { "six", 6 }, { "seven", 7 }, { "eight", 8 }, { "nine", 9 }, { "ten", 10 },
+    { "eleven", 11 }, { "twelve", 12 }, { "thirteen", 13 }, { "fourteen", 14 }, { "fifteen", 15 }, { "sixteen", 16 }, { "seventeen", 17 }, { "eighteen", 18 }, { "nineteen", 19 },
+    { "twenty", 20 }, { "thirty", 30 }, { "forty", 40 }, { "fifty", 50 }, { "sixty", 60 }, { "seventy", 70 }, { "eighty", 80 }, { "ninety", 90 },
+    { "hundred", 100 }, { "thousand", 1000 }, { "million", 1000000 },
+};
+static int num_word(const char *w)                      /* -1 — не число */
 {
-    char e[80];
+    split_words(w);
+    if (nw != 1) return -1;
+    for (int pass = 0; pass < 2; pass++) {
+        for (unsigned i = 0; i < sizeof num_w / sizeof *num_w; i++) if (word_like(0, num_w[i].w, 1)) return num_w[i].v;
+        if (wl[0][wn[0] - 1] != 0x438) break;           /* "и" -> "ь" */
+        wl[0][wn[0] - 1] = 0x44C;
+    }
+    return -1;
+}
+static int has_part(const char *s, const char *const *w);
+static void num_words(const char *s, char *out, int max)
+{
+    int n = 0, on = 0, last = 0;                        /* last — самая маленькая часть числа: дальше может идти только меньшая */
+    u32 sum = 0, cur = 0;
+    static const char *const two[] = { "add ", "sum ", "multipl", 0 };   /* add one hundred and five — это два числа */
+    int andj = !has_part(s, two);
+    while (*s || on) {
+        int l = 0;
+        while (((unsigned char)s[l] | 32) >= 'a' && !(s[l] >= '0' && s[l] <= '9') && s[l] != '^' && s[l] != '_') l++;
+        char w[40];
+        if (l && l < 40) {
+            memcpy(w, s, l); w[l] = 0;
+            if (on && last == 100 && andj && l == 3 && !memcmp(w, "and", 3)) { s += l; while (*s == ' ') s++; continue; }   /* one hundred and five */
+            int v = num_word(w);
+            if (v >= 0) {
+                int big = v >= 1000, hund = v == 100 && (w[0] | 32) == 'h';
+                int joins = on && (big ? cur && cur < 1000 && (!sum || sum >= (u32)v * 1000) : hund ? cur && cur < 10 : v && v < last);
+                if (on && !joins) { ksprintf(out + n, "%u ", sum + cur); n += strlen(out + n); on = 0; }
+                if (!on) { sum = cur = 0; }
+                if (n + 14 > max) break;
+                if (big) { sum += (cur ? cur : 1) * v; cur = 0; last = 1000; }
+                else if (hund) { cur = (cur ? cur : 1) * 100; last = 100; }
+                else { cur += v; last = v >= 100 ? 100 : v >= 20 ? 10 : 1; }
+                on = 1;
+                s += l;
+                while (*s == ' ') s++;
+                continue;
+            }
+        }
+        if (on) { ksprintf(out + n, "%u ", sum + cur); n += strlen(out + n); on = 0; }
+        if (!l) l = 1;
+        if (!*s || n + l + 14 > max) break;
+        memcpy(out + n, s, l); n += l; s += l;
+    }
+    out[n] = 0;
+}
+/* (4.7) действие названо до чисел: "раздели 144 на 12", "вычти 5 из 20", "сложи 5 и 6"; и "18 процентов от 200".
+   Только два числа и без знаков; пример пишем в e. 0 — фраза не такая */
+static int calc_words(const char *s, char *e)
+{
+    char num[2][16], w[2][120];                         /* w[0] — слова до первого числа, w[1] — между числами */
+    int k = 0, l = 0, pct = 0;
+    for (const char *p = s; *p; ) {
+        if (*p >= '0' && *p <= '9') {
+            int d = 0;
+            if (k == 2) return 0;
+            while ((*p >= '0' && *p <= '9') || ((*p == '.' || *p == ',') && p[1] >= '0' && p[1] <= '9')) { if (d == 15) return 0; num[k][d++] = *p == ',' ? '.' : *p; p++; }
+            num[k][d] = 0; w[k][l] = 0; k++; l = 0;
+            continue;
+        }
+        if (*p == '+' || *p == '-' || *p == '*' || *p == '/' || *p == '^' || *p == '(') return 0;
+        if (*p == '%') pct = 1;
+        if (k < 2) { if (l == 119) return 0; w[k][l++] = *p; }
+        p++;
+    }
+    if (k != 2) return 0;
+    int from = 0, op = 0;
+    split_words(w[1]);
+    for (int i = 0; i < nw; i++) {
+        if (word_like(i, "процент", 0) || word_like(i, "percent", 0)) pct = 1;
+        if (word_like(i, "из", 1) || word_like(i, "от", 1) || word_like(i, "from", 1) || word_like(i, "of", 1)) from = 1;
+    }
+    if (pct && from) { ksprintf(e, "%s*%s/100", num[0], num[1]); return 1; }
+    if (pct) return 0;
+    split_words(w[0]);
+    for (int i = 0; i < nw; i++) {
+        if (word_like(i, "слож", 0) || word_like(i, "прибав", 0) || word_like(i, "add", 1)) op = '+';
+        else if (word_like(i, "вычт", 0) || word_like(i, "вычест", 0) || word_like(i, "отним", 0) || word_like(i, "subtract", 1)) op = '-';
+        else if (word_like(i, "умнож", 0) || word_like(i, "multipl", 0)) op = '*';
+        else if (word_like(i, "раздел", 0) || word_like(i, "подел", 0) || word_like(i, "divid", 0)) op = '/';
+    }
+    if (!op) return 0;
+    int sw = op == '-' && from;                         /* "вычти 5 из 20" — это 20-5 */
+    ksprintf(e, "%s%c%s", num[sw], op, num[!sw]);
+    return 1;
+}
+static void do_calc(const char *s0)
+{
+    char e[80], s[400];
+    num_words(s0, s, sizeof s);
     int n = 0, digits = 0;
     split_words(s);
     /* знаки - из самой фразы; слова "плюс", "умножить" - в знаки */
     const unsigned char *p = (const unsigned char *)s;
+    if (calc_words(s, e)) { digits = 1; n = strlen(e); p = (const unsigned char *)""; }
     while (*p && n < 70) {
         if ((*p >= '0' && *p <= '9') || *p == '.' || *p == ',' || *p == '(' || *p == ')' || *p == '+' || *p == '-' || *p == '*' || *p == '/' || *p == '^' || *p == '%') {
             if (*p >= '0' && *p <= '9') digits++;
@@ -316,9 +539,9 @@ static void do_calc(const char *s)
             split_words(w);
             if (nw) {
                 if (word_like(0, "плюс", 0) || word_like(0, "plus", 1) || word_like(0, "прибав", 0)) e[n++] = '+';
-                else if (word_like(0, "минус", 0) || word_like(0, "minus", 1) || word_like(0, "отним", 0)) e[n++] = '-';
+                else if (word_like(0, "минус", 0) || word_like(0, "minus", 1) || word_like(0, "отним", 0) || word_like(0, "вычест", 0)) e[n++] = '-';
                 else if (word_like(0, "умнож", 0) || word_like(0, "times", 1) || word_like(0, "x", 1) || word_like(0, "х", 1)) e[n++] = '*';
-                else if (word_like(0, "раздел", 0) || word_like(0, "делить", 0) || word_like(0, "divid", 0)) e[n++] = '/';
+                else if (word_like(0, "раздел", 0) || word_like(0, "подел", 0) || word_like(0, "делить", 0) || word_like(0, "divid", 0)) e[n++] = '/';
                 else if (word_like(0, "корень", 0) || word_like(0, "sqrt", 1)) { memcpy(e + n, "sqrt", 4); n += 4; }
             }
             p = q;
@@ -327,13 +550,15 @@ static void do_calc(const char *s)
     e[n] = 0;
     char out[40];
     const char *err;
-    if (!digits) { say(S("Что посчитать? Например: сколько будет 12*7", "What should I calculate? For example: what is 12*7")); return; }
+    int sign = 0;                                       /* (4.7) одно число без действия — не пример */
+    for (int k = 0; k < n; k++) if (!(e[k] >= '0' && e[k] <= '9') && e[k] != '.') sign = 1;
+    if (!digits || !sign) { say(S("Что посчитать? Например: сколько будет 12*7", "What should I calculate? For example: what is 12*7")); return; }
     if (calc_eval(e, out, &err)) say("%s = %s", e, out);
     else say(S("Не получилось посчитать %s: %s.", "Can not calculate %s: %s."), e, err);
 }
 
 /* поиск файла по части имени: обход папок (до 6 уровней) */
-#define lvl ((struct fs_item (*)[80])(BIG(3) + 0x20000))   /* 6 уровней по 80 - 29 КБ, после весов */
+#define lvl ((struct fs_item (*)[80])(BIG(3) + 0x20000))   /* 6 уровней по 80 - 29 КБ; поверх весов: к этому времени ответ сети уже получен */
 static int found;
 static unsigned qry[48];
 static int qn;
@@ -393,24 +618,24 @@ static const char *jokes_ru[] = {
     "Компьютер никогда не устаёт. Он просто иногда зависает подумать о жизни.",
     "— Руни, ты умеешь шутить? - Умею, но только в двоичной системе: 101010!",
     "Я бы рассказал шутку про UDP, но не уверен, что она до вас дойдёт.",
-    "У меня всего 40 нейронов, но зато все они думают о вас.",
+    "У меня всего %d нейронов, но зато все они думают о вас.",
     "Лучший антивирус - выключенный компьютер. Но тогда со мной не поговорить!",
 };
 static const char *jokes_en[] = {
     "Why do programmers mix up Halloween and Christmas? Because 31 OCT = 25 DEC.",
     "I would tell you a UDP joke, but you might not get it.",
-    "I only have 40 neurons, but all of them think about you.",
+    "I only have %d neurons, but all of them think about you.",
     "There are 10 kinds of people: those who know binary and those who don't.",
 };
 
 /* (4.1) Руни "думает": на трудный вопрос — не сразу, с точками */
 static void think(void)
 {
-    static const char *const ru_t[] = { "Руни думает", "вспоминает, чему её научили", "собирает ответ из 40 нейронов" };
-    static const char *const en_t[] = { "Runi is thinking", "remembering what she was taught", "putting the answer together from 40 neurons" };
+    static const char *const ru_t[] = { "Руни думает", "вспоминает, чему её научили", "собирает ответ из %d нейронов" };
+    static const char *const en_t[] = { "Runi is thinking", "remembering what she was taught", "putting the answer together from %d neurons" };
     for (int k = 0; k < 3; k++) {
         shell_set_color(DARKGRAY);
-        kprintf("%s", C(ru ? ru_t[k] : en_t[k]));
+        kprintf(C(ru ? ru_t[k] : en_t[k]), neurons());
         for (int d = 0; d < 4; d++) { if (in_desk()) desk_flush(); sleep_ms(350); kprintf("."); }
         kprintf("\n");
         shell_set_color(0);
@@ -745,10 +970,9 @@ static int runi_smart(const char *s)
    (их файлом не обойти) и раньше нейросети. Ответ — просто текст:
    команд он не запускает. Команды: runi teach "вопрос" "ответ",
    runi forget "вопрос", runi answers (по-русски: научи, забудь, ответы). */
-#define ANS_RAW  ((char *)(BIG(7) + 0x36400))
-#define ANS_UTF  ((char *)(BIG(7) + 0x38400))
+#define ANS_RAW  ((char *)BIG(3))                        /* (4.7) раньше — хвост BIG(7), но там память Bluetooth; сеть потом перечитает файл сама */
+#define ANS_UTF  ((char *)BIG(3) + ANS_MAX + 16)
 #define ANS_MAX  0x2000
-_Static_assert(0x38400 + ANS_MAX <= BIG_SIZE, "runi: ответы не влезают в BIG(7)");
 
 static void answers_path(char *p)
 {
@@ -899,6 +1123,7 @@ static int teach_cmd(const char *raw)
         return 1;
     }
     for (char *c = q; *c; c++) if (*c == '=' || *c == '\n') *c = ' ';   /* "=" — разделитель в файле */
+    if (kind != 1) a[0] = 0;                             /* (4.7) «забудь»: ответа нет — буфер был пуст и с мусором */
     for (char *c = a; *c; c++) if (*c == '\n') *c = ' ';
     char nq[200];
     norm_phrase(q, nq, sizeof nq);
@@ -937,15 +1162,170 @@ static int has_part(const char *s, const char *const *w)
     for (int k = 0; w[k]; k++) for (const char *p = s; *p; p++) if (!memcmp(p, w[k], strlen(w[k]))) return 1;
     return 0;
 }
+/* (4.7) Разговор: темы и ответы — в хвосте файла сети (tools/runi/chat.txt, pack.py; там же описан вид строк).
+   Искать сразу после runi_classify: файл ещё лежит в NET_BUF. */
+static const char *topic;                               /* первый ответ темы; дальше — через '|' */
+static int topic_one;                                   /* нашлась по одному слову */
+static int topic_fact;                                  /* справка: ответ и на вопрос, и на "расскажи про ..." */
+static int topic_lvl, topic_next, asked;                /* уровень: 1 — "любые слова", 2 — одно слово, 3 — продолжение, 4 — несколько слов, 5 — важнее всего */
+static int any_word(const char *const *w, int first) { for (int i = 0; i < nw && i < first; i++) for (int k = 0; w[k]; k++) if (word_like(i, w[k], strlen(w[k]) < 7)) return 1; return 0; }
+static int is_question(void)
+{
+    static const char *const w[] = { "что", "кто", "как", "где", "когда", "почему", "зачем", "сколько", "какой", "какая", "какое", "какие", "чей", "ли",
+        "what", "who", "how", "why", "when", "where", "which", "will", "is", "are", "do", "does", "can", "should", 0 };
+    static const char *const o[] = { "или", "or", 0 };
+    return any_word(w, 2) || any_word(o, MAXW);
+}
+static int is_cmd(void)                                 /* просят что-то сделать */
+{
+    static const char *const cmd[] = { "найди", "найти", "ищи", "поищи", "отыщи", "искать", "открой", "открыть", "запусти", "запустить", "включи", "включить", "выключи", "выключить",
+        "покажи", "показать", "сделай", "поставь", "смени", "поменяй", "измени", "удали", "очисти", "убери", "убавь", "прибавь", "добавь", "верни", "сохрани", "заблокируй", "перезагрузи",
+        "где", "куда", "расскажи", "посчитай", "файл", "документ", "скачай", "выруби", "отключи", "закрой", "дай", "купи", "принеси", "напиши", "прочитай", "переключи", "погода", "погоду", "версия", "weather", "version",
+        "find", "search", "locate", "open", "start", "run", "launch", "show", "turn", "make", "play", "set", "change", "where", "lock", "file", "delete", "save", "tell", "give", 0 };
+    return any_word(cmd, MAXW);
+}
+static int about_me(void)                               /* говорят про саму Руни */
+{
+    static const char *const w[] = { "ты", "тебя", "тебе", "твой", "твое", "твоя", "твоих", "вы", "вас", "себе", "себя", "руни", "you", "your", "yourself", "runi", "talking", 0 };
+    return any_word(w, MAXW);
+}
+static int is_story(void)                               /* "он был рыжий" — рассказ, а не команда */
+{
+    static const char *const w[] = { "он", "она", "они", "его", "ее", "их", "мы", "he", "she", "they", "his", "her", "their", "we", 0 };
+    return any_word(w, 1) && nw > 1 && !is_cmd() && !is_question();
+}
+static void topic_find(const char *s, int was_asked)
+{
+    const u8 *z = NET_FILE, *e = z + net_n - 12;
+    topic = 0; topic_lvl = 0;
+    u8 tail[12];
+    if (net_n < 100) return;
+    if (net4) { if (!net_part(runi_path(), net_n - 12, tail, 12)) return; e = tail; }
+    if (memcmp(e + 8, "CHAT", 4)) return;
+    u32 off, len;
+    memcpy(&off, e, 4); memcpy(&len, e + 4, 4);
+    char *t = (char *)NET_BUF;                          /* текст может занять и место самой сети: она уже посчитана */
+    if (net4) {                                         /* сжатый разговор — в конец буфера, текст — в начало */
+        int n = net_n - 12 - (int)off;
+        if (off + 12 > (u32)net_n || !len || n < 8 || len + n > BIG_SIZE) return;
+        z = NET_BUF + BIG_SIZE - n;
+        if (!net_part(runi_path(), off, (u8 *)z, n) || inflate(z + 2, n - 2, NET_BUF, len) != (int)len || t[len - 1]) return;
+    } else if (off + 12 > (u32)net_n || !len || len > (u32)(z - NET_BUF) + off || inflate(z + off + 2, net_n - 14 - off, NET_BUF, len) != (int)len || t[len - 1]) return;
+    split_words(s);
+    static const char *const tw[] = { "расскажи", "tell", "знаешь", 0 };
+    int q = is_question(), tell = any_word(tw, 3), on = 0, best = 0;
+    static const char *const smt[] = { "нибудь", "что-нибудь", "чтонибудь", "интересное", "интересного", "факт", "something", "interesting", "fact", 0 };
+    static const char *const abt[] = { "про", "о", "об", "обо", "about", 0 };
+    int any = tell && nw <= 6 && any_word(smt, MAXW) && !any_word(abt, MAXW), seen = 0;   /* (4.7) "расскажи что-нибудь": любая справка */
+    for (char *l = t; *l; ) {
+        char *end = l, *k = l;
+        while (*end && *end != '\n') end++;
+        if (*l == '@') on = ru == (l[1] == 'r');
+        else if (on) {
+            int lv = 0, groups = 0, sum = 0, last = -1, ok = 1, bang = *k == '!', ctx = *k == '~', fact = *k == '?';
+            if (bang || ctx || fact) k++;
+            if (any && fact && !rand_n(++seen)) {
+                char *x = k;
+                while (x < end && *x != '|') x++;
+                if (x < end) { topic = x + 1; topic_lvl = 4; topic_fact = 2; topic_one = 0; topic_next = nw; }
+            }
+            if (*k == '*') { k++; lv = 1; ok = was_asked && !q && !is_cmd(); }
+            else while (ok && *k != '|' && k < end) {   /* группа: хотя бы один вариант */
+                int hit = -1, hl = 0;
+                while (*k != ' ' && *k != '|' && k < end) {
+                    char a[48]; int n = 0;
+                    while (*k != '/' && *k != ' ' && *k != '|' && *k != '=' && k < end) { if (n < 47) a[n++] = *k; k++; }
+                    a[n] = 0;
+                    int ex = *k == '=';
+                    if (ex) k++;
+                    if (*k == '/') k++;
+                    for (int i = 0; n && i < nw; i++) if (n > hl && word_like(i, a, ex)) { hit = i; hl = n; }
+                }
+                if (hit < 0) ok = 0;
+                else { groups++; sum += hl; if (hit > last) last = hit; }
+                while (*k == ' ') k++;
+            }
+            if (ok && !lv) {
+                lv = bang ? 5 : ctx ? 3 : groups > 1 || (fact && (q || tell || nw == 1)) ? 4 : 2;
+                if (ctx && (!was_asked || nw > 3)) ok = 0;
+                if (lv == 2 && q && !fact) ok = 0;              /* на вопрос одним словом темы не ответить */
+            }
+            int sc = lv * 1000 + groups * 100 + sum - (fact && lv == 2 ? 60 : 0);   /* "кот по кличке Марс" — про кота */
+            if (ok && *k == '|' && sc > best && lv > (any ? 1 : 0)) {
+                int w = 0;
+                for (char *x = k; x < end; x++) if (*x == '{' && x[1] == 'w') w = 1;
+                if (!w || last + 1 < nw) { best = sc; topic = k + 1; topic_lvl = lv; topic_fact = fact ? 1 + tell : 0; topic_one = groups == 1; topic_next = last + 1; }
+            }
+        }
+        l = *end ? end + 1 : end;
+    }
+}
+/* Сеть решила, что это команда it. А может, человек просто рассказывает? */
+static int is_talk(int it, int margin)
+{
+        if (!topic || it == RI_CALC) return 0;
+    if (topic_lvl == 1)                                 /* ответ на её вопрос, а сеть не так уж уверена в команде */
+        return nw > 1 && margin < RUNI_ONE * 3 && find_alias(0) < 0 && it != RI_UNKNOWN && it != RI_GREETING && it != RI_THANKS && it != RI_BYE && it != RI_JOKE;
+    if (topic_lvl == 5) return 1;
+    if (topic_fact == 2 && topic_lvl == 4) return it != RI_JOKE;   /* расскажи про ... */
+    int c = is_cmd();
+    if (topic_fact) return !c && (is_question() || it == RI_UNKNOWN || (topic_lvl == 4 && nw <= 3));
+    if (topic_lvl == 4 && is_question()) return 1;      /* "как сделать игру" */
+    if (topic_lvl == 3) return !c && it != RI_BYE;
+    if (topic_lvl == 4) return !c || it == RI_UNKNOWN || it == RI_WHO || it == RI_HOWAREYOU;
+    if (c) return 0;
+    if (it == RI_GREETING || it == RI_THANKS || it == RI_BYE || (it == RI_WHO && about_me()) || it == RI_HOWAREYOU || it == RI_HELP || it == RI_JOKE || it == RI_TIME || it == RI_DATE || it == RI_BACKUP) return 0;
+    return !((it == RI_OPEN || it == RI_GAME) && find_alias(it == RI_GAME) >= 0);
+}
+static void topic_say(void)
+{
+    static int last;
+    int cnt = 1, k, n = 0;
+    char o[500];
+    const char *p = topic;
+    for (const char *q = p; *q && *q != '\n'; q++) if (*q == '|') cnt++;
+    k = rand_n(cnt);
+    if (cnt > 1 && k == last) k = (k + 1) % cnt;        /* не повторяться подряд */
+    last = k;
+    while (k) if (*p++ == '|') k--;
+    while (*p && *p != '|' && *p != '\n' && n < 440) {
+        if (!memcmp(p, "{w}", 3)) {                     /* слово человека: "меня зовут ..." */
+            for (int i = 0; i < wn[topic_next]; i++) {
+                unsigned u = wl[topic_next][i];
+                if (!i && ((u >= 'a' && u <= 'z') || (u >= 0x430 && u <= 0x44F))) u -= 32;
+                if (u < 128) o[n++] = u; else { o[n++] = 0xC0 | u >> 6; o[n++] = 0x80 | (u & 63); }
+            }
+            p += 3;
+        } else if (!memcmp(p, "{n}", 3)) { ksprintf(o + n, "%d", RUNI_H); n += strlen(o + n); p += 3; }
+        else o[n++] = *p++;
+    }
+    o[n] = 0;
+    if (topic_fact == 1 && topic_lvl == 4 && topic_one) {
+        static const char *const w[] = { "сколько", "когда", "где", "почему", "зачем", "как", "how", "when", "where", "why", 0 };
+        if (any_word(w, 2)) say(S("Точно не скажу, но вот что знаю:", "I am not sure, but here is what I know:"));
+    }
+    asked = n && o[n - 1] == '?';                       /* спросила — следующая фраза будет ответом */
+    say("%s", C(o));
+}
 static void chat_reply(const char *s0)
 {
+    if (topic && topic_lvl > 1) { topic_say(); return; }
     char s[400];
     lower_utf8(s0, s, sizeof s);
-    static const char *const q_w[] = { "?", "почему", "зачем", "как ", "что такое", "кто такой", "сколько", "where", "why", "how ", "what is", "who is", 0 };
+    static const char *const q_w[] = { "?", "почему", "зачем", "как ", "что такое", "кто такой", "сколько", "расскажи", "where", "why", "how ", "what is", "who is", "tell me", 0 };
     static const char *const sad_w[] = { "грустно", "скучно", "плохо", "устал", "sad", "bored", "tired", 0 };
     static const char *const love_w[] = { "люблю", "молодец", "умная", "классн", "крут", "love", "cool", "smart", 0 };
     if (has_part(s, sad_w)) { say(S("Не грусти! Хочешь, открою игру? Скажи: хочу поиграть. Или расскажу шутку.", "Do not be sad! Want a game? Say: play a game. Or I can tell a joke.")); return; }
-    if (has_part(s, love_w)) { say(S("Спасибо! Мне очень приятно. Я стараюсь, хоть у меня и всего 40 нейронов.", "Thank you! I try my best, even with only 40 neurons.")); return; }
+    if (has_part(s, love_w)) { say(S("Спасибо! Мне очень приятно. Я стараюсь, хоть у меня и всего %d нейронов.", "Thank you! I try my best, even with only %d neurons."), neurons()); return; }
+    if (topic && !has_part(s, q_w)) { topic_say(); return; }   /* ответ на её вопрос: поддержать разговор */
+    static const char *const tell_w[] = { "расскажи", "tell me", 0 };
+    if (has_part(s, tell_w)) {                          /* (4.7) честно: темы нет */
+        say(S("Про это я пока ничего не знаю: я маленькая нейросеть и работаю без интернета. "
+              "Спроси меня про космос, животных, страны, игры или химические элементы. А можно научить: runi научи \"вопрос\" \"ответ\".",
+              "I do not know about that yet: I am a small offline neural network. "
+              "Ask me about space, animals, countries or games. Or teach me: runi teach \"question\" \"answer\"."));
+        return;
+    }
     if (has_part(s, q_w)) {
         say(S("Хороший вопрос! Я маленькая нейросеть и работаю без интернета, поэтому такого пока не знаю. "
               "Можно спросить браузер, или научить меня: runi научи \"вопрос\" \"ответ\".",
@@ -958,43 +1338,67 @@ static void chat_reply(const char *s0)
         "Хм, такого я ещё не знаю. Скажи \"что ты умеешь\" - покажу, что могу.",
         "Я не совсем поняла, но мне нравится с тобой говорить!",
         "Это пока сложно для меня. Научи меня: runi научи \"фраза\" \"мой ответ\".",
-        "Ого. Я подумаю об этом... всеми своими 40 нейронами.",
+        "Ого. Я подумаю об этом... всеми своими %d нейронами.",
     };
     static const char *const r_en[] = {
         "Interesting! Tell me more and I will try to help.",
         "Hmm, I do not know that yet. Say \"what can you do\" and I will show you.",
         "I did not quite get it, but I like talking to you!",
         "That is hard for me for now. Teach me: runi teach \"phrase\" \"my answer\".",
-        "Wow. I will think about it... with all 40 of my neurons.",
+        "Wow. I will think about it... with all %d of my neurons.",
     };
     static int last = -1;
     int k = rand_n(5);
     if (k == last) k = (k + 1) % 5;                     /* не повторяться подряд */
     last = k;
-    say(ru ? r_ru[k] : r_en[k]);
+    say(ru ? r_ru[k] : r_en[k], neurons());
 }
+/* (4.7) "разкажи", "раскажи", "росскажи" -> "расскажи": и нейросеть, и темы знают только правильное слово */
+static void fix_tell(char *s, int max)
+{
+    static const char *const bad[] = { "азскажи", "азкажи", "аскажи", "осскажи", "озкажи", "оскажи", 0 }, good[] = "асскажи";
+    for (char *p = s; *p; p++) {
+        if (p < s + 2 || (memcmp(p - 2, "р", 2) && memcmp(p - 2, "Р", 2))) continue;
+        for (int i = 0; bad[i]; i++) {
+            int l = strlen(bad[i]), g = strlen(good), n = strlen(p);
+            if (strncmp(p, bad[i], l)) continue;
+            if ((int)(p - s) + n - l + g >= max) return;
+            if (g > l) for (int k = n; k >= l; k--) p[k + g - l] = p[k]; else for (int k = l; k <= n; k++) p[k + g - l] = p[k];
+            memcpy(p, good, g);
+            return;
+        }
+    }
+}
+static int talk_only;                                   /* (4.7) отвечаем программе: только разговор, ничего не делать */
 static int runi_answer(const char *raw, int quiet_unknown)
 {
     static char s[400];
     to_utf8(raw, s, sizeof s);
+    fix_tell(s, sizeof s);
     /* язык ответа - по фразе */
     ru = -1;
     for (const unsigned char *p = (const unsigned char *)s; *p; p++) {
         if (*p == 0xD0 || *p == 0xD1) { ru = 1; break; }
-        if ((*p | 32) >= 'a' && (*p | 32) <= 'z') { ru = 0; break; }
+        if ((*p | 32) >= 'a' && (*p | 32) <= 'z') ru = 0;           /* (4.7) без break: «ChatGPT лучше» — по-русски */
     }
     if (ru < 0) ru = lang_is_ru();
-    if (runi_path() && teach_cmd(raw)) return 1;         /* (3.4) научи / забудь / ответы */
-    if (runi_path() && (runi_rules(s) || custom_answer(s) || runi_smart(s))) return 1;   /* (3.4) свои ответы — после запретов */   /* запреты, "все команды", напоминания, файлы - раньше нейросети */
+    if (!talk_only && runi_path() && teach_cmd(raw)) return 1;         /* (3.4) научи / забудь / ответы */
+    if (runi_path() && (runi_rules(s) || custom_answer(s) || (!talk_only && runi_smart(s)))) return 1;   /* (3.4) свои ответы — после запретов */   /* запреты, "все команды", напоминания, файлы - раньше нейросети */
     int margin, it = runi_classify(s, &margin);
+    int was_asked = asked;
+    asked = 0;
+    if (it >= 0) topic_find(s, was_asked);
     if (it < 0) {
         if (quiet_unknown) return -1;
         say(S("Руни не установлена. Она бесплатная: Магазин -> Runi, или команда ruinst install runi",
               "Runi is not installed. It is free: Store -> Runi, or the command ruinst install runi"));
         return 1;
     }
-    if (margin < RUNI_ONE * 3 / 2) it = RI_UNKNOWN;     /* не уверена - лучше переспросить */
-    {                                                   /* (4.1) болтовню сеть угадывает смело — проверить по словам */
+    {                                                   /* не уверена - лучше переспросить; (4.7) новая сеть спокойнее — порог ниже, а для опасных дел прежний */
+        int risky = it == RI_SHUTDOWN || it == RI_REBOOT || it == RI_TRASH || it == RI_CLEAR || it == RI_LOCK;
+        if (margin < (runi_new && !risky ? RUNI_ONE : RUNI_ONE * 3 / 2)) it = RI_UNKNOWN;
+    }
+    if (!runi_new || margin < RUNI_ONE * 3 / 2) {        /* (4.1) болтовню старая сеть угадывает смело — проверить по словам; (4.7) новой верим, если уверена */
         static const char *const g_w[] = { "привет", "здравств", "здаров", "добр", "хай", "hi", "hello", "hey", "good ", 0 };
         static const char *const h_w[] = { "как ", "как", "how", "что нового", 0 };
         static const char *const t_w[] = { "спасиб", "благодар", "thank", "thx", 0 };
@@ -1009,6 +1413,21 @@ static int runi_answer(const char *raw, int quiet_unknown)
     if (quiet_unknown == 2 && (it == RI_SHUTDOWN || it == RI_REBOOT || it == RI_TRASH || it == RI_CLEAR || it == RI_LOCK) && margin < RUNI_ONE * 3)
         it = RI_UNKNOWN;                                 /* (4.1) английская строка из терминала: опасное — только наверняка */
     split_words(s);
+    if ((it == RI_WHO && !about_me()) || (is_story() && it != RI_CALC)) it = RI_UNKNOWN;    /* "кто президент?" — это не про неё */
+    static const char *const joke_w[] = { "анекдот", "шутку", "шутка", "шутить", "пошути", "joke", 0 };
+    if (it == RI_UNKNOWN && any_word(joke_w, MAXW)) it = RI_JOKE;
+    if (it == RI_JOKE) {                                /* (4.7) шутка — только когда о ней просят: "расскажи про космос" — не шутка */
+        static const char *const jk[] = { "шут", "анекдот", "смеш", "смеят", "смея", "прикол", "хохм", "весел", "юмор", "ржа", "joke", "funny", "laugh", "cheer", "humor", 0 };
+        char low[400];
+        lower_utf8(s, low, sizeof low);
+        if (!has_part(low, jk)) it = RI_UNKNOWN;
+    }
+    if (is_talk(it, margin)) { topic_say(); return 1; }          /* (4.7) рассказ, а не команда */
+    if (talk_only && it != RI_UNKNOWN && it != RI_GREETING && it != RI_THANKS && it != RI_WHO && it != RI_HOWAREYOU && it != RI_TIME && it != RI_DATE && it != RI_CALC && it != RI_JOKE && it != RI_BYE) {
+        say(S("Это я делаю в своём окне: меню - Программы - Руни. А тут давай просто поговорим!", "I do that in my own window: menu - Programs - Runi. Here let us just talk!"));
+        return 1;
+    }
+    if (talk_only && it == RI_UNKNOWN) { chat_reply(s); return 1; }
     int al = find_alias(0);
     struct datetime t;
     switch (it) {
@@ -1026,8 +1445,8 @@ static int runi_answer(const char *raw, int quiet_unknown)
     case RI_GREETING: say(S("Привет! Я Руни, помощник Runix. Чем помочь?", "Hi! I am Runi, the Runix assistant. How can I help?")); break;
     case RI_THANKS: say(S("Пожалуйста! Обращайтесь.", "You are welcome!")); break;
     case RI_WHO:
-        say(S("Я Руни - нейросеть внутри Runix. У меня 40 нейронов, я работаю без интернета и понимаю русский и английский.",
-              "I am Runi, a neural network inside Runix. I have 40 neurons, work offline and understand Russian and English.")); break;
+        say(S("Я Руни - нейросеть внутри Runix. У меня %d нейронов, я работаю без интернета и понимаю русский и английский.",
+              "I am Runi, a neural network inside Runix. I have %d neurons, work offline and understand Russian and English."), RUNI_H); break;
     case RI_HOWAREYOU: say(S("Отлично! Процессор холодный, память свободна. А у вас?", "Great! The CPU is cool and the memory is free. And you?")); break;
     case RI_HELP: do_help(); break;
     case RI_OPEN:
@@ -1066,7 +1485,7 @@ static int runi_answer(const char *raw, int quiet_unknown)
     case RI_THEME: {
         int th = desk_theme() + 1;
         desk_set_look(th, desk_wallpaper());
-        say(S("Новая тема - номер %d из 9. Ещё раз - следующая.", "New theme: %d of 9. Ask again for the next one."), th % 9 + 1);
+        say(S("Новая тема - номер %d из %d. Ещё раз - следующая.", "New theme: %d of %d. Ask again for the next one."), th % THEMES + 1, THEMES);
         break;
     }
     case RI_WALLPAPER: {
@@ -1104,7 +1523,7 @@ static int runi_answer(const char *raw, int quiet_unknown)
     case RI_WIFI: say(S("Вот сеть:", "Here is the network:")); run("net"); break;
     case RI_ABOUT: run("about"); break;
     case RI_CALC: do_calc(s); break;
-    case RI_JOKE: say("%s", ru ? C(jokes_ru[rand_n(sizeof jokes_ru / sizeof *jokes_ru)]) : jokes_en[rand_n(sizeof jokes_en / sizeof *jokes_en)]); break;
+    case RI_JOKE: say(ru ? jokes_ru[rand_n(sizeof jokes_ru / sizeof *jokes_ru)] : jokes_en[rand_n(sizeof jokes_en / sizeof *jokes_en)], neurons()); break;
     case RI_FIND: do_find(s); break;
     case RI_TRASH:
         if (confirm(S("Очистить корзину навсегда?", "Empty the trash forever?"))) run("trash empty");
@@ -1124,17 +1543,13 @@ static void hist_note_done(void);
 void cmd_runi(char *arg)
 {
     ru = lang_is_ru();
+    if (in_desk() && !(arg && arg[0])) { desk_open(APP_RUNI); return; }   /* (4.7) просто runi — открыть её окно (нет Руни — там кнопка "Установить") */
     if (!runi_installed()) {
         say(S("Руни не установлена. Она бесплатная: Магазин -> Runi, или команда ruinst install runi",
               "Runi is not installed. It is free: Store -> Runi, or the command ruinst install runi"));
         return;
     }
     if (arg && arg[0]) { runi_answer(arg, 0); return; }
-    if (in_desk()) {                                    /* окно Terminal: здесь фразы можно писать сразу */
-        say(S("Привет! Я Руни. Пишите прямо здесь своими словами, например: открой пейнт. Или: runi что ты умеешь",
-              "Hi! I am Runi. Type: runi open paint, or runi help"));
-        return;
-    }
     say(S("Привет! Я Руни. Пишите своими словами, пустая строка - выход.", "Hi! I am Runi. Write in your own words; an empty line exits."));
     for (;;) {
         char line[160];
@@ -1208,7 +1623,6 @@ int runi_try(const char *line)
    ============================================================ */
 #define HIST_MAX 8192
 /* переписка и строки окна — в большой памяти (BIG(7) после списков ruinst): ядру тесно */
-#define RUNI_MEM (BIG(7) + 0x30000)
 static char *const hist = (char *)RUNI_MEM;
 static int hist_len, hist_loaded;
 
@@ -1253,7 +1667,7 @@ static void hist_save(void)
 /* ---------- окно ---------- */
 #define WL 100                                          /* строк в окне (последние) */
 static char (*const wl_text)[160] = (char (*)[160])(RUNI_MEM + HIST_MAX + 512);
-_Static_assert(0x30000 + HIST_MAX + 512 + WL * 160 <= BIG_SIZE, "runi: окно не влезает в BIG(7)");
+_Static_assert(HIST_MAX + 512 + WL * 160 <= 0x6800 && 0x7000 + MAXW * 96 <= 0x8000, "runi: окно не влезает в BIG(7)");
 static u8 wl_kind[WL];                                  /* 1 — вы, 2 — Руни и ответы программ */
 static int wl_n, win_scroll;
 static char inbuf[150];
@@ -1322,6 +1736,31 @@ static void win_run(void (*f)(const char *), const char *arg)
 }
 
 static void ask(const char *q) { runi_answer(q, 0); }
+/* (4.7) Руни — программам (SYS_DESK 2 и 3): q — спросить (зовёт стол), q = 0 — забрать ответ в out; 0 — ответа ещё нет */
+#define REP ((char *)(RUNI_MEM + 0x7A00))
+#define REP_MAX 1000
+static int rep_n, rep_ok;
+static void rep_char(char c) { if ((u8)c >= ' ' && rep_n < REP_MAX - 1) REP[rep_n++] = c; else if (c == '\n' && rep_n && rep_n < REP_MAX - 1) REP[rep_n++] = ' '; }
+int runi_reply(const char *q, char *out, int max)
+{
+    if (!q) {
+        int n = rep_ok ? rep_n : 0;
+        if (n >= max) n = max - 1;
+        if (out && n > 0) { memcpy(out, REP, n); out[n] = 0; }
+        rep_ok = 0;
+        return n;
+    }
+    void (*oc)(char) = putch_capture;
+    int ot = capture_task;
+    rep_ok = rep_n = 0;
+    putch_capture = rep_char; capture_task = task_current();
+    talk_only = win_busy = 1;
+    runi_answer(q, 0);
+    talk_only = win_busy = 0;
+    putch_capture = oc; capture_task = ot;
+    rep_ok = 1;
+    return 1;
+}
 static void install_runi(const char *unused)
 {
     (void)unused;

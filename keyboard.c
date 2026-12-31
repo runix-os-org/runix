@@ -123,6 +123,7 @@ void kbd_scancode(u8 sc)
     if (win) {                                      /* Win+1..4 — рабочий стол, Win+D — тоже меню */
         win_used = 1;
         if (sc >= 0x02 && sc <= 0x05) { put_key(KEY_WS1 + (sc - 0x02)); return; }
+        if (sc == 0x34) { smile_req = 1; put_key(KEY_CLIPHIST); return; }   /* (4.7) Win+. — смайлики */
         if (sc == 0x2F) { put_key(KEY_CLIPHIST); return; }   /* (4.3) Win+V — история буфера обмена */
     }
     if (sc == 0x0F && alt) { put_key(KEY_ALTTAB); return; }        /* Alt+Tab — переключить окно */

@@ -228,7 +228,8 @@ void saver_draw(int x, int y, int w, int h)
     gfx_text(x + 124, y + 24, s, BLUE);
     wbutton(x + 184, y + 21, 14, ">", BLUE);
     int d = display_off_minutes();
-    if (d) ksprintf(s, "Display off: after %d min", d);
+    if (!fs_setting_get(SET_DISPLAY_OFF)) ksprintf(s, "Display off: auto (15 min on battery)");
+    else if (d) ksprintf(s, "Display off: after %d min", d);
     else ksprintf(s, "Display off: never");
     gfx_text(x + 6, y + 42, s, DARKGRAY);
     gfx_text(x + 6, y + 52, "(change it in Settings)", DARKGRAY);
@@ -239,7 +240,7 @@ void saver_draw(int x, int y, int w, int h)
 void saver_click(int x, int y)
 {
     for (int i = 0; i < 3; i++)
-        if (in(x, y, 4 + i * 76, 3, 72, 13)) { fs_setting_set(SET_SAVER, i); sound_fx(880, 40); }
+        if (in(x, y, 4 + i * 76, 3, 72, 13)) { fs_setting_set(SET_SAVER, i); }
     int m = 1;                                       /* где сейчас в списке минут */
     for (int i = 0; i < 5; i++) if (minutes[i] == saver_minutes()) m = i;
     if (in(x, y, 104, 21, 14, 13) && m > 0) fs_setting_set(SET_SAVER_MIN, minutes[m - 1]);

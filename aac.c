@@ -42,14 +42,15 @@ static unsigned peekb(struct br *b, int n) { int p = b->pos; unsigned v = gb(b, 
 /* ---------- коды Хаффмана ---------- */
 struct hc { unsigned code; unsigned char len; unsigned short idx; };
 struct htab { struct hc *e; int n; };
-#if __STDC_HOSTED__
+#if __STDC_HOSTED__ || defined(IN_BOX)
 static struct hc hmem[81 * 6 + 64 * 2 + 169 * 2 + 289 + 121];
 #else
 #define hmem ((struct hc *)(KBUF + 0x3D8000))         /* 11 КБ в свободном конце KBUF (после pow43): переменным модуля тесно */
 #endif
 static struct htab books[12], sfbook;
 static int tabs_ready;
-#if __STDC_HOSTED__
+static unsigned noise_seed;                             /* начало — в tables(): у коробки переменных с начальным значением нет */
+#if __STDC_HOSTED__ || defined(IN_BOX)
 static float pow43[8192];
 #else
 #define pow43 ((float *)(KBUF + 0x3D0000))          /* 32 КБ в свободном конце KBUF: переменным модуля тесно */
@@ -122,7 +123,7 @@ static void tables(void)
     for (int i = 0; i < 64; i++) { double a = -PI * i / 128; pcos_s[i] = (float)fcos_(a); psin_s[i] = (float)fsin_(a); }
     for (int i = 0; i < 512; i++) { int r = 0; for (int b = 0; b < 9; b++) if (i & (1 << b)) r |= 1 << (8 - b); rev_l[i] = r; }   /* БПФ на 512 */
     for (int i = 0; i < 64; i++) { int r = 0; for (int b = 0; b < 6; b++) if (i & (1 << b)) r |= 1 << (5 - b); rev_s[i] = r; }     /* БПФ на 64 */
-    tabs_ready = 1;
+    noise_seed = 0x1F2E3D4C; tabs_ready = 1;
 }
 static float sf_gain(int sf)                            /* 2^((sf-100)/4) */
 {
@@ -348,7 +349,6 @@ static int ics_body(struct aac *a, struct br *b, struct ics *s, int common)
     return 0;
 }
 
-static unsigned noise_seed = 0x1F2E3D4C;
 static void pns(struct ics *s)                          /* шумовые полосы */
 {
     int win0 = 0;

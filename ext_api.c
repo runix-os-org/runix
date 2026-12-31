@@ -81,7 +81,7 @@ static const struct ext_api api = {
     webw_hover,
     webw_animating,
     notepad_tick,
-    weather_widget_refresh, weather_widget_draw,
+    weather_widget_refresh, clock_auto, weather_widget_draw,
     macclip_get, macclip_put,
     web_tick,
     cmd_ruinst, store_draw, store_click, store_key,
@@ -118,9 +118,13 @@ static const struct ext_api api = {
     wav_listen_start, wav_listen_poll, wav_listen_stop,
     cmd_zip, cmd_unzip, zip_extract, zip_create1, zip_skipped, zip_default_dest,
     rtl_init, rtl_mac, rtl_send, rtl_receive, rtl_name,
+    bcm_init, bcm_mac, bcm_send, bcm_receive, bcm_stats,
+    usb_rescan, unet_init, unet_mac, unet_send, unet_receive, unet_name, unet_info,
+    lan_init, lan_mac, lan_send, lan_receive, lan_name, lan_info,
     wlan_ui,
     cmd_runi, runi_try, runi_installed, runi_path, runi_open, runi_win_open, runi_draw, runi_click, runi_key,
     kbd_do,
+    runi_reply,
 };
 
 __attribute__((section(".ext_header"), used))

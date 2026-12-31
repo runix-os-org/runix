@@ -23,6 +23,7 @@ static void timer_irq(struct regs *r)
     if (timer_hook2) timer_hook2();
     if (timer_hook3) timer_hook3();
     if (timer_hook4) timer_hook4();
+    if (serial_on) serial_poll();
 }
 
 void timer_init(void)

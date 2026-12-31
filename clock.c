@@ -186,7 +186,7 @@ static int sync(void)
     struct datetime now;
     rtc_read(&now);
     int diff = (int)(to_unix(&now) - utc);        /* часы компьютера минус UTC */
-    if (fs_setting_get(SET_TZ_SET) != 1) {        /* пояс ещё не знаем — вычислим */
+    if (fs_setting_get(SET_TZ_SET) == 0) {        /* пояс ещё не знаем — вычислим (выбранный город не трогаем) */
         int q = (diff + (diff >= 0 ? 450 : -450)) / 900;
         if (q < -48) q = -48;
         if (q > 56) q = 56;
@@ -203,7 +203,15 @@ static int sync(void)
     return 1;
 }
 
-int clock_sync(void) { return sync(); }      /* для установки: точное время из интернета */
+int clock_sync(void) { int r = sync(); status = ""; return r; }      /* тихо: установка, погода на столе, сервер */
+void clock_add(int min)                      /* (4.7) подвинуть часы руками (дата тоже перейдёт) */
+{
+    struct datetime t;
+    rtc_read(&t);
+    from_unix(to_unix(&t) + min * 60, &t);
+    rtc_write(&t);
+}
+static const struct { u8 x, y; signed char min; const char *s; } adj[4] = { { 8, 5, 60, "+1h" }, { 8, 20, -60, "-1h" }, { 250, 5, 1, "+1m" }, { 250, 20, -1, "-1m" } };
 
 /* ---------------- будильник ----------------
    (4.4) Четыре будильника: время, дни недели (ни одного — один раз),
@@ -446,13 +454,14 @@ static void clock_main_draw(int x, int y, int w, int h)
     gfx_rect(x + 4, y + 3, w - 8, 32, BLACK);
     ksprintf(s, "%02d:%02d:%02d", t.hour, t.min, t.sec);
     big_text(x + (w - 8 * 24) / 2, y + 7, s, 3, ringing && t.sec % 2 ? LIGHTRED : LIGHTGREEN);
+    for (int i = 0; i < 4; i++) cbutton(x + adj[i].x, y + adj[i].y, 40, adj[i].s, DARKGRAY);
     ksprintf(s, "%s, %02d.%02d.%d", day_names[weekday(&t)], t.day, t.month, t.year);
     gfx_text(x + 6, y + 40, s, BLACK);
     tz_text(s);
     gfx_text(x + 6, y + 51, s, DARKGRAY);
-    cbutton(x + 150, y + 47, 78, "Sync time", BLUE);
+    cbutton(x + 190, y + 47, 100, "Sync time", BLUE);
     gfx_text(x + 6, y + 66, status, status[0] == 'S' ? GREEN : RED);
-    if (!status[0]) cbutton(x + 150, y + 63, 78, "City", BLUE);
+    if (!status[0]) cbutton(x + 190, y + 63, 100, "City", BLUE);
     /* будильник (4.4: все четыре — на вкладке "Будильники") */
     clock_alarm_text(s);
     gfx_text(x + 6, y + 84, s, BLACK);
@@ -487,14 +496,14 @@ static void choose_city_menu(void)
 
 static void clock_main_click(int x, int y)
 {
-    if (!status[0] && in(x, y, 150, 63, 78, 13)) { choose_city_menu(); desk_redraw(); return; }
-    if (in(x, y, 150, 47, 78, 13)) {
+    for (int i = 0; i < 4; i++) if (in(x, y, adj[i].x, adj[i].y, 40, 13)) clock_add(adj[i].min);
+    if (!status[0] && in(x, y, 190, 63, 100, 13)) { choose_city_menu(); desk_redraw(); return; }
+    if (in(x, y, 190, 47, 100, 13)) {
         status = "Asking a time server...";
         desk_redraw(); desk_flush();
         sync();
     }
     if (in(x, y, 190, 81, 100, 13)) clk_tab = 3;
-    sound_click(880, 30);
     desk_redraw();
 }
 
@@ -636,7 +645,6 @@ void clock_click(int x, int y)
         if (in(x, y, 140, cy + 42, 88, 13)) tm_toggle();
         if (in(x, y, 140, cy + 58, 88, 13)) { tm_run = 0; tm_left = 0; }
     }
-    sound_click(880, 30);
     desk_redraw();
 }
 

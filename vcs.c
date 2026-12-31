@@ -96,7 +96,7 @@ static int menu(const char *title, const char **items, int n, int sel)
         int k = getkey();
         if (k == KEY_UP) sel = (sel + n - 1) % n;
         else if (k == KEY_DOWN || k == '\t') sel = (sel + 1) % n;
-        else if (k == '\n' || k == '\r' || k == ' ') { sound_fx(1000, 20); return sel; }
+        else if (k == '\n' || k == '\r' || k == ' ') { return sel; }
         else if (k == KEY_ESC || k == '\b') return -1;
     }
 }
@@ -169,7 +169,6 @@ static void game_shop(void)
         if (!installed(shop[k].name)) {
             get_game(shop[k].name);
             if (!installed(shop[k].name)) { run("", 2); continue; }      /* не вышло — сообщение уже на экране */
-            sound_fx(1200, 60);
         }
         ksprintf(c, "%s", shop[k].name);
         run(c, 0);

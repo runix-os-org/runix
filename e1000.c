@@ -23,10 +23,12 @@ struct rxd { u32 addr_lo, addr_hi; u16 len, csum; u8 status, err; u16 special; }
 struct txd { u32 addr_lo, addr_hi; u16 len; u8 cso, cmd, status, css; u16 special; } __attribute__((packed));
 
 static volatile u32 *reg;
-static struct rxd rx[RX_N] __attribute__((aligned(128)));
-static struct txd tx[TX_N] __attribute__((aligned(128)));
-static u8 rxbuf[RX_N][BUFSZ] __attribute__((aligned(16)));
-static u8 txbuf[TX_N][BUFSZ] __attribute__((aligned(16)));
+static struct { struct rxd rx[RX_N]; struct txd tx[TX_N]; u8 rxbuf[RX_N][BUFSZ], txbuf[TX_N][BUFSZ]; } M __attribute__((aligned(128)));   /* (4.7) одним куском: нет этой карты — память берёт virtio.c */
+#define rx M.rx
+#define tx M.tx
+#define rxbuf M.rxbuf
+#define txbuf M.txbuf
+void *e1000_mem(int *n) { *n = sizeof(M); return &M; }
 static int rx_next, tx_next;
 static u8 mac[6];
 

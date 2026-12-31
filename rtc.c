@@ -10,13 +10,17 @@
 
 static u8 cmos(u8 reg)
 {
+    unsigned long f;
+    __asm__ volatile("pushf; pop %0; cli" : "=r"(f));   /* номер ячейки и чтение — одним махом: часы читают несколько задач */
     outb(0x70, reg);
-    return inb(0x71);
+    u8 v = inb(0x71);
+    if (f & 0x200) irq_on();
+    return v;
 }
 
 static int bcd(u8 v) { return (v >> 4) * 10 + (v & 0x0F); }
 
-void rtc_read(struct datetime *t)
+static void rtc_once(struct datetime *t)
 {
     while (cmos(0x0A) & 0x80) ;     /* часы как раз обновляются — ждём */
     int binary = cmos(0x0B) & 4;    /* бит 2 = числа хранятся обычно, не BCD */
@@ -31,9 +35,33 @@ void rtc_read(struct datetime *t)
     t->year = (c ? c : 20) * 100 + y;
 }
 
+/* Часы могут перевернуться посреди чтения: верим, когда два чтения подряд одинаковы.
+   Дата вне границ (севшая батарейка) не должна ронять календарь. */
+void rtc_read(struct datetime *t)
+{
+    struct datetime a;
+    rtc_once(t);
+    for (int i = 0; i < 5; i++) {
+        a = *t;
+        rtc_once(t);
+        if (a.sec == t->sec && a.min == t->min && a.hour == t->hour && a.day == t->day && a.month == t->month && a.year == t->year) break;
+    }
+    if (t->month < 1 || t->month > 12) t->month = 1;
+    if (t->day < 1 || t->day > 31) t->day = 1;
+    if (t->hour > 23) t->hour = 0;
+    if (t->min > 59) t->min = 0;
+    if (t->sec > 59) t->sec = 0;
+}
+
 /* Поставить часы (после сверки с интернетом). Пишем в том же
    виде, в каком читаем: BCD или обычные числа. */
-static void cmos_write(u8 reg, u8 v) { outb(0x70, reg); outb(0x71, v); }
+static void cmos_write(u8 reg, u8 v)
+{
+    unsigned long f;
+    __asm__ volatile("pushf; pop %0; cli" : "=r"(f));
+    outb(0x70, reg); outb(0x71, v);
+    if (f & 0x200) irq_on();
+}
 static u8 to_bcd(int v) { return ((v / 10) << 4) | (v % 10); }
 
 void rtc_write(const struct datetime *t)

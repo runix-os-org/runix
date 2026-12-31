@@ -37,13 +37,18 @@ void js_run_big(void (*fn)(void *), void *arg)
 #ifdef JS_HOST
     volatile int here;
     js_stack_top = (unsigned long)&here + 256;
+    js_sp_sync();
     guard_job(arg);
 #else
     js_stack_top = JS_STACK_BASE + JS_STACK_SIZE - 16;
+    js_sp_sync();
     js_switch(guard_job, arg, JS_STACK_BASE + JS_STACK_SIZE);
 #endif
     on_stack = 0;
 }
+unsigned long js_sp_lo;
+void js_sp_sync(void) { js_sp_lo = js_stack_top - js_stack_limit(); }
+void js_sp_over(void) { js_throw_err("RangeError", "Maximum call stack size exceeded"); }
 unsigned long js_stack_limit(void)
 {
     if (js_gen_stack_limit()) return js_gen_stack_limit();   /* (4.0) внутри генератора — его маленький стек */

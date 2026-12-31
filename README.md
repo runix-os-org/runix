@@ -2,6 +2,8 @@
 
 A small operating system with its own kernel in C, written from scratch. Site: https://runix-os.org
 
+Version / Версия: **4.6-NV** (New Year edition, новогодняя), 31.12.2026
+
 Небольшая операционная система со своим ядром на C, написанным с нуля.
 
 **[Make your own OS from Runix / Сделай свою ОС на базе Runix](docs/MAKE-YOUR-OS.md)**

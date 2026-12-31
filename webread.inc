@@ -82,9 +82,8 @@ static int gopen_local(const char *u)
 }
 
 /* ---------------- режим чтения ---------------- */
-#ifndef RD_BUF
+#undef RD_BUF                                       /* в runix.h — текст Читалки, здесь — своя память */
 #define RD_BUF ((char *)0x5E00000)                  /* 94..96 МБ */
-#endif
 #define RD_MAX 0x1F0000
 
 static void rd_put(const char *s, int l) { if (l > 0 && rdr_n + l <= RD_MAX) { memcpy(rd_buf + rdr_n, s, l); rdr_n += l; } }

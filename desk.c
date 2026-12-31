@@ -26,11 +26,13 @@ static int big_ui(void) { return fs_setting_get(SET_BIGFONT) == 1; }
    0 Runix 3.0 (с 3.0: плоский синий заголовок, круглые кнопки, тёмная панель),
    1 Лес (зелёная), 2 Ночь (тёмная), 3 Закат (красная), 4 Windows 95, 5 Океан,
    6 Конфета (розовая), 7 Графит (серая), 8 Классика (прежняя синяя), 9 Светлая (с 3.6) */
-#define THEMES 14                             /* (4.1) 10 — своя тема (цвета в настройках SET_MYTHEME); (4.4) 11..13 — шалфей, песок, сланец */
+/* (4.1) 10 — своя тема (цвета в настройках SET_MYTHEME); (4.4) 11..13 — шалфей, песок, сланец; (4.7) 14 Frutiger Aero, 15 Gnome */
 static int theme;
 static u16 my_rgb(int o) { return rgb_color(fs_setting_get(SET_MYTHEME + o), fs_setting_get(SET_MYTHEME + o + 1), fs_setting_get(SET_MYTHEME + o + 2)); }
+u16 ui_acc;                                  /* (4.7) цвет от обоев (comfort.c); 0 — цвета темы */
 static u16 ui_title(void)
 {
+    if (ui_acc) return ui_acc;
     switch (theme % THEMES) {
     case 0: return rgb_color(41, 98, 255); case 8: return BLUE;
     case 1: return GREEN; case 2: return MAGENTA; case 3: return RED;
@@ -38,14 +40,15 @@ static u16 ui_title(void)
     case 9: return rgb_color(30, 100, 200);
     case 10: return my_rgb(0);
     case 11: return rgb_color(92, 120, 98); case 12: return rgb_color(150, 118, 80); case 13: return rgb_color(70, 86, 104);
+    case 14: return RGBX(36, 124, 206); case 15: case 16: return RGBX(233, 84, 32);
     default: return rgb_color(76, 76, 76);
     }
 }
 static u16 ui_title2(void)                    /* второй цвет заголовка: переход слева направо */
 {
-    switch (theme % THEMES) {
+    switch (ui_acc ? 99 : theme % THEMES) {
     case 0: return rgb_color(41, 98, 255);           /* 3.0: плоский, без перелива */
-    case 4: return rgb_color(16, 132, 208); case 5: return rgb_color(51, 178, 178); case 6: return rgb_color(255, 153, 204);
+    case 4: return rgb_color(0, 0, 128); case 14: return RGBX(70, 196, 150); case 5: return rgb_color(51, 178, 178); case 6: return rgb_color(255, 153, 204);
     case 7: return rgb_color(153, 153, 153);
     default: { u32 c = gfx_rgb(ui_title()); int r = c >> 16 & 255, g = c >> 8 & 255, b = c & 255;
                return rgb_color(r + (255 - r) / 3, g + (255 - g) / 3, b + (255 - b) / 3); }
@@ -53,16 +56,45 @@ static u16 ui_title2(void)                    /* второй цвет заго�
 }
 static u16 ui_button(void)
 {
+    if (ui_acc) return ui_acc;
     switch (theme % THEMES) {
     case 0: return rgb_color(41, 98, 255); case 8: return GREEN;
-    case 4: return DARKGRAY; case 5: return rgb_color(0, 153, 153); case 6: return rgb_color(230, 76, 153); case 7: return rgb_color(102, 102, 102);
+    case 4: return ui_title(); case 14: return RGBX(30, 132, 214); case 5: return rgb_color(0, 153, 153); case 6: return rgb_color(230, 76, 153); case 7: return rgb_color(102, 102, 102);
     case 9: return rgb_color(30, 110, 210);
     case 10: return my_rgb(3);
     case 11: return rgb_color(110, 140, 112); case 12: return rgb_color(176, 140, 96); case 13: return rgb_color(90, 108, 128);
     default: return ui_title();                     /* (4.4) кнопки — в цвет заголовков */
     }
 }
-static u16 ui_panel(void)  { int t = theme % THEMES; return t == 0 || t == 2 || t == 7 || (t == 10 && fs_setting_get(SET_MYTHEME + 12) == 1) ? DARKGRAY : LIGHTGRAY; }
+static u16 ui_panel(void)  { int t = theme % THEMES; return t == 0 || t == 2 || t == 7 || t >= 15 || (t == 10 && fs_setting_get(SET_MYTHEME + 12) == 1) ? DARKGRAY : LIGHTGRAY; }
+/* (4.7) части панели: чернила, кнопка (down — нажата), фон */
+static u16 ink(void) { return gfx_style == ST_GNOME ? WHITE : BLACK; }
+static u16 pbtn(int x, int y, int w, int h, int r, u16 c, int down)     /* ответ — цвет букв на ней */
+{
+    if (gfx_style == ST_95) {
+        gfx_rect(x, y, w, h, down ? RGBX(224, 224, 224) : LIGHTGRAY);
+        gfx_bevel(x, y, w, h, down);
+        return BLACK;
+    }
+    gfx_round(x, y, w, h, r, c);
+    if (gfx_style == ST_AERO) gfx_gloss(x, y, w, h);
+    return WHITE;
+}
+static void panel_fill(int x, int y, int w, int h)
+{
+    gfx_rect(x, y, w, h, gfx_style == ST_GNOME ? RGBX(28, 26, 30) : ui_panel());
+    if (gfx_style != ST_AERO) return;
+    gfx_vgrad(x, y, w, h / 2, RGBX(214, 240, 252), RGBX(150, 210, 244));
+    gfx_vgrad(x, y + h / 2, w, h - h / 2, RGBX(104, 186, 234), RGBX(150, 226, 214));
+}
+/* полоса сверху (Gnome): часы посередине, поэтому значки — ближе к правому краю */
+#define BAR_R (panel_vert == 2 ? WORK_W + 40 : SCREEN_W)
+int bar_clock(void)
+{
+    if (panel_vert != 2) return SCREEN_W - 44;
+    int x = (SCREEN_W - 40) / 2 - PANEL_VW, m = BAR_R - 440;
+    return x > m ? m : x;
+}
 static int ui_dark(void)   { return fs_setting_get(SET_DARK) || theme % THEMES == 2; }   /* "Ночь" — тёмные окна */
 /* заголовок окна: плавный переход двух цветов темы */
 static void title_fill(int x, int y, int w, int h)
@@ -83,6 +115,8 @@ struct window {
     int minimized;              /* свёрнуто: не рисуется, осталась кнопка на панели */
     int maximized, ox, oy;      /* развёрнуто на весь экран; ox, oy — где было */
     int snapped, sx, sy, sw, sh; /* прижато к половине экрана (1 — слева, 2 — справа); s* — как было */
+    int full;                   /* (4.7) игра: развёрнута без панелей и заголовка, на весь экран */
+    short fx, fy, fw, fh;       /* (4.7) экран сузился (панель сбоку): куда окно подвинули; где было — в s* (окно ведь не прижато) */
 };
 #define SEARCH_W (SCREEN_W >= 1000 ? 130 : 78)              /* (4.5) поле поиска на панели */
 #define TASK_X0 (62 + SEARCH_W + 4)                            /* первая кнопка окна */
@@ -96,8 +130,8 @@ static void search_field(const char *q, int typing);
 #define WORKSPACES 4
 static struct window ws_wins[WORKSPACES][MAX_WINS];
 static int ws_n[WORKSPACES];
-static int cur_ws;
-static void switch_ws(int n);
+int cur_ws;
+void switch_ws(int n);
 #define wins  (ws_wins[cur_ws])
 #define nwins (ws_n[cur_ws])
 static u16 bg_small[320 * 200];         /* фон для экрана 320x200; для 640x480 — HIRES_BG */
@@ -108,7 +142,7 @@ static u16 icon_pix[32 * 24];
 #define DESK_ITEMS 24
 static struct fs_item ditems[DESK_ITEMS];
 static int nditems;
-static char desk_dir[48];
+char desk_dir[48];
 
 static void desk_dir_init(void)
 {
@@ -131,11 +165,15 @@ static void desk_scan(void)
 /* Экран мог смениться (640x480 <-> 320x200): подогнать фон и окна */
 static void fit_screen(void)
 {
-    bg.p = vga_hires() ? vga_hires_bg() : bg_small;
+    bg.p = vga_hires() ? vga_hires_bg() : bg_small; bg.e = screen.e ? DEEP_AT(1) : 0;
     bg.w = SCREEN_W; bg.h = SCREEN_H;
     for (int s = 0; s < WORKSPACES; s++)            /* окна — внутрь нового экрана */
         for (int i = 0; i < ws_n[s]; i++) {
             struct window *w = &ws_wins[s][i];
+            int whole = w->maximized || w->snapped;
+            if (!whole && w->fw && w->x == w->fx && w->y == w->fy && w->w == w->fw && w->h == w->fh) { w->x = w->sx; w->y = w->sy; w->w = w->sw; w->h = w->sh; }   /* само окно не трогали — вернуть на место */
+            int ax = w->x, ay = w->y, aw = w->w, ah = w->h;
+            w->fw = 0;
             if (w->maximized) { w->w = WORK_W; w->h = TASKBAR_Y; }
             if (w->w > WORK_W) w->w = WORK_W;
             if (w->h > TASKBAR_Y) w->h = TASKBAR_Y;
@@ -143,13 +181,15 @@ static void fit_screen(void)
             if (w->y + w->h > TASKBAR_Y) w->y = TASKBAR_Y - w->h;
             if (w->x < 0) w->x = 0;
             if (w->y < 0) w->y = 0;
+            if (!whole && (w->x != ax || w->y != ay || w->w != aw || w->h != ah)) { w->sx = ax; w->sy = ay; w->sw = aw; w->sh = ah; w->fx = w->x; w->fy = w->y; w->fw = w->w; w->fh = w->h; }
         }
 }
 
 static struct surface icon_s = { icon_pix, 32, 24 };
 
 static int wallpaper;
-static int dirty, bg_dirty, leave, menu_open;
+int bg_dirty;
+static int dirty, leave, menu_open;
 static int switch_req;                             /* (4.1) меню "Switch user" */
 static int drag_win = -1, drag_dx, drag_dy, content_drag;
 static int drag_zone, drag_sx, drag_sy, drag_px0;   /* куда прилипнет окно (0 — никуда); где было до перетаскивания */
@@ -190,7 +230,8 @@ extern const int app_count;
    То, чем пользуются приложения
    ------------------------------------------------------------ */
 void desk_redraw(void) { dirty = 1; }
-static int find_window(int app);
+static int chrome_ask;                              /* браузер только что открыли */
+int find_window(int app);
 static void close_window(int i);
 /* (3.3) закрыть окно программы (Руни: "закрой его"). 1 — было открыто */
 int desk_close_app(int app) { int i = find_window(app); if (i < 0) return 0; close_window(i); dirty = 1; return 1; }
@@ -211,24 +252,25 @@ void desk_lock_background(void)
     int n = v == 0 ? fs_setting_get(SET_WALL) : v - 2;
     if (n < 0 || n >= WALL_COUNT || (n == 7 && !wall_has_picture())) n = 0;
     if (n == 2) n = 3;   /* картинку до входа не знаем */
-    wall_draw(n);
+    extern int wall_full;
+    wall_full = 1; wall_draw(n); wall_full = 0;
 }
 
 /* Раз за включение: через 8 секунд тихо спросить Mac о новой версии */
+#define NOTE_UPD "A new version of Runix is out"      /* (4.7) у этого уведомления есть кнопка */
 static int upd_started;
+static u32 upd_at;                                  /* (4.6) раз в сутки: список отозванных сертификатов */
 static void upd_task(void)
 {
     sleep_ms(8000);
-    static char ver[16], msg[64];
-    if (update_check(ver)) {
-        ksprintf(msg, "New Runix %s is ready: type update", ver);
-        notify(msg);
-    }
+    fs_system_task(task_current());                 /* список лежит в /etc/ssl: пишет система, а не пользователь */
+    if (kbd_op(KBD_UPD, 2, 0)) notify(NOTE_UPD);
+    kbd_op(KBD_DAILY, 0, 0);
 }
 
 void desk_wallpaper_from(const char *path)
 {
-    if (!wall_set_picture(path)) { sound_fx(200, 150); notify("Can not use this picture"); return; }
+    if (!wall_set_picture(path)) { notify("Can not use this picture"); return; }
     char f[FS_PATH_MAX];
     wall_path_file(f);
     fs_write_file(f, path, strlen(path));
@@ -240,11 +282,13 @@ void desk_set_look(int new_theme, int new_wall)
 {
     if (new_wall == 7 && !wall_has_picture()) new_wall = 0;     /* картинки нет — пропустить этот пункт */
     if (new_wall == 2) new_wall = 3;                             /* 3.1: обоев Ball нет */
+    int was = theme;
     theme = new_theme % THEMES;
     wallpaper = new_wall;
     vga_palette(theme);
     fs_setting_set(SET_THEME, theme);
     fs_setting_set(SET_WALL, wallpaper);
+    if (was != theme && vga_is_graphics()) desk_apply_panel();         /* (4.7) у Gnome панель своя */
     bg_dirty = dirty = 1;
 }
 
@@ -267,8 +311,12 @@ void desk_return_graphics(void)
 }
 
 /* Окно приложения: где его содержимое (без рамки и заголовка) */
+int desk_full_on;                                    /* (4.7) игра на весь экран: панелей и заголовка нет */
+static int full_bar; static u32 full_t;              /* мышь у верхнего края — показать заголовок; когда развернули (подсказка про Esc) */
+static int game_app(int a) { return a == APP_TEXTWIN || a == APP_G3D || a == APP_DUEL || (a >= APP_PROG0 && !pwin_is_ext(a - APP_PROG0)); }
 static void content_rect(struct window *w, int *x, int *y, int *cw, int *ch)
 {
+    if (desk_full_on && w->full && w == &wins[nwins - 1]) { *x = *y = 0; *cw = SCREEN_W; *ch = SCREEN_H; return; }
     *x = w->x + 2; *y = w->y + TITLE_H + 1;
     *cw = w->w - 4; *ch = w->h - TITLE_H - 3;
 }
@@ -318,7 +366,7 @@ static int to_local(struct window *w, int px, int py, int *lx, int *ly)
 }
 
 int desk_has_window(int app) { return find_window(app) >= 0; }   /* (3.6) для модуля ext2 */
-static int find_window(int app)
+int find_window(int app)
 {
     for (int i = 0; i < nwins; i++) if (wins[i].app == app) return i;
     return -1;
@@ -336,11 +384,14 @@ static void to_front(int i)
    прямоугольника в другой (окно открывается, сворачивается в
    панель задач, разворачивается). Выключается в Settings.
    ------------------------------------------------------------ */
+int eco_on;                                 /* (4.7) экономный режим (comfort.c) */
+static int hov_win = -1;                    /* над кнопкой какого окна стоит стрелка */
 static int super_quiet;                     /* 1 — без анимации (восстанавливаем сеанс) */
 static void render(void);
+extern int term_pct;                                /* term.c: идёт установка, 0..100 */
 static void animate(int x0, int y0, int w0, int h0, int x1, int y1, int w1, int h1)
 {
-    if (fs_setting_get(SET_ANIM_OFF) || vga_safe || !vga_is_graphics() || super_quiet) return;
+    if (fs_setting_get(SET_ANIM_OFF) || vga_safe || !vga_is_graphics() || super_quiet || eco_on) return;
     int px, py, pb;
     mouse_get(&px, &py, &pb);
     for (int i = 1; i <= 6; i++) {
@@ -358,6 +409,7 @@ static void animate(int x0, int y0, int w0, int h0, int x1, int y1, int w1, int 
 
 static void anim_task_button(int i, int *x, int *y, int *w, int *h)
 {
+    if (panel_vert) { *x = WORK_W + 4; *y = 34 + i * 15; *w = 32; *h = 13; return; }
     *x = TASK_X0 + i * 49; *y = TASKBAR_Y + 2; *w = 48; *h = 13;
 }
 
@@ -479,7 +531,9 @@ static void toggle_maximize(struct window *w)
         w->ox = w->x; w->oy = w->y;
         w->x = 0; w->y = 0; w->w = WORK_W; w->h = TASKBAR_Y;
         w->maximized = 1;
+        w->full = game_app(w->app); full_t = timer_ticks(); full_bar = 0;
     } else {
+        w->full = 0;
         animate(0, 0, WORK_W, TASKBAR_Y, w->ox, w->oy, apps[w->app].w, apps[w->app].h);
         w->x = w->ox; w->y = w->oy;
         w->w = apps[w->app].w; w->h = apps[w->app].h + TITLE_H - 11;
@@ -499,7 +553,6 @@ static void take_screenshot(void)
     rtc_read(&t);
     ksprintf(path, "%s/shot_%02d%02d%02d.png", dir, t.hour, t.min, t.sec);
     render();                                       /* свежий кадр, без уведомлений сверху */
-    sound_fx(1200, 30);
     int size = screenshot_save(path);
     if (size) ksprintf(msg, "%s: %s (%d KB)", T("Screenshot saved"), path + strlen(dir) + 1, (size + 1023) / 1024);
     else ksprintf(msg, "%s: %s", T("Screenshot failed"), fs_error());
@@ -515,7 +568,7 @@ void desk_screenshot(void) { take_screenshot(); }
    рисуем по нему теми же gfx_* (на экран), а потом кадр = экран.
    ------------------------------------------------------------ */
 static void wait_release(void);
-#define FRZ  ((u16 *)0x7000000)
+#define FRZ  SHOT_FRAME
 #define FRZ2 ((u16 *)0x7500000)                         /* для "отменить" и для обрезанного снимка */
 static const char *ed_tools[8] = { "Crop", "Arrow", "Box", "Pen", "Text", "Undo", "Save", "Cancel" };
 static int ed_x[9];                                     /* где начинается кнопка i (по ширине надписи на этом языке) */
@@ -553,21 +606,27 @@ static void ed_arrow(int x0, int y0, int x1, int y1, u16 c)
         for (int d = -1; d <= 1; d++) gfx_line(x1 + d, y1, hx + d, hy, c);
     }
 }
+static void keep(int to, int from)                       /* кадры: 0 — экран, 1 — фон стола, 2 и 3 — редактор снимков */
+{
+    u16 *p[4] = { screen.p, vga_hires_bg(), FRZ, FRZ2 };
+    int n = gfx_phys_w() * gfx_phys_h();
+    memcpy(p[to], p[from], n * 2);
+    if (screen.e) memcpy(DEEP_AT(to), DEEP_AT(from), n);
+}
 static void shot_editor(void)
 {
     if (!vga_hires() || !himem_ok() || gfx_phys_w() * gfx_phys_h() > 0x240000) { take_screenshot(); return; }   /* до 1920x1200 */
-    int pw = gfx_phys_w(), ph = gfx_phys_h(), sz = pw * ph * 2;
+    int pw = gfx_phys_w(), ph = gfx_phys_h();
     render();                                           /* кадр без уведомлений */
-    memcpy(FRZ, screen.p, sz);
-    memcpy(FRZ2, FRZ, sz);
-    sound_fx(1200, 30);
+    keep(2, 0);
+    keep(3, 2);
     int tool = 1, drag = 0, sx = 0, sy = 0, lx = 0, ly = 0, px, py, pb, crop = 0, cx0 = 0, cy0 = 0, cx1 = 0, cy1 = 0;
     u16 col = RED;
     ed_layout();
     wait_release();
     while (key_ready()) getkey();
     for (;;) {
-        memcpy(screen.p, FRZ, sz);
+        keep(0, 2);
         if (drag && tool == 1) ed_arrow(sx, sy, lx, ly, col);
         if (drag && tool == 2) { gfx_frame(sx < lx ? sx : lx, sy < ly ? sy : ly, (lx > sx ? lx - sx : sx - lx) + 1, (ly > sy ? ly - sy : sy - ly) + 1, col); }
         if (crop || (drag && tool == 0)) {              /* рамка обрезки: снаружи — темнее */
@@ -578,6 +637,8 @@ static void shot_editor(void)
             gfx_frame(a, b, c - a, d - b, WHITE);
         }
         ed_bar(tool, col);
+        int bx = cx0 + 130 > SCREEN_W ? SCREEN_W - 130 : cx0, by = cy1 + 20 > SCREEN_H ? cy1 - 18 : cy1 + 4;   /* (4.7) текст с картинки (ocr.c) */
+        if (crop && !drag) gfx_button(bx, by, 130, 14, "Copy the text", GREEN);
         mouse_get(&px, &py, &pb);
         gfx_present(px, py);
         int k = 0;
@@ -585,12 +646,18 @@ static void shot_editor(void)
             if (key_ready()) { k = getkey(); break; }
             int moved = mouse_get(&px, &py, &pb);
             if ((pb & 1) && !drag) {                    /* нажали */
+                if (crop && inside(px, py, bx, by, 130, 14)) {
+                    int s = gfx_scale(), a[6] = { pw, cx0 * s / 256, cy0 * s / 256, (cx1 - cx0) * s / 256, (cy1 - cy0) * s / 256 };
+                    wait_release();
+                    if (kbd_op(KBD_GNOME, 12, (long)a)) { bg_dirty = dirty = 1; return; }
+                    break;
+                }
                 if (py < 18 && px >= ed_x[0] && px < ed_x[8]) {
                     int i = 0;
                     while (i < 7 && px >= ed_x[i + 1]) i++;
                     wait_release();
                     if (i < 5) tool = i;
-                    if (i == 5) { memcpy(FRZ, FRZ2, sz); crop = 0; }
+                    if (i == 5) { keep(2, 3); crop = 0; }
                     if (i == 6) k = '\n';
                     if (i == 7) k = KEY_ESC;
                     break;
@@ -606,40 +673,40 @@ static void shot_editor(void)
                     char t[48]; t[0] = 0;
                     int tx = px, ty = py;
                     if (desk_prompt("Text on the screenshot", t, 40) && t[0]) {
-                        memcpy(FRZ2, FRZ, sz);
-                        memcpy(screen.p, FRZ, sz);
+                        keep(3, 2);
+                        keep(0, 2);
                         gfx_rect(tx - 2, ty - 2, gfx_tw(t) + 4, 20, col == BLACK ? WHITE : BLACK);
                         gfx_text16(tx, ty, t, col);
-                        memcpy(FRZ, screen.p, sz);
+                        keep(2, 0);
                     }
                     break;
                 }
-                memcpy(FRZ2, FRZ, sz);                  /* для "отменить" */
+                keep(3, 2);                  /* для "отменить" */
                 drag = 1; sx = lx = px; sy = ly = py;
                 break;
             }
             if (drag && (pb & 1) && moved) {
                 if (tool == 3) {                        /* карандаш — сразу в кадр */
-                    memcpy(screen.p, FRZ, sz);
+                    keep(0, 2);
                     for (int d = 0; d < 2; d++) { gfx_line(lx + d, ly, px + d, py, col); gfx_line(lx, ly + d, px, py + d, col); }
-                    memcpy(FRZ, screen.p, sz);
+                    keep(2, 0);
                 }
                 lx = px; ly = py;
                 break;
             }
             if (drag && !(pb & 1)) {                    /* отпустили — нарисовать насовсем */
                 drag = 0;
-                memcpy(screen.p, FRZ, sz);
+                keep(0, 2);
                 if (tool == 1) ed_arrow(sx, sy, lx, ly, col);
                 if (tool == 2) for (int d = 0; d < 2; d++) gfx_frame((sx < lx ? sx : lx) + d, (sy < ly ? sy : ly) + d, (lx > sx ? lx - sx : sx - lx) + 1 - 2 * d, (ly > sy ? ly - sy : sy - ly) + 1 - 2 * d, col);
                 if (tool == 0) { cx0 = sx < lx ? sx : lx; cy0 = sy < ly ? sy : ly; cx1 = sx > lx ? sx : lx; cy1 = sy > ly ? sy : ly; crop = cx1 - cx0 > 4 && cy1 - cy0 > 4; }
-                else memcpy(FRZ, screen.p, sz);
+                else keep(2, 0);
                 break;
             }
             if (moved) { gfx_cursor(px, py); }
             sleep_ms(10);
         }
-        if (k == 26) { memcpy(FRZ, FRZ2, sz); crop = 0; }   /* Ctrl+Z */
+        if (k == 26) { keep(2, 3); crop = 0; }   /* Ctrl+Z */
         if (k == KEY_ESC) { bg_dirty = dirty = 1; return; }
         if (k == '\n') break;
     }
@@ -768,7 +835,7 @@ static void snap(struct window *w, int k)
    вверху — на весь экран. Пока тащат — видна рамка, куда оно встанет. */
 static int zone_at(int px, int py)
 {
-    int left = px <= 2, right = px >= WORK_W - 3;
+    int left = px <= 2, right = px >= WORK_W - 3;                /* (px, py меньше нуля — указатель над панелью слева или сверху) */
     if (left || right) {
         if (py < TASKBAR_Y / 4) return left ? 3 : 4;            /* верхние четверти */
         if (py > TASKBAR_Y * 3 / 4) return left ? 5 : 6;        /* нижние */
@@ -811,6 +878,7 @@ void desk_open(int app)
         for (int k = 0; k < ws_n[s]; k++)
             if (ws_wins[s][k].app == app) { cur_ws = s; drag_win = -1; ws_wins[s][k].minimized = 0; to_front(k); dirty = bg_dirty = 1; return; }
     if (nwins == MAX_WINS) return;
+    if (app == APP_BROWSER) chrome_ask = 1;
     struct window *w = &wins[nwins++];
     memset(w, 0, sizeof(*w));
     w->app = app;
@@ -842,6 +910,70 @@ static int app_by_name(const char *name)
 {
     for (int n = 0; n < app_count; n++) if (strcmp(apps[n].name, name) == 0) return n;
     return 0;
+}
+
+/* (4.7) Программа просит открыть программу, файл, папку или сайт (SYS_DESK). Проверяем сразу, а открывает сам стол,
+   в своей задаче. Уйти в консоль, выключить и перезагрузить так нельзя. */
+#define REQ_MAX 4
+static struct { int kind, app; char s[300]; } reqs[REQ_MAX];     /* kind: 1 сайт, 2 программа стола, 3 файл, 4 папка, 5 программа с диска */
+static volatile int req_n;
+int prog_big_busy(void);
+void files_scan(void);
+static int strchr_(const char *s, int c);
+static int name_same(const char *a, const char *b)
+{
+    for (; *a && *b; a++, b++) { char x = *a, y = *b; if (x >= 'A' && x <= 'Z') x += 32; if (y >= 'A' && y <= 'Z') y += 32; if (x != y) return 0; }
+    return *a == *b;
+}
+static u32 awake_at;                                /* (4.7) когда программа просила не включать заставку */
+int desk_request(const char *what, const char *full)
+{
+    if (!what) { u32 t = timer_ticks(); awake_at = t ? t : 1; return 0; }
+    extern int find_program(const char *name, char *path);
+    int kind = 0, app = 0, l = strlen(what); char s[300]; u32 z; s[0] = 0;
+    if (!l || l > 280) return -2;
+    if (!full) { if (!runi_installed()) return -2; runi_reply(0, 0, 0); kind = 6; memcpy(s, what, l + 1); } else
+    if (!memcmp(what, "http://", 7) || (l > 8 && !memcmp(what, "https://", 8))) {
+        for (int i = 0; i < l; i++) if ((u8)what[i] <= ' ') return -2;
+        kind = 1; memcpy(s, what, l + 1);
+    }
+    for (int n = 0; !kind && n < app_count && n < APP_PROG0; n++)
+        if (apps[n].name && name_same(apps[n].name, what)) {
+            static const char *const no[] = { "Console", "Reboot", "Restart", "Shut down", "Log out", "Lock", "Sleep", 0 };
+            for (int i = 0; no[i]; i++) if (name_same(no[i], what)) return -3;
+            if (parental_blocked(apps[n].name)) return -3;
+            kind = 2; app = n;
+        }
+    if (!kind && full[0]) { int t = fs_stat(full, &z); if (t == 1 || t == 2) { kind = t + 2; ksprintf(s, "%s", full); } }
+    if (!kind && !strchr_(what, '/') && l < 24 && find_program(what, s)) { if (parental_blocked(what)) return -3; kind = 5; }
+    if (!kind) return -2;
+    irq_off();
+    int ok = req_n < REQ_MAX;
+    if (ok) { reqs[req_n].kind = kind; reqs[req_n].app = app; memcpy(reqs[req_n].s, s, strlen(s) + 1); req_n++; }
+    irq_on();
+    return !ok ? -3 : kind == 1 && prog_big_busy() ? 1 : 0;      /* 1 — сайт откроется, когда большая программа закончится: у них с браузером одна память */
+}
+static void desk_request_step(void)
+{
+    if (!req_n) return;
+    int kind, app, k = 0; static char s[304];
+    if (prog_big_busy()) { while (k < req_n && reqs[k].kind == 1) k++; if (k == req_n) return; }
+    irq_off();
+    kind = reqs[k].kind; app = reqs[k].app; memcpy(s + 1, reqs[k].s, 300);
+    req_n--; for (int i = k; i < req_n; i++) reqs[i] = reqs[i + 1];
+    irq_on();
+    char *p = s + 1;
+    if (kind == 6) { runi_reply(p, 0, 0); return; }             /* (4.7) вопрос Руни от программы */
+    if (kind == 1) { s[0] = '!'; web_set_url(s); desk_open(APP_BROWSER); }
+    else if (kind == 2) desk_open(app);
+    else if (kind == 5) pwin_start(p, "");
+    else if (kind == 4) { if (fs_chdir(p)) { files_scan(); desk_open(APP_FILES); } }
+    else {
+        char d[FS_PATH_MAX]; char *b = p; for (char *q = p; *q; q++) if (*q == '/') b = q + 1;
+        int n = b - p - 1; if (n <= 0) ksprintf(d, "/"); else { memcpy(d, p, n); d[n] = 0; }
+        files_open_path(d, b);
+    }
+    dirty = 1;
 }
 
 /* Свои места значков: их можно перетащить мышью. Запоминаются в файле
@@ -931,7 +1063,7 @@ static void icon_set(int n, int x, int y)
 static void ic_program(void);
 
 /* ---------- значки файлов по типу ---------- */
-static void small_icon(void (*icon)(void), int x, int y, int w, int h);
+void small_icon(void (*icon)(void), int x, int y, int w, int h);
 static int strchr_(const char *s, int c) { for (; *s; s++) if (*s == c) return 1; return 0; }
 
 /* ---------- помощники для новых значков (гладкие, с переходами цвета) ---------- */
@@ -970,7 +1102,7 @@ static void ic_f_music(void) { gfx_disc(11, 18, 4, MAGENTA); gfx_disc(23, 15, 4,
 static void ic_f_archive(void) { gfx_rect(5, 4, 22, 18, BROWN); gfx_rect(5, 4, 22, 5, YELLOW); gfx_rect(14, 4, 4, 18, LIGHTGRAY); gfx_rect(13, 10, 6, 4, DARKGRAY); }
 static void ic_f_web(void) { gfx_disc(16, 12, 10, LIGHTBLUE); gfx_ellipse(16, 12, 4, 10, BLUE); gfx_rect(6, 12, 21, 1, BLUE); gfx_rect(8, 7, 17, 1, BLUE); gfx_rect(8, 17, 17, 1, BLUE); }
 
-/* (4.3) морской ёж — файл скачан с http-сайта: круглое тело и шипы во все стороны (рисунок автора Runix) */
+/* (4.3) морской ёж — файл скачан с http-сайта: круглое тело и шипы во все стороны */
 static void ic_f_urchin(void)
 {
     static const short ang[9] = { 0, 38, 82, 121, 158, 200, 238, 282, 322 };   /* шипы — чуть неровно, как живые */
@@ -995,12 +1127,12 @@ static int ends(const char *n, const char *ext)
 static void (*file_icon_fn(const char *name, int is_dir))(void)
 {
     if (is_dir) return ic_f_folder;
-    if (ends(name, ".png") || ends(name, ".jpg") || ends(name, ".jpeg") || ends(name, ".gif") || ends(name, ".bmp") || ends(name, ".pic")) return ic_f_pic;
-    if (ends(name, ".mus") || ends(name, ".wav")) return ic_f_music;
+    if (ends(name, ".png") || ends(name, ".jpg") || ends(name, ".jpeg") || ends(name, ".gif") || ends(name, ".bmp") || ends(name, ".pic") || ends(name, ".webp") || ends(name, ".svg")) return ic_f_pic;
+    if (ends(name, ".mus") || ends(name, ".wav") || ends(name, ".mp3") || ends(name, ".flac") || ends(name, ".m4a")) return ic_f_music;
     if (ends(name, ".pak") || ends(name, ".zip")) return ic_f_archive;
     if (ends(name, ".html") || ends(name, ".htm")) return ic_f_web;
-    if (ends(name, ".c") || ends(name, ".h") || ends(name, ".bas") || ends(name, ".asm")) return ic_f_code;
-    if (!strchr_(name, '.') || ends(name, ".rux")) return ic_program;
+    if (ends(name, ".c") || ends(name, ".h") || ends(name, ".bas") || ends(name, ".asm") || ends(name, ".sall") || ends(name, ".cpp") || ends(name, ".rs") || ends(name, ".py") || ends(name, ".lua")) return ic_f_code;
+    if (!strchr_(name, '.') || ends(name, ".rux") || exe_name(name)) return ic_program;
     return ic_f_text;
 }
 
@@ -1048,7 +1180,20 @@ static int thumb_get(const char *name)
     return thumbs[i].ok ? i : -1;
 }
 /* Маленький значок (16x12) — из картинки 32x24 значка программы */
-static void small_icon(void (*icon)(void), int x, int y, int w, int h)
+static void ic_newyear(void) { for (int i = 0; i < 9; i++) gfx_rect(15 - i % 5 - i / 3 * 2, 3 + i * 2, 2 + i % 5 * 2 + i / 3 * 4, 2, rgb_color(20, 130, 60)); gfx_rect(14, 21, 4, 3, BROWN); gfx_rect(14, 1, 4, 3, YELLOW); gfx_rect(12, 11, 2, 2, LIGHTRED); gfx_rect(18, 16, 2, 2, YELLOW); }
+static void ic_web(void); static void ic_program(void); void ic_gemini(void); void ic_chatgpt(void); void ic_claude(void);
+/* (4.7) программы, которые открывает Chrome или Brave: их значок; 0 — это наша программа */
+static void (*ext_icon(const char *n))(void)
+{
+    return !strcmp(n, "Chrome") || !strcmp(n, "Brave") ? ic_web : !strcmp(n, "Gemini") ? ic_gemini : !strcmp(n, "ChatGPT") ? ic_chatgpt : !strcmp(n, "Claude") ? ic_claude : 0;
+}
+/* значок программы; у окна Chrome — значок сайта, который в нём открыт (по подписи окна) */
+void (*app_icon(int a))(void)
+{
+    void (*e)(void) = a >= APP_PROG0 ? ext_icon(apps[a].name) : 0;
+    return e ? e : apps[a].icon ? apps[a].icon : ic_program;
+}
+void small_icon(void (*icon)(void), int x, int y, int w, int h)
 {
     if (!icon) return;
     gfx_dark(0);
@@ -1103,6 +1248,9 @@ void desk_make_shortcut(const char *what, const char *label)   /* what: "app Cal
 static int trash_full;                       /* в корзине что-то есть (значок) */
 /* Большой экран с масштабом: фон стола (обои, значки, подписи) рисуем сразу в настоящих
    точках — прямо в кадр, и копию кадра храним (vga_hires_bg). Иначе — в картинку bg. */
+/* кнопка «Пуск»: в теме Windows 95 — так и подписана, в Frutiger Aero — зелёная */
+static const char *start_name(void) { return gfx_style == ST_95 ? "Start" : "Runix"; }
+static u16 start_color(void) { return gfx_style == ST_AERO ? RGBX(70, 170, 50) : ui_button(); }
 static int bg_phys(void) { return vga_hires() && gfx_scale() != 256; }
 #define BGT (bg_phys() ? (struct surface *)0 : &bg)
 static void render_bg(void)
@@ -1112,9 +1260,10 @@ static void render_bg(void)
     gfx_rect(0, 0, SCREEN_W, TASKBAR_Y, COLOR_BG);  /* плавный переход цвета */
     wall_draw(wallpaper);
     gfx_target(BGT);
+    gfx_plain = wallpaper == 12;
     if (SCREEN_W > 320) {                           /* на маленьком экране для надписи нет места */
-        gfx_text(WORK_W - 74, TASKBAR_Y - 12, "RuniDesk", 256);
-        gfx_text(WORK_W - 75, TASKBAR_Y - 13, "RuniDesk", WHITE);
+        if (!gfx_plain) gfx_text(WORK_W - 74, TASKBAR_Y - 12, "RuniDesk", 256);
+        gfx_text_shadow(WORK_W - 75, TASKBAR_Y - 13, "RuniDesk", WHITE);
     }
     for (int d = 0; d < DESK_APPS; d++) {
         int x, y, n = app_by_name(desk_app_names[d]);
@@ -1131,7 +1280,7 @@ static void render_bg(void)
         int la, is_lnk = ends(ditems[k].name, ".lnk");
         char lp[FS_PATH_MAX];
         if (is_lnk && lnk_read(ditems[k].name, &la, lp)) {          /* ярлык: значок того, на что указывает */
-            if (la >= 0) small_icon(apps[la].icon ? apps[la].icon : ic_program, x + 4, y + 1, 24, 18);
+            if (la >= 0) small_icon(app_icon(la), x + 4, y + 1, 24, 18);
             else {
                 u32 sz;
                 const char *b = lp;
@@ -1161,7 +1310,7 @@ static void render_bg(void)
         gfx_text_shadow(x + 16 - tw / 2, y + 22, label, ditems[k].is_dir ? YELLOW : WHITE);
     }
     gfx_target(0);
-    if (bg_phys()) memcpy(vga_hires_bg(), screen.p, gfx_phys_w() * gfx_phys_h() * 2);   /* запомнить готовый фон */
+    if (bg_phys()) keep(1, 0);   /* запомнить готовый фон */
     bg_dirty = 0;
 }
 
@@ -1176,6 +1325,7 @@ static char hist_txt[HIST_MAX][60];
 static int hist_hm[HIST_MAX], hist_head, hist_n, hist_unread;
 static int note_head, note_count;
 static u32 note_until;
+static int note_x, note_upd;                        /* (4.7) где уведомление; 1 — про новую версию Runix */
 
 void notify(const char *text)
 {
@@ -1215,8 +1365,8 @@ static void note_step(void)                          /* вызывается и�
         dirty = 1;
     }
     if (!note_until && note_count) {
-        note_until = timer_ticks() + 4 * TIMER_HZ; dirty = 1;
-        if (timer_ticks() - desk_started > 60 * TIMER_HZ) sound_fx(1040, 40);   /* (4.4) при запуске — тихо (писк пугал) */
+        note_upd = !strcmp(note_q[note_head], NOTE_UPD);
+        note_until = timer_ticks() + (note_upd ? 20 : 4) * TIMER_HZ; dirty = 1;
     }
 }
 
@@ -1225,14 +1375,16 @@ static void note_draw(void)
     if (!note_until || !note_count) return;
     const char *t = T(note_q[note_head]);
     int w = gfx_tw(t) + 16;
+    if (note_upd) w += 78;
     if (w < 96) w = 96;
-    int x = WORK_W - w - 6, y = 6;
+    int x = note_x = WORK_W - w - 6, y = 6;
     gfx_rect(x + 2, y + 2, w, 26, BLACK);
     gfx_rect(x, y, w, 26, BLACK);
     gfx_rect(x + 1, y + 1, w - 2, 24, LIGHTGRAY);
     gfx_rect(x + 1, y + 1, w - 2, 9, BLUE);
     gfx_text(x + 4, y + 2, "Runix", WHITE);
     gfx_text(x + 8, y + 14, t, BLACK);
+    if (note_upd) gfx_button(x + w - 78, y + 11, 74, 13, T("Update"), GREEN);
     if (note_count > 1) { char n[8]; ksprintf(n, "+%d", note_count - 1); gfx_text(x + w - 24, y + 2, n, YELLOW); }
 }
 
@@ -1242,7 +1394,8 @@ static void note_draw(void)
    должна быть слева, gfx_present сдвигает столбцы (gfx_xshift).
    ------------------------------------------------------------ */
 static void bell_draw(int bx, int by);
-static int vbuttons(void) { return (SCREEN_H - 18 - 100) / 14; }    /* сколько кнопок окон влезает */
+#define VBTN_Y 34                       /* первая кнопка окна: над ней Runix и поиск */
+static int vbuttons(void) { return (SCREEN_H - VBTN_Y - 114) / 15; }    /* сколько кнопок окон влезает */
 static int inside(int px, int py, int x, int y, int w, int h);
 static void start_menu(void);
 
@@ -1260,7 +1413,7 @@ static void battery_poll(void)                      /* раз в несколь�
         static char m[60];
         ksprintf(m, "%s %d%%. %s", T("Low battery:"), p, T("Connect the charger!"));
         notify(m);
-        for (int i = 0; i < 3; i++) sound_fx(440, 150);
+        for (int i = 0; i < 3; i++) sound_note(440, 150);
     }
     if (c || p > 25) bat_warned = 0;
 }
@@ -1285,7 +1438,7 @@ static void bt_icon(int x, int y)                   /* значок Bluetooth: "
 /* (4.4) громкость и яркость: значки на панели, щелчок — ползунок */
 static void vol_icon(int x, int y)                  /* динамик */
 {
-    u16 c = snd_mute || !sound_volume() ? DARKGRAY : BLACK;
+    u16 c = snd_mute || !sound_volume() ? DARKGRAY : ink();
     gfx_rect(x, y + 3, 3, 4, c);
     for (int i = 0; i < 4; i++) gfx_rect(x + 3 + i, y + 3 - i, 1, 4 + i * 2, c);
     if (snd_mute || !sound_volume()) { gfx_line(x + 8, y + 2, x + 11, y + 7, RED); gfx_line(x + 11, y + 2, x + 8, y + 7, RED); }
@@ -1355,12 +1508,12 @@ static void bat_icon(int x, int y, int text)        /* батарея и про�
 {
     if (!bat_ok) { gfx_text(x, y + 1, "AC", DARKGRAY); return; }
     u16 c = bat_pct <= 20 ? RED : bat_pct <= 40 ? YELLOW : GREEN;
-    gfx_rect(x, y, 14, 8, BLACK);
-    gfx_rect(x + 14, y + 2, 2, 4, BLACK);
+    gfx_rect(x, y, 14, 8, ink());
+    gfx_rect(x + 14, y + 2, 2, 4, ink());
     gfx_rect(x + 1, y + 1, 12, 6, GRAY2);
     gfx_rect(x + 1, y + 1, 12 * bat_pct / 100, 6, c);
     if (bat_chg) { gfx_line(x + 7, y, x + 5, y + 4, YELLOW); gfx_line(x + 5, y + 4, x + 8, y + 4, YELLOW); gfx_line(x + 8, y + 4, x + 6, y + 8, YELLOW); }
-    if (text) { char s[8]; ksprintf(s, "%d%%", bat_pct); gfx_text(x + 18, y, s, BLACK); }
+    if (text) { char s[8]; ksprintf(s, "%d%%", bat_pct); gfx_text(x + 18, y, s, ink()); }
 }
 /* (4.3) пакет «Датчики» установлен? (смотрим раз в 3 секунды) и есть ли видеокарта */
 static int sensors_on(void)
@@ -1376,13 +1529,7 @@ static int sensors_gpu(void)
     return g;
 }
 
-static void bat_click(void)
-{
-    static char m[60];
-    if (!bat_ok) ksprintf(m, "%s", T("No battery: power from the wall"));
-    else ksprintf(m, "%s %d%%%s", T("Battery:"), bat_pct, bat_chg ? T(", charging") : "");
-    notify(m);
-}
+static void bat_click(void) { kbd_op(KBD_GNOME, 5, 0); }
 static void bt_click(void) { notify(usb_bluetooth() ? "Bluetooth adapter found (USB)" : "Bluetooth: no adapter (plug one into USB)"); }
 static void net_click(void)
 {
@@ -1404,31 +1551,95 @@ static void bell_draw(int bx, int by)
         gfx_text(bx + 11, by + 3, n, WHITE);
     }
 }
+/* (4.3) температура процессора; нет датчика — ничего */
+static void temp_draw(int tx, int dy)
+{
+    int tc = cpu_temp_cached();
+    if (tc <= 0) return;
+    char tb[8];
+    ksprintf(tb, "%d", tc);
+    int dx = tx + strlen(tb) * 8;
+    u16 col = tc >= cpu_temp_max() - 10 ? RED : tc >= 70 ? YELLOW : ui_panel() == DARKGRAY ? LIGHTGRAY : BLACK;
+    gfx_text(tx, dy, tb, col);
+    gfx_rect(dx + 1, dy, 2, 1, col); gfx_rect(dx + 1, dy + 3, 2, 1, col);      /* (4.5) знак градуса: в шрифте его нет */
+    gfx_rect(dx, dy + 1, 1, 2, col); gfx_rect(dx + 3, dy + 1, 1, 2, col);
+    gfx_text(dx + 5, dy, "C", col);
+}
+
+static void search(int first_key);
+void open_ext(const char *name);
+void desk_power(int i);
+static int window_at(int px, int py);
+/* (4.7) док слева (Gnome): закреплённые программы, потом остальные открытые; внизу — все программы */
+#define DOCK_PIN 6
+int dock_app(int i)                          /* какая программа на месте i; -1 — больше нет */
+{
+    static const char *pin[DOCK_PIN] = { "Browser", "Files", "Terminal", "Notepad", "Store", "Settings" };
+    if (i < DOCK_PIN) return app_by_name(pin[i]);
+    int last = -1;
+    for (i -= DOCK_PIN; i >= 0; i--) {              /* по номеру программы: значки не прыгают, когда окно выходит вперёд */
+        int best = -1;
+        for (int k = 0; k < nwins; k++) {
+            int a = wins[k].app, p = 0;
+            for (int q = 0; q < DOCK_PIN; q++) if (app_by_name(pin[q]) == a) p = 1;
+            if (!p && a > last && (best < 0 || a < best)) best = a;
+        }
+        if (best < 0) return -1;
+        last = best;
+    }
+    return last;
+}
+static int dock_n(void) { return (TASKBAR_Y - 34) / 28; }
+static void draw_dock(void)
+{
+    int X = WORK_W, a;
+    panel_fill(X, 0, PANEL_VW, TASKBAR_Y);
+    for (int i = 0; i < dock_n() && (a = dock_app(i)) >= 0; i++) {
+        int y = 3 + i * 28, k = find_window(a);
+        if (k >= 0 && k == nwins - 1 && !wins[k].minimized) gfx_round(X + 5, y, 32, 26, 5, RGBX(78, 72, 82));
+        small_icon(app_icon(a), X + 8, y + 3, 26, 20);
+        if (k >= 0) gfx_round(X + 1, y + 10, 3, 6, 1, gfx_accent);
+    }
+    for (int i = 0; i < 9; i++) gfx_round(X + 13 + i % 3 * 6, TASKBAR_Y - 24 + i / 3 * 6, 4, 4, 1, WHITE);
+}
+static void dock_click(int y)
+{
+    int i = (y - 2) / 28, a, k;
+    if (y >= TASKBAR_Y - 28) { kbd_op(KBD_GNOME, y < TASKBAR_Y ? 3 : 0, 0); return; }   /* и уголок рядом с полосой: там логотип */
+    if (i >= dock_n() || (a = dock_app(i)) < 0) return;
+    if ((k = find_window(a)) >= 0 && k == nwins - 1 && !wins[k].minimized) minimize(k);
+    else desk_open(a);
+}
 static void draw_vpanel(void)
 {
     int X = WORK_W, H = SCREEN_H;
-    gfx_rect(X, 0, PANEL_VW, H, ui_panel());
-    gfx_rect(gfx_xshift ? SCREEN_W - 1 : X, 0, 1, H, WHITE);     /* край к столу */
-    gfx_rect(X + 2, 2, 60, 12, ui_button());
-    logo_draw(X + 4, 2, 11);
-    gfx_text_fit(X + 17, 4, "Runix", WHITE, 41, 0);
+    panel_fill(X, 0, PANEL_VW, H);
+    gfx_panel_edge(WHITE);
+    u16 tc = pbtn(X + 2, 2, 60, 13, 3, start_color(), 0);
+    logo_draw(X + 4, 3, 11);
+    gfx_text_fit(X + 17, 5, start_name(), tc, 44, 0);
+    gfx_round(X + 2, 18, 60, 13, 6, LIGHTGRAY);                  /* (4.7) поиск — как на панели снизу */
+    gfx_disc(X + 10, 24, 4, DARKGRAY); gfx_disc(X + 10, 24, 2, LIGHTGRAY); gfx_rect(X + 13, 27, 3, 2, DARKGRAY);
+    gfx_text_fit(X + 18, 21, "Search", DARKGRAY, 42, 0);
     for (int i = 0; i < nwins && i < vbuttons(); i++) {
-        int by = 18 + i * 14, active = (i == nwins - 1) && !wins[i].minimized;
-        gfx_rect(X + 2, by, 60, 12, wins[i].minimized ? BLACK : active ? ui_title() : DARKGRAY);
-        void (*ic)(void) = apps[wins[i].app].icon ? apps[wins[i].app].icon : ic_program;
-        small_icon(ic, X + 3, by + 1, 12, 9);
+        int by = VBTN_Y + i * 15, active = (i == nwins - 1) && !wins[i].minimized;
+        tc = pbtn(X + 2, by, 60, 13, 3, wins[i].minimized ? BLACK : active ? ui_title() : DARKGRAY, active);
+        void (*ic)(void) = app_icon(wins[i].app);
+        small_icon(ic, X + 4, by + 2, 12, 9);
         char label[6];
         memcpy(label, T(apps[wins[i].app].name), 5);
         label[5] = 0;
-        gfx_text(X + 17, by + 2, label, wins[i].minimized ? DARKGRAY : WHITE);
+        const char *ln = T(apps[wins[i].app].name);
+        if (ln[0] == UNI_MARK) gfx_text_fit(X + 18, by + 3, ln, wins[i].minimized ? DARKGRAY : tc, 43, 0);   /* (4.7) буквы UTF-8 целиком */
+        else gfx_text(X + 18, by + 3, label, wins[i].minimized ? DARKGRAY : tc);
     }
     for (int n = 0; n < WORKSPACES; n++) {                      /* рабочие столы 1..4 */
         int bx = X + 2 + n * 15;
-        gfx_rect(bx, H - 62, 14, 11, n == cur_ws ? BLUE : ws_n[n] ? DARKGRAY : GRAY2);
+        gfx_round(bx, H - 62, 14, 11, 3, n == cur_ws ? gfx_accent : ws_n[n] ? DARKGRAY : GRAY2);
         char d[2] = { '1' + n, 0 };
         gfx_text(bx + 3, H - 60, d, n == cur_ws ? WHITE : ws_n[n] ? LIGHTGRAY : DARKGRAY);
     }
-    gfx_rect(X + 2, H - 46, 22, 11, kbd_name() ? RED : DARKGRAY);
+    gfx_round(X + 2, H - 46, 22, 11, 3, kbd_name() ? RED : DARKGRAY);
     gfx_text(X + 5, H - 44, kbd_name() ? kbd_name() : "EN", WHITE);
     bell_draw(X + 32, H - 46);
     net_icon(X + 4, H - 78);
@@ -1436,12 +1647,13 @@ static void draw_vpanel(void)
     vol_icon(X + 34, H - 79);                                   /* (4.4) громкость и яркость */
     sun_icon(X + 50, H - 79);
     bat_icon(X + 2, H - 94, 1);
+    temp_draw(X + 4, H - 108);                                  /* (4.7) */
     if (machine_is_virtual() && net_up()) wifi_draw_bars(X + 6, H - 30, wifi_current.rssi, wifi_connected);
     struct datetime t;
     rtc_read(&t);
     char clock[8];
     ksprintf(clock, "%02d:%02d", t.hour, t.min);
-    gfx_text(X + 12, H - 13, clock, BLACK);
+    gfx_text(X + 12, H - 13, clock, ui_panel() == DARKGRAY ? WHITE : BLACK);
     last_minute = t.min;
 }
 
@@ -1451,9 +1663,11 @@ static void kbd_menu(int x, int y) { if (kbd_op(KBD_POPUP, x, y)) set_open_lang(
 static void vpanel_click(int x, int y)                  /* x — от левого края панели */
 {
     int H = SCREEN_H;
-    if (inside(x, y, 2, 2, 60, 12)) { start_menu(); return; }
+    if (panel_vert == 2) { dock_click(y); return; }
+    if (inside(x, y, 0, 0, 64, 16)) { start_menu(); return; }
+    if (inside(x, y, 0, 17, 64, 15)) { search(0); return; }
     for (int i = 0; i < nwins && i < vbuttons(); i++)
-        if (inside(x, y, 2, 18 + i * 14, 60, 12)) {
+        if (inside(x, y, 0, VBTN_Y + i * 15, 64, 14)) {
             if (wins[i].minimized) restore_window(i);
             else if (i == nwins - 1) minimize(i);
             else to_front(i);
@@ -1474,9 +1688,11 @@ static void vpanel_click(int x, int y)                  /* x — от левог
 void desk_apply_panel(void)
 {
     int v = fs_setting_get(SET_PANEL_TOP);
-    gfx_shift = v == 1 ? PANEL_H : 0;
-    panel_vert = v >= 2;
-    gfx_xshift = v == 2 ? PANEL_VW : 0;
+    /* тема 16 — окна как в Gnome, а панель обычная, внизу, с кнопками приложений */
+    if (theme == 15 && vga_hires() && SCREEN_W >= 600) v = 4;    /* (4.7) Gnome: полоса сверху и док слева */
+    panel_vert = v == 4 ? 2 : v >= 2;
+    gfx_shift = v == 1 || v == 4 ? PANEL_H : 0;
+    gfx_xshift = v == 2 || v == 4 ? PANEL_VW : 0;
     fit_screen();
     bg_dirty = dirty = 1;
 }
@@ -1484,12 +1700,13 @@ void desk_apply_panel(void)
 /* Центр уведомлений: колокольчик на панели или F12 — список последних */
 /* (4.3) Win+V: история буфера обмена — выбрать, и оно вставится (как в Windows) */
 int clip_hist_n(void); const char *clip_hist(int i, int *len);
+int smile_req;                               /* нажали Win+. */
 static void clip_history_menu(void)
 {
+    if (smile_req) { smile_req = 0; kbd_op(KBD_GNOME, 11, 0); return; }
     static char lines[11][48];
-    static const char *items[11];
+    static const char *items[12];
     int n = clip_hist_n();
-    if (!n) { notify("Clipboard history is empty (copy something with Ctrl+C)"); return; }
     for (int i = 0; i < n; i++) {
         int len; const char *t = clip_hist(i, &len);
         int o = 0; lines[i][o++] = '0' + (i + 1) % 10; lines[i][o++] = ' ';
@@ -1497,12 +1714,14 @@ static void clip_history_menu(void)
         if (len > 42) { lines[i][o++] = '.'; lines[i][o++] = '.'; }
         lines[i][o] = 0; items[i] = lines[i];
     }
-    int mw = 0;
+    items[n] = "Smileys...";
+    int mw = 100;
     for (int i = 0; i < n; i++) { int l = gfx_tw(items[i]) + 20; if (l > mw) mw = l; }
     int x = (WORK_W - mw) / 2, y = 60;
     if (x < 0) x = 0;
-    int r = desk_menu(items, n, x, y);
+    int r = desk_menu(items, n + 1, x, y);
     dirty = 1;
+    if (r == n) kbd_op(KBD_GNOME, 11, 0);
     if (r < 0 || r >= n) return;
     int len; const char *t = clip_hist(r, &len);
     clip_set(t, len);                               /* (память истории — та же: копирование на месте безопасно) */
@@ -1526,7 +1745,7 @@ static void notes_center(void)
     hist_unread = 0;
     int mw = 0;
     for (int i = 0; i < n; i++) { int l = gfx_tw(T(items[i])) + 20; if (l > mw) mw = l; }
-    int x = gfx_xshift ? 0 : WORK_W - mw - 4, y = gfx_shift || panel_vert ? 0 : TASKBAR_Y - n * (big_ui() ? 18 : 16) - 4;
+    int x = gfx_xshift && panel_vert == 1 ? 0 : WORK_W - mw - 4, y = gfx_shift || panel_vert ? 0 : TASKBAR_Y - n * (big_ui() ? 18 : 16) - 4;
     if (x < 0) x = 0;
     if (y < 0) y = 0;
     int r = desk_menu(items, n, x, y);
@@ -1534,11 +1753,56 @@ static void notes_center(void)
     dirty = 1;
 }
 
+/* (4.7) кнопка заголовка: k 0 — закрыть, 1 — развернуть, 2 — свернуть */
+static void win_button(struct window *w, int k)
+{
+    int x = w->x + w->w - 12 - k * 11, y = TB_Y(w) - 1, light = gfx_style != ST_AERO && (k || gfx_style == ST_95);
+    u16 c = k ? LIGHTGRAY : RED, i;
+    if (gfx_style == ST_95) { gfx_rect(x, y, 10, 10, c = LIGHTGRAY); gfx_bevel(x, y, 10, 10, 0); }
+    else if (gfx_style == ST_GNOME) gfx_round(x, y, 10, 10, 5, k ? gfx_dark_get() ? DARKGRAY : RGBX(206, 206, 208) : gfx_accent);
+    else { if (gfx_style == ST_AERO) c = k ? RGBX(60, 140, 210) : RGBX(214, 50, 40); gfx_round(x, y, 10, 10, 2, c); if (gfx_style == ST_AERO) gfx_gloss(x, y, 10, 10); }
+    i = light && !(gfx_dark_get() && gfx_style) ? BLACK : gfx_dark_get() ? RGBX(232, 234, 236) : WHITE;   /* (белый прямоугольник в тёмном окне стал бы тёмным) */
+    if (!k) { gfx_char(x + 1, y + gfx_square, 'x', i); return; }
+    if (k == 1) { gfx_frame(x + 2, y + 2, 6, 6, i); if (w->maximized) gfx_frame(x + 3, y + 4, 4, 4, i); else if (gfx_style == ST_95) gfx_rect(x + 2, y + 3, 6, 1, i); return; }
+    gfx_rect(x + 3, y + 6, gfx_style == ST_95 ? 4 : 5, gfx_style == ST_95 ? 1 : 2, i);
+}
+/* заголовок и рамка трёх особых стилей; середину окна уже залили */
+static void win_style(struct window *w, int active)
+{
+    int x = w->x, y = w->y, W = w->w;
+    const char *t = T(apps[w->app].title);
+    u16 c = WHITE;
+    int tx = x + 6;
+    if (gfx_style == ST_95) {
+        gfx_rect(x, y, W, w->h, LIGHTGRAY);
+        gfx_bevel(x, y, W, w->h, 0);
+        gfx_rect(x + 2, y + 2, W - 4, TITLE_H - 2, active ? ui_title() : DARKGRAY);
+        if (!active) c = LIGHTGRAY;
+    } else if (gfx_style == ST_AERO) {              /* стекло: сквозь заголовок видно, что позади; сверху — блик */
+        int a = active ? 185 : 150;
+        gfx_glass(x + 1, y + 1, W - 2, TITLE_H - 1, active ? ui_title() : RGBX(130, 165, 195), active ? ui_title2() : RGBX(160, 190, 200), a);
+        gfx_gloss(x, y, W, TITLE_H);
+        gfx_frame(x, y, W, w->h, active ? RGBX(24, 84, 140) : RGBX(110, 140, 165));
+        gfx_rect(x + 1, y + 1, W - 2, 1, RGBX(220, 242, 255));
+    } else {                                        /* Gnome: светлая шапка, название посередине */
+        int d = gfx_dark_get();
+        gfx_frame(x, y, W, w->h, d ? BLACK : RGBX(170, 170, 174));
+        gfx_rect(x + 1, y + 1, W - 2, TITLE_H - 1, d ? RGBX(44, 44, 46) : active ? RGBX(235, 235, 237) : RGBX(246, 246, 247));
+        gfx_rect(x + 1, y + TITLE_H - 1, W - 2, 1, d ? BLACK : RGBX(206, 206, 210));
+        c = d ? WHITE : active ? BLACK : DARKGRAY;
+        tx = x + (W - (big_ui() ? strlen(t) * 8 : gfx_tw(t))) / 2;
+        if (tx < x + 6) tx = x + 6;
+    }
+    if (big_ui()) gfx_text16(tx, y + 1, t, c);
+    else if (gfx_style == ST_AERO) gfx_text_shadow(tx, y + 4, t, c);
+    else gfx_text(tx, y + 4, t, c);
+}
 static void render_window(struct window *w, int active)
 {
     int dk = ui_dark() && w->app != APP_PAINT && w->app != APP_VIEWER && w->app < APP_PROG0;
-    int round = vga_hires() && !w->maximized && !w->snapped;
-    if (!w->maximized && vga_hires()) {                         /* мягкая тень: полупрозрачная, светлеет к краю */
+    int round = vga_hires() && !w->maximized && !w->snapped && gfx_style != ST_95;
+    if (gfx_style == ST_95) ;
+    else if (!w->maximized && vga_hires()) {                         /* мягкая тень: полупрозрачная, светлеет к краю */
         for (int k = 0; k < 6; k++) {
             int a = 70 - k * 12;
             gfx_darken(w->x + w->w + k, w->y + 5 + k, 1, w->h - 5, a);
@@ -1552,21 +1816,26 @@ static void render_window(struct window *w, int active)
     }
     if (round) gfx_corners_save(w->x, w->y, w->w, w->h, 7);    /* скруглённые углы */
     gfx_dark(dk);
+    int gl = vga_hires() && !eco_on && fs_setting_get(SET_GLASS) == 1;
+    if (gl) {                                                   /* (4.6) полупрозрачное окно */
+        int a = 218;                                            /* 15% прозрачности: видно, что позади, а буквы читаются */
+        gfx_frame(w->x, w->y, w->w, w->h, gfx_square ? BLACK : DARKGRAY);
+        gfx_glass(w->x + 1, w->y + TITLE_H, w->w - 2, w->h - 1 - TITLE_H, LIGHTGRAY, LIGHTGRAY, a);
+        if (!gfx_style)
+        gfx_glass(w->x + 1, w->y + 1, w->w - 2, TITLE_H - 1, active ? ui_title() : DARKGRAY, active ? ui_title2() : DARKGRAY, a);
+    } else if (gfx_style) gfx_rect(w->x + 1, w->y + TITLE_H, w->w - 2, w->h - TITLE_H - 1, LIGHTGRAY);
+    else {
     gfx_rect(w->x, w->y, w->w, w->h, gfx_square ? BLACK : DARKGRAY);   /* рамка */
     gfx_rect(w->x + 1, w->y + 1, w->w - 2, w->h - 2, LIGHTGRAY);
-    if (active) title_fill(w->x + 1, w->y + 1, w->w - 2, TITLE_H - 1);
+    }
+    if (gfx_style) win_style(w, active);
+    else if (gl) ;
+    else if (active) title_fill(w->x + 1, w->y + 1, w->w - 2, TITLE_H - 1);
     else gfx_rect(w->x + 1, w->y + 1, w->w - 2, TITLE_H - 1, DARKGRAY);
-    if (big_ui()) gfx_text16(w->x + 4, w->y + 1, T(apps[w->app].title), WHITE);
+    if (gfx_style) ;
+    else if (big_ui()) gfx_text16(w->x + 4, w->y + 1, T(apps[w->app].title), WHITE);
     else gfx_text(w->x + 6, w->y + 4, T(apps[w->app].title), WHITE);
-    int ty = TB_Y(w);
-    /* кнопки как раньше (круглые в стиле macOS убраны в 3.1) */
-    gfx_round(w->x + w->w - 12, ty - 1, 10, 10, 2, RED);                /* крестик */
-    gfx_char(w->x + w->w - 11, ty - 1 + gfx_square, 'x', WHITE);
-    gfx_round(w->x + w->w - 23, ty - 1, 10, 10, 2, LIGHTGRAY);            /* развернуть: квадратик */
-    gfx_frame(w->x + w->w - 20, ty + 1, 6, 6, BLACK);
-    if (w->maximized) gfx_frame(w->x + w->w - 19, ty + 3, 4, 4, BLACK);
-    gfx_round(w->x + w->w - 34, ty - 1, 10, 10, 2, LIGHTGRAY);            /* свернуть: чёрточка */
-    gfx_rect(w->x + w->w - 31, ty + 5, 5, 2, BLACK);
+    for (int k = 0; k < 3; k++) win_button(w, k);
     int x, y, cw, ch;
     content_rect(w, &x, &y, &cw, &ch);
     int bw, bh, ox, oy, s = win_zoom(w, &bw, &bh, &ox, &oy);
@@ -1729,12 +1998,57 @@ static void edit_note(void)
     dirty = 1;
 }
 
+/* (4.7) Игра на весь экран. Кадр не "прокручен" под панель (gfx_shift = 0), поэтому и мышь считается от угла экрана */
+static void full_sync(void)
+{
+    int on = nwins && !switching && wins[nwins - 1].full && wins[nwins - 1].maximized && !wins[nwins - 1].minimized;
+    if (on) gfx_shift = gfx_xshift = 0;
+    else if (desk_full_on) { desk_full_on = 0; desk_apply_panel(); }
+    desk_full_on = on;
+}
+static void full_leave(void) { full_sync(); if (desk_full_on) { toggle_maximize(&wins[nwins - 1]); full_sync(); dirty = 1; } }
+static void render_full(struct window *w)
+{
+    gfx_target(0);
+    gfx_rect(0, 0, SCREEN_W + 1, SCREEN_H + 1, BLACK);
+    apps[w->app].draw(0, 0, SCREEN_W, SCREEN_H);
+    if (full_bar) {                                 /* заголовок с кнопками */
+        struct window b; memset(&b, 0, sizeof b);
+        b.app = w->app; b.w = SCREEN_W; b.h = TITLE_H + 1; b.maximized = 1;
+        gfx_rect(0, 0, SCREEN_W + 1, TITLE_H + 1, LIGHTGRAY);
+        if (gfx_style) win_style(&b, 1);
+        else { title_fill(0, 0, SCREEN_W, TITLE_H); if (big_ui()) gfx_text16(4, 1, T(apps[w->app].title), WHITE); else gfx_text(6, 4, T(apps[w->app].title), WHITE); }
+        for (int k = 0; k < 3; k++) win_button(&b, k);
+    } else if (timer_ticks() - full_t < 3 * TIMER_HZ) {
+        const char *t = T("Esc - leave the full screen");
+        int tw = gfx_tw(t) + 20, x = (SCREEN_W - tw) / 2;
+        gfx_round(x, 10, tw, 20, 6, DARKGRAY); gfx_text(x + 10, 16, t, WHITE);
+    }
+}
+static int full_press(int px, int py)               /* 1 — щелчок достался игре на весь экран */
+{
+    full_sync();
+    if (!desk_full_on) return 0;
+    struct window *w = &wins[nwins - 1];
+    if (full_bar && py < TITLE_H + 1) {
+        int k = (SCREEN_W - 2 - px) / 11;
+        if (k == 0) close_window(nwins - 1); else if (k == 1) toggle_maximize(w); else if (k == 2) { toggle_maximize(w); minimize(nwins - 1); }
+        return 1;
+    }
+    int lx, ly;
+    if (to_local(w, px, py, &lx, &ly) && apps[w->app].click) apps[w->app].click(lx, ly);
+    content_drag = 1;
+    return 1;
+}
 static void render(void)
 {
+    full_sync();
     gfx_square = theme % THEMES == 4 || theme % THEMES == 8;    /* (4.4) единый стиль: старые темы — с прямыми углами */
+    gfx_style = theme == 4 ? ST_95 : !vga_hires() ? 0 : theme == 14 ? ST_AERO : theme >= 15 ? ST_GNOME : 0;   /* (4.7) */
     gfx_accent = ui_button();
+    if (desk_full_on) { render_full(&wins[nwins - 1]); return; }
     if (bg_dirty) render_bg();
-    if (bg_phys()) memcpy(screen.p, vga_hires_bg(), gfx_phys_w() * gfx_phys_h() * 2);
+    if (bg_phys()) keep(0, 1);
     else gfx_copy(&screen, &bg);
     gfx_target(0);
     wall_live(wallpaper, timer_ticks());                        /* живые обои: электроны, мяч, звёзды, снег */
@@ -1782,7 +2096,7 @@ static void render(void)
         for (int k = 0; k < nwins; k++) {
             int i = nwins - 1 - k, ry = by + 16 + k * 18;   /* сверху — самое верхнее окно */
             if (i == switch_sel) gfx_round(bx + 3, ry - 1, bw - 6, 18, 4, gfx_accent);
-            small_icon(apps[wins[i].app].icon ? apps[wins[i].app].icon : ic_program, bx + 6, ry + 2, 16, 12);
+            small_icon(app_icon(wins[i].app), bx + 6, ry + 2, 16, 12);
             gfx_text(bx + 28, ry + 4, T(apps[wins[i].app].title), wins[i].minimized ? LIGHTGRAY : WHITE);
         }
     }
@@ -1795,69 +2109,67 @@ static void render(void)
         gfx_rect(gx + 15, gy + 3, tw + 4, 10, BLUE);
         gfx_text(gx + 17, gy + 4, nm, WHITE);
     }
-    if (panel_vert) { draw_vpanel(); goto panel_done; }
-    gfx_rect(0, TASKBAR_Y, SCREEN_W, PANEL_H, ui_panel());           /* панель задач */
-    gfx_rect(0, TASKBAR_Y, SCREEN_W, 1, WHITE);
-    gfx_round(2, TASKBAR_Y + 2, 56, 13, 3, ui_button());
+    if (panel_vert == 1) { draw_vpanel(); goto panel_done; }
+    panel_fill(0, TASKBAR_Y, SCREEN_W, PANEL_H);                    /* панель задач */
+    gfx_panel_edge(WHITE);
+    if (panel_vert) {                                           /* (4.7) Gnome: док и полоса сверху */
+        draw_dock();
+        kbd_op(KBD_GNOME, 2, 0);                                /* логотип, «Обзор» и дата (gnome.c) */
+        goto tray;
+    }
+    if (gfx_style == ST_95) { gfx_rect(SCREEN_W - 294, TASKBAR_Y + 2, 292, 1, DARKGRAY); gfx_rect(SCREEN_W - 294, TASKBAR_Y + 2, 1, 13, DARKGRAY); gfx_rect(SCREEN_W - 294, TASKBAR_Y + 14, 292, 1, WHITE); }   /* утопленное место у часов */
+    u16 tc = pbtn(2, TASKBAR_Y + 2, 56, 13, 3, start_color(), 0);
     logo_draw(4, TASKBAR_Y + 3, 11);
-    gfx_text_fit(16, TASKBAR_Y + 5, "Runix", WHITE, 41, 0);      /* имя своей системы бывает длиннее */
+    gfx_text_fit(16, TASKBAR_Y + 5, start_name(), tc, 41, 0);
     search_field(search_q, search_typing);                      /* (4.5) поле поиска */
     for (int i = 0; i < nwins && i < TASK_BUTTONS; i++) {       /* кнопки окон */
         int bx = TASK_X0 + i * 49;
         int active = (i == nwins - 1) && !wins[i].minimized;
-        gfx_round(bx, TASKBAR_Y + 2, 48, 13, 3, wins[i].minimized ? BLACK : active ? ui_title() : DARKGRAY);
-        void (*ic)(void) = apps[wins[i].app].icon ? apps[wins[i].app].icon : ic_program;
+        tc = pbtn(bx, TASKBAR_Y + 2, 48, 13, 3, wins[i].minimized ? BLACK : active ? ui_title() : DARKGRAY, active);
+        void (*ic)(void) = app_icon(wins[i].app);
         small_icon(ic, bx + 2, TASKBAR_Y + 4, 12, 9);
         char label[5];
         memcpy(label, T(apps[wins[i].app].name), 4);
         label[4] = 0;
-        gfx_text(bx + 15, TASKBAR_Y + 5, label, wins[i].minimized ? DARKGRAY : WHITE);
+        const char *ln = T(apps[wins[i].app].name);
+        if (ln[0] == UNI_MARK) gfx_text_fit(bx + 15, TASKBAR_Y + 5, ln, wins[i].minimized ? DARKGRAY : tc, 32, 0);
+        else gfx_text(bx + 15, TASKBAR_Y + 5, label, wins[i].minimized ? DARKGRAY : tc);
     }
+tray:;
+    int R = BAR_R;
     if (gifrec_active()) {                                      /* идёт запись экрана */
-        if ((timer_ticks() / 50) & 1) gfx_disc(SCREEN_W - 392, TASKBAR_Y + 8, 3, RED);
-        gfx_text(SCREEN_W - 386, TASKBAR_Y + 5, "REC", RED);
+        if ((timer_ticks() / 50) & 1) gfx_disc(R - 392, TASKBAR_Y + 8, 3, RED);
+        gfx_text(R - 386, TASKBAR_Y + 5, "REC", RED);
     }
-    {                                                           /* (4.3) температура процессора */
-        int tc = cpu_temp_cached();
-        if (tc > 0) {
-            char tb[8];
-            ksprintf(tb, "%d", tc);
-            int tx = SCREEN_W - 321, dx = tx + strlen(tb) * 8, dy = TASKBAR_Y + 5;
-            u16 col = tc >= cpu_temp_max() - 10 ? RED : tc >= 70 ? YELLOW : LIGHTGRAY;
-            gfx_text(tx, dy, tb, col);
-            gfx_rect(dx + 1, dy, 2, 1, col); gfx_rect(dx + 1, dy + 3, 2, 1, col);      /* (4.5) знак градуса: в шрифте его нет */
-            gfx_rect(dx, dy + 1, 1, 2, col); gfx_rect(dx + 3, dy + 1, 1, 2, col);
-            gfx_text(dx + 5, dy, "C", col);
-        }
-    }
+    temp_draw(R - 321, TASKBAR_Y + 5);
     if (sensors_on()) {                                         /* (4.3) пакет «Датчики»: процессор, память, видеокарта */
-        int y = TASKBAR_Y + 4, x = SCREEN_W - 332;
+        int y = TASKBAR_Y + 4, x = R - 332;
         gfx_rect(x + 2, y + 1, 7, 7, GRAY2);                    /* микросхема с ножками */
         gfx_rect(x + 4, y + 3, 3, 3, LIGHTGRAY);
         for (int k = 0; k < 3; k++) { gfx_rect(x, y + 2 + k * 2, 1, 1, LIGHTGRAY); gfx_rect(x + 10, y + 2 + k * 2, 1, 1, LIGHTGRAY);
                                       gfx_rect(x + 3 + k * 2, y, 1, 1, LIGHTGRAY); gfx_rect(x + 3 + k * 2, y + 8, 1, 1, LIGHTGRAY); }
-        x = SCREEN_W - 348;                                     /* плашка памяти */
+        x = R - 348;                                     /* плашка памяти */
         gfx_rect(x, y + 2, 13, 5, GREEN);
         for (int k = 0; k < 4; k++) gfx_rect(x + 1 + k * 3, y + 3, 2, 3, BLACK);
         for (int k = 0; k < 6; k++) gfx_rect(x + 1 + k * 2, y + 7, 1, 2, YELLOW);
         if (sensors_gpu()) {                                    /* видеокарта с вентилятором */
-            x = SCREEN_W - 366;
+            x = R - 366;
             gfx_rect(x, y + 1, 14, 7, DARKGRAY);
             gfx_disc(x + 5, y + 4, 2, LIGHTGRAY);
             gfx_rect(x + 9, y + 3, 4, 3, LIGHTGRAY);
             gfx_rect(x + 2, y + 8, 9, 1, YELLOW);
         }
     }
-    vol_icon(SCREEN_W - 290, TASKBAR_Y + 3);                    /* (4.4) громкость и яркость */
-    sun_icon(SCREEN_W - 274, TASKBAR_Y + 3);
-    net_icon(SCREEN_W - 258, TASKBAR_Y + 4);                    /* сеть, Bluetooth, батарея */
-    bt_icon(SCREEN_W - 242, TASKBAR_Y + 4);
-    bat_icon(SCREEN_W - 228, TASKBAR_Y + 4, 1);
-    bell_draw(SCREEN_W - 166, TASKBAR_Y + 2);                       /* колокольчик: центр уведомлений */
-    gfx_round(SCREEN_W - 144, TASKBAR_Y + 2, 22, 13, 3, kbd_name() ? RED : DARKGRAY);   /* раскладка: EN / RU */
-    gfx_text(SCREEN_W - 141, TASKBAR_Y + 5, kbd_name() ? kbd_name() : "EN", WHITE);
+    vol_icon(R - 290, TASKBAR_Y + 3);                    /* (4.4) громкость и яркость */
+    sun_icon(R - 274, TASKBAR_Y + 3);
+    net_icon(R - 258, TASKBAR_Y + 4);                    /* сеть, Bluetooth, батарея */
+    bt_icon(R - 242, TASKBAR_Y + 4);
+    bat_icon(R - 228, TASKBAR_Y + 4, 1);
+    bell_draw(R - 166, TASKBAR_Y + 2);                       /* колокольчик: центр уведомлений */
+    gfx_round(R - 144, TASKBAR_Y + 2, 22, 13, 3, kbd_name() ? RED : DARKGRAY);   /* раскладка: EN / RU */
+    gfx_text(R - 141, TASKBAR_Y + 5, kbd_name() ? kbd_name() : "EN", WHITE);
     for (int n = 0; n < WORKSPACES; n++) {                      /* кнопки рабочих столов 1..4 */
-        int bx = SCREEN_W - 118 + n * 12;
+        int bx = R - 118 + n * 12;
         gfx_round(bx, TASKBAR_Y + 2, 11, 13, 3, n == cur_ws ? gfx_accent : ws_n[n] ? DARKGRAY : GRAY2);
         char d[2] = { '1' + n, 0 };
         gfx_text(bx + 2, TASKBAR_Y + 5, d, n == cur_ws ? WHITE : ws_n[n] ? LIGHTGRAY : DARKGRAY);
@@ -1866,8 +2178,8 @@ static void render(void)
     rtc_read(&t);
     char clock[8];
     ksprintf(clock, "%02d:%02d", t.hour, t.min);
-    gfx_text(SCREEN_W - 44, TASKBAR_Y + 5, clock, ui_panel() == DARKGRAY ? WHITE : BLACK);
-    if (machine_is_virtual() && net_up()) wifi_draw_bars(SCREEN_W - 66, TASKBAR_Y + 3, wifi_current.rssi, wifi_connected);  /* Wi-Fi */
+    gfx_text(bar_clock(), TASKBAR_Y + 5, clock, ui_panel() == DARKGRAY ? WHITE : BLACK);
+    if (machine_is_virtual() && net_up()) wifi_draw_bars(R - 66, TASKBAR_Y + 3, wifi_current.rssi, wifi_connected);  /* Wi-Fi */
     last_minute = t.min;
 panel_done:
 
@@ -1902,32 +2214,43 @@ static void wait_release(void)
 static void (*const *menu_icons)(void);    /* значки пунктов для следующего desk_menu (0 — без значков) */
 static int menu_typing, menu_typed;          /* меню Runix: буква на клавиатуре — начать поиск */
 
-/* (4.4) меню с подменю: главное меню остаётся на экране, пока открыт раздел
-   (папа просил). menu_parent — что рисовать позади; щелчок по нему — desk_menu
+/* (4.4) меню с подменю: главное меню остаётся на экране, пока открыт раздел.
+   menu_parent — что рисовать позади; щелчок по нему — desk_menu
    вернёт -4 и номер пункта в menu_parent_hit. menu_sel0 — с какого пункта начать. */
 static struct { const char **items; int n, x, y, sel; void (*const *icons)(void); } menu_parent;
 static int menu_parent_hit = -1;
+static const char **menu_main;                 /* (4.7) главное меню: в теме Windows 95 слева синяя полоса с названием */
+#define MBAND(it) (gfx_style == ST_95 && (it) == menu_main ? 18 : 0)
 int menu_sel0;
 static void menu_geom(const char **items, int n, int icons, int *x, int *y, int *w, int *h, int *rh, int *tx)
 {
-    *rh = big_ui() ? 18 : icons ? 16 : 13; *tx = icons ? 22 : 6;
+    *rh = big_ui() ? 18 : icons ? 16 : 13; *tx = (icons ? 22 : 6) + MBAND(items);
+    while (*rh > 13 && n * *rh + 4 > TASKBAR_Y) --*rh;        /* (4.7) длинный список на маленьком экране: строки пониже, чтобы верхние не ушли за край */
     *w = 0; *h = n * *rh + 4;
     for (int i = 0; i < n; i++) if (gfx_tw(T(items[i])) + *tx + 6 > *w) *w = gfx_tw(T(items[i])) + *tx + 6;
     if (*x + *w > WORK_W) *x = WORK_W - *w;
     if (*y + *h > TASKBAR_Y) *y = TASKBAR_Y - *h;
     if (*x < 0) *x = 0;
+    if (*y < 0) *y = 0;
 }
 static void menu_draw(const char **items, int n, void (*const *icons)(void), int x, int y, int w, int h, int rh, int tx, int sel)
 {
     gfx_dark(ui_dark());                            /* тёмные окна — и меню тёмное */
     gfx_box(x, y, w, h);
+    int bd = MBAND(items);
+    if (bd) {                                       /* «Runix», повёрнутое набок */
+        static const char nm[] = "Runix " RUNIX_VERSION;
+        gfx_rect(x + 2, y + 2, bd - 2, h - 4, rgb_color(0, 0, 128));
+        for (int i = 0; nm[i]; i++) for (int k = 0; k < 128; k++)
+            if (vga_font16(nm[i])[k / 8] & 128 >> k % 8) gfx_rect(x + 2 + k / 8, y + h - 6 - i * 8 - k % 8, 1, 1, LIGHTGRAY);
+    }
     for (int i = 0; i < n; i++) {
-        if (i == sel) gfx_round(x + 2, y + 2 + i * rh, w - 4, rh, 3, ui_title());
+        if (i == sel) { gfx_round(x + 2 + bd, y + 2 + i * rh, w - 4 - bd, rh, 3, ui_title()); if (gfx_style == ST_AERO) gfx_gloss(x + 2, y + 2 + i * rh, w - 4, rh); }
         if (big_ui()) gfx_text16(x + tx, y + 3 + i * rh, T(items[i]), i == sel ? WHITE : BLACK);
         else gfx_text(x + tx, y + 4 + i * rh + (rh - 11) / 2, T(items[i]), i == sel ? WHITE : BLACK);
         if (icons && icons[i]) {
             int dk = fs_setting_get(SET_DARK);
-            small_icon(icons[i], x + 3, y + 4 + i * rh, 16, 12);
+            small_icon(icons[i], x + 3 + bd, y + 4 + i * rh, 16, 12);
             gfx_dark(dk);
         }
     }
@@ -1984,14 +2307,18 @@ int desk_menu(const char **items, int n, int x, int y)
 
 /* Вопрос "Вы уверены?" с кнопками Yes / No. Y или Enter — да, N или Esc — нет.
    (4.3) desk_ask — то же с другим заголовком и кнопками; warn — жёлтый заголовок со знаком «!» */
+u32 desk_ask_until;
 int desk_ask(const char *title, const char *question, const char *yes, const char *no, int warn)
 {
-    int px, py, pb, W = warn ? 430 : 240;
+    int px, py, pb, W = warn ? 430 : 240, bw = 60;
+    if (gfx_tw(T(yes)) + 12 > bw) bw = gfx_tw(T(yes)) + 12;    /* длинное слово на кнопке */
+    if (gfx_tw(T(no)) + 12 > bw) bw = gfx_tw(T(no)) + 12;
+    if (bw > (warn ? 130 : 78)) bw = warn ? 130 : 78;          /* две кнопки помещаются рядом */
     int x = (WORK_W - W) / 2, y = (TASKBAR_Y - 54) / 2;
     while (key_ready()) getkey();
     wait_release();
     gfx_busy = 0;                                   /* ждём человека — стрелка, а не часики */
-    int bx1 = x + W / 6, bx2 = x + W - W / 6 - 60;
+    int bx1 = x + W / 6, bx2 = x + W - W / 6 - bw;
     for (;;) {
         render();
         gfx_dark(ui_dark());                        /* тёмные окна — и меню тёмное */
@@ -2006,8 +2333,8 @@ int desk_ask(const char *title, const char *question, const char *yes, const cha
         }
         gfx_text(tx, y + 3, T(title), warn ? BLACK : WHITE);
         gfx_text_fit(x + 8, y + 17, T(question), BLACK, W - 16, 1);
-        gfx_button(bx1, y + 34, 60, 14, T(yes), GREEN);
-        gfx_button(bx2, y + 34, 60, 14, T(no), RED);
+        gfx_button(bx1, y + 34, bw, 14, T(yes), GREEN);
+        gfx_button(bx2, y + 34, bw, 14, T(no), RED);
         gfx_dark(0);
         mouse_get(&px, &py, &pb);
         gfx_present(px, py);
@@ -2017,12 +2344,13 @@ int desk_ask(const char *title, const char *question, const char *yes, const cha
                 if (k == 'y' || k == 'Y') { dirty = 1; return 1; }
                 if (k == 'n' || k == 'N' || k == KEY_ESC || k == '\n') { dirty = 1; return 0; }
             }
+            if (desk_ask_until && (int)(timer_ticks() - desk_ask_until) > 0) { dirty = 1; return 0; }
             int moved = mouse_get(&px, &py, &pb);
             if (pb & 1) {
                 wait_release();
                 dirty = 1;
-                if (inside(px, py, bx1, y + 34, 60, 14)) return 1;
-                if (inside(px, py, bx2, y + 34, 60, 14)) return 0;
+                if (inside(px, py, bx1, y + 34, bw, 14)) return 1;
+                if (inside(px, py, bx2, y + 34, bw, 14)) return 0;
                 break;
             }
             if (moved) gfx_cursor(px, py);
@@ -2050,7 +2378,6 @@ void desk_warn(const char *title, const char *text)
     while (key_ready()) getkey();
     wait_release();
     gfx_busy = 0;
-    sound_fx(300, 120);
     for (;;) {
         render();
         gfx_dark(ui_dark());
@@ -2075,33 +2402,47 @@ void desk_warn(const char *title, const char *text)
 
 int web_dt_open;                                        /* (4.1) web.c: открыты инструменты разработчика (Esc — им) */
 int desk_prompt_enter;                                  /* (4.1) последний desk_prompt закрыли Enter (а не Esc) — даже пустым */
+int desk_prompt_hide;                                   /* (4.7) 1 — вместо букв звёздочки (пароль документа) */
 int desk_prompt(const char *title, char *buf, int max)
 {
-    int n = strlen(buf), px, py, pb;
+    int n = strlen(buf), px, py, pb, was = 1;
     const int W = 300, vis = (W - 24) / 8;          /* сколько букв видно в поле */
-    int x = (WORK_W - W) / 2, y = (TASKBAR_Y - 46) / 2;
+    int x = (WORK_W - W) / 2, y = (TASKBAR_Y - 52) / 2;
     while (key_ready()) getkey();
     gfx_busy = 0;                                   /* ждём человека — стрелка, а не часики */
     for (;;) {
         render();
         gfx_dark(ui_dark());                        /* тёмные окна — и меню тёмное */
-        gfx_box(x, y, W, 46);
+        gfx_box(x, y, W, 52);
         gfx_round(x + 1, y + 1, W - 2, 11, 4, ui_title());
         gfx_rect(x + 1, y + 6, W - 2, 6, ui_title());
         gfx_text(x + 5, y + 3, T(title), WHITE);
         gfx_rect(x + 8, y + 17, W - 16, 12, WHITE);
         gfx_frame(x + 8, y + 17, W - 16, 12, DARKGRAY);
         int from = n > vis - 1 ? n - (vis - 1) : 0;     /* длинный текст — виден конец */
-        gfx_text(x + 11, y + 19, buf + from, BLACK);
+        for (int i = from; i < n; i++) gfx_char(x + 11 + (i - from) * 8, y + 19, desk_prompt_hide ? '*' : buf[i], BLACK);
         gfx_rect(x + 11 + (n - from) * 8, y + 19, 2, 8, BLUE);
-        gfx_text(x + 8, y + 34, T("Enter - OK    Esc - cancel"), DARKGRAY);
+        gfx_button(x + 8, y + 34, 90, 13, "OK", GREEN);
+        gfx_button(x + W - 98, y + 34, 90, 13, T("Cancel"), RED);
         gfx_dark(0);
         mouse_get(&px, &py, &pb);
         gfx_present(px, py);
-        int k = getkey();
-        if (k == KEY_ESC) { dirty = 1; return 0; }
-        if (k == '\n') { dirty = 1; desk_prompt_enter = 1; return n > 0; }
-        if (k == '\b') { if (n) buf[--n] = 0; }
+        /* (4.7) ждать самим: getkey() без клавиши перерисовал бы стол поверх окошка */
+        int k = 0;
+        while (!k) {
+            if (key_ready()) { k = getkey(); break; }
+            int ox = px, oy = py;
+            mouse_get(&px, &py, &pb);
+            if (px != ox || py != oy) gfx_cursor(px, py);
+            if ((pb & 1) && !was && inside(px, py, x + 8, y + 34, 90, 13)) k = '\n';
+            if ((pb & 1) && !was && inside(px, py, x + W - 98, y + 34, 90, 13)) k = KEY_ESC;
+            was = pb & 1;
+            sleep_ms(8);
+        }
+        if (k == KEY_ESC) { wait_release(); dirty = 1; return 0; }
+        if (k == '\n') { wait_release(); dirty = 1; desk_prompt_enter = 1; return n > 0; }
+        if (k == KEY_CLIPHIST && smile_req) clip_history_menu();
+        else if (k == '\b') { if (n) buf[--n] = 0; }
         else if (((k >= ' ' && k < 127) || letter_key(k)) && n < max) { buf[n++] = k; buf[n] = 0; }   /* любые буквы, пробел, / */
     }
 }
@@ -2131,7 +2472,7 @@ static void ic_folder(void) { ic_folder_shape(0); }
 static char found_name[FOUND_MAX][FS_PATH_MAX];
 static int  found_app[FOUND_MAX], nfound;
 
-static int has_ci(const char *s, const char *q)       /* q внутри s, без разницы большие/маленькие */
+int has_ci(const char *s, const char *q)       /* q внутри s, без разницы большие/маленькие */
 {
     int n = strlen(q);
     for (int i = 0; s[i]; i++) {
@@ -2155,7 +2496,7 @@ static char q_utf8[100];
 #define SEARCH_BUF ((char *)0xC00000)                 /* временная память (та же, что у загрузок) */
 static int text_name(const char *n)
 {
-    static const char *ext[] = { ".txt", ".c", ".h", ".bas", ".md", ".html", ".htm", ".css", ".csv", ".log", ".sheet", ".asm", ".sh", ".py", 0 };
+    static const char *ext[] = { ".txt", ".c", ".h", ".bas", ".md", ".html", ".htm", ".css", ".csv", ".log", ".sheet", ".asm", ".sh", ".py", ".sall", ".cpp", ".rs", ".lua", 0 };
     int l = strlen(n);
     for (int i = 0; ext[i]; i++) { int e = strlen(ext[i]); if (l > e && !strcmp(n + l - e, ext[i])) return 1; }
     return 0;
@@ -2202,14 +2543,15 @@ static int panel_query(char *q, int max);
 static void search_field(const char *q, int typing)
 {
     int x = 62, y = TASKBAR_Y + 2, w = SEARCH_W;
-    gfx_round(x, y, w, 13, 6, typing ? WHITE : LIGHTGRAY);
+    if (gfx_style == ST_95) { gfx_rect(x, y, w, 13, WHITE); gfx_bevel(x, y, w, 13, 1); typing |= 2; }
+    else gfx_round(x, y, w, 13, 6, typing ? WHITE : LIGHTGRAY);
     gfx_disc(x + 9, y + 6, 4, DARKGRAY);                      /* лупа */
     gfx_disc(x + 9, y + 6, 2, typing ? WHITE : LIGHTGRAY);
     gfx_rect(x + 12, y + 9, 3, 2, DARKGRAY);
     int vis = (w - 26) / 8, n = strlen(q), from = n > vis - 1 ? n - (vis - 1) : 0;
-    if (typing || n) gfx_text(x + 18, y + 3, q + from, BLACK);
+    if (typing & 1 || n) gfx_text(x + 18, y + 3, q + from, BLACK);
     else gfx_text(x + 18, y + 3, T("Search"), DARKGRAY);
-    if (typing && (timer_ticks() / 50) % 2 == 0) gfx_rect(x + 18 + gfx_tw(q + from), y + 2, 1, 9, BLUE);
+    if (typing & 1 && (timer_ticks() / 50) % 2 == 0) gfx_rect(x + 18 + gfx_tw(q + from), y + 2, 1, 9, BLUE);
 }
 static int panel_query(char *q, int max)       /* 1 — Enter с текстом, 0 — Esc или щелчок мимо */
 {
@@ -2240,12 +2582,20 @@ static int panel_query(char *q, int max)       /* 1 — Enter с текстом,
     search_typing = 0; search_q[0] = 0; dirty = 1;
     return r;
 }
+void search_for(char *q);
 static void search(int first_key)
 {
     char q[32];
     q[0] = 0;
     if (first_key) { q[0] = (char)first_key; q[1] = 0; }
     if (panel_vert ? !desk_prompt("Search: programs and files", q, 30) || !q[0] : !panel_query(q, 30)) return;
+    search_for(q);
+}
+void search_for(char *q)
+{
+    static const char *const ext[5] = { "Gemini", "ChatGPT", "Claude", "Chrome", "Brave" };
+    for (int i = 0; i < 5 && strlen(q) > 2; i++)       /* (4.7) программы внутри Chrome и Brave — открыть сразу */
+        if (has_ci(ext[i], q) && (i < 4 ? chrome_path(0) && !parental_blocked("chrome") : brave_path(0) && !parental_blocked("brave"))) { open_ext(ext[i]); return; }
     nfound = 0;
     for (int a = 0; a < APP_PROG0 && nfound < FOUND_MAX; a++)
         if (has_ci(apps[a].name, q) || has_ci(apps[a].title, q) || has_ci(T(apps[a].name), q) || has_ci(T(apps[a].title), q)) {
@@ -2273,7 +2623,7 @@ static void search(int first_key)
     for (int i = 0; i < nfound; i++) {
         labels[i] = found_name[i];
         if (found_app[i] == -3) { ksprintf(lab_text[i], "%s  (%s)", found_name[i], T("in the text")); labels[i] = lab_text[i]; }
-        icons[i] = found_app[i] >= 0 ? (apps[found_app[i]].icon ? apps[found_app[i]].icon : ic_program) :
+        icons[i] = found_app[i] >= 0 ? (app_icon(found_app[i])) :
                    found_app[i] == -2 ? ic_folder : ic_file;
     }
     menu_icons = icons;
@@ -2306,45 +2656,90 @@ static void recent_add(int app)
     }
 }
 
+void open_ext(const char *name);
+
+void desk_power(int i)                              /* 0 — заблокировать, консоль, перезагрузка, выключить, сон, 5 — другой человек */
+{
+    if (i == 0) { if (user_has_password()) lock_screen(); }
+    if (i == 1) leave = 1;
+    if (i == 2 || i == 3) lx_quit_wait();
+    if (i == 2) reboot();
+    if (i == 3) shutdown();
+    if (i == 4) { power_sleep(); bg_dirty = 1; }   /* (с 3.1) сон */
+    if (i == 5) { switch_req = 1; leave = 1; }     /* (4.1) другой пользователь — вход заново */
+    dirty = bg_dirty = 1;
+}
+/* (4.7) картинка окна над его кнопкой: какое окно под стрелкой на панели; нарисовать одно это окно */
+static int btn_win(int x, int y)
+{
+    int i, a;
+    if (panel_vert == 2) return x < WORK_W || (i = (y - 2) / 28) >= dock_n() || (a = dock_app(i)) < 0 ? -1 : find_window(a);
+    if (panel_vert) i = x < WORK_W || y < VBTN_Y ? -1 : (y - VBTN_Y) / 15;
+    else i = y < TASKBAR_Y || x < TASK_X0 || (x - TASK_X0) / 49 >= TASK_BUTTONS ? -1 : (x - TASK_X0) / 49;
+    return i < nwins && (!panel_vert || i < vbuttons()) ? i : -1;
+}
+void desk_solo(int i, int *r)
+{
+    struct window *w = &wins[i];
+    r[0] = w->x; r[1] = w->y; r[2] = w->w; r[3] = w->h;
+    render_window(w, 1);
+}
+void desk_render(void) { render(); }
+int desk_where(int px, int py) { int i = window_at(px, py); if (i >= 0) to_front(i); dirty = 1; return i; }
 static void start_menu(void)
 {
+    if (panel_vert == 2 && ext_ready()) { kbd_op(KBD_GNOME, 0, 0); return; }   /* (4.7) «Обзор» (gnome.c) */
     /* сверху — поиск и последние программы, ниже — разделы и выключение */
     static const char *fixed[] = { "Programs  >", "Games     >", "System    >", "Utilities >",
                                     "Lock screen", "Full-screen console", "Reboot", "Shut down", "Sleep", "Switch user" };
-    static const char *sections[4][32] = {
+    static const char *sections[4][36] = {
         { "Browser", "Weather", "Maps", "Translator", "Store", "Files", "Commander", "Notepad", "Table", "Slides", "Code", "Fonts", "Reader", "Player", "Video", "Video editor", "YouTube", "Composer", "Chat", "Mail", "Send files", "Learn", "Calc", "Paint", "Viewer", "Music", "Calendar", "Clock", 0 },
         { "Chess", "Checkers", "Solitaire", "Tetris", "Kolobok", "Arkanoid", "Invaders", "Race", "Jump", "Tanks", "Duel", "Crystals 3D", "Battleship", "Sokoban", "Pong", "Maze", "Mines", "Moles", "2048", "Snake 2", "Snake", "Blocks", "Paddle", "XO", "Records", 0 },
-        { "Settings", "System", "Monitor", "Tasks", "Saver", "Hardware report", 0 },
-        { "Utility", "Terminal", "Piano", "Trash", 0 },
+        { "Settings", "System", "Monitor", "Tasks", "Saver", "Program rights", "Disk space", "Hardware report", 0 },
+        { "Utility", "Terminal", "Bytes", "Piano", "Trash", 0 },
     };
     static void (*const fixed_icons[10])(void) = { ic_folder_programs, ic_games, ic_settings, ic_util,
                                                   ic_lock, ic_console, ic_reboot, ic_power, ic_lock, ic_lock };
     static const char *top[16];
     static void (*icons_top[16])(void);
     int recent[5], nr = 0, n = 0;
+    {   /* (4.6) установленные браузеры — в конце списка */
+        int k = 0; while (sections[0][k] && strcmp(sections[0][k], "Runi") && !ext_icon(sections[0][k])) k++;
+        if (runi_installed()) sections[0][k++] = "Runi";      /* (4.7) */
+        if (chrome_path(0) && !parental_blocked("chrome")) { sections[0][k++] = "Chrome"; sections[0][k++] = "Gemini"; sections[0][k++] = "ChatGPT"; sections[0][k++] = "Claude"; }   /* (4.7) сайты в своём окне Chrome */
+        if (brave_path(0) && !parental_blocked("brave")) sections[0][k++] = "Brave";
+        sections[0][k] = 0;
+    }
     for (int i = 0; i < 5; i++) {
         int v = fs_setting_get(SET_RECENT + i) - 1;
         if (v >= 0 && v < APP_PROG0) { recent[nr++] = v; top[n] = apps[v].name; icons_top[n++] = apps[v].icon; }
     }
+    extern int find_program(const char *name, char *path);
+    char nyp[FS_PATH_MAX + 8];
+    int ny = fs_ready() && find_program("newyear", nyp);        /* (4.7) отсчёт до Нового года */
+    if (ny) { top[n] = "New Year"; icons_top[n++] = ic_newyear; }
     int first_fixed = n;
     for (int i = 0; i < 10; i++) { top[n] = fixed[i]; icons_top[n++] = fixed_icons[i]; }
     menu_icons = icons_top;
     menu_typing = 1;
     int mrh = big_ui() ? 18 : 16;                   /* высота строки меню */
+    menu_main = top;
     int my = gfx_shift || panel_vert ? 0 : TASKBAR_Y - n * mrh - 4;   /* панель сверху или сбоку — меню сверху (кадр "прокручен", см. gfx.c) */
     int tw = 0;                                     /* ширина меню */
     for (int i = 0; i < n; i++) if (gfx_tw(T(top[i])) + 28 > tw) tw = gfx_tw(T(top[i])) + 28;
+    tw += MBAND(top);
     int mx = panel_vert && !gfx_xshift ? WORK_W - tw : 2;   /* панель справа — меню у её левого края */
     if (my < 0) my = 0;
     int r = desk_menu(top, n, mx, my);
   again:
     if (r == -3) { search(menu_typed); dirty = 1; return; }     /* начали печатать — поиск */
     if (r >= 0 && r < nr) { desk_open(recent[r]); dirty = 1; return; }
+    if (ny && r == nr) { pwin_start(nyp, ""); dirty = 1; return; }
     int fi = r - first_fixed;                       /* номер среди постоянных пунктов */
     if (fi >= 0 && fi < 4) {
         int k = 0;
-        static void (*icons[32])(void);
-        while (sections[fi][k]) { icons[k] = strcmp(sections[fi][k], "Hardware report") ? apps[app_by_name(sections[fi][k])].icon : ic_settings; k++; }
+        static void (*icons[36])(void);
+        while (sections[fi][k]) { icons[k] = ext_icon(sections[fi][k]) ? ext_icon(sections[fi][k]) : strcmp(sections[fi][k], "Hardware report") ? apps[app_by_name(sections[fi][k])].icon : ic_settings; k++; }
         menu_icons = icons;
         int sy = my + r * mrh;
         if (sy + k * mrh + 4 > TASKBAR_Y) sy = TASKBAR_Y - k * mrh - 4;
@@ -2355,7 +2750,8 @@ static void start_menu(void)
         menu_parent.sel = r; menu_parent.icons = icons_top;
         int a = desk_menu(sections[fi], k, mx > 2 ? mx - sw - 2 : 4 + tw, sy);
         menu_parent.items = 0;
-        if (a >= 0 && !strcmp(sections[fi][a], "Hardware report")) { desk_open(APP_TERMINAL); term_type("hwtest\n"); }   /* (4.4) отчёт на флешку */
+        if (a >= 0 && ext_icon(sections[fi][a])) open_ext(sections[fi][a]);
+        else if (a >= 0 && !strcmp(sections[fi][a], "Hardware report")) { desk_open(APP_TERMINAL); term_type("hwtest\n"); }   /* (4.4) отчёт на флешку */
         else if (a >= 0) desk_open(app_by_name(sections[fi][a]));
         else if (a == -4) { r = menu_parent_hit; goto again; }            /* щёлкнули другой пункт главного меню */
         else if (a == -5) {                                               /* Esc / стрелка влево — назад в главное меню */
@@ -2364,13 +2760,7 @@ static void start_menu(void)
             if (r >= 0 || r == -3) goto again;
         }
     }
-    if (fi == 4) { if (user_has_password()) lock_screen(); else sound_fx(200, 150); }
-    if (fi == 5) leave = 1;
-    if (fi == 6) reboot();
-    if (fi == 7) shutdown();
-    if (fi == 8) { power_sleep(); bg_dirty = 1; }   /* (с 3.1) сон */
-    if (fi == 9) { switch_req = 1; leave = 1; }     /* (4.1) другой пользователь — вход заново */
-    dirty = bg_dirty = 1;
+    desk_power(fi - 4);
 }
 
 static void open_trash(void)        /* значок Trash: окно Files в папке корзины */
@@ -2412,7 +2802,7 @@ static void on_right(int px, int py)
     char path[FS_PATH_MAX], name[48], to[FS_PATH_MAX];
     for (int i = nwins - 1; i >= 0; i--) {              /* над окном? */
         struct window *w = &wins[i];
-        if (w->minimized || !inside(px, py, w->x, w->y, w->w, w->h)) continue;
+        if (w->minimized || (!desk_full_on && !inside(px, py, w->x, w->y, w->w, w->h))) continue;
         if (i != nwins - 1) return;
         int x, y, cw, ch, lx, ly;
         content_rect(w, &x, &y, &cw, &ch);
@@ -2442,7 +2832,7 @@ static void on_right(int px, int py)
         int r = desk_menu(titems, 2, px, py);
         if (r == 0) open_trash();
         if (r == 1) {
-            if (desk_confirm("Delete everything in the trash?")) { if (trash_empty_all() < 0) sound_fx(200, 150); else sound_fx(660, 60); }
+            if (desk_confirm("Delete everything in the trash?")) { trash_empty_all(); }
         }
         dirty = 1;
         return;
@@ -2461,11 +2851,11 @@ static void on_right(int px, int py)
             memcpy(name, ditems[k].name, 48);
             if (desk_prompt("New name", name, 23)) {
                 ksprintf(to, "%s/%s", desk_dir, name);
-                if (!fs_rename(path, to)) sound_fx(200, 150);
+                if (!fs_rename(path, to)) notify(fs_error());
             }
         }
-        if (r == 2) { if (ditems[k].is_dir) sound_fx(200, 150); else clip_set_file(path); }
-        if (r == 3) { if (!trash_put(path)) sound_fx(200, 150); }
+        if (r == 2) { if (!ditems[k].is_dir) clip_set_file(path); }
+        if (r == 3 && !trash_put(path)) notify(fs_error());
         if (r == 4) desk_wallpaper_from(path);
         bg_dirty = dirty = 1;
         return;
@@ -2483,8 +2873,8 @@ static void on_right(int px, int py)
         static const char *lists[4][32] = {
             { "Browser", "Weather", "Maps", "Translator", "Store", "Files", "Commander", "Notepad", "Table", "Slides", "Code", "Fonts", "Reader", "Player", "Video", "Video editor", "YouTube", "Composer", "Chat", "Mail", "Send files", "Learn", "Calc", "Paint", "Viewer", "Music", "Calendar", "Clock", 0 },
             { "Chess", "Checkers", "Solitaire", "Tetris", "Kolobok", "Arkanoid", "Invaders", "Race", "Jump", "Tanks", "Duel", "Crystals 3D", "Battleship", "Sokoban", "Pong", "Maze", "Mines", "Moles", "2048", "Snake 2", "Snake", "Blocks", "Paddle", "XO", "Records", 0 },
-            { "Settings", "System", "Monitor", "Tasks", "Saver", 0 },
-            { "Utility", "Terminal", "Piano", 0 } };
+            { "Settings", "System", "Monitor", "Tasks", "Saver", "Program rights", "Disk space", 0 },
+            { "Utility", "Terminal", "Bytes", "Piano", 0 } };
         int sct = desk_menu(secs, 4, px, py);
         if (sct >= 0) {
             int k = 0;
@@ -2500,13 +2890,12 @@ static void on_right(int px, int py)
         if (desk_prompt(r == 0 ? "New folder: name" : "New text file: name", name, 23)) {
             ksprintf(path, "%s/%s", desk_dir, name);
             u32 sz;
-            int ok = !fs_stat(path, &sz) && (r == 0 ? fs_mkdir(path) : fs_write_file(path, "", 0));
-            sound_fx(ok ? 880 : 200, ok ? 40 : 150);
+            if (!fs_stat(path, &sz) && !(r == 0 ? fs_mkdir(path) : fs_write_file(path, "", 0))) notify(fs_error());
         }
     }
     if (r == 2) {
         const char *src = clip_file();
-        if (!src[0] || !file_copy(src, desk_dir)) sound_fx(200, 150);
+        if (src[0] && !file_copy(src, desk_dir)) notify(fs_error());
     }
     if (r == 3) desk_set_look(theme, (wallpaper + 1) % WALL_COUNT == 2 ? 3 : (wallpaper + 1) % WALL_COUNT);
     if (r == 4) desk_open(APP_SETTINGS);
@@ -2517,13 +2906,16 @@ static void on_right(int px, int py)
 static void on_press(int px, int py)
 {
     dirty = 1;
+    if (full_press(px, py)) return;
     if (pip_press(px, py)) return;                  /* картинка в картинке — поверх всего */
+    if (note_until && note_upd && py < 32 && py >= 6 && px >= note_x && px < WORK_W - 6) { note_until = 1; settings_update_tab(); return; }   /* (4.7) */
     int menu_was_open = 0;
     if (menu_open) {                                /* (старое маленькое меню — больше не открывается) */
         menu_open = 0;
         if (inside(px, py, 2, TASKBAR_Y - 38, 84, 37)) {
             int item = (py - (TASKBAR_Y - 36)) / 11;
             if (item == 0) leave = 1;
+            if (item == 1 || item == 2) lx_quit_wait();
             if (item == 1) reboot();
             if (item == 2) shutdown();
             return;
@@ -2531,31 +2923,33 @@ static void on_press(int px, int py)
     }
     if (panel_vert && px >= WORK_W) { vpanel_click(px - WORK_W, py); return; }   /* панель сбоку */
     if (py >= TASKBAR_Y) {                          /* панель задач */
-        if (inside(px, py, 0, TASKBAR_Y, 58, PANEL_H) && !menu_was_open) { start_menu(); return; }
-        if (inside(px, py, 62, TASKBAR_Y, SEARCH_W, PANEL_H)) { search(0); return; }   /* (4.5) поле поиска */
-        for (int i = 0; i < nwins && i < TASK_BUTTONS; i++)
+        int R = BAR_R, my = gfx_shift ? 0 : py, ly = gfx_shift ? 4 : TASKBAR_Y - 40;   /* (4.7) полоса сверху — и меню сверху */
+        if (inside(px, py, 0, TASKBAR_Y, panel_vert ? 88 : 58, PANEL_H) && !menu_was_open) { start_menu(); return; }
+        if (!panel_vert && inside(px, py, 62, TASKBAR_Y, SEARCH_W, PANEL_H)) { search(0); return; }   /* (4.5) поле поиска */
+        for (int i = 0; !panel_vert && i < nwins && i < TASK_BUTTONS; i++)
             if (inside(px, py, TASK_X0 + i * 49, TASKBAR_Y, 48, PANEL_H)) {
                 if (wins[i].minimized) restore_window(i);     /* вернуть */
                 else if (i == nwins - 1) minimize(i);       /* по активному — свернуть */
                 else to_front(i);
                 break;
             }
-        if (inside(px, py, SCREEN_W - 144, TASKBAR_Y, 22, PANEL_H)) { kbd_menu(px - 60, py); return; }
-        if (inside(px, py, SCREEN_W - 168, TASKBAR_Y, 22, PANEL_H)) { notes_center(); return; }
-        if (inside(px, py, SCREEN_W - 292, TASKBAR_Y, 15, PANEL_H)) { level_popup(1, SCREEN_W - 292 - 80, TASKBAR_Y - 40); return; }   /* (4.4) */
-        if (inside(px, py, SCREEN_W - 276, TASKBAR_Y, 14, PANEL_H)) { level_popup(2, SCREEN_W - 276 - 80, TASKBAR_Y - 40); return; }
-        if (inside(px, py, SCREEN_W - 260, TASKBAR_Y, 14, PANEL_H)) { net_click(); return; }
-        if (inside(px, py, SCREEN_W - 244, TASKBAR_Y, 12, PANEL_H)) { bt_click(); return; }
+        if (panel_vert && inside(px, py, bar_clock() - 52, TASKBAR_Y, 96, PANEL_H)) { kbd_op(KBD_GNOME, 1, 0); return; }   /* (4.7) календарь */
+        if (inside(px, py, R - 144, TASKBAR_Y, 22, PANEL_H)) { kbd_menu(px - 60, my); return; }
+        if (inside(px, py, R - 168, TASKBAR_Y, 22, PANEL_H)) { notes_center(); return; }
+        if (inside(px, py, R - 292, TASKBAR_Y, 15, PANEL_H)) { level_popup(1, R - 292 - 80, ly); return; }   /* (4.4) */
+        if (inside(px, py, R - 276, TASKBAR_Y, 14, PANEL_H)) { level_popup(2, R - 276 - 80, ly); return; }
+        if (inside(px, py, R - 260, TASKBAR_Y, 14, PANEL_H)) { net_click(); return; }
+        if (inside(px, py, R - 244, TASKBAR_Y, 12, PANEL_H)) { bt_click(); return; }
         if (sensors_on()) {                                     /* (4.3) «Датчики» */
-            if (inside(px, py, SCREEN_W - 230, TASKBAR_Y, 56, PANEL_H)) { pwin_start("/bin/sensors", "bat"); return; }
-            if (inside(px, py, SCREEN_W - 333, TASKBAR_Y, 40, PANEL_H)) { pwin_start("/bin/sensors", "cpu"); return; }
-            if (inside(px, py, SCREEN_W - 349, TASKBAR_Y, 15, PANEL_H)) { pwin_start("/bin/sensors", "ram"); return; }
-            if (sensors_gpu() && inside(px, py, SCREEN_W - 367, TASKBAR_Y, 17, PANEL_H)) { pwin_start("/bin/sensors", "gpu"); return; }
+            if (inside(px, py, R - 230, TASKBAR_Y, 56, PANEL_H)) { pwin_start("/bin/sensors", "bat"); return; }
+            if (inside(px, py, R - 333, TASKBAR_Y, 40, PANEL_H)) { pwin_start("/bin/sensors", "cpu"); return; }
+            if (inside(px, py, R - 349, TASKBAR_Y, 15, PANEL_H)) { pwin_start("/bin/sensors", "ram"); return; }
+            if (sensors_gpu() && inside(px, py, R - 367, TASKBAR_Y, 17, PANEL_H)) { pwin_start("/bin/sensors", "gpu"); return; }
         }
-        if (inside(px, py, SCREEN_W - 230, TASKBAR_Y, 56, PANEL_H)) { bat_click(); return; }   /* щелчок по EN/RU */
+        if (inside(px, py, R - 230, TASKBAR_Y, 56, PANEL_H)) { bat_click(); return; }   /* щелчок по EN/RU */
         for (int n = 0; n < WORKSPACES; n++)
-            if (inside(px, py, SCREEN_W - 118 + n * 12, TASKBAR_Y, 11, PANEL_H)) { switch_ws(n); return; }
-        if (inside(px, py, SCREEN_W - 70, TASKBAR_Y, 20, PANEL_H)) desk_open(APP_WIFI); /* значок Wi-Fi */
+            if (inside(px, py, R - 118 + n * 12, TASKBAR_Y, 11, PANEL_H)) { switch_ws(n); return; }
+        if (inside(px, py, R - 70, TASKBAR_Y, 20, PANEL_H)) desk_open(APP_WIFI); /* значок Wi-Fi */
         return;
     }
     for (int i = nwins - 1; i >= 0; i--) {          /* окна — сверху вниз */
@@ -2627,12 +3021,12 @@ static int drop_file(const char *path, int px, int py, int src_icon)
     char dest[FS_PATH_MAX];
     int wi = window_at(px, py);
     if (wi >= 0) {
-        if (wins[wi].app != APP_FILES) { sound_fx(200, 100); return 1; }
+        if (wins[wi].app != APP_FILES) { return 1; }
         int lx, ly, isd = 0;
         if (!to_local(&wins[wi], px, py, &lx, &ly) || !files_path_at(lx, ly, dest, &isd) || !isd)
             ksprintf(dest, "%s", fs_cwd());                             /* в папку, открытую в окне */
         if (strcmp(dest, path) == 0) return 1;
-        if (fs_rename(path, dest)) { notify("Moved into the folder"); sound_fx(880, 40); } else { notify(fs_error()); sound_fx(200, 150); }
+        notify(fs_rename(path, dest) ? "Moved into the folder" : fs_error());
         bg_dirty = dirty = 1;
         return 1;
     }
@@ -2641,7 +3035,7 @@ static int drop_file(const char *path, int px, int py, int src_icon)
         int x, y;
         icon_pos(d, &x, &y);
         if (inside(px, py, x - 6, y, 44, 32) && strcmp(desk_app_names[d], "Trash") == 0) {
-            if (trash_put(path)) { notify("Moved to the trash"); sound_fx(660, 40); } else sound_fx(200, 150);
+            notify(trash_put(path) ? "Moved to the trash" : fs_error());
             bg_dirty = dirty = 1;
             return 1;
         }
@@ -2651,13 +3045,13 @@ static int drop_file(const char *path, int px, int py, int src_icon)
         icon_pos(DESK_APPS + k, &x, &y);
         if (ditems[k].is_dir && inside(px, py, x - 6, y, 44, 32)) {
             item_path(k, dest);
-            if (fs_rename(path, dest)) { notify("Moved into the folder"); sound_fx(880, 40); } else sound_fx(200, 150);
+            notify(fs_rename(path, dest) ? "Moved into the folder" : fs_error());
             bg_dirty = dirty = 1;
             return 1;
         }
     }
-    if (fs_rename(path, desk_dir)) { notify("Moved to the desktop"); sound_fx(880, 40); }   /* на пустой стол */
-    else { notify(fs_error()); sound_fx(200, 150); }
+    if (fs_rename(path, desk_dir)) { notify("Moved to the desktop"); }   /* на пустой стол */
+    else { notify(fs_error()); }
     bg_dirty = dirty = 1;
     return 1;
 }
@@ -2672,7 +3066,7 @@ static void drop_icon(int px, int py)
         int x, y;
         icon_pos(d, &x, &y);
         if (inside(px, py, x - 6, y, 44, 32) && strcmp(desk_app_names[d], "Trash") == 0) {
-            if (trash_put(path)) { notify("Moved to the trash"); sound_fx(660, 40); } else sound_fx(200, 150);
+            notify(trash_put(path) ? "Moved to the trash" : fs_error());
             bg_dirty = dirty = 1;
             return;
         }
@@ -2684,7 +3078,7 @@ static void drop_icon(int px, int py)
             char dir[FS_PATH_MAX];
             item_path(k, dir);
             ksprintf(to, "%s", dir);
-            if (fs_rename(path, to)) { notify("Moved into the folder"); sound_fx(880, 40); } else sound_fx(200, 150);
+            notify(fs_rename(path, to) ? "Moved into the folder" : fs_error());
             bg_dirty = dirty = 1;
             return;
         }
@@ -2736,13 +3130,15 @@ static void on_drag(int px, int py)
     }
     if (drag_win >= 0) {
         struct window *w = &wins[drag_win];
+        if (gfx_xshift && px >= WORK_W) px -= SCREEN_W;          /* (4.7) над панелью слева или сверху: окно не прыгает на другой край */
+        if (gfx_shift && py >= TASKBAR_Y) py -= SCREEN_H;
+        drag_zone = zone_at(px, py);
         if ((w->snapped || w->maximized) && (px - drag_px0 > 4 || drag_px0 - px > 4 || py - w->y - drag_dy > 4)) {
             int nw = w->snapped ? w->sw : apps[w->app].w, nh = w->snapped ? w->sh : apps[w->app].h + TITLE_H - 11;
             if (drag_dx > nw - 30) drag_dx = nw / 2;         /* прилипшее окно стащили — прежний размер, под указателем */
             w->w = nw; w->h = nh;
             w->snapped = 0; w->maximized = 0;
         }
-        drag_zone = zone_at(px, py);
         w->x = px - drag_dx;
         w->y = py - drag_dy;
         if (w->y < 0) w->y = 0;
@@ -2787,7 +3183,7 @@ static void on_release(void)
 }
 
 /* Перейти на рабочий стол n (0..3) */
-static void switch_ws(int n)
+void switch_ws(int n)
 {
     if (n < 0 || n >= WORKSPACES || n == cur_ws) return;
     cur_ws = n;
@@ -2800,7 +3196,7 @@ static void send_to_next_ws(void)
 {
     if (!has_top()) return;
     int to = (cur_ws + 1) % WORKSPACES;
-    if (ws_n[to] == MAX_WINS) { sound_fx(200, 100); return; }
+    if (ws_n[to] == MAX_WINS) { return; }
     struct window w = wins[nwins - 1];
     nwins--;
     ws_wins[to][ws_n[to]++] = w;
@@ -2812,8 +3208,9 @@ static void on_key(int k, int px, int py)
     if (k == KEY_LANG) { dirty = 1; return; }                 /* раскладка переключилась — только перерисовать индикатор */
     if (k >= KEY_WS1 && k < KEY_WS1 + WORKSPACES) { switch_ws(k - KEY_WS1); return; }
     if (k == KEY_WS5 && !(has_top() && (wins[nwins - 1].app == APP_SLIDES || wins[nwins - 1].app == APP_CODE))) { send_to_next_ws(); return; }   /* (4.1) в Слайдах и Коде F5 — показ / запуск */
+    if (k == KEY_ESC && desk_full_on) { full_leave(); return; }     /* (4.7) первый Esc — из полного экрана, второй — игре */
     const struct app *a = top_app();
-    if (k == 18) { start_menu(); return; }
+    if (k == 18) { full_leave(); start_menu(); return; }
     if (k == KEY_NOTES) { notes_center(); return; }
     if (k == KEY_CLIPHIST) { clip_history_menu(); return; }
     if (k == KEY_F8) {                                       /* (3.6) лупа: 2x, 3x, выкл. */
@@ -3004,6 +3401,82 @@ static void session_restore(void)
     fit_screen();                                   /* окна — внутрь экрана (мог смениться размер) */
 }
 
+/* (4.6) открыли браузер: средний или новый компьютер — один раз предложить Chrome. Слабому не предлагаем: он его не потянет.
+   Молчим и тогда, когда поставить некуда (нет флешки и раздела Data) или нет прав */
+/* (4.7) спокойное окно с вопросом: значок, две строки, мелкая подсказка и две кнопки. Enter — да, Esc — нет */
+static int calm_box(const char *title, const char *l1, const char *l2, const char *note, const char *yes, const char *no)
+{
+    int px, py, pb, W, H = note ? 126 : 108, bw = 100, a = gfx_tw(T(l1)) + 96, b = note ? gfx_tw(T(note)) + 32 : 0;
+    W = a > b ? a : b;                              /* по самой длинной строке, но не шире экрана */
+    if (W < 360) W = 360;
+    if (W > WORK_W - 8) W = WORK_W - 8;
+    while (key_ready()) getkey();
+    wait_release();
+    gfx_busy = 0;
+    for (;;) {
+        render();
+        int x = (WORK_W - W) / 2, y = (TASKBAR_Y - H) / 2, by = y + H - 26;
+        gfx_dark(ui_dark());
+        gfx_box(x, y, W, H);
+        small_icon(ic_web, x + 14, y + 18, 48, 36);
+        gfx_text_fit(x + 76, y + 12, T(title), DARKGRAY, W - 90, 0);
+        gfx_text_fit(x + 76, y + 32, T(l1), BLACK, W - 86, 0);
+        gfx_text_fit(x + 76, y + 48, T(l2), BLACK, W - 86, 0);
+        if (note) gfx_text_fit(x + 14, y + 76, T(note), DARKGRAY, W - 28, 1);
+        gfx_button(x + W / 2 - bw - 10, by, bw, 16, T(yes), GREEN);
+        gfx_button(x + W / 2 + 10, by, bw, 16, T(no), DARKGRAY);
+        gfx_dark(0);
+        mouse_get(&px, &py, &pb);
+        gfx_present(px, py);
+        for (;;) {
+            if (key_ready()) {
+                int k = getkey();
+                if (k == '\n' || k == 'y' || k == 'Y') { dirty = 1; return 1; }
+                if (k == KEY_ESC || k == 'n' || k == 'N') { dirty = 1; return 0; }
+            }
+            int moved = mouse_get(&px, &py, &pb);
+            if (pb & 1) {
+                wait_release();
+                if (inside(px, py, x + W / 2 - bw - 10, by, bw, 16)) { dirty = 1; return 1; }
+                if (inside(px, py, x + W / 2 + 10, by, bw, 16)) { dirty = 1; return 0; }
+            }
+            if (moved) gfx_cursor(px, py);
+            sleep_ms(10);
+        }
+    }
+}
+static int inst_watch;                              /* Chrome ставится по кнопке: 1 — Терминал уже был открыт, 2 — открыли сами */
+static void chrome_start(void)
+{
+    if (term_task()) { notify("The terminal is busy with another command."); return; }
+    int had = find_window(APP_TERMINAL) >= 0;
+    fs_setting_set(SET_CHROME, 0);                  /* 3 — поставит установщик, когда всё готово */
+    desk_open(APP_TERMINAL);
+    term_type("\x15" "ruinst install chrome\n");   /* команду пишет сам Runix; полоску рисует term.c (term_pct) */
+    inst_watch = had ? 1 : 2;
+    dirty = 1;
+}
+static void chrome_done(void)                       /* команда кончилась: Терминал убрать, сказать, что вышло */
+{
+    int w = inst_watch, i = find_window(APP_TERMINAL);
+    inst_watch = 0;
+    if ((fs_setting_get(SET_CHROME) & 2) && chrome_path(0)) {
+        if (i >= 0) { if (w == 2) close_window(i); else if (!wins[i].minimized) minimize(i); }
+        dirty = 1;
+        if (calm_box("Google Chrome", "Chrome is installed.", "Open it now?", 0, "Open", "Later")) open_ext("Chrome");
+    } else if (calm_box("Google Chrome", "Chrome is not installed yet.", "Check the internet and try again.", "What is ready will not be downloaded twice.", "Try again", "Later")) chrome_start();
+}
+static void chrome_offer(void)
+{
+    chrome_ask = 0;
+    if (inst_watch || !chrome_fit() || (fs_setting_get(SET_CHROME) & 1) || !user_is_admin() || chrome_path(0) || brave_path(0) || !kbd_op(KBD_UPD, 5, 0)) return;
+    int y = calm_box("Google Chrome", machine_is_virtual() ? "Your virtual machine can run the Chrome browser." : "Your computer can run the Chrome browser.", "Would you like to install it?",
+                     "Later you can do it in the terminal: ruinst install chrome", "OK", "Cancel")
+         && desk_ask("Google Chrome", "Install Google Chrome (380 MB)?", "Install", "No", 1);
+    fs_setting_set(SET_CHROME, 1);                      /* второй раз не спрашиваем */
+    if (y) chrome_start();
+    dirty = 1;
+}
 void desk_run(void)
 {
     if (putch_hook) { kprintf("You are already in RuniDesk.\n"); return; }
@@ -3036,7 +3509,7 @@ again:
     { static int kids_done; if (!kids_done && kids_mode()) { kids_done = 1; desk_open(APP_LEARN); } }   /* (3.6) Runix Kids: сразу "Учёба" */
     if (desk_start_terminal) { desk_start_terminal = 0; desk_open(APP_TERMINAL); }
     wifi_start_background();            /* Wi-Fi для значка — в фоновой задаче */
-    if (!upd_started && !safe_mode && fs_ready()) { upd_started = 1; task_create("updcheck", upd_task); }
+    if ((!upd_started || timer_ticks() - upd_at > 86400u * TIMER_HZ) && !safe_mode && fs_ready()) { upd_started = 1; upd_at = timer_ticks(); task_create("updcheck", upd_task); }
 
     int px, py, pb, prev_left = 0, prev_right = 0;
     mouse_get(&px, &py, &pb);
@@ -3078,9 +3551,11 @@ again:
             else if (osd_until && (int)(osd_until - timer_ticks()) <= 0) { osd_until = osd_seen = 0; dirty = 1; }
         }
         int moved = mouse_get(&px, &py, &pb);
-        if (moved || pb) last_input = timer_ticks();
+        if (moved || pb || term_pct >= 0) last_input = timer_ticks();   /* (4.7) идёт установка с полоской — без заставки, экран не гаснет */
+        if (timer_ticks() - last_input > 20 * TIMER_HZ && lx_busy() && x2q(126, 9, 0, 0) == 2) last_input = timer_ticks() - 10 * TIMER_HZ;   /* (4.6) в Chrome идёт видео */
+        if (awake_at) { if ((int)(timer_ticks() - awake_at) < 15 * TIMER_HZ) last_input = timer_ticks(); else awake_at = 0; }
         u32 idle = timer_ticks() - last_input;           /* долго не трогали — заставка */
-        u32 off = (u32)display_off_minutes() * 60 * TIMER_HZ;   /* и выключение экрана */
+        u32 off = bat_ok && bat_chg && !fs_setting_get(SET_DISPLAY_OFF) ? 0 : (u32)display_off_minutes() * 60 * TIMER_HZ;   /* и выключение экрана; (4.7) «Авто» — ноутбук на зарядке не гаснет */
         int want_saver = saver_kind() != SAVER_OFF && idle >= (u32)saver_minutes() * 60 * TIMER_HZ;
         if (want_saver || (off && idle >= off)) {
             int was_dark = saver_run(want_saver ? saver_kind() : SAVER_OFF, off ? last_input + off : 0);
@@ -3089,6 +3564,10 @@ again:
             mouse_get(&px, &py, &pb);
             last_input = timer_ticks();
             dirty = 1;
+        }
+        if (desk_full_on) {                          /* мышь у верхнего края — заголовок; через 3 секунды убрать подсказку */
+            static int hint; int b = py < 2 || (full_bar && py < TITLE_H + 6), n = timer_ticks() - full_t < 3 * TIMER_HZ;
+            if (b != full_bar || n != hint) { full_bar = b; hint = n; dirty = 1; }
         }
         int left = pb & 1;
         if (left && !prev_left) on_press(px, py);
@@ -3127,15 +3606,8 @@ again:
             if (cpu_t0) { u32 dt = now - cpu_t0, di = idle - cpu_idle0; cpu_hist[cpu_pos] = dt ? (u8)(100 - (di > dt ? dt : di) * 100 / dt) : 0; cpu_pos = (cpu_pos + 1) % 60; if (desk_widget_on(5)) dirty = 1; }
             cpu_tick = cpu_t0 = now; cpu_idle0 = idle;
         }
-        static u32 ex_next = 20 * TIMER_HZ;          /* новости и биткоин: через 20 с, потом раз в 30 минут */
-        if ((desk_widget_on(6) || desk_widget_on(7)) && timer_ticks() >= ex_next) {
-            extra_widgets_refresh();
-            ex_next = timer_ticks() + (extra_widgets_ok() ? 30 * 60 : 120) * TIMER_HZ;   /* не вышло — через 2 минуты снова */
-            bg_dirty = dirty = 1;
-        }
         if (desk_widget_on(6) && timer_ticks() % (8 * TIMER_HZ) < 2) dirty = 1;   /* новости листаются */
-        static u32 wg_next = 15 * TIMER_HZ;          /* виджет погоды: через 15 с после старта, потом раз в 30 минут */
-        if (desk_widget_on(4) && timer_ticks() >= wg_next) { wg_next = timer_ticks() + 30 * 60 * TIMER_HZ; weather_widget_refresh(); bg_dirty = dirty = 1; }
+        if (clock_auto()) bg_dirty = dirty = 1;      /* (4.7) и точное время, и погода, и новости: как только есть сеть (weather.c) */
         static u32 auto_tick;                        /* "Авто": окно VirtualBox стало другого размера — подстроиться */
         if (fs_setting_get(SET_RES) == RES_AUTO && vga_hires() && timer_ticks() - auto_tick >= 2 * TIMER_HZ) {
             auto_tick = timer_ticks();
@@ -3148,6 +3620,7 @@ again:
             notify("Power button: shutting down...");
             dirty = 1; desk_flush();
             sleep_ms(700);
+            lx_quit_wait();
             shutdown();
           }
         }
@@ -3169,7 +3642,10 @@ again:
             for (int i = 0; i < nwins; i++) if (!wins[i].minimized) vis = 1;
             if (!vis) { live_tick = timer_ticks(); dirty = 1; }
         }
+        if (inst_watch && !term_task()) chrome_done();
+        if (chrome_ask && !dirty) chrome_offer();
         pwin_desk_tick();                            /* (3.6) окна программ: первый кадр Doom / RunixBox */
+        desk_request_step();                         /* (4.7) просьбы программ открыть что-то: после её же окна, чтобы оно не встало сверху */
         static u32 bk_tick;                          /* автокопия на Mac: раз в день, через минуту после входа */
         if (timer_ticks() > 60 * TIMER_HZ && (!bk_tick || timer_ticks() - bk_tick >= 300 * TIMER_HZ) && !net_busy()) {
             bk_tick = timer_ticks();
@@ -3188,16 +3664,16 @@ again:
         static u32 web_t;                            /* (4.1) браузер: таймеры JavaScript 5 раз в секунду (было раз в секунду — YouTube ждал по 30 с) */
         if (timer_ticks() - web_t >= TIMER_HZ / 5) { web_t = timer_ticks(); web_tick(); if (find_window(APP_MAPS) >= 0) x2q(82, 0, 0, 0); }   /* (4.1) Карты: докачать плитки */
         static u32 np_tick;                          /* Блокнот: автосохранение, раз в секунду */
-        if (timer_ticks() - np_tick >= TIMER_HZ) { np_tick = timer_ticks(); if (find_window(APP_NOTEPAD) >= 0) notepad_tick(); gallery_tick();
+        if (timer_ticks() - np_tick >= TIMER_HZ) { np_tick = timer_ticks(); usb_rescan(); if (find_window(APP_NOTEPAD) >= 0) notepad_tick(); gallery_tick();
             if (parental_tick()) { while (nwins) close_window(nwins - 1); parental_time_up(); login_graphics(); dirty = 1; }   /* (3.3) родители: время вышло */
         }
         static u32 mon_tick;                         /* монитор и часы: раз в секунду */
         int bi_ = find_window(APP_BROWSER);
         int wanim = bi_ >= 0 && !wins[bi_].minimized && webw_animating();   /* GIF на странице: 10 кадров в секунду */
         int vanim = ((find_window(APP_VIDEO) >= 0 || pip_on) && video_animating()) || (find_window(APP_BROWSER) >= 0 && video_inline_on());                       /* видео: 33 кадра в секунду */
-        int anim = vanim || (find_window(APP_G3D) >= 0 && x2q(114, 0, 0, 0) > 0) || (find_window(APP_DUEL) >= 0 && x2q(106, 0, 0, 0) > 0) || (find_window(APP_VEDIT) >= 0 && x2q(98, 0, 0, 0) > 0) || (find_window(APP_VIEWER) >= 0 && viewer_animating()) || (find_window(APP_PLAYER) >= 0 && player_busy());
+        int anim = vanim || (find_window(APP_G3D) >= 0 && x2q(114, 0, 0, 0) > 0) || (find_window(APP_DUEL) >= 0 && x2q(106, 0, 0, 0) > 0) || (find_window(APP_VEDIT) >= 0 && x2q(98, 0, 0, 0) > 0) || (find_window(APP_VIEWER) >= 0 && viewer_animating()) || (find_window(APP_PLAYER) >= 0 && player_busy()) || (find_window(APP_CAM) >= 0 && !wins[find_window(APP_CAM)].minimized);
         u32 every = vanim ? 3 : anim ? TIMER_HZ / 20 : wanim ? TIMER_HZ / 10 : (find_window(APP_CLOCK) >= 0 && clock_fast()) ? TIMER_HZ / 10 : TIMER_HZ;   /* GIF — 20 кадров в секунду */
-        if ((anim || wanim || find_window(APP_MONITOR) >= 0 || find_window(APP_CLOCK) >= 0) && timer_ticks() - mon_tick >= every) {
+        if ((anim || wanim || find_window(APP_MONITOR) >= 0 || find_window(APP_CLOCK) >= 0 || find_window(APP_PODS) >= 0) && timer_ticks() - mon_tick >= every) {
             mon_tick = timer_ticks();
             dirty = 1;
         }
@@ -3213,13 +3689,19 @@ again:
                 rem_tick = timer_ticks();
                 struct datetime t;
                 rtc_read(&t);
-                if (t.min != rem_min) { if (rem_min >= 0) cal_check_reminders(); rem_min = t.min; }
+                if (t.min != rem_min) { if (rem_min >= 0) cal_check_reminders(); rem_min = t.min; kbd_op(KBD_GNOME, 4, 0); }
                 static int bat_n;
                 if (bat_n++ % 5 == 0) battery_poll();       /* батарея — раз в 5 секунд */
             }
         }
         if (gfx_busy) { gfx_busy = 0; dirty = 1; }  /* долгая работа кончилась — снова стрелка */
-        if (dirty) { render(); gfx_present(px, py); dirty = 0; }
+        {                                           /* (4.7) стрелка полсекунды стоит на кнопке окна — показать его картинку */
+            static int hw = -1; static u32 ht;
+            int h = left || right || desk_full_on ? -1 : btn_win(px, py);
+            if (h != hw) { if (hov_win >= 0) dirty = 1; hw = h; hov_win = -1; ht = timer_ticks(); }
+            if (h >= 0 && hov_win < 0 && timer_ticks() - ht > TIMER_HZ / 2) { hov_win = h; dirty = 1; }
+        }
+        if (dirty) { if (hov_win >= 0) kbd_op(KBD_GNOME, 10, hov_win); else render(); gfx_present(px, py); dirty = 0; }
         if (gifrec_active()) {                       /* запись экрана: кадр 10 раз в секунду */
             static u32 rec_tick;
             if (timer_ticks() - rec_tick >= TIMER_HZ / 10) { rec_tick = timer_ticks(); gifrec_frame(screen.p, gfx_phys_w(), gfx_phys_h()); }
@@ -3413,7 +3895,7 @@ static void ic_wifi(void)
 {
     for (int r = 14; r >= 4; r -= 5) {              /* дуги из точек */
         for (int a = 225; a <= 315; a += 5)
-            gfx_rect(16 + r * wcos(a) / 256, 20 + r * wsin(a) / 256, 2, 2, r == 4 ? WHITE : LIGHTCYAN);
+            gfx_rect(16 + r * icos(a) / 256, 20 + r * isin(a) / 256, 2, 2, r == 4 ? WHITE : LIGHTCYAN);
     }
     gfx_rect(15, 19, 3, 3, WHITE);
 }
@@ -3467,6 +3949,16 @@ static void ic_web(void)            /* глобус */
     gfx_ellipse(9, 16, 2, 2, rgb_color(70, 190, 90));
     gfx_disc(11, 6, 2, rgb_color(170, 210, 255));                       /* блик */
 }
+
+void ic_gemini(void)         /* (4.7) две звёздочки (близнецы): синяя сверху, сиреневая снизу. Рисунок свой */
+{
+    static const u8 a[12] = { 11, 9, 7, 6, 5, 4, 3, 3, 2, 2, 1, 0 }, b[5] = { 4, 2, 1, 1, 0 };
+    for (int y = -11; y <= 11; y++) { int w = a[y < 0 ? -y : y], k = y + 11; gfx_rect(13 - w, 12 + y, w * 2 + 1, 1, rgb_color(50 + k * 6, 120 - k, 240 - k)); }
+    for (int y = -4; y <= 4; y++) { int w = b[y < 0 ? -y : y]; gfx_rect(26 - w, 5 + y, w * 2 + 1, 1, rgb_color(190, 110, 225)); }
+}
+
+void ic_chatgpt(void) { kbd_op(KBD_GNOME, 14, 0); }     /* (4.7) ailogo.c */
+void ic_claude(void)  { kbd_op(KBD_GNOME, 14, 1); }
 
 static void ic_clock(void)          /* будильник */
 {
@@ -3673,6 +4165,67 @@ static void maps_click(int x, int y) { a2_click(78, x, y); }
 static int maps_key(int k) { return x2q(79, k, 0, 0) > 0; }
 static void maps_drag(int x, int y) { a2_xa[0] = x; a2_xa[1] = y; x2q(80, 0, (char *)a2_xa, 0); }
 static void maps_release(void) { x2q(81, 0, 0, 0); }
+/* (4.6) окна из модуля: "Место на диске", "Байты", "Права программ" (win7_op в rights.c) */
+static int w7a[4];
+static void w7d(int op, int x, int y, int w, int h) { w7a[0] = x; w7a[1] = y; w7a[2] = w; w7a[3] = h; kbd_op(KBD_WINOP, op, (long)w7a); }
+static void space_o(void) { kbd_op(KBD_WINOP, 0, 0); }
+static void space_d(int x, int y, int w, int h) { w7d(1, x, y, w, h); }
+static void space_c(int x, int y) { w7d(2, x, y, 0, 0); }
+static int space_k(int k) { w7a[0] = k; return (int)kbd_op(KBD_WINOP, 3, (long)w7a); }
+static void hex_d(int x, int y, int w, int h) { w7d(5, x, y, w, h); }
+static void hex_c(int x, int y) { w7d(6, x, y, 0, 0); }
+static int hex_k(int k) { w7a[0] = k; return (int)kbd_op(KBD_WINOP, 7, (long)w7a); }
+static void rights_o(void) { kbd_op(KBD_WINOP, 8, 0); }
+static void rights_d(int x, int y, int w, int h) { w7d(9, x, y, w, h); }
+static void rights_c(int x, int y) { w7d(10, x, y, 0, 0); }
+static int rights_k(int k) { w7a[0] = k; return (int)kbd_op(KBD_WINOP, 11, (long)w7a); }
+/* (4.7) "Карточки", "Подкасты", "Время" (extras.c) */
+static void cards_o(void) { kbd_op(KBD_WINOP, 12, 0); }
+static void cards_d(int x, int y, int w, int h) { w7d(13, x, y, w, h); }
+static void cards_c(int x, int y) { w7d(14, x, y, 0, 0); }
+static int cards_k(int k) { w7a[0] = k; return (int)kbd_op(KBD_WINOP, 15, (long)w7a); }
+static void pods_o(void) { kbd_op(KBD_WINOP, 16, 0); }
+static void pods_d(int x, int y, int w, int h) { w7d(17, x, y, w, h); }
+static void pods_c(int x, int y) { w7d(18, x, y, 0, 0); }
+static int pods_k(int k) { w7a[0] = k; return (int)kbd_op(KBD_WINOP, 19, (long)w7a); }
+static void time_d(int x, int y, int w, int h) { w7d(21, x, y, w, h); }
+static void time_c(int x, int y) { w7d(22, x, y, 0, 0); }
+static void cam_d(int x, int y, int w, int h) { w7d(23, x, y, w, h); }
+static void cam_c(int x, int y) { w7d(24, x, y, 0, 0); }
+static int cam_k(int k) { w7a[0] = k; return (int)kbd_op(KBD_WINOP, 25, (long)w7a); }
+static void ic_cam(void)
+{
+    gfx_rrect(4, 5, 24, 16, 3, rgb_color(70, 80, 100)); gfx_rrect(10, 2, 12, 5, 2, rgb_color(70, 80, 100));
+    gfx_disc(16, 13, 6, WHITE); gfx_disc(16, 13, 5, rgb_color(50, 120, 220)); gfx_disc(14, 11, 1, WHITE); gfx_disc(25, 8, 1, rgb_color(240, 90, 80));
+}
+static void ic_cards(void)
+{
+    gfx_rrect(8, 2, 20, 14, 2, rgb_color(90, 150, 240));
+    gfx_rrect(3, 6, 20, 14, 2, DARKGRAY); gfx_rrect(4, 7, 18, 12, 2, WHITE);
+    gfx_text(6, 9, "A", BLUE); gfx_text(14, 9, "?", RED);
+}
+static void ic_pods(void)
+{
+    gfx_disc(16, 10, 9, rgb_color(150, 70, 210)); gfx_disc(16, 10, 7, WHITE); gfx_disc(16, 10, 5, rgb_color(150, 70, 210));
+    gfx_disc(16, 10, 2, WHITE); gfx_rrect(14, 13, 5, 9, 2, WHITE); gfx_rrect(15, 14, 3, 8, 1, rgb_color(150, 70, 210));
+}
+static void ic_time(void)
+{
+    gfx_disc(16, 12, 10, DARKGRAY); gfx_disc(16, 12, 8, WHITE);
+    gfx_rect(16, 6, 1, 7, BLACK); gfx_rect(16, 12, 6, 1, RED);
+}
+void tools_open(int app, const char *path) { desk_open(app); kbd_op(KBD_WINOP, app == APP_HEX ? 4 : 0, (long)path); }
+static void ic_space(void)                          /* круг-диаграмма */
+{
+    gfx_disc(16, 12, 10, rgb_color(70, 130, 220)); gfx_disc(16, 12, 4, rgb_color(225, 230, 240));
+    for (int i = 0; i < 9; i++) gfx_rect(17, 11 - i, i < 4 ? 9 - i / 2 : 11 - i, 1, rgb_color(240, 120, 60));
+}
+static void ic_hex(void) { gfx_rrect(3, 2, 26, 20, 3, rgb_color(35, 40, 55)); gfx_text(8, 4, "4D", LIGHTGREEN); gfx_text(8, 13, "5A", YELLOW); }
+static void ic_rights(void)                         /* щит и ключ */
+{
+    for (int i = 0; i < 20; i++) { int hw = i < 10 ? 10 : 20 - i; gfx_rect(16 - hw, 2 + i, hw, 1, rgb_color(60, 150, 90)); gfx_rect(16, 2 + i, hw, 1, rgb_color(40, 120, 70)); }
+    gfx_disc(16, 9, 3, WHITE); gfx_rect(15, 11, 3, 7, WHITE); gfx_rect(18, 15, 2, 2, WHITE);
+}
 static void slides_open(void) { x2(60, 0, 0, 0); }
 static void slides_draw(int x, int y, int w, int h) { a2_draw(61, x, y, w, h); }
 static void slides_click(int x, int y) { a2_click(62, x, y); }
@@ -3906,6 +4459,29 @@ static void ic_power(void)
 static void open_tetris(void)  { pwin_start("/bin/tetris", ""); }
 static void open_pong(void)    { pwin_start("/bin/pong", ""); }
 static void open_maze(void)    { pwin_start("/bin/maze", ""); }
+static int ext_top(void)                        /* окно Chrome или Brave уже есть — наверх */
+{
+    int r = x2q(126, 8, 0, 0);
+    if (r == 3 && x2q(126, 7, "https://www.google.com/", 0) == 1) return 1;     /* окно закрыли только что, браузер ещё дописывает своё — вернуть его */
+    if (r != 2) return 0;
+    for (int i = 0; i < PWIN_COUNT; i++) if (pwin_is_ext(i)) desk_open(APP_PROG0 + i);
+    return 1;
+}
+static int browser_run(const char *path, const char *url)
+{
+    if (lx_busy()) { notify("Memory is busy (big program or 720p video)."); return 0; }
+    if (fs_setting_get(SET_CHROME) & 2) return pwin_start(path, url) >= 0;
+    char c[300]; ksprintf_n(c, sizeof(c), "%s %s\n", path, url);
+    desk_open(APP_TERMINAL); term_type(c);
+    return 1;
+}
+void open_ext(const char *name)
+{
+    char p[FS_PATH_MAX];
+    const char *site = !strcmp(name, "Gemini") ? "https://gemini.google.com/app" : !strcmp(name, "ChatGPT") ? "https://chatgpt.com/" : !strcmp(name, "Claude") ? "https://claude.ai/new" : 0;
+    if (site) { if (x2q(126, 8, 0, 0) >= 2 ? !(x2q(126, 7, (char *)site, 0) == 1 && ext_top()) && chrome_path(p) : chrome_path(p)) browser_run(p, site); return; }
+    if (!ext_top() && (name[0] == 'C' ? chrome_path(p) : brave_path(p))) browser_run(p, name[0] == 'C' ? "https://www.google.com/" : "https://search.brave.com/");
+}
 static void open_chess(void)   { pwin_start("/bin/chess", ""); }
 
 static void ic_mines(void)
@@ -3948,7 +4524,7 @@ const struct app apps[] = {
  /* подпись    заголовок       ширина высота иконка  открыть  рисовать   щелчок      клавиша   тащить   отпустить перо */
  { "Calc",     "Calculator",   204, 216, ic_calc,     0,          calc_draw,  calc_click,  calc_key,  0,          0,             0 },
  { "Files",    "Files",        200, 160, ic_files,    0,          files_draw, files_click, files_key, 0,          0,             0 },
- { "Paint",    "Paint",        492, 300, ic_paint,    paint_open, paint_draw, paint_click, paint_key, paint_drag, paint_release, paint_pen },
+ { "Paint",    "Paint",        560, 300, ic_paint,    paint_open, paint_draw, paint_click, paint_key, paint_drag, paint_release, paint_pen },
  { "Calendar", "Calendar",     360, 150, ic_cal,      cal_open,   cal_draw,   cal_click,   cal_key,         0,          0,             0 },
  { "Terminal", "Console (terminal)", 308, 184, ic_term,     term_open,  term_draw,  term_click,  term_key,  0,          0,             0 },
  { "Settings", "Settings",     476, 256, ic_settings, 0,          set_draw,   set_click,   set_key,       0,          0,             0 },
@@ -3963,7 +4539,7 @@ const struct app apps[] = {
  { "Browser",  "Runix Web - browser", 600, 420, ic_web,  0,          webw_draw,  webw_click,  webw_key,  0,          0,             0 },
  { "Reader",   "Reader - text viewer", 420, 300, ic_reader, 0,   reader_draw, reader_click, reader_key, 0,       0,             0 },
  { "Weather",  "Weather",      360, 190, ic_weather, 0,       weather_draw, weather_click, weather_key, 0,     0,             0 },
- { "Player",   "Player - WAV and MP3", 320, 122, ic_f_music, 0,       player_draw, player_click, player_key, 0,      0,             0 },
+ { "Player",   "Player - WAV, MP3, FLAC", 320, 122, ic_f_music, 0,       player_draw, player_click, player_key, 0,      0,             0 },
  { "Notepad",  "Notepad",      420, 300, ic_f_text,  open_notepad, notepad_draw, notepad_click, notepad_key, notepad_drag, 0,       0 },
  { "Table",    "Table",        460, 230, ic_sheet,   0,           sheet_draw, sheet_click, sheet_key, 0,          0,             0 },
  { "Composer", "Composer",     380, 140, ic_music,   0,           composer_draw, composer_click, composer_key, 0,    0,             0 },
@@ -3997,6 +4573,13 @@ const struct app apps[] = {
  { "Jump",     "Jump - run and jump!", 0, 0,     ic_jump,     open_jump,   0,         0,           0,         0,          0,             0 },
  { "Tanks",    "Tanks - defend your base!", 0, 0, ic_tanks,   open_tanks,  0,         0,           0,         0,          0,             0 },
  { "Kolobok",  "Kolobok - run from the Fox!", 0, 0, ic_kolobok, open_kolobok, 0,       0,           0,         0,          0,             0 },
+ { "Camera",   "Camera", 500, 400, ic_cam, 0, cam_d, cam_c, cam_k, 0, 0, 0 },
+ { "Cards",    "Cards - learn words", 420, 230, ic_cards, cards_o, cards_d, cards_c, cards_k, 0, 0, 0 },
+ { "Podcasts", "Podcasts", 520, 300, ic_pods, pods_o, pods_d, pods_c, pods_k, 0, 0, 0 },
+ { "Screen time", "Screen time", 440, 260, ic_time, 0, time_d, time_c, 0, 0, 0, 0 },
+ { "Disk space", "Disk space - what takes it up", 480, 300, ic_space, space_o, space_d, space_c, space_k, 0, 0, 0 },
+ { "Bytes",    "Bytes - look at a file and change it", 612, 330, ic_hex, 0, hex_d, hex_c, hex_k, 0, 0, 0 },
+ { "Program rights", "Program rights - internet and files", 480, 320, ic_rights, rights_o, rights_d, rights_c, rights_k, 0, 0, 0 },
  { "Crystals 3D", "Crystals 3D - walk in 3D, collect crystals", 560, 380, ic_g3d, g3d_open, g3d_draw, 0, g3d_key, 0, 0, 0 },
  { "Duel",     "Duel - tanks over the network", 560, 380, ic_duel, duel_open, duel_draw, duel_click, duel_key, 0, 0, 0 },
  { "Video editor", "Video editor", 600, 400, ic_vedit, vedit_win_open, vedit_draw, vedit_click, vedit_key, vedit_drag, vedit_release, fonts_pen },

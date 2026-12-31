@@ -148,7 +148,7 @@ int brotli_decode(const u8 *in, int inlen, u8 *out, int outmax, const u8 *dict, 
 #define BRO_DICT ((u8 *)0x4F00000)                  /* словарь Brotli (122 КБ), 79 МБ */
 #endif
 static int bro_dict_ok;
-static int bro_dict_load(void)
+static int bro_dict_load(const u8 *keep, int kn)     /* keep — сам шрифт: лежит в памяти загрузок, докачка словаря его бы затёрла */
 {
     if (bro_dict_ok) return bro_dict_ok > 0;
     bro_dict_ok = -1;
@@ -157,6 +157,17 @@ static int bro_dict_load(void)
     else {                                          /* сейчас: сжатый zlib (/sys/brotli.dz), распаковать */
         u8 *z = BRO_DICT + 0x20000;                 /* 79.1..79.2 МБ — временно */
         int n = fs_read_file("/sys/brotli.dz", (char *)z, 0x18000);
+#ifndef RICH_DEBUG
+        if (n <= 0 && kn > 0 && kn < 0x200000) {    /* (4.6) на Live CD словарю нет места: скачать (подпись проверяет update_get) */
+            u8 *d, *save = DL_BIG + 0x600000;
+            memcpy(save, keep, kn);
+            n = update_get("brotli.dz", &d);
+            if (n > 0x18000) n = 0;
+            if (n > 0) memcpy(z, d, n);
+            memcpy((u8 *)keep, save, kn);
+            if (n > 0 && fs_free_bytes() > (u32)n + 0x40000) fs_write_file("/sys/brotli.dz", (char *)z, n);
+        }
+#endif
         if (n > 0 && zlib_inflate(z, n, BRO_DICT, 122784) == 122784) bro_dict_ok = 1;
     }
     return bro_dict_ok > 0;
@@ -192,13 +203,13 @@ static int woff2_glyf(struct face *f, const u8 *g, u32 gl)
     const u8 *nc_s = s[0], *np_s = s[1], *fl_s = s[2], *gs = s[3], *cs = s[4], *bb = s[5], *ins = s[6];
     const u8 *bbv = bb + ((ng + 31) >> 5) * 4;
     u32 lsz = (ng + 1) * 4;
-    if (fmem_n + lsz + 16 > FONT_DATA) return 0;
+    if (fmem_n + lsz + 16 > FONT_DATA - 0x5000) return 0;     /* (4.7) последние 20 КБ — черновики точек: переменным модуля тесно */
     u8 *loca = FONT_MEM + fmem_n;
     fmem_n += (lsz + 7) & ~7u;
     u8 *out = FONT_MEM + fmem_n, *o = out;
-    u8 *lim = FONT_MEM + FONT_DATA;
-    static short xs[4096], ys[4096];
-    static u8 on[4096];
+    u8 *lim = FONT_MEM + FONT_DATA - 0x5000;
+    short *const xs = (short *)(void *)lim, *const ys = xs + 4096;
+    u8 *const on = (u8 *)(ys + 4096);
     static u16 ends[512];
     for (int gi = 0; gi < ng; gi++) {
         put32(loca + gi * 4, o - out);
@@ -271,7 +282,7 @@ static int woff2_glyf(struct face *f, const u8 *g, u32 gl)
 
 static int woff2_parse(struct face *f, const u8 *d, int n)
 {
-    if (!bro_dict_load() || n < 48 || be32(d + 4) == 0x74746366) return 0;   /* без словаря или коллекция шрифтов */
+    if (n < 48 || !bro_dict_load(d, n) || be32(d + 4) == 0x74746366) return 0;   /* без словаря или коллекция шрифтов */
     int nt = be16(d + 12);
     u32 comp = be32(d + 20);
     const u8 *p = d + 48, *e = d + n;
@@ -409,7 +420,7 @@ static const struct ttf_gent *glyph_get(int fi, int px, int code)
 {
     if (fi < SYS_FACE && faces[SYS_FACE].state == 1 && !ttf_gid(&faces[fi].t, code_to_cp(code)))
         fi = SYS_FACE;                                     /* в шрифте сайта нет такой буквы — системная */
-    return ttf_glyph(&wcache, &faces[fi].t, fi, px, 256, code);
+    return ttf_glyph(&wcache, &faces[fi].t, fi, px, 256, code_to_cp(code));   /* (4.6) шрифту нужен Юникод: русские буквы были кракозябрами */
 }
 
 static int text_w64(const struct style *st, const char *s, int n)

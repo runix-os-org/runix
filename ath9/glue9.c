@@ -6,6 +6,7 @@
    AR9300, AR9485 (список — ath9k_known в wifi.c). AR9300 и AR9485
    принимают и передают кадры по-другому (EDMA): в iPXE этого нет,
    дописано здесь по образцу Linux 3.0 (ищите "Runix" в core/).
+   (4.7) Wi-Fi Intel (iwm/) — тоже в этом модуле.
    Ещё здесь Realtek RTL8180/RTL8185 (rtl/, 802.11b/g, тоже из iPXE).
    На настоящей карте не проверено (в QEMU таких карт нет).
    ============================================================ */
@@ -32,19 +33,16 @@ int snprintf(char *o, size_t size, const char *fmt, ...)
 unsigned ath9_crc, ath9_phy;
 
 extern struct pci_driver ath_pci_driver;
-struct wradio {                                      /* как в wlan.c */
-    const char *name;
-    u8 mac[6];
-    int (*tx)(const u8 *f, int len);
-    int (*rx)(u8 *f, int max, int *rssi);
-    void (*channel)(int ch);
-};
 static struct pci_device pdev;
 static struct net80211_device *dev;
 static struct net80211_crypto no_crypto = { NET80211_CRYPT_NONE };   /* шифрует wlan.c */
 static int up, rtl;                                 /* rtl: карта Realtek */
 int rtl818x_probe(struct pci_device *pdev);
 static char rname[48];
+int iwm_card(struct pci_device *p, struct wradio *r, char *name, int size);   /* (4.7) Intel: iwm/iwm.c */
+int iwm_op(int op, u32 *o);
+void iwm_give(int n);
+static int intel;
 
 static int a9_tx(const u8 *f, int len)
 {
@@ -102,7 +100,7 @@ static struct wradio radio = { rname, { 0 }, a9_tx, a9_rx, a9_channel };
 extern struct pci_device_id ath_pci_id_table[];
 static int find_card(void)
 {
-    for (int b = 0; b < 16; b++)
+    for (int b = 0; b < 256; b++)
         for (int d = 0; d < 32; d++)
             for (int f = 0; f < 8; f++) {
                 pdev.bus = b; pdev.devfn = d << 3 | f;
@@ -113,9 +111,9 @@ static int find_card(void)
                     u32 bar = ath_pci_rd(&pdev, 0x10);
                     rtl = ath9k_known(pdev.vendor, pdev.device) == 2;
                     if (rtl) { pdev.membase = bar & ~3u; if (!(bar & 1) || !pdev.membase) { ath_dbg("rtl818x: no ports"); return 0; } return 1; }
-                    if ((bar & 6) == 4 && ath_pci_rd(&pdev, 0x14)) { ath_dbg("ath9k: registers above 4 GB"); return 0; }
-                    pdev.membase = bar & ~0xFul;
-                    if (!pdev.membase) { ath_dbg("ath9k: the card has no registers"); return 0; }
+                    intel = ath9k_known(pdev.vendor, pdev.device) == 3;
+                    pdev.membase = pci_bar_map(0x80000000u | b << 16 | pdev.devfn << 8, 0x10);   /* (4.7) и выше 4 ГБ */
+                    if (!pdev.membase) { ath_dbg("ath9k: cannot reach the registers"); return 0; }
                     for (int k = 0; k < ath_pci_driver.id_count; k++) if (ath_pci_id_table[k].device == pdev.device) pdev.id = &ath_pci_id_table[k];
                     return 1;
                 }
@@ -140,6 +138,13 @@ int ath9_api(int op, int n, char *buf)
             ath_dbg("card %04x:%04x at %02x:%02x, registers %08lx", pdev.vendor, pdev.device, pdev.bus, pdev.devfn >> 3, pdev.membase);
             wake_card();
             ath_pci_wr(&pdev, 4, (ath_pci_rd(&pdev, 4) & 0xFFFF) | 0x407);   /* порты, память, DMA; прерывания не нужны: опрашиваем сами */
+            if (intel) {
+                if (!iwm_card(&pdev, &radio, rname, sizeof(rname))) { ath_dbg("the Intel card did not start"); return -1; }
+                ath_dbg("%s on, MAC %02x:%02x:%02x:%02x:%02x:%02x", rname, radio.mac[0], radio.mac[1], radio.mac[2], radio.mac[3], radio.mac[4], radio.mac[5]);
+                up = 1;
+                *(struct wradio **)buf = &radio;
+                return 1;
+            }
             int rc = rtl ? rtl818x_probe(&pdev) : ath_pci_driver.probe(&pdev);
             if (rc) { ath_dbg("probe failed (%d)", rc); return -1; }
             dev = pci_get_drvdata(&pdev);
@@ -162,6 +167,8 @@ int ath9_api(int op, int n, char *buf)
         *(struct wradio **)buf = &radio;
         return 1;
     }
+    if (op == 11) { iwm_give(n); return 1; }         /* wlan.c: прошивка лежит в WFW_BUF */
+    if (intel && up && (op == 7 || op == 8)) return iwm_op(op, (u32 *)buf);
     if (op == 7) {
         if (!up) return -1;
         wake_card();
@@ -175,7 +182,8 @@ int ath9_api(int op, int n, char *buf)
     if (op == 8) { u32 *o = (u32 *)buf; o[0] = n_rx; o[1] = ath9_crc; o[2] = ath9_phy; o[3] = n_tx; return up; }
     if (op == 1) {
         kprintf("Wi-Fi driver (experimental): %s; frames in %u (errors %u), out %u (errors %u)\n", up ? rname : "off", n_rx, n_rxerr, n_tx, n_txerr);
-        kprintf("Broken frames %u, noise %u (both 0 and in 0 - the radio is off)\n", ath9_crc, ath9_phy);
+        if (intel) iwm_op(1, 0);
+        else kprintf("Broken frames %u, noise %u (both 0 and in 0 - the radio is off)\n", ath9_crc, ath9_phy);
         for (int i = dlog_n > DLOG ? dlog_n - DLOG : 0; i < dlog_n; i++) kprintf("  %s\n", dlog[i % DLOG]);
         return 1;
     }

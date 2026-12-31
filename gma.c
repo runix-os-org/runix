@@ -53,10 +53,11 @@ static void gma_init(void)
         if (ids[i].dev == (id >> 16)) { gen = ids[i].gen; gname = ids[i].name; }
     if (!gen) return;
     u32 lo = pci_read(2, 0x10), hi = (lo & 6) == 4 ? pci_read(2, 0x14) : 0;
-    if (hi || !(lo & ~0xFu)) { gen = 0; return; }   /* регистры выше 4 ГБ — не достать */
-    u32 base = lo & ~0xFu;
-    paging_map_4mb_nc(base);                        /* регистры — без кэша */
-    if (((base + 0x80000 - 1) >> 22) != (base >> 22)) paging_map_4mb_nc(base + 0x80000 - 1);
+    if (!hi && !(lo & ~0xFu)) { gen = 0; return; }
+    u32 base = hi ? pci_bar_map(0x80000000u | 2 << 11, 0x10) : lo & ~0xFu;      /* (4.7) выше 4 ГБ — через окно */
+    if (!base) { gen = 0; return; }
+    if (!hi) paging_map_4mb_nc(base);               /* регистры — без кэша */
+    if (!hi && ((base + 0x80000 - 1) >> 22) != (base >> 22)) paging_map_4mb_nc(base + 0x80000 - 1);
     pdev = 2;
     mmio = (volatile u32 *)(unsigned long)base;
 }
@@ -122,6 +123,7 @@ int gma_panel(int on)
 /* ---------- сведения: команда gma ---------- */
 void cmd_gma(char *arg)
 {
+    if (!gma_present() && kbd_op(KBD_PANEL, IG_INFO, 0)) return;                    /* (4.7) HD Graphics и новее */
     (void)arg;
     if (!gma_present()) {
         u32 id = pci_read(2, 0);
@@ -231,6 +233,7 @@ void gma_display_boot(void)                         /* при включении
 
 void cmd_display(char *arg)
 {
+    if (!gma_present() && kbd_op(KBD_PANEL, IG_DISPLAY, (long)arg)) return;         /* (4.7) HD Graphics и новее */
     if (!gma_present() || !(R(LVDS) & 0x80000000u)) { kprintf("External monitor: only on laptops with Intel GMA 950/X3100/4500MHD (gma).\n"); return; }
     int mon = gma_monitor();
     if (!arg || !*arg) {

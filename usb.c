@@ -410,6 +410,7 @@ static int msd_setup(void)
     return 1;
 }
 
+int usb_disk_gen;                                   /* (4.7) растёт, когда флешку вынули или вставили: файловая система осматривает её заново */
 int usb_disk_present(void) { return msd_ok || ehci_disk_present() || xhci_disk_present(); }
 u32 usb_disk_sectors(void) { return xhci_disk_present() ? xhci_disk_sectors() : ehci_disk_present() ? ehci_disk_sectors() : msd_ok ? msd_blocks : 0; }
 
@@ -524,6 +525,7 @@ void cmd_lsusb(char *arg)
         }
     if (!any) { kprintf("No USB controllers. VirtualBox: Settings > USB > enable USB 1.1 (OHCI).\n"); return; }
     if (!usb_ready) usb_init();
+    usb_rescan();
     if (xhci_info()[0]) { kprintf("xHCI (USB 3.0): %s\n", xhci_info()); }
     if (ehci_info()[0]) { kprintf("EHCI (USB 2.0): %s\n", ehci_info()); }
     if (!usb_ok) { if (usb_err[0]) kprintf("OHCI: %s\n", usb_err); return; }

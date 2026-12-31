@@ -35,7 +35,7 @@ static int sel = -1, scroll, vis_rows = 11;
 static u32 last_click;
 static char files_status[48];          /* строка внизу окна: что получилось */
 
-static void files_scan(void)
+void files_scan(void)                              /* (4.7) зовёт и desk.c: папка по просьбе программы */
 {
     nitems = fs_ready() ? fs_list(".", items, 64) : -1;
     if (sel >= nitems) sel = -1;
@@ -102,37 +102,44 @@ static void files_open_item(int i)
     if (items[i].is_dir) { fs_chdir(items[i].name); sel = -1; scroll = 0; return; }
     if ((items[i].owner & FS_WEB_BIT) && !desk_ask("Warning", "This file came from an unsafe http site. Open it?", "OK", "Cancel", 1)) return;   /* (4.3) морской ёж */
     int l = strlen(items[i].name);
-    if (l > 4 && (strcmp(items[i].name + l - 4, ".pic") == 0 || strcmp(items[i].name + l - 4, ".bmp") == 0 ||
-                  strcmp(items[i].name + l - 4, ".png") == 0 || strcmp(items[i].name + l - 4, ".jpg") == 0 ||
-                  strcmp(items[i].name + l - 4, ".gif") == 0 || strcmp(items[i].name + l - 4, ".avi") == 0 ||
-                  strcmp(items[i].name + l - 4, ".mp4") == 0 || strcmp(items[i].name + l - 4, ".m4v") == 0 ||
-                  strcmp(items[i].name + l - 4, ".mov") == 0 || (l > 5 && strcmp(items[i].name + l - 5, ".m3u8") == 0) ||
-                  (l > 5 && strcmp(items[i].name + l - 5, ".jpeg") == 0))) {
+    char nm[sizeof items[i].name + 1];                  /* (4.7) PHOTO.JPG — то же, что photo.jpg */
+    for (int k = 0; k <= l; k++) nm[k] = items[i].name[k] >= 'A' && items[i].name[k] <= 'Z' ? items[i].name[k] + 32 : items[i].name[k];
+    if (l > 4 && (strcmp(nm + l - 4, ".pic") == 0 || strcmp(nm + l - 4, ".bmp") == 0 ||
+                  strcmp(nm + l - 4, ".png") == 0 || strcmp(nm + l - 4, ".jpg") == 0 ||
+                  strcmp(nm + l - 4, ".gif") == 0 || strcmp(nm + l - 4, ".avi") == 0 ||
+                  strcmp(nm + l - 4, ".mp4") == 0 || strcmp(nm + l - 4, ".m4v") == 0 ||
+                  strcmp(nm + l - 4, ".mov") == 0 || (l > 5 && strcmp(nm + l - 5, ".m3u8") == 0) ||
+                  (l > 5 && strcmp(nm + l - 5, ".jpeg") == 0) || (l > 5 && strcmp(nm + l - 5, ".webp") == 0) || strcmp(nm + l - 4, ".svg") == 0)) {
         viewer_open(path);                          /* картинка — в окно Viewer */
         return;
     }
-    if ((l > 6 && strcmp(items[i].name + l - 6, ".sheet") == 0) || (l > 5 && strcmp(items[i].name + l - 5, ".xlsx") == 0) ||
-        (l > 4 && strcmp(items[i].name + l - 4, ".csv") == 0)) { sheet_open(path); return; }
-    if ((l > 7 && strcmp(items[i].name + l - 7, ".slides") == 0) || (l > 3 && strcmp(items[i].name + l - 3, ".js") == 0) ||
-        (l > 3 && strcmp(items[i].name + l - 3, ".sh") == 0)) { apps2_open_file(path); return; }   /* (4.1) Слайды, Код */   /* таблица (Excel, Numbers, CSV — с 3.0) */
-    if ((l > 5 && strcmp(items[i].name + l - 5, ".html") == 0) || (l > 4 && strcmp(items[i].name + l - 4, ".htm") == 0)) {   /* страница — в браузер */
+    if ((l > 6 && strcmp(nm + l - 6, ".sheet") == 0) || (l > 5 && strcmp(nm + l - 5, ".xlsx") == 0) ||
+        (l > 4 && strcmp(nm + l - 4, ".csv") == 0)) { sheet_open(path); return; }
+    if ((l > 7 && strcmp(nm + l - 7, ".slides") == 0) || (l > 3 && strcmp(nm + l - 3, ".js") == 0) ||
+        (l > 3 && strcmp(nm + l - 3, ".sh") == 0)) { apps2_open_file(path); return; }   /* (4.1) Слайды, Код */   /* таблица (Excel, Numbers, CSV — с 3.0) */
+    if ((l > 5 && strcmp(nm + l - 5, ".html") == 0) || (l > 4 && strcmp(nm + l - 4, ".htm") == 0)) {   /* страница — в браузер */
         char u[FS_PATH_MAX + 40];
         ksprintf(u, "file://%s", path);
         web_set_url(u);
         desk_open(APP_BROWSER);
         return;
     }
-    if (l > 4 && strcmp(items[i].name + l - 4, ".pdf") == 0) { pdf_open(path); return; }       /* PDF — текстом в Reader */
-    if (l > 4 && (strcmp(items[i].name + l - 4, ".wav") == 0 || strcmp(items[i].name + l - 4, ".mp3") == 0 || strcmp(items[i].name + l - 4, ".m4a") == 0 || strcmp(items[i].name + l - 4, ".m4b") == 0 || strcmp(items[i].name + l - 4, ".aac") == 0)) {     /* звук WAV / MP3 / M4A — в проигрыватель */
+    if (l > 4 && strcmp(nm + l - 4, ".pdf") == 0) { pdf_open(path); return; }       /* PDF — текстом в Reader */
+    if (l > 4 && (strcmp(nm + l - 4, ".wav") == 0 || strcmp(nm + l - 4, ".mp3") == 0 || (l > 5 && strcmp(nm + l - 5, ".flac") == 0) || strcmp(nm + l - 4, ".m4a") == 0 || strcmp(nm + l - 4, ".m4b") == 0 || strcmp(nm + l - 4, ".aac") == 0)) {     /* звук WAV / MP3 / M4A — в проигрыватель */
         if (wav_open(path)) wav_play();
         desk_open(APP_PLAYER);
         return;
     }
-    if (l > 4 && strcmp(items[i].name + l - 4, ".mus") == 0) {     /* мелодия — в программу music */
-        if (pwin_start("/bin/music", path) < 0) sound_fx(200, 150);
+    if (l > 4 && strcmp(nm + l - 4, ".mus") == 0) {     /* мелодия — в программу music */
+        pwin_start("/bin/music", path);
         return;
     }
-    if (l > 4 && strcmp(items[i].name + l - 4, ".zip") == 0) {     /* (4.4) архив .zip — извлечь рядом */
+    if (l > 5 && strcmp(nm + l - 5, ".sall") == 0) {    /* (4.7) программа на S.all — запустить; языка нет — открыть текстом */
+        extern int find_program(const char *name, char *path);
+        static char sp[FS_PATH_MAX + 24];
+        if (find_program("showall", sp)) { pwin_start(sp, path); return; }
+    }
+    if (l > 4 && strcmp(nm + l - 4, ".zip") == 0) {     /* (4.4) архив .zip — извлечь рядом */
         char dest[FS_PATH_MAX + 24];
         zip_default_dest(path, dest);
         ksprintf(files_status, "%s", T("Unpacking..."));
@@ -141,20 +148,18 @@ static void files_open_item(int i)
         if (n < 0) ksprintf(files_status, "Zip: %s", pak_error());
         else ksprintf(files_status, "%d %s", n, T("files unpacked into a folder"));
         files_scan();
-        sound_fx(n < 0 ? 200 : 880, 60);
         return;
     }
-    if (l > 4 && strcmp(items[i].name + l - 4, ".pak") == 0) {     /* архив — извлечь */
+    if (l > 4 && strcmp(nm + l - 4, ".pak") == 0) {     /* архив — извлечь */
         char dest[FS_PATH_MAX + 24];
         pak_default_dest(path, dest);
         int n = pak_extract(path, dest, 0, 0);
         if (n < 0) ksprintf(files_status, "Extract: %s", pak_error());
         else ksprintf(files_status, "Extracted %d files", n);
-        sound_fx(n < 0 ? 200 : 880, 60);
         return;
     }
-    if (strcmp(fs_cwd(), "/bin") == 0 || (l > 4 && !strcmp(items[i].name + l - 4, ".rux"))) {   /* программа (и любой .rux) — запустить в окне */
-        if (parental_blocked(items[i].name) || pwin_start(path, "") < 0) sound_fx(200, 150);
+    if (strcmp(fs_cwd(), "/bin") == 0 || (l > 4 && !strcmp(nm + l - 4, ".rux")) || exe_name(items[i].name)) {   /* программа (и любой .rux или .exe) — запустить в окне */
+        if (!parental_blocked(items[i].name)) pwin_start(path, "");
         return;
     }
     notepad_open(path);                 /* текст — в окно Блокнота (полноэкранный редактор: команда edit) */
@@ -230,7 +235,24 @@ void files_rclick(int x, int y, int sx, int sy)
         if (!items[sel].is_dir && nl > 4 && (!strcmp(items[sel].name + nl - 4, ".pak") || !strcmp(items[sel].name + nl - 4, ".zip"))) { unpack_idx = nmenu; menu2[nmenu++] = "Unpack here"; }
         else { pack_idx = nmenu; menu2[nmenu++] = "Pack into .zip"; }   /* (4.4) zip — откроется на любом компьютере */
     }
+    int pw_idx = -1;                                    /* (4.7) пароль на документ (Блокнот) */
+    if (read_idx >= 0 && unpack_idx < 0) { pw_idx = nmenu; menu2[nmenu++] = "Password for the document"; }
+    int tool_idx = nmenu;                               /* (4.6) байты файла; что занимает место в папке */
+    menu2[nmenu++] = sel >= 0 && !items[sel].is_dir ? "Look at the bytes" : "What takes up space";
     int r = desk_menu(menu2, nmenu, sx, sy);
+    if (r >= 0 && r == pw_idx) {
+        char pth[FS_PATH_MAX + 24];
+        item_path(sel, pth);
+        notepad_open(pth);
+        notepad_key(28);
+        return;
+    }
+    if (r >= 0 && r == tool_idx) {
+        char pth[FS_PATH_MAX + 24];
+        if (sel >= 0) item_path(sel, pth); else ksprintf(pth, "%s", fs_cwd());
+        tools_open(sel >= 0 && !items[sel].is_dir ? APP_HEX : APP_SPACE, pth);
+        return;
+    }
     if (r >= 0 && (r == pack_idx || r == unpack_idx)) {
         char pth[FS_PATH_MAX + 24], ar[FS_PATH_MAX + 32];
         item_path(sel, pth);
@@ -348,7 +370,6 @@ int files_key(int k)
         else if (r == 2) ksprintf(files_status, "Deleted forever");
         else { ksprintf(files_status, "Del: %s", fs_error()); files_status[30] = 0; }
         sel = -1;
-        sound_fx(r ? 660 : 200, 50);
         desk_redraw();
         return 1;
     }
@@ -523,7 +544,7 @@ static void cal_bday(void)
 
 static void cal_del(void)
 {
-    static char buf[REM_MAX], out[REM_MAX];
+    char *const buf = (char *)BIG(3), *const out = buf + REM_MAX + 16;   /* (4.7) не переменные ядра: ему тесно */
     rem_load(buf);
     int o = 0, done = 0;
     for (char *p = buf; *p; ) {
@@ -595,7 +616,7 @@ void cal_check_reminders(void)
             static const int tune[4] = { 784, 988, 1175, 1568 };
             const char *al = T("Alarm:");
             int rep = !memcmp(p + 17, al, strlen(al)) ? 4 : 1;    /* (3.3) будильник — звенит дольше */
-            for (int r = 0; r < rep; r++) for (int i = 0; i < 4; i++) sound_fx(tune[i], 120);
+            for (int r = 0; r < rep; r++) for (int i = 0; i < 4; i++) sound_note(tune[i], 120);
             *e = c;
         }
         p = *e ? e + 1 : e;
@@ -618,6 +639,9 @@ static u16 theme_swatch(int i)
     if (i == 11) return rgb_color(110, 140, 112);              /* (4.4) шалфей, песок, сланец */
     if (i == 12) return rgb_color(200, 168, 120);
     if (i == 13) return rgb_color(90, 108, 128);
+    if (i == 14) return RGBX(60, 170, 220);                   /* (4.7) Frutiger Aero, Gnome */
+    if (i == 15) return RGBX(233, 84, 32);
+    if (i == 16) return RGBX(120, 138, 156);                  /* (4.7) Сизый: окна Gnome, панель Runix */
     if (i < 4) return c[i];
     return i == 4 ? rgb_color(0, 128, 128) : i == 5 ? rgb_color(0, 128, 191) : i == 6 ? rgb_color(242, 115, 178) : rgb_color(102, 102, 115);
 }
@@ -674,11 +698,12 @@ int rec_key(int k)
     return 1;
 }
 
-static const char *set_tabs[7] = { "Display", "Sound", "System", "Language", "About", "Panel", "Wi-Fi" };
+static const char *set_tabs[7] = { "Display", "Sound", "System", "Language", "System update", "Panel", "Wi-Fi" };
 static const int tab_order[7] = { 0, 5, 6, 1, 2, 3, 4 };  /* в каком порядке вкладки стоят */
 static int set_tab, kbd_page;                  /* kbd_page — в "Языке" открыт список раскладок (kbdlay.c) */
 void set_open_lang(void) { set_tab = 3; kbd_page = 1; desk_open(APP_SETTINGS); }
 static int tab_pos(void) { for (int i = 0; i < 7; i++) if (tab_order[i] == set_tab) return i; return 0; }
+void settings_update_tab(void) { set_tab = 4; desk_open(APP_SETTINGS); }   /* (4.7) уведомление "вышла новая версия" */
 void settings_wifi_tab(void)                        /* значок Wi-Fi на панели: Settings, вкладка Wi-Fi */
 {
     set_tab = 6;
@@ -693,12 +718,12 @@ static void sys_lines(int x, int y);
    нужная вкладка, строка подсвечена. Ищем в переводе надписи (на любом языке). */
 static const struct { const char *key; u8 tab, y; } set_find[] = {
     { "Theme", 0, 4 }, { "Wallpaper", 0, 26 }, { "Dark windows", 0, 46 }, { "At night (20-7)", 0, 46 },
-    { "Big font", 0, 64 }, { "Smooth letters", 0, 64 }, { "Display off", 0, 82 }, { "Animations", 0, 100 },
-    { "Screen size", 0, 118 }, { "Scale", 0, 136 }, { "Login screen", 0, 154 }, { "Mouse speed", 0, 172 },
+    { "Big font", 0, 64 }, { "Smooth letters", 0, 64 }, { "Display off", 0, 82 }, { "Transparency", 0, 82 }, { "Animations", 0, 100 },
+    { "Screen size", 0, 118 }, { "Scale", 0, 136 }, { "Login screen", 0, 154 }, { "Mouse speed", 0, 172 }, { "Warm screen", 0, 136 }, { "Save battery", 0, 172 },
     { "Sound", 1, 4 }, { "Test sound", 1, 24 }, { "Click sound", 1, 44 },
     { "Backup now", 2, 117 }, { "Reopen windows at start", 2, 134 }, { "Interface language:", 3, 4 },
     { "Taskbar", 5, 4 }, { "Widgets on the desktop:", 5, 26 }, { "Avatar", 5, 26 }, { "Start with the desktop", 5, 160 },
-    { "Wi-Fi", 6, 4 }, { "Internet:", 6, 104 }, { "Our own operating system", 4, 6 },
+    { "Wi-Fi", 6, 4 }, { "Internet:", 6, 104 }, { "Our own operating system", 4, 18 }, { "System update", 4, 82 },
 };
 static char sq[20];
 static int sq_n, hl_tab = -1, hl_y;
@@ -724,7 +749,6 @@ static void set_search(void)
         }
 }
 
-static void mytheme_draw(int x, int ty);
 void set_draw(int x, int y, int w, int h)
 {
     if (hl_tab == set_tab) gfx_rect(x + 2, y + 24 + hl_y - 3, w - 4, 14, YELLOW);   /* найденная строка */
@@ -742,20 +766,21 @@ void set_draw(int x, int y, int w, int h)
     gfx_rect(x + 2, y + 16, w - 4, 1, WHITE);
     int ty = y + 24;
     if (set_tab == 3 && kbd_page) { kbd_op(KBD_DRAW, x, ty); return; }
-    if (set_tab == 7) { mytheme_draw(x, ty); return; }      /* (4.1) своя тема */
+    int at[2] = { x, ty };
+    if (set_tab == 7) { kbd_op(KBD_GNOME, 8, (long)at); return; }      /* (4.1) своя тема */
     if (set_tab == 0) {                                     /* Экран */
-        static const char *tnames[14] = { "Runix 3.0", "Forest", "Night", "Sunset", "Windows 95", "Ocean", "Candy", "Graphite", "Classic", "Light", "Mine", "Sage", "Sand", "Slate" };
+        static const char *tnames[THEMES] = { "Runix 3.0", "Forest", "Night", "Sunset", "Windows 95", "Ocean", "Candy", "Graphite", "Classic", "Light", "Mine", "Sage", "Sand", "Slate", "Frutiger Aero", "Gnome", "Dove" };
         gfx_text_fit(x + 6, ty + 4, "Theme", BLACK, 110, 0);
-        gfx_text(x + 344, ty + 6, T(tnames[desk_theme() % 14]), BLUE);
-        for (int i = 0; i < 14; i++) {                      /* (4.4) 14 тем: квадратики по 16 */
-            if (i == desk_theme()) gfx_rect(x + 118 + i * 16, ty, 16, 18, WHITE);
-            gfx_rect(x + 119 + i * 16, ty + 2, 14, 14, theme_swatch(i));
+        gfx_text(x + 344, ty + 6, T(tnames[desk_theme() % THEMES]), BLUE);
+        for (int i = 0; i < THEMES; i++) {                  /* (4.7) 17 тем: шаг 13 */
+            if (i == desk_theme()) gfx_rect(x + 118 + i * 13, ty, 13, 18, gfx_style ? BLACK : WHITE);
+            gfx_rect(x + 119 + i * 13, ty + 2, 11, 14, theme_swatch(i));
         }
-        gfx_text(x + 119 + 10 * 16 + 3, ty + 5, "*", WHITE);        /* (4.1) своя: щёлкни ещё раз — настроить */
+        gfx_text(x + 119 + 10 * 13 + 2, ty + 5, "*", WHITE);        /* (4.1) своя: щёлкни ещё раз — настроить */
         gfx_text_fit(x + 6, ty + 26, "Wallpaper", BLACK, 110, 0);
         button(x + 118, ty + 23, 14, 13, "<", BLUE);
         button(x + 252, ty + 23, 14, 13, ">", BLUE);
-        gfx_text(x + 138, ty + 26, wall_names[desk_wallpaper()], BLUE);
+        gfx_text(x + 138, ty + 26, T(wall_names[desk_wallpaper()]), BLUE);
         gfx_text_fit(x + 6, ty + 46, "Dark windows", BLACK, 110, 0);
         onoff(x + 118, ty + 43, fs_setting_get(SET_DARK));
         gfx_text(x + 200, ty + 46, T("At night (20-7)"), BLACK);
@@ -768,9 +793,14 @@ void set_draw(int x, int y, int w, int h)
         button(x + 118, ty + 79, 14, 13, "<", BLUE);
         button(x + 222, ty + 79, 14, 13, ">", BLUE);
         char d[16];
-        if (display_off_minutes()) ksprintf(d, "%d min", display_off_minutes());
+        if (!fs_setting_get(SET_DISPLAY_OFF)) ksprintf(d, "%s", T("Auto"));          /* (4.7) от батареи — 15 минут, на зарядке — никогда */
+        else if (display_off_minutes()) ksprintf(d, "%d min", display_off_minutes());
         else ksprintf(d, "%s", T("never"));
         gfx_text(x + 140, ty + 82, d, BLUE);
+        if (vga_hires()) {                                  /* (4.6) прозрачность окон */
+            gfx_text_fit(x + 244, ty + 82, "Transparency", BLACK, 98, 0);
+            onoff(x + 344, ty + 79, fs_setting_get(SET_GLASS) == 1);
+        }
         gfx_text_fit(x + 6, ty + 100, "Animations", BLACK, 110, 0);
         onoff(x + 118, ty + 97, !fs_setting_get(SET_ANIM_OFF));
         gfx_text(x + 200, ty + 100, T("Brightness"), BLACK);               /* (с 3.0) */
@@ -796,13 +826,14 @@ void set_draw(int x, int y, int w, int h)
         button(x + 118, ty + 151, 14, 13, "<", BLUE);
         button(x + 252, ty + 151, 14, 13, ">", BLUE);
         int lw = fs_setting_get(SET_LOCK_WALL);
-        gfx_text(x + 138, ty + 154, lw == 0 ? T("as desktop") : lw == 1 ? T("plain") : lw - 2 < WALL_COUNT ? wall_names[lw - 2] : "?", BLUE);
+        gfx_text(x + 138, ty + 154, lw == 0 ? T("as desktop") : lw == 1 ? T("plain") : lw - 2 < WALL_COUNT ? T(wall_names[lw - 2]) : "?", BLUE);
         gfx_text_fit(x + 6, ty + 172, "Mouse speed", BLACK, 110, 0);             /* скорость указателя */
         button(x + 118, ty + 169, 14, 13, "<", BLUE);
         button(x + 222, ty + 169, 14, 13, ">", BLUE);
         if (fs_setting_get(SET_MOUSE_SPEED)) ksprintf(m, "%d%%", mouse_speed_pct());
         else ksprintf(m, "%s %d%%", T("Auto"), mouse_speed_pct());
         gfx_text(x + 140, ty + 172, m, BLUE);
+        kbd_op(KBD_GNOME, 6, (long)at);                     /* тёплый экран, экономия (comfort.c) */
     } else if (set_tab == 1) {                              /* Звук */
         gfx_text_fit(x + 6, ty + 4, "Sound", BLACK, 110, 0);
         onoff(x + 118, ty + 1, !fs_setting_get(SET_SOUND_OFF));
@@ -810,11 +841,9 @@ void set_draw(int x, int y, int w, int h)
         button(x + 118, ty + 21, 40, 13, ">", BLUE);
         char a[48];
         clock_alarm_text(a);                                   /* (4.4) ближайший из четырёх */
-        gfx_text(x + 6, ty + 68, a, DARKGRAY);
-        gfx_text_fit(x + 6, ty + 44, "Click sound", BLACK, 110, 0);                 /* щелчок при каждом изменении */
-        onoff(x + 118, ty + 41, fs_setting_get(SET_CLICK_OFF) != 1);
-        gfx_text(x + 6, ty + 84, T("Sound card:"), DARKGRAY);
-        gfx_text(x + 136, ty + 84, sound_hda() ? "Intel HD Audio" : sound_card() ? "Sound Blaster 16" : T("PC speaker"), DARKGRAY);
+        gfx_text(x + 6, ty + 48, a, DARKGRAY);
+        gfx_text(x + 6, ty + 64, T("Sound card:"), DARKGRAY);
+        gfx_text(x + 136, ty + 64, sound_hda() ? "Intel HD Audio" : sound_card() ? "Sound Blaster 16" : T("PC speaker"), DARKGRAY);
     } else if (set_tab == 2) {                              /* Система */
         sys_lines(x, ty - 4);
         button(x + 6, ty + 114, 120, 14, T("Backup now"), GREEN);
@@ -848,7 +877,7 @@ void set_draw(int x, int y, int w, int h)
         gfx_text_fit(x + 6, ty + 4, "Taskbar", BLACK, 110, 0);
         static const char *sides[4] = { "At bottom", "On top", "At left", "At right" };
         for (int i = 0; i < 4; i++) button(x + 118 + i * 72, ty + 1, 70, 14, T(sides[i]), top == i ? BLUE : DARKGRAY);
-        gfx_text_fit(x + 6, ty + 26, "Widgets on the desktop:", BLACK, 110, 0);
+        gfx_text_fit(x + 6, ty + 26, "Widgets on the desktop:", BLACK, 285, 0);
         static const char *wn[8] = { "Clock", "Calendar", "Note", "Computer", "Weather and money", "CPU", "News", "Bitcoin" };
         for (int i = 0; i < 8; i++) {
             gfx_text(x + 22, ty + 42 + i * 14, T(wn[i]), BLACK);
@@ -860,73 +889,13 @@ void set_draw(int x, int y, int w, int h)
         avatar_draw(user_avatar(), x + 300, ty + 40);
         button(x + 300, ty + 94, 22, 13, "<", BLUE);
         button(x + 327, ty + 94, 22, 13, ">", BLUE);
-        gfx_text_fit(x + 6, ty + 160, "Start with the desktop", BLACK, 110, 0);
+        gfx_text_fit(x + 6, ty + 160, "Start with the desktop", BLACK, 190, 0);
         onoff(x + 200, ty + 157, !fs_setting_get(SET_BOOT_CONSOLE));
     } else if (set_tab == 6) {                              /* Wi-Fi: все сети */
         wifiw_draw(x + 4, ty, w - 8, h - 30);
-    } else {                                                /* О Runix */
-        logo_draw(x + 10, ty + 2, 64);
-        char v[64];
-        ksprintf(v, "Runix %s \"%s\" (" RUNIX_SYMBOL ")", RUNIX_VERSION, T(RUNIX_ELEMENT));
-        gfx_text(x + 90, ty + 6, v, BLUE);
-        gfx_text(x + 90, ty + 22, T("Our own operating system"), BLACK);
-        gfx_text(x + 90, ty + 34, T(RUNIX_BITS[0] == '6' ? "Kernel: C, 64-bit, x86-64" : "Kernel: C, 32-bit, x86"), BLACK);
-        #ifdef DISTRO
-        gfx_text(x + 90, ty + 46, "Based on Runix " RUNIX_BASE, BLACK);   /* эту строку в своей системе оставляем */
-#else
-        gfx_text(x + 90, ty + 46, T("Not Linux, not Windows"), BLACK);
-#endif
-        char rel[64];
-        ksprintf(rel, "%s " RUNIX_DATE ", %s " RUNIX_AUTHOR, T("Released"), T("author"));
-        gfx_text(x + 90, ty + 62, rel, DARKGRAY);
-        gfx_text(x + 6, ty + 84, T("Console command: logo"), DARKGRAY);
-    }
+    } else kbd_op(KBD_UPD, 0, (long)at);   /* О Runix и обновление (4.7: update.c) */
 }
 
-/* (4.1) своя тема: 4 цвета по R, G, B и тёмная/светлая панель */
-static const char *my_rows[4] = { "Title", "Buttons", "Background top", "Background bottom" };
-static void mytheme_draw(int x, int ty)
-{
-    gfx_text(x + 6, ty, T("My theme: click < > to change the colors"), BLACK);
-    for (int r = 0; r < 4; r++) {
-        int y = ty + 18 + r * 22, o = SET_MYTHEME + r * 3, mul = r < 2 ? 1 : 4;
-        gfx_text_fit(x + 6, y + 3, my_rows[r], BLACK, 120, 0);
-        gfx_rect(x + 128, y, 24, 14, rgb_color(fs_setting_get(o) * mul, fs_setting_get(o + 1) * mul, fs_setting_get(o + 2) * mul));
-        gfx_frame(x + 128, y, 24, 14, BLACK);
-        static const char *rgb = "RGB";
-        for (int c = 0; c < 3; c++) {
-            int bx = x + 162 + c * 80;
-            char v[8]; ksprintf(v, "%c %d", rgb[c], fs_setting_get(o + c) * mul);
-            button(bx, y, 14, 13, "<", BLUE);
-            gfx_text(bx + 17, y + 3, v, c == 0 ? RED : c == 1 ? GREEN : BLUE);
-            button(bx + 60, y, 14, 13, ">", BLUE);
-        }
-    }
-    int y = ty + 18 + 4 * 22;
-    gfx_text_fit(x + 6, y + 3, "Dark panel", BLACK, 120, 0);
-    onoff(x + 128, y, fs_setting_get(SET_MYTHEME + 12) == 1);
-    button(x + 6, y + 26, 70, 14, T("Back"), GREEN);
-}
-static void mytheme_click(int x, int y)
-{
-    for (int r = 0; r < 4; r++) {
-        int ry = 18 + r * 22, o = SET_MYTHEME + r * 3, max = r < 2 ? 255 : 63, step = r < 2 ? 15 : 4;
-        for (int c = 0; c < 3; c++) {
-            int bx = 162 + c * 80, v = fs_setting_get(o + c);
-            if (inside(x, y, bx, ry, 14, 13)) v -= step;
-            else if (inside(x, y, bx + 60, ry, 14, 13)) v += step;
-            else continue;
-            if (v < 0) v = 0;
-            if (v > max) v = max;
-            fs_setting_set(o + c, v);
-            desk_set_look(10, desk_wallpaper());            /* сразу видно: палитра фона, заголовки, кнопки */
-            return;
-        }
-    }
-    int ry = 18 + 4 * 22;
-    if (inside(x, y, 128, ry, 40, 13)) { fs_setting_set(SET_MYTHEME + 12, fs_setting_get(SET_MYTHEME + 12) == 1 ? 0 : 1); desk_set_look(10, desk_wallpaper()); return; }
-    if (inside(x, y, 6, ry + 26, 70, 14)) { set_tab = 0; desk_redraw(); }
-}
 void set_click(int x, int y)
 {
     for (int i = 0; i < 7; i++)
@@ -937,12 +906,16 @@ void set_click(int x, int y)
             return;
         }
     if (set_tab == 6) { wifiw_click(x - 4, y - 24); return; }
-    if (set_tab == 7) { mytheme_click(x, y - 24); return; }
+    int a[2] = { x, y - 24 };
+    if (set_tab == 7) { if (kbd_op(KBD_GNOME, 9, (long)a)) { set_tab = 0; desk_redraw(); } return; }
+    if (set_tab == 4) { kbd_op(KBD_UPD, 1, (long)a); return; }
     int ty = 24;
     if (set_tab == 0) {
+        if (kbd_op(KBD_GNOME, 7, (long)a)) return;
         int t = desk_theme(), w = desk_wallpaper();
-        for (int i = 0; i < 14; i++)
-            if (inside(x, y, 119 + i * 16, ty + 2, 14, 14)) t = i;
+        for (int i = 0; i < THEMES; i++)
+            if (inside(x, y, 118 + i * 13, ty + 2, 13, 14)) t = i;
+        if (t == 14 && desk_theme() != 14) w = 13;          /* (4.7) к Frutiger Aero — свои обои */
         if (t == 10) {                                      /* (4.1) своя тема */
             int empty = 1;
             for (int k = 0; k < 12; k++) if (fs_setting_get(SET_MYTHEME + k)) empty = 0;
@@ -972,11 +945,13 @@ void set_click(int x, int y)
             fs_setting_set(SET_BIGFONT, !was);
             desk_bigfont_changed(was);
         }
+        if (vga_hires() && inside(x, y, 344, ty + 79, 40, 13)) fs_setting_set(SET_GLASS, fs_setting_get(SET_GLASS) != 1);
         if (inside(x, y, 118, ty + 97, 40, 13)) fs_setting_set(SET_ANIM_OFF, !fs_setting_get(SET_ANIM_OFF));
         if (inside(x, y, 344, ty + 61, 40, 13)) { fs_setting_set(SET_SHARP, !fs_setting_get(SET_SHARP)); sysfont_load(); }
         if (vga_hires()) {                          /* размер экрана: Авто, 640x480 ... 1920x1200 (что можно) */
             int r = fs_setting_get(SET_RES), d = inside(x, y, 118, ty + 115, 14, 13) ? -1 : inside(x, y, 270, ty + 115, 14, 13) ? 1 : 0;
-            if (d) {
+            if (d && vga_vesa) { if (!kbd_op(KBD_PANEL, 2, d)) notify("The BIOS gives only this screen size"); }   /* (4.7) */
+            else if (d) {
                 int list[RES_N + 1], n = 0, at = 0;
                 list[n++] = RES_AUTO;
                 for (int i = 0; i < RES_N; i++) if (vga_res_ok(i)) list[n++] = i;
@@ -998,10 +973,9 @@ void set_click(int x, int y)
             fs_setting_set(SET_DISPLAY_OFF, offs[k] == 0 ? 255 : offs[k] == 15 ? 0 : offs[k]);
     } else if (set_tab == 1) {
         if (inside(x, y, 118, ty + 1, 40, 13)) fs_setting_set(SET_SOUND_OFF, !fs_setting_get(SET_SOUND_OFF));
-        if (inside(x, y, 118, ty + 41, 40, 13)) fs_setting_set(SET_CLICK_OFF, fs_setting_get(SET_CLICK_OFF) != 1);
         if (inside(x, y, 118, ty + 21, 40, 13)) {
             static const int tune[4] = { 523, 659, 784, 1047 };
-            for (int i = 0; i < 4; i++) sound_fx(tune[i], 90);
+            for (int i = 0; i < 4; i++) sound_note(tune[i], 150);   /* ждать конца ноты: иначе у звуковой карты слышна только последняя */
         }
     } else if (set_tab == 2) {
         if (inside(x, y, 230, ty + 131, 40, 13)) fs_setting_set(SET_SESSION_OFF, !fs_setting_get(SET_SESSION_OFF));
@@ -1055,7 +1029,6 @@ void set_click(int x, int y)
         else for (int i = 0; i < LANG_N; i++)
             if (inside(x, y, 6 + (i % 5) * 72, ty + 18 + (i / 5) * 16, 70, 14)) lang_set(i);
     }
-    sound_click(880, 40);
     desk_redraw();
 }
 

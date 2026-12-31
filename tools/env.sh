@@ -20,6 +20,10 @@ wrap() {                    # wrap ИМЯ команда... — обёртка, 
 }
 if [ "$(uname)" = Linux ]; then
     export PATH="$PWD/build/bin:$PATH"
+    mkdir -p build/bin                       # stat -f%z и sed -i '' из macOS — на Linux по-своему
+    printf '#!/bin/sh\ncase "$1" in -f%%z) shift;; -f) shift 2;; *) exec /usr/bin/stat "$@";; esac\nfor f; do echo $(($(wc -c < "$f"))); done\n' > build/bin/stat
+    printf '#!/bin/sh\nif [ "$1" = -i ] && [ -z "$2" ]; then shift 2; exec /bin/sed -i "$@"; fi\nexec /bin/sed "$@"\n' > build/bin/sed
+    chmod +x build/bin/stat build/bin/sed
     wrap i386-elf-gcc gcc -m32 -fno-pie -fcf-protection=none -fno-asynchronous-unwind-tables
     wrap i386-elf-ld ld -m elf_i386
     wrap i386-elf-objcopy objcopy

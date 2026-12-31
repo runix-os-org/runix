@@ -20,6 +20,9 @@ static int len, undo_len, undo_cur, cur, anchor = -1, top, left, rows = 10, cols
 static char path[FS_PATH_MAX], status[60], findq[40];
 static int gutter;                                  /* ширина полосы номеров строк (у кода) */
 static int lh = 10;
+extern int doc_lossy;
+static int opened;                                  /* последнее открытие удалось (а не «отмена» у пароля) */
+static int locked, lossy, win_w, win_h;           /* (4.7) документ под паролем; часть знаков не показать; размер окна */
 
 static int sel_from(void) { return anchor < 0 ? cur : anchor < cur ? anchor : cur; }
 static int sel_to(void)   { return anchor < 0 ? cur : anchor > cur ? anchor : cur; }
@@ -67,7 +70,8 @@ static void follow(void)
     if (c >= left + cols) left = c - cols + 1;
 }
 
-const char *notepad_path(void) { return modified ? "" : path; }
+const char *notepad_path(void) { return modified || locked ? "" : path; }
+static int store(void) { return locked ? doc_lock_write(path, text, len, 0) : doc_write(path, text, len); }
 
 /* Автосохранение: через 10 секунд после правки текст сам ложится на диск.
    У файла с именем — в сам файл; у нового (без имени) — в черновик /var/draft.txt,
@@ -81,26 +85,43 @@ static void autosave(void)
     if (timer_ticks() - edit_since < 10 * TIMER_HZ || timer_ticks() - last_auto < 10 * TIMER_HZ) return;
     last_auto = timer_ticks();
     edit_since = 0;
-    if (path[0]) { int o_ = office_write_text(path, text, len); if (o_ == 1 || (o_ == -1 && fs_write_file(path, text, len))) { modified = 0; ksprintf(status, "%s", T("Saved automatically")); } }
-    else if (fs_write_file(DRAFT, text, len)) ksprintf(status, "%s", T("Draft saved"));
+    if (path[0] && !lossy) { if (store()) { modified = 0; ksprintf(status, "%s", T("Saved automatically")); } }
+    else if (!locked && fs_write_file(DRAFT, text, len)) ksprintf(status, "%s", T("Draft saved"));
 }   /* для сеанса: только сохранённый файл */
 
 void notepad_open(const char *p)
 {
-    len = 0; cur = 0; anchor = -1; top = left = 0; modified = 0; status[0] = 0;
+    int un = -1;
+    opened = 0;
+    if (p && p[0] && doc_locked(p)) {                       /* (4.7) под паролем: спросить (старый текст в окне пока цел) */
+        char pw[42]; pw[0] = 0;
+        const char *q = "Password of the document";
+        while (un < 0) {
+            desk_prompt_hide = 1;
+            int go = desk_prompt(q, pw, 40);
+            desk_prompt_hide = 0;
+            if (!go) { wipe(pw, sizeof pw); return; }
+            un = doc_unlock(p, pw, undo_text, MAXT);
+            wipe(pw, sizeof pw);
+            q = "Wrong password, try again";
+        }
+        memcpy(text, undo_text, un);
+    }
+    len = 0; cur = 0; anchor = -1; top = left = 0; modified = 0; status[0] = 0; locked = un >= 0; lossy = 0;
     if (p && p[0]) {
         ksprintf(path, "%s", p);
-        int n = office_read_text(p, text, MAXT);          /* (с 3.0) Word, LibreOffice, RTF — как текст */
-        if (n == -2) ksprintf(status, "%s", T("Could not read this document"));
-        else if (n >= 0) ksprintf(status, "%s", T("Document: only the text is shown"));
-        if (n == -1) n = fs_read_file(p, text, MAXT);
-        if (n >= 0) len = n; else if (!status[0]) ksprintf(status, "%s", fs_error());
+        int n = locked ? un : doc_read(p, text, MAXT);     /* Word, LibreOffice, RTF, простой текст */
+        lossy = doc_lossy;
+        if (n >= 0) len = n;
+        else { ksprintf(status, "%s", n == -1 ? fs_error() : T(n == -2 ? "Could not read this document" : n == -4 ? "The text is too big (64 KB)" : "This file is not a text")); path[0] = 0; }   /* имя забыть: не записать поверх */
+        if (lossy) ksprintf(status, "%s", T("Some signs can not be shown"));
         for (int i = 0; i < len; i++) if (text[i] == '\r') text[i] = ' ';
     } else {
         path[0] = 0;
         int n = fs_read_file(DRAFT, text, MAXT);          /* прошлый несохранённый текст */
         if (n > 0) { len = n; modified = 1; ksprintf(status, "%s", T("Unsaved text restored")); }
     }
+    opened = 1;
     edit_since = 0;
     snapshot();
     desk_open(APP_NOTEPAD);
@@ -109,15 +130,40 @@ void notepad_open(const char *p)
 
 static void save(void)
 {
-    if (!path[0]) {
-        char n[40] = "note.txt";
-        if (!desk_prompt("Save as (file name)", n, 38)) return;
+    if (!path[0] || lossy) {                             /* часть знаков пропала бы — спросить имя, оригинал сам не трогаем */
+        char n[FS_PATH_MAX];
+        ksprintf(n, "%s", path[0] ? path : "note.txt");
+        if (!desk_prompt("Save as (file name)", n, path[0] ? FS_PATH_MAX - 2 : 38)) return;
+        lossy = 0;
         if (n[0] == '/') ksprintf(path, "%s", n);
         else ksprintf(path, "%s%s%s", fs_cwd(), strcmp(fs_cwd(), "/") ? "/" : "", n);
     }
-    int o = office_write_text(path, text, len);          /* (с 3.0) .docx / .rtf — для Word, Pages, TextEdit */
-    if (o == 1 || (o == -1 && fs_write_file(path, text, len))) { modified = 0; ksprintf(status, "%s", T("Saved")); u32 sz; if (fs_stat(DRAFT, &sz) == 1) fs_remove(DRAFT); }
+    if (store()) { modified = 0; ksprintf(status, "%s", T("Saved")); u32 sz; if (fs_stat(DRAFT, &sz) == 1) fs_remove(DRAFT); }
     else ksprintf(status, "%s", fs_error());
+}
+
+/* (4.7) Ctrl+L или кнопка внизу: закрыть документ паролем, а закрытый — открыть насовсем */
+static void lock_click(void)
+{
+    char a[42], b[42]; a[0] = b[0] = 0;
+    if (locked) {
+        if (!desk_confirm("Remove the password?")) return;
+        locked = 0;
+        if (store()) { modified = 0; ksprintf(status, "%s", T("The password is removed")); }
+        else { locked = 1; ksprintf(status, "%s", fs_error()); }
+        return;
+    }
+    if (!path[0] || lossy) save();
+    if (!path[0] || lossy) return;
+    desk_prompt_hide = 1;
+    int go = desk_prompt("New password (do not forget it!)", a, 40) && desk_prompt("The same password again", b, 40);
+    desk_prompt_hide = 0;
+    if (go && strcmp(a, b)) ksprintf(status, "%s", T("The passwords are different"));
+    else if (go) {
+        if (doc_lock_write(path, text, len, a)) { u32 sz; locked = 1; modified = 0; ksprintf(status, "%s", T("Closed with a password")); if (fs_stat(DRAFT, &sz) == 1) fs_remove(DRAFT); }
+        else ksprintf(status, "%s", fs_error());
+    }
+    wipe(a, sizeof a); wipe(b, sizeof b);
 }
 
 /* ------------------------------------------------------------
@@ -260,6 +306,7 @@ void notepad_draw(int x, int y, int w, int h)
 }
 static void notepad_draw_inner(int x, int y, int w, int h)
 {
+    win_w = w; win_h = h;
     int big = fs_setting_get(SET_BIGFONT);
     int lang = code_lang(), gw = lang ? 32 : 0;     /* у кода — номера строк слева */
     gutter = gw;
@@ -292,11 +339,13 @@ static void notepad_draw_inner(int x, int y, int w, int h)
             int px = x + 4 + gw + (c - left) * 8, py = y + 2 + r * lh;
             u8 fg = lang && c < 511 ? colors[c] : BLACK;
             if (i < e && sel && i >= sf && i < st) gfx_rect(px, py - 1, 8, lh, LIGHTCYAN);
-            if (i < e && (u8)text[i] > ' ') {
+            int sm = i < e && !lang && !(rt && c < 512 && rst[c]) ? smile_at(text, i, e) : -1;
+            if (sm >= 0) { smile_draw(px + 3, py + (big ? 3 : 0), sm, 1); if (i + 1 == cur) gfx_rect(px + 8, py - 1, 2, lh, RED); c++; }   /* (4.7) смайлик занимает две клетки */
+            else if (i < e && (u8)text[i] > ' ') {
                 if (rt && c < 512 && rst[c]) rich_char(px, py, text[i], rst[c], big);
                 else if (big) gfx_char16(px, py, text[i], fg); else gfx_char(px, py, text[i], fg);
             }
-            if (i == cur) gfx_rect(px, py - 1, 2, lh, RED);        /* курсор */
+            if (i == cur && i <= e) gfx_rect(px, py - 1, 2, lh, RED);        /* курсор */
         }
         if (e >= len) break;
         p = e + 1;
@@ -304,8 +353,10 @@ static void notepad_draw_inner(int x, int y, int w, int h)
     char s[100];
     const char *nm = path[0] ? path : T("(new text)");
     ksprintf(s, "%s%s  %s %d:%d  %s", modified ? "*" : "", nm, T("line"), line_of(cur) + 1, cur - line_start(cur) + 1, status[0] ? status : rt ? "^B bold ^K italic ^E heading ^S" : "^S ^F ^Z ^C ^V");
-    s[(w - 8) / 8] = 0;
+    if (!path[0] && status[0] && !len) ksprintf(s, "%s", status);        /* не открылось: причина целиком */
+    s[w > 96 ? (w - 80) / 8 : 1] = 0;
     gfx_text(x + 4, y + h - 10, s, status[0] ? BLUE : DARKGRAY);
+    gfx_button(x + w - 70, y + h - 12, 60, 12, T("Password"), locked ? GREEN : DARKGRAY);
 }
 
 /* Точка окна -> место в тексте */
@@ -320,6 +371,7 @@ static int point_to_pos(int x, int y)
 
 void notepad_click(int x, int y)
 {
+    if (y >= win_h - 12) { if (x >= win_w - 70 && x < win_w - 10) { lock_click(); desk_redraw(); } return; }
     cur = point_to_pos(x, y);
     anchor = cur;                                       /* начало возможного выделения мышью */
     status[0] = 0;
@@ -384,6 +436,8 @@ int notepad_key(int k)
         anchor = -1; modified = 1;
         break;
     }
+    case 28: if (opened) lock_click(); break;                               /* из меню Файлов */
+    case 12: lock_click(); break;                                          /* Ctrl+L — пароль */
     case 19: save(); break;                                                 /* Ctrl+S */
     case 6: if (desk_prompt("Find", findq, 38)) find_next(); break;         /* Ctrl+F */
     case 7: find_next(); break;                                             /* Ctrl+G — дальше */

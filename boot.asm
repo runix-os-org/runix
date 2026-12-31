@@ -116,6 +116,7 @@ start:
     int 0x13
     dec di
     jnz .try
+.bad:
     mov si, msg_error
     call print
     jmp $
@@ -123,6 +124,11 @@ start:
     inc bp
     cmp bp, KERNEL_SECTORS
     jb .next
+
+    push word KERNEL_SEG ; (4.7) вместо ядра нули (стёрто)? — сказать, а не молча зависнуть
+    pop es
+    cmp byte [es:0], 0
+    je .bad
 
     ; --- шрифт 8x8 (буквы 0..127) — BIOS говорит, где он: ES:BP ---
     mov ax, 0x1130
@@ -211,8 +217,8 @@ gdt_desc:
     dd gdt                      ; адрес таблицы
 
 boot_drive  db 0
-msg_loading db 'Loading Runix C kernel...', 13, 10, 0
-msg_error   db 'Disk read error!', 0
+msg_loading db 'Loading Runix...', 13, 10, 0
+msg_error   db 'Kernel read error!', 0
 
 ; Таблица для "расширенного чтения" с жёсткого диска
 dap:        db 16, 0

@@ -22,6 +22,7 @@ static int scheme_len(const char *u)
 static void resolve_to(const char *rel, const char *base, char *out, int max)
 {
     int bl = strlen(base);
+    if (bl > 2000) { ksprintf_n(out, max, "%s", rel); return; }   /* (4.6) длинная основа: писали мимо tmp */
     while (*rel == ' ' || *rel == '\n' || *rel == '\t') rel++;
     if (scheme_len(rel)) { ksprintf_n(out, max, "%s", rel); return; }
     int sl = scheme_len(base);
@@ -169,6 +170,7 @@ NATIVE(r_fetch)
 {
     UNUSED; struct jstr *u = js_tostr(ARG(0)), *m = js_tostr(ARG(1));
     char full[2048]; resolve_to(u->d, page_url, full, sizeof full);   /* (4.4) было 800: адрес видео YouTube обрезался -> 403 */
+    if ((full[0] | 32) == 'f' && (full[1] | 32) == 'i' && (full[2] | 32) == 'l' && (full[3] | 32) == 'e' && full[4] == ':') return js_null;   /* (4.6) сайт читал бы файлы с диска */
     struct jstr *body;
     int st;
     if (m->len && strcmp(m->d, "GET") && strcmp(m->d, "HEAD")) {
@@ -295,18 +297,65 @@ NATIVE(r_vplay)                                         /* __r.vplay(src): иг�
     return js_undef;
 }
 static const char prelude_media[] =
+/* (4.7) чего не хватало сайтам: методы массивов ES2023, Reflect, части Math, structuredClone со всеми видами данных */
+"(()=>{const D=(o,m)=>{for(const k of Object.keys(m))if(!(k in o))Object.defineProperty(o,k,{value:m[k],writable:true,configurable:true,enumerable:false})},A=Array.prototype;"
+"D(A,{toSorted(f){return this.slice().sort(f)},toReversed(){return this.slice().reverse()},toSpliced(...a){const r=this.slice();r.splice(...a);return r},"
+"with(i,v){const r=this.slice(),n=r.length;i=Math.trunc(i)||0;if(i<0)i+=n;if(i<0||i>=n)throw new RangeError('Invalid index');r[i]=v;return r},"
+"copyWithin(t,s,e){const n=this.length,F=(x,d)=>{x=x===undefined?d:Math.trunc(x)||0;return x<0?Math.max(n+x,0):Math.min(x,n)};t=F(t,0);const c=this.slice(F(s,0),F(e,n));for(let i=0;i<c.length&&t+i<n;i++)this[t+i]=c[i];return this}});"
+"D(Object,{groupBy(l,f){const r={};let i=0;for(const x of l){const k=f(x,i++);(r[k]||(r[k]=[])).push(x)}return r},"
+"getOwnPropertyDescriptors(o){const r={};for(const k of Object.getOwnPropertyNames(o))r[k]=Object.getOwnPropertyDescriptor(o,k);return r},isExtensible(o){return !Object.isFrozen(o)},isSealed(o){return Object.isFrozen(o)}});"
+"D(Map,{groupBy(l,f){const r=new Map();let i=0;for(const x of l){const k=f(x,i++);if(r.has(k))r.get(k).push(x);else r.set(k,[x])}return r}});"
+"D(Promise,{withResolvers(){const r={};r.promise=new Promise((a,b)=>{r.resolve=a;r.reject=b});return r}});"
+"D(Math,{imul(a,b){a|=0;b|=0;return((a&65535)*(b&65535)+((((a>>>16)*(b&65535)+(a&65535)*(b>>>16))&65535)*65536))|0},"
+"clz32(x){x=x>>>0;let n=32;while(x){n--;x=x>>>1}return n},sinh(x){return(Math.exp(x)-Math.exp(-x))/2},cosh(x){return(Math.exp(x)+Math.exp(-x))/2},"
+"tanh(x){if(x>20)return 1;if(x<-20)return -1;const a=Math.exp(x),b=Math.exp(-x);return(a-b)/(a+b)},asinh(x){return x===0||!isFinite(x)?x:x<0?-Math.log(-x+Math.sqrt(x*x+1)):Math.log(x+Math.sqrt(x*x+1))},"
+"acosh(x){return Math.log(x+Math.sqrt(x*x-1))},atanh(x){return Math.log((1+x)/(1-x))/2},"
+"log1p(x){return Math.abs(x)<1e-5?x-x*x/2:Math.log(1+x)},expm1(x){return Math.abs(x)<1e-5?x+x*x/2:Math.exp(x)-1}});"
+"if(!('Reflect'in globalThis))Object.defineProperty(globalThis,'Reflect',{writable:true,configurable:true,value:{get(o,k,r){return o[k]},set(o,k,v){o[k]=v;return true},has(o,k){return k in o},deleteProperty(o,k){return delete o[k]},"
+"ownKeys(o){return Object.getOwnPropertyNames(o)},apply(f,t,a){return Function.prototype.apply.call(f,t,a)},construct(f,a,n){const o=new f(...a);if(n&&n!==f)Object.setPrototypeOf(o,n.prototype);return o},"
+"getPrototypeOf(o){return Object.getPrototypeOf(o)},setPrototypeOf(o,p){Object.setPrototypeOf(o,p);return true},defineProperty(o,k,d){try{Object.defineProperty(o,k,d);return true}catch(e){return false}},"
+"getOwnPropertyDescriptor(o,k){return Object.getOwnPropertyDescriptor(o,k)},isExtensible(o){return Object.isExtensible(o)},preventExtensions(o){Object.preventExtensions(o);return true}}});"
+"const X=AggregateError;globalThis.AggregateError=function AggregateError(l,m,o){const e=new X(m,o);e.errors=[...l];return e};globalThis.AggregateError.prototype=X.prototype;X.prototype.constructor=globalThis.AggregateError;"
+"globalThis.structuredClone=v=>{const m=new Map(),C=v=>{if(typeof v==='function')throw new DOMException('The object could not be cloned.','DataCloneError');if(v===null||typeof v!=='object')return v;if(m.has(v))return m.get(v);let r;"
+"if(v instanceof Date)return new Date(v.getTime());if(v instanceof RegExp)return new RegExp(v.source,v.flags);if(v instanceof ArrayBuffer)return v.slice(0);if(ArrayBuffer.isView(v))return v.slice?v.slice():v;"
+"if(v instanceof Map){r=new Map();m.set(v,r);for(const[a,b]of v)r.set(C(a),C(b));return r}if(v instanceof Set){r=new Set();m.set(v,r);for(const a of v)r.add(C(a));return r}"
+"if(v instanceof Error){r=new v.constructor(v.message);r.stack=v.stack;return r}r=Array.isArray(v)?[]:{};m.set(v,r);if(Array.isArray(v))r.length=v.length;for(const k of Object.keys(v))r[k]=C(v[k]);return r};return C(v)};"
+"})();"
 /* (4.4) Intl — самое простое (плееру YouTube нужен для создания), английский вид; SVG-атрибуты с пространством имён */
 "(()=>{const L=l=>Array.isArray(l)?l[0]:l||'en-US',S=c=>{c.supportedLocalesOf=l=>l==null?[]:[].concat(l);return c},"
 "R=(t,o,x)=>Object.assign({locale:t._l,numberingSystem:'latn'},x,t._o);"
-"class NumberFormat{constructor(l,o){this._l=L(l);this._o=o||{}}format(n){const o=this._o;n=Number(n);if(o.style==='percent')n*=100;"
-"let mx=o.maximumFractionDigits!=null?o.maximumFractionDigits:o.style==='percent'?0:3,mn=o.minimumFractionDigits||0,sf='';"
-"if(o.notation==='compact'){const a=Math.abs(n);for(const[v,k]of[[1e12,'T'],[1e9,'B'],[1e6,'M'],[1e3,'K']])if(a>=v){n/=v;sf=k;mx=a/v<10?1:0;break}}"
-"let s=Number(n.toFixed(Math.min(20,mx))).toLocaleString();const d=s.indexOf('.');let f=d<0?0:s.length-d-1;if(f<mn)s+=(d<0?'.':'')+'0'.repeat(mn-f);"
-"return s+sf+(o.style==='percent'?'%':'')+(o.style==='currency'?' '+(o.currency||''):'')}formatToParts(n){return[{type:'integer',value:this.format(n)}]}resolvedOptions(){return R(this,this._o,{style:'decimal'})}}"
-"class DateTimeFormat{constructor(l,o){this._l=L(l);this._o=o||{}}format(d){d=d===undefined?new Date():new Date(d);const o=this._o;"
-"if(o.hour||o.minute||o.timeStyle)return o.year||o.month||o.day||o.dateStyle?d.toLocaleString():d.toLocaleTimeString();return d.toLocaleDateString()}"
+"const RU=l=>/^(ru|uk|be)/.test(String(l||'')),CUR={USD:'$',EUR:'€',GBP:'£',JPY:'¥',CNY:'CN¥',RUB:'₽',UAH:'₴',KZT:'₸',INR:'₹',KRW:'₩'};"
+/* (4.7) 1,234.50 и $1,234.50; по-русски — 1 234,50 и 1 234,50 ₽ */
+"class NumberFormat{constructor(l,o){this._l=L(l);this._o=o||{}}format(n){const o=this._o,ru=RU(this._l),cu=o.style==='currency';n=Number(n);if(n!==n)return'NaN';if(o.style==='percent')n*=100;const ng=n<0;n=Math.abs(n);"
+"if(n===Infinity)return(ng?'-':'')+'∞';let mn=o.minimumFractionDigits!=null?+o.minimumFractionDigits:cu&&o.maximumFractionDigits==null&&o.currency!=='JPY'&&o.currency!=='KRW'?2:0,"
+"mx=o.maximumFractionDigits!=null?+o.maximumFractionDigits:cu?(o.currency==='JPY'||o.currency==='KRW'?0:2):o.style==='percent'?0:3,sf='';if(mx<mn)mx=mn;"
+"if(o.notation==='compact'){for(const[v,k]of[[1e12,ru?' трлн':'T'],[1e9,ru?' млрд':'B'],[1e6,ru?' млн':'M'],[1e3,ru?' тыс.':'K']])if(n>=v){n/=v;sf=k;break}mn=0;mx=n<10&&(sf||n%1)?1:0}"
+"let s=o.maximumSignificantDigits?String(Number(n.toPrecision(o.maximumSignificantDigits))):n.toFixed(Math.min(20,mx)),d=s.indexOf('.'),i=d<0?s:s.slice(0,d),f=d<0?'':s.slice(d+1);while(f.length>mn&&f[f.length-1]==='0')f=f.slice(0,-1);"
+"i=i.padStart(o.minimumIntegerDigits||1,'0');if(o.useGrouping!==false&&!(ru&&i.length<5))i=i.replace(/\\B(?=(\\d{3})+$)/g,ru?'\\u00a0':',');s=i+(f?(ru?',':'.')+f:'')+sf;const c=o.currencyDisplay==='code'?o.currency:CUR[o.currency]||o.currency;"
+"if(cu)s=ru?s+'\\u00a0'+c:c+(c.length>1&&/[A-Z]$/.test(c)?'\\u00a0':'')+s;else if(o.style==='percent')s+=ru?'\\u00a0%':'%';else if(o.style==='unit')s+=' '+(o.unit||'');"
+"return(ng&&/[1-9]/.test(s)?'-':o.signDisplay==='always'||o.signDisplay==='exceptZero'&&n?'+':'')+s}formatToParts(n){return[{type:'integer',value:this.format(n)}]}resolvedOptions(){return R(this,this._o,{style:'decimal'})}}"
+"const MO=[['January','February','March','April','May','June','July','August','September','October','November','December'],['января','февраля','марта','апреля','мая','июня','июля','августа','сентября','октября','ноября','декабря']],"
+"MR=['январь','февраль','март','апрель','май','июнь','июль','август','сентябрь','октябрь','ноябрь','декабрь'],WD=[['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'],['воскресенье','понедельник','вторник','среда','четверг','пятница','суббота']],WS=['вс','пн','вт','ср','чт','пт','сб'],p2=x=>String(x).padStart(2,'0');"
+"class DateTimeFormat{constructor(l,o){this._l=L(l);this._o=o||{}}format(d){d=d===undefined?new Date():new Date(d);if(isNaN(d))throw new RangeError('Invalid time value');let o=this._o;const ru=RU(this._l),k=ru?1:0;"
+"if(o.dateStyle||o.timeStyle){const q=o.dateStyle,t=o.timeStyle;o=Object.assign({},q==='short'?{year:'2-digit',month:ru?'2-digit':'numeric',day:ru?'2-digit':'numeric'}:q?{year:'numeric',month:q==='medium'?'short':'long',day:'numeric',weekday:q==='full'?'long':undefined}:{},t?{hour:'numeric',minute:'2-digit',second:t==='short'?undefined:'2-digit'}:{},{hour12:o.hour12})}"
+"const any=o.year||o.month||o.day||o.weekday,tm=o.hour||o.minute||o.second;if(!any&&!tm)o=Object.assign({year:'numeric',month:ru?'2-digit':'numeric',day:ru?'2-digit':'numeric'},o);"
+"const Y=d.getFullYear(),M=d.getMonth(),y=o.year?(o.year==='2-digit'?p2(Y%100):String(Y)):'',D=o.day?(o.day==='2-digit'?p2(d.getDate()):String(d.getDate())):'';let w='',s='';"
+"if(o.weekday)w=o.weekday==='long'?WD[k][d.getDay()]:ru?WS[d.getDay()]:WD[0][d.getDay()].slice(0,o.weekday==='narrow'?1:3);"
+"if(o.month==='long'||o.month==='short'||o.month==='narrow'){let m=o.month==='long'?(ru&&!D?MR[M]:MO[k][M]):ru?(M===4?'мая':MO[1][M].slice(0,M===8||M===10?4:3)+'.'):MO[0][M].slice(0,o.month==='narrow'?1:3);"
+"s=/GB|AU|NZ/.test(this._l)?[D,m,y].filter(x=>x).join(' '):ru?[D,m,y&&(D?y+' г.':y+' г.')].filter(x=>x).join(' '):D?m+' '+D+(y?', '+y:''):m+(y?' '+y:'')}"
+"else{const m=o.month?(o.month==='2-digit'?p2(M+1):String(M+1)):'';s=(ru?[D,m,y]:/GB|AU|NZ|FR|ES|IT/.test(this._l)?[p2(D),p2(m),y]:[m,D,y]).filter(x=>x&&x!=='00').join(ru||/^de/.test(this._l)?'.':'/')}"
+"if(w)s=s?w+', '+s:w;if(o.hour||o.minute||o.second){const h=d.getHours(),h12=o.hour12!=null?o.hour12:o.hourCycle?o.hourCycle[1]==='1'||o.hourCycle==='h12':/US|^en$/.test(this._l),H=h12?h%12||12:h,a=[];"
+"if(o.hour)a.push(o.hour==='2-digit'||!h12?p2(H):String(H));if(o.minute)a.push(p2(d.getMinutes()));if(o.second)a.push(p2(d.getSeconds()));let t=a.join(':');if(h12&&o.hour)t+=' '+(h<12?'AM':'PM');s=s?s+', '+t:t}return s}"
 "formatToParts(d){return[{type:'literal',value:this.format(d)}]}formatRange(a,b){return this.format(a)+' - '+this.format(b)}"
 "resolvedOptions(){return R(this,0,{calendar:'gregory',timeZone:this._o.timeZone||'UTC'})}}"
+"{const Dp=Date.prototype,N=Number.prototype,nl=N.toLocaleString,T={hour:'numeric',minute:'2-digit',second:'2-digit'},DY={year:'numeric',month:'numeric',day:'numeric'};"
+"const H=(n,f)=>{const g=Dp[n];Object.defineProperty(Dp,n,{value:function(l,o){if(isNaN(this))return'Invalid Date';return l===undefined&&!o?g.call(this):new DateTimeFormat(l||navigator.language,f(o||{},RU(l||navigator.language))).format(this)},writable:true,configurable:true})},"
+"dy=r=>r?{year:'numeric',month:'2-digit',day:'2-digit'}:DY,hd=o=>o.year||o.month||o.day||o.weekday||o.dateStyle,ht=o=>o.hour||o.minute||o.second||o.timeStyle;"
+"H('toLocaleDateString',(o,r)=>hd(o)?o:Object.assign({},dy(r),o));H('toLocaleTimeString',(o,r)=>ht(o)?o:Object.assign({},T,o));H('toLocaleString',(o,r)=>hd(o)||ht(o)?o:Object.assign({},dy(r),T,o));"
+"Object.defineProperty(N,'toLocaleString',{value:function(l,o){return l===undefined&&!o?nl.call(this):new NumberFormat(l||navigator.language,o).format(this)},writable:true,configurable:true})}"
+/* (4.7) escape/unescape: по байту на букву, unescape(encodeURIComponent(s)) — так сайты делают UTF-8 для btoa */
+"globalThis.escape=s=>String(s).replace(/[^A-Za-z0-9@*_+\\-.\\/]/g,c=>{let r='';for(let i=0;i<c.length;i++){const u=c.charCodeAt(i);r+=u<256?'%'+u.toString(16).toUpperCase().padStart(2,'0'):'%u'+u.toString(16).toUpperCase().padStart(4,'0')}return r});"
+"globalThis.unescape=s=>String(s).replace(/%u([0-9a-f]{4})|%([0-9a-f]{2})/gi,(m,a,b)=>String.fromCharCode(parseInt(a||b,16)));"
 "class PluralRules{constructor(l,o){this._l=L(l);this._o=o||{}}select(n){return n===1?'one':'other'}resolvedOptions(){return R(this,0,{pluralCategories:['one','other']})}}"
 "class Collator{constructor(l,o){this._l=L(l);this._o=o||{};this.compare=(a,b)=>{a=String(a);b=String(b);if(this._o.sensitivity==='base'||this._o.sensitivity==='accent'){a=a.toLowerCase();b=b.toLowerCase()}return a<b?-1:a>b?1:0}}resolvedOptions(){return R(this,0,{})}}"
 "class RelativeTimeFormat{constructor(l,o){this._l=L(l);this._o=o||{}}format(v,u){u=String(u).replace(/s$/,'');const a=Math.abs(v),w=a+' '+u+(a===1?'':'s');return v<0||Object.is(v,-0)?w+' ago':'in '+w}"
@@ -327,12 +376,12 @@ static const char prelude_media[] =
 "return !c||c[1].split(',').every(x=>/^\\s*(avc1|avc3|mp4a)\\b/.test(x))};"
 "class SourceBuffer extends EventTarget{constructor(ms,k){super();this._ms=ms;this._k=k;this.updating=false;this.mode='segments';this.timestampOffset=0;this.appendWindowStart=0;this.appendWindowEnd=Infinity;"
 "this.onupdatestart=this.onupdate=this.onupdateend=this.onerror=this.onabort=null}"
-"get buffered(){const e=V(13,this._k)/1000;return new TimeRanges(e>0?[[0,e]]:[])}"
+"get buffered(){const r=[];for(let i=0;i<8;i++){const e=V(13,this._k|i<<1);if(e<=0)break;r.push([V(14,this._k|i<<1)/1000,e/1000])}return new TimeRanges(r)}"
 "appendBuffer(d){if(this.updating)throw new DOMException('This SourceBuffer is still processing an appendBuffer or remove operation.','InvalidStateError');"
 "if(this._ms.readyState==='ended')this._ms._set('open');if(this._ms.readyState!=='open')throw new DOMException('The MediaSource is not open.','InvalidStateError');"
 "const r=__r.mse(this._k,d);if(r===-2)throw new DOMException('The SourceBuffer is full (Runix keeps about 6 MB ahead).','QuotaExceededError');"
 "this.updating=true;fire(this,'updatestart');setTimeout(()=>{this.updating=false;if(r<0){fire(this,'error');fire(this,'updateend');this._ms.endOfStream('decode');return}fire(this,'update');fire(this,'updateend')},0)}"
-"remove(a,b){if(this.updating)throw new DOMException('busy','InvalidStateError');this.updating=true;fire(this,'updatestart');setTimeout(()=>{this.updating=false;fire(this,'update');fire(this,'updateend')},0)}"
+"remove(a,b){if(this.updating)throw new DOMException('busy','InvalidStateError');V(16,Math.round(a*1000));V(17+this._k,b<2e6?Math.round(b*1000):2e9);this.updating=true;fire(this,'updatestart');setTimeout(()=>{this.updating=false;fire(this,'update');fire(this,'updateend')},0)}"
 "abort(){if(this.updating){this.updating=false;fire(this,'abort');fire(this,'updateend')}}changeType(t){if(!ok(t))throw new DOMException('Runix plays only H.264 / AAC in MP4','NotSupportedError')}}"
 "class MediaSource extends EventTarget{constructor(){super();this.readyState='closed';this.sourceBuffers=[];this.activeSourceBuffers=this.sourceBuffers;this._d=NaN;"
 "this.onsourceopen=this.onsourceended=this.onsourceclose=null}"
@@ -351,10 +400,12 @@ static const char prelude_media[] =
 "URL.createObjectURL=o=>{const u='blob:runix/'+(++n);objs[u]=o;return u};URL.revokeObjectURL=u=>{delete objs[u]};URL._obj=u=>objs[u];"
 "const P=HTMLVideoElement.prototype,AP=HTMLAudioElement.prototype;let cur=null,tick=0,last=0;"
 "const mine=el=>el===cur&&(V(0)&1);"
+"const skd=el=>{if(el._sk&&!(V(0)&4)){el._sk=0;fire(el,'timeupdate');fire(el,'seeked')}};"
 "const poll=()=>{if(!cur){clearInterval(tick);tick=0;return}const el=cur,s=V(0);"
 "if(s&1){if(!el._ld){el._ld=1;fire(el,'loadedmetadata');fire(el,'loadeddata');fire(el,'canplay');fire(el,'canplaythrough')}"
 "if(s&8){if(!el._end){el._end=1;fire(el,'pause');fire(el,'ended')}}else el._end=0;"
 "const p=!!(s&2);if(p!==el._p){el._p=p;fire(el,p?'pause':'playing')}"
+"const q=V(15);if(q>=0){const p=document.querySelector('#movie_player');if(p&&p.seekTo)p.seekTo(q/1000,true);else el.currentTime=q/1000}skd(el);"
 "if(s&4){if(!el._w){el._w=1;fire(el,'waiting')}}else if(el._w){el._w=0;fire(el,'playing')}"
 "const t=V(1);if(t!==last){last=t;fire(el,'timeupdate')}}};"
 "const start=el=>{if(cur!==el){cur=el;el._ld=0;el._p=true;el._end=0;el._w=0}if(!tick)tick=setInterval(poll,250)};"
@@ -364,7 +415,7 @@ static const char prelude_media[] =
 "if(o instanceof MediaSource){this._ms=o;o._open(this)}else this._ms=null},configurable:true});"
 "Object.defineProperty(Q,'srcObject',{get(){return this._ms||null},set(o){if(o instanceof MediaSource)this.src=URL.createObjectURL(o);else{this._ms=null;this.removeAttribute('src')}},configurable:true});"
 "Object.defineProperty(Q,'currentSrc',{get(){return this.src},configurable:true});"
-"Object.defineProperty(Q,'currentTime',{get(){return mine(this)?V(1)/1000:this._ct||0},set(v){v=+v||0;if(mine(this)){V(5,Math.round(v*1000));fire(this,'seeking');fire(this,'seeked')}else this._ct=v},configurable:true});"
+"Object.defineProperty(Q,'currentTime',{get(){return mine(this)?V(1)/1000:this._ct||0},set(v){v=+v||0;if(mine(this)){V(5,Math.round(v*1000));this._sk=1;fire(this,'seeking');setTimeout(()=>skd(this),0)}else this._ct=v},configurable:true});"
 "Object.defineProperty(Q,'duration',{get(){if(this._ms)return this._ms._d;return mine(this)?V(2)/1000:NaN},configurable:true});"
 "Object.defineProperty(Q,'paused',{get(){return mine(this)?!!(V(0)&2):this!==cur||!(V(0)&32)},configurable:true});"
 "Object.defineProperty(Q,'ended',{get(){return mine(this)&&!!(V(0)&8)},configurable:true});"
@@ -372,7 +423,7 @@ static const char prelude_media[] =
 "Object.defineProperty(Q,'networkState',{get(){return mine(this)?1:this.src?2:0},configurable:true});"
 "Object.defineProperty(Q,'videoWidth',{get(){return this._ms||mine(this)?V(6):0},configurable:true});"
 "Object.defineProperty(Q,'videoHeight',{get(){return this._ms||mine(this)?V(7):0},configurable:true});"
-"Object.defineProperty(Q,'buffered',{get(){return this._ms&&this._ms.sourceBuffers[0]?this._ms.sourceBuffers[0].buffered:new TimeRanges(mine(this)?[[0,V(2)/1000]]:[])},configurable:true});"
+"Object.defineProperty(Q,'buffered',{get(){const b=this._ms&&this._ms.sourceBuffers;if(b&&b.length>1){const x=b[0].buffered._r,y=b[1].buffered._r,r=[];for(const p of x)for(const q of y){const s=Math.max(p[0],q[0]),e=Math.min(p[1],q[1]);if(e>s)r.push([s,e])}return new TimeRanges(r)}return b&&b[0]?b[0].buffered:new TimeRanges(mine(this)?[[0,V(2)/1000]]:[])},configurable:true});"
 "Object.defineProperty(Q,'seekable',{get(){const d=this.duration;return new TimeRanges(d>0&&isFinite(d)?[[0,d]]:[])},configurable:true});"
 "Object.defineProperty(Q,'played',{get(){return new TimeRanges([])},configurable:true});"
 "Q.play=function(){const s=src(this);if(!s)return Promise.reject(new DOMException('The element has no supported sources.','NotSupportedError'));"
@@ -383,7 +434,7 @@ static const char prelude_media[] =
 "for(const k of['volume','playbackRate','defaultPlaybackRate'])Object.defineProperty(Q,k,{get(){return this['_'+k]===undefined?1:this['_'+k]},set(v){this['_'+k]=+v;fire(this,k==='volume'?'volumechange':'ratechange')},configurable:true});"
 "for(const k of['muted','autoplay','loop','controls','playsInline','defaultMuted'])Object.defineProperty(Q,k,{get(){return this['_'+k]===undefined?this.hasAttribute(k.toLowerCase()):this['_'+k]},set(v){this['_'+k]=!!v},configurable:true});"
 "Object.defineProperty(Q,'preload',{get(){return this.getAttribute('preload')||'auto'},set(v){this.setAttribute('preload',v)},configurable:true});"
-"Object.defineProperty(Q,'error',{get(){return null},configurable:true});Object.defineProperty(Q,'seeking',{get(){return false},configurable:true});"
+"Object.defineProperty(Q,'error',{get(){return null},configurable:true});Object.defineProperty(Q,'seeking',{get(){return !!this._sk},configurable:true});"
 "Q.HAVE_NOTHING=0;Q.HAVE_METADATA=1;Q.HAVE_CURRENT_DATA=2;Q.HAVE_FUTURE_DATA=3;Q.HAVE_ENOUGH_DATA=4}"
 "window.MediaSource=MediaSource;window.SourceBuffer=SourceBuffer;window.TimeRanges=TimeRanges;window.SourceBufferList=Array;window.WebKitMediaSource=undefined})();";
 
@@ -561,6 +612,7 @@ void js_win_init(void)
 }
 
 /* ---------- скрипты страницы ---------- */
+static int js_heavy, js_code;                            /* (4.6) тяжёлая страница: по её размеру или по размеру скриптов (плеер YouTube: страница 157 КБ, скрипты 4 МБ) */
 void js_run_script_el(struct jobj *s, struct jstr *code, struct jstr *src)
 {
     extern int js_dispatch(jv target, jv ev);
@@ -575,6 +627,8 @@ void js_run_script_el(struct jobj *s, struct jstr *code, struct jstr *src)
             js_def_c(ev.u.o, "type", jstrv(js_atom_c("error")), 0);
         } else {
             /* (4.0) без копии в памяти дерева (у YouTube скрипты на 12 МБ): на время разбора и запуска — не собирать */
+            js_code += body->len;
+            if (!js_heavy && js_code > 512 * 1024) { js_heavy = 1; if (js_deadline) js_deadline = timer_ticks() + 18000; }
             int was = body->h.perm; body->h.perm = 1;
             js_eval_src(body->d, body->len, full);
             body->h.perm = was;
@@ -679,9 +733,8 @@ static void op_job(void *p)
     struct opjob *j = p;
     struct jcatch c; c.up = js_trap; c.val = js_undef;
     js_trap = &c;
-    static int heavy;                                    /* (4.1) тяжёлая страница (больше 256 КБ, как YouTube): таймерам — до 20 секунд */
-    if (j->op == 1) heavy = j->n > 256 * 1024;
-    js_deadline = timer_ticks() + (j->op == 1 ? (heavy ? 18000 : 1000) : heavy ? 6000 : 300);   /* 10 секунд на страницу (большую — 3 минуты), 3 — на щелчок; (4.4) таймеру тяжёлой — 60 (проверка BotGuard у YouTube на медленной машине) */
+    if (j->op == 1) { js_heavy = j->n > 256 * 1024; js_code = 0; }
+    js_deadline = timer_ticks() + (j->op == 1 ? (js_heavy ? 18000 : 1000) : js_heavy ? 6000 : 300);   /* 10 секунд на страницу (большую — 3 минуты), 3 — на щелчок; (4.4) таймеру тяжёлой — 60 (проверка BotGuard у YouTube на медленной машине) */
 #ifdef JS_HOST
     if (getenv("JST_NODEADLINE")) js_deadline = 0;
 #endif

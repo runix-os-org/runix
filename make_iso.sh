@@ -44,25 +44,28 @@ done
 KSIG=$(dirname $K)/runix-kernel.sig; [ -f $KSIG ] && python3 tools/fsput.py $IMG /sys/runix-kernel.sig $KSIG   # (4.5) подпись ядра (замок, kguard.c)
 for f in $EXTRA_BIN; do python3 tools/fsput.py $IMG "/bin/$(basename "$f")" "$f"; done   # (3.6) проверки: EXTRA_BIN="файл ..." — ещё программы в /bin
 for f in examples/*.bas; do python3 tools/fsput.py $IMG "/docs/basic/$(basename "$f")" "$f"; done
-for f in examples/*.bmp; do python3 tools/fsput.py $IMG "/docs/pictures/$(basename "$f")" "$f"; done
+for f in examples/*.bmp; do [ "$1" = "64" ] && [ $f = examples/sunset.bmp ] && continue; python3 tools/fsput.py $IMG "/docs/pictures/$(basename "$f")" "$f"; done
 for f in examples/*.mus; do python3 tools/fsput.py $IMG "/docs/music/$(basename "$f")" "$f"; done
 python3 tools/fsput.py $IMG /sys/ext.bin $EXTF
 python3 tools/fsput.py $IMG /sys/esp.rxz build/esp.rxz        # раздел EFI для install (делает make.sh)        # сжатый модуль (его делает make.sh)
 # (4.4) шрифты — сжатыми (RXZ1, sysfont.c распакует): на дискете тесно
-for ff in DejaVuSans DejaVuSans-Bold DejaVuSansMono; do python3 -c "import zlib,struct,sys; d=open('fonts/'+sys.argv[1]+'.ttf','rb').read(); open('build/'+sys.argv[1]+'.rxz','wb').write(b'RXZ1'+struct.pack('<I',len(d))+zlib.compress(d,9))" $ff; done
+for ff in DejaVuSans DejaVuSans-Bold DejaVuSansMono; do python3 -c "from tools import rzip;import zlib,struct,sys; d=open('fonts/'+sys.argv[1]+'.ttf','rb').read(); open('build/'+sys.argv[1]+'.rxz','wb').write(b'RXZ1'+struct.pack('<I',len(d))+rzip.compress(d,9))" $ff; done
 python3 tools/fsput.py $IMG /sys/font.ttf build/DejaVuSans.rxz
 python3 tools/fsput.py $IMG /sys/fontb.ttf build/DejaVuSans-Bold.rxz
 python3 tools/fsput.py $IMG /sys/fontm.ttf build/DejaVuSansMono.rxz
 python3 tools/fsput.py $IMG /sys/font-license.txt fonts/LICENSE-DejaVu.txt
-python3 -c "import zlib; open('build/brotli.dz','wb').write(zlib.compress(open('fonts/brotli.dic','rb').read(), 9))"
-python3 tools/fsput.py $IMG /sys/brotli.dz build/brotli.dz
+python3 -c "from tools import rzip;import zlib; open('build/brotli.dz','wb').write(rzip.compress(open('fonts/brotli.dic','rb').read(), 9))"
 for f in build/lang/*.txt build/lang/uni.fnt; do python3 tools/fsput.py $IMG /sys/$(basename $f) $f; done   # переводы (сжатые) и шрифт Юникода (make.sh)
 python3 tools/fsput.py $IMG /etc/ssl/roots.bin build/roots.bin
 [ "$1" = "64" ] || python3 tools/fsput.py $IMG /docs/pictures/sunset.bmp - >/dev/null 2>&1   # (4.5) 32 бита: место на Live CD — для Руни из Магазина (49 КБ)
 # (4.4) Wi-Fi Atheros: если тесно (64 бита) — уступает пример-картинка
-[ $SRV = 1 ] || python3 tools/fsput.py $IMG /sys/ath.bin $ATHF >/dev/null 2>&1 || { python3 tools/fsput.py $IMG /docs/pictures/sunset.bmp - >/dev/null 2>&1; python3 tools/fsput.py $IMG /sys/ath.bin $ATHF >/dev/null 2>&1 && echo "    /sys/ath.bin: место — вместо примера sunset.bmp"; } || echo "    /sys/ath.bin (Wi-Fi Atheros) не поместился"
+[ $SRV = 1 ] || python3 tools/fsput.py $IMG /sys/ath.bin $ATHF >/dev/null 2>&1 || { python3 tools/fsput.py $IMG /docs/pictures/sunset.bmp - >/dev/null 2>&1; python3 tools/fsput.py $IMG /sys/ath.bin $ATHF >/dev/null 2>&1 && echo "    /sys/ath.bin: место — вместо примера sunset.bmp"; } || { python3 tools/fsput.py $IMG /sys/brotli.dz - >/dev/null 2>&1; python3 tools/fsput.py $IMG /sys/ath.bin $ATHF >/dev/null 2>&1 && echo "    /sys/ath.bin: место — вместо словаря brotli.dz (браузер докачает)"; } || echo "    /sys/ath.bin (Wi-Fi Atheros) не поместился"
+python3 tools/fsput.py $IMG /sys/brotli.dz build/brotli.dz >/dev/null 2>&1 || echo "    /sys/brotli.dz не поместился — браузер докачает"   # (4.7) словарь — в конце, если влезет
 # (3.6) модуль JavaScript — последним и только если осталось место (иначе браузер скачает его сам, с проверкой подписи)
 [ $SRV = 1 ] || [ "$FLAV" = retro ] || python3 tools/fsput.py $IMG /sys/ext2.bin $EXT2F >/dev/null 2>&1 || echo "    /sys/ext2.bin не поместился — браузер скачает его при первой странице со скриптами"
+# (4.7) обои к теме Frutiger Aero: сколько поместится (32 бита — поменьше)
+A=pictures/aero64.webp; [ "$1" = "64" ] || A=pictures/aero32.webp
+[ $SRV = 1 ] || [ "$FLAV" = retro ] || python3 tools/fsput.py $IMG /sys/aero.web $A >/dev/null 2>&1 || echo "    /sys/aero.web не поместился — вместо него «Холмы» (обновление привезёт)"
 if [ $SRV = 1 ]; then                       # Runix Server: отметка + сразу консоль, без окна приветствия (людей рядом нет)
     printf 'on\n' > build/server.on
     python3 tools/fsput.py $IMG /server.on build/server.on >/dev/null

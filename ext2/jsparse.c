@@ -21,6 +21,7 @@ struct lex {
     int start, end;                     /* где токен в тексте */
     f64 num; struct jstr *s;            /* значение */
     int prev_t, prev_p;                 /* предыдущий токен (для / — деление или регулярное) */
+    unsigned long long pst; int ctl;    /* (4.7) скобки: была ли перед "(" if/while/for — тогда после ")" стоит регулярное */
 };
 static struct lex L;
 static const void *memchr_(const void *p, int c, int n);
@@ -65,7 +66,7 @@ static int hexv(int c) { return c >= '0' && c <= '9' ? c - '0' : (c | 32) >= 'a'
 /* строка с \-экранированием: s[0..n) -> новая строка */
 static struct jstr *unescape(const char *s, int n, int perm)
 {
-    static char buf[65536];
+    static char buf[32768];                              /* (4.7) было 64 КБ: модулю тесно; длиннее — в памяти дерева */
     char *o = n < (int)sizeof buf ? buf : js_ast_alloc(n + 4);
     int k = 0;
     for (int i = 0; i < n; i++) {
@@ -109,8 +110,47 @@ static int regex_ok(void)
         for (int i = 0; kw[i]; i++) if (L.s && !strcmp(L.s->d, kw[i])) return 1;
         return 0;
     }
+    if (L.prev_t == T_P && L.prev_p == P_RP && L.ctl) return 1;      /* if (x) /re/.test(y) */
     if (L.prev_t == T_P && (L.prev_p == P_RP || L.prev_p == P_RS || L.prev_p == P_RB || L.prev_p == P_INC || L.prev_p == P_DEC)) return 0;
     return 1;
+}
+
+/* (4.7) Конец шаблона: i — сразу после `, ответ — место закрывающей `. Внутри ${...} бывают строки, комментарии,
+   регулярные и новые шаблоны любой глубины; раньше апостроф во вложенном шаблоне ломал разбор всего скрипта. */
+static int skip_tpl(const char *s, int i, int n, int lvl);
+static int skip_expr(const char *s, int i, int n, int lvl)      /* i — сразу после "${", ответ — место закрывающей "}" */
+{
+    int depth = 0, prev = 0, w = 0;                      /* prev — последний значащий знак, w — где началось слово */
+    while (i < n) {
+        char c = s[i];
+        if (c == '}') { if (!depth--) return i; }
+        else if (c == '{') depth++;
+        else if (c == '"' || c == '\'') { for (i++; i < n && s[i] != c; i++) if (s[i] == '\\') i++; }
+        else if (c == '`') i = skip_tpl(s, i + 1, n, lvl + 1);
+        else if (c == '/' && i + 1 < n && s[i + 1] == '/') { while (i < n && s[i] != '\n') i++; continue; }
+        else if (c == '/' && i + 1 < n && s[i + 1] == '*') { i += 2; while (i + 1 < n && !(s[i] == '*' && s[i + 1] == '/')) i++; i += 2; continue; }
+        else if (c == '/') {
+            int re = !(idchar(prev) || prev == ')' || prev == ']' || prev == '}' || prev == '"' || prev == '\'' || prev == '`');
+            if (!re && idchar(prev)) { int e = i; while (e > w && !idchar((u8)s[e - 1])) e--; re = (e - w == 6 && (!memcmp(s + w, "return", 6) || !memcmp(s + w, "typeof", 6))); }
+            if (re) for (int cls = 0, j = i + 1; j < n && s[j] != '\n'; j++) {
+                if (s[j] == '\\') j++; else if (s[j] == '[') cls = 1; else if (s[j] == ']') cls = 0; else if (s[j] == '/' && !cls) { i = j; break; }
+            }
+        }
+        else if (c == ' ' || c == '\t' || c == '\n' || c == '\r') { i++; continue; }
+        if (idchar((u8)c) && (!i || !idchar((u8)s[i - 1]))) w = i;
+        prev = (u8)c; i++;
+    }
+    return n;
+}
+static int skip_tpl(const char *s, int i, int n, int lvl)
+{
+    if (lvl > 60) syntax("template is nested too deep");
+    for (; i < n; i++) {
+        if (s[i] == '\\') i++;
+        else if (s[i] == '`') return i;
+        else if (s[i] == '$' && i + 1 < n && s[i + 1] == '{') i = skip_expr(s, i + 2, n, lvl);
+    }
+    return n;
 }
 
 static void next(void)
@@ -185,22 +225,9 @@ static void next(void)
         L.t = T_STR; L.end = L.pos; return;
     }
     if (c == '`') {                                      /* шаблон: весь, с ${...} внутри */
-        int b = ++L.pos, depth = 0;
-        while (L.pos < n) {
-            char d = s[L.pos];
-            if (d == '\\') { L.pos += 2; continue; }
-            if (d == '\n') L.line++;
-            if (!depth && d == '`') break;
-            if (d == '$' && L.pos + 1 < n && s[L.pos + 1] == '{') { depth++; L.pos += 2; continue; }
-            if (depth && d == '{') depth++;
-            if (depth && d == '}') depth--;
-            if (depth && (d == '"' || d == '\'')) { L.pos++; while (L.pos < n && s[L.pos] != d) { if (s[L.pos] == '\\') L.pos++; L.pos++; } }
-            else if (depth && d == '`') {               /* шаблон в шаблоне */
-                L.pos++;
-                while (L.pos < n && s[L.pos] != '`') { if (s[L.pos] == '\\') L.pos++; L.pos++; }
-            }
-            L.pos++;
-        }
+        int b = ++L.pos;
+        L.pos = skip_tpl(s, b, n, 0);
+        for (int q = b; q < L.pos && q < n; q++) if (s[q] == '\n') L.line++;
         if (L.pos >= n) syntax("unterminated template");
         L.start = b; L.end = L.pos;
         L.pos++;
@@ -231,7 +258,10 @@ static void next(void)
         int l = plen[i];
         if (L.pos + l <= n && !memcmp(s + L.pos, puncts[i], l)) {
             if (i == P_OPT && L.pos + 2 < n && s[L.pos + 2] >= '0' && s[L.pos + 2] <= '9') continue;   /* a?.5:b */
-            L.pos += l; L.t = T_P; L.p = i; L.end = L.pos; return;
+            L.pos += l; L.t = T_P; L.p = i; L.end = L.pos;
+            if (i == P_LP) L.pst = L.pst << 1 | (L.prev_t == T_ID && L.s && (!strcmp(L.s->d, "if") || !strcmp(L.s->d, "while") || !strcmp(L.s->d, "for")));
+            else if (i == P_RP) { L.ctl = L.pst & 1; L.pst >>= 1; }
+            return;
         }
     }
     syntax("unexpected character");
@@ -353,16 +383,10 @@ static struct node *template_lit(int b, int e)
         if (i == e || (s[i] == '$' && i + 1 < e && s[i + 1] == '{')) {
             struct node *str = mk(N_STR);
             str->s = unescape(s + piece, i - piece, 1);
+            for (int q = piece; q < i; q++) if (s[q] == '\\') { str->a = mk(N_STR); str->a->s = js_str_perm(s + piece, i - piece); break; }   /* (4.7) String.raw: как написано */
             *tail = str; tail = &str->next;
             if (i == e) break;
-            int depth = 1, j = i + 2;
-            while (j < e && depth) {
-                char d = s[j];
-                if (d == '{') depth++;
-                else if (d == '}') { if (!--depth) break; }
-                else if (d == '"' || d == '\'' || d == '`') { j++; while (j < e && s[j] != d) { if (s[j] == '\\') j++; j++; } }
-                j++;
-            }
+            int j = skip_expr(s, i + 2, e, 0);
             struct lex sv = L;
             L.pos = i + 2; L.len = j; L.t = T_P; L.p = P_LP;
             next();
@@ -440,6 +464,7 @@ static struct node *arr_lit(void)
 /* после "(": это стрелка? (смотрим, что за парной скобкой идёт =>) */
 static int arrow_ahead(void)
 {
+    js_time_check();                                     /* (4.6) тысячи вложенных скобок просматриваются заново на каждой: сработает предел времени */
     struct lex sv = save();
     int depth = is_p(P_LP) ? 0 : 1, r = 0;
     while (L.t != T_EOF) {
@@ -553,7 +578,7 @@ static struct node *primary(void)
         if (!strcmp(w->d, "super")) { next(); return mk(N_SUPER); }
         if (!strcmp(w->d, "new")) {
             next();
-            if (is_p(P_DOT)) { next(); next(); return mk(N_UNDEF); }   /* new.target */
+            if (is_p(P_DOT)) { next(); next(); n = mk(N_THIS); n->op = 1; return n; }   /* new.target */
             n = mk(N_NEW);
             /* callee: член-выражение без вызова */
             struct node *c = primary();
@@ -575,6 +600,11 @@ static struct node *primary(void)
                 next();
             }
             return n;
+        }
+        if (w->d[0] == '#' && L.pos >= 0) {              /* (4.7) #поле in объект */
+            struct jstr *pn = w; next();
+            if (is_id("in")) { n = mk(N_STR); n->s = pn; return n; }
+            n = mk(N_ID); n->s = pn; return n;
         }
         if (is_reserved(w) && strcmp(w->d, "arguments")) { char m[60]; ksprintf(m, "unexpected '%s'", w->d); syntax(m); }
         n = mk(N_ID); n->s = w;
@@ -639,6 +669,7 @@ static struct node *postfix(void)
 
 static struct node *unary(void)
 {
+    JS_SP_CHECK();                                       /* (4.6) ((((( сто тысяч раз */
     if (L.t == T_P) {
         int p = L.p;
         if (p == P_NOT || p == P_SUB || p == P_ADD || p == P_TILDE) {
@@ -697,6 +728,7 @@ static int bin_prec(int *op)
 static int no_in;
 static struct node *binary(int minp)
 {
+    JS_SP_CHECK();                                       /* (4.6) ((((( сто тысяч раз */
     struct node *l = unary();
     for (;;) {
         int op, p = bin_prec(&op);
@@ -726,6 +758,7 @@ static struct node *cond(void)
 
 static struct node *assign(void)
 {
+    JS_SP_CHECK();                                       /* (4.6) ((((( сто тысяч раз */
     if (is_id("yield")) { next(); struct node *n = mk(N_YIELD); if (is_p(P_MUL)) { next(); n->op = '*'; } if (!is_p(P_RP) && !is_p(P_SEMI) && !is_p(P_RB) && !is_p(P_COMMA) && !L.nl) n->a = assign(); else n->a = mk(N_UNDEF); return n; }
     struct node *l = cond();
     if (L.t != T_P) return l;
@@ -761,6 +794,7 @@ static struct node *expr(void)
 /* ---------- шаблоны (деструктуризация) ---------- */
 static struct node *pattern(void)
 {
+    JS_SP_CHECK();                                       /* (4.6) ((((( сто тысяч раз */
     if (is_p(P_LS)) {
         struct node *p = mk(N_PATTERN_ARR), **t = &p->a;
         next();
@@ -974,6 +1008,7 @@ static int decl_kind(void) { return is_id("var") ? 0 : is_id("let") ? F_LET : F_
 
 static struct node *stmt(void)
 {
+    JS_SP_CHECK();                                       /* (4.6) ((((( сто тысяч раз */
     struct node *n;
     if (L.t == T_P) {
         if (L.p == P_LB) return block();

@@ -1,0 +1,34 @@
+unknown|мне приснился странный сон|сколько лететь до луны|посоветуй хороший фильм|почини мой велосипед|сколько зубов у акулы|what is love|why do cats purr|call an ambulance
+greeting|привет подружка|добрый вечер руни как жизнь молодая|good to see you|hello computer
+thanks|спасибо за помощь ты лучшая|вот это класс благодарю|thanks that helped
+who|ты искусственный интеллект|кто такая руни|what should i call you
+help|что ты можешь сделать для меня|покажи свои возможности|what can i ask you to do
+open|запусти мне рисовалку|покажи мне корзину|хочу зайти в интернет|можно открыть таблицу|open up settings please|i want to paint something in paint
+game|давай во что-нибудь сыграем|хочу разгадать лабиринт|запусти мне сапёра|start tanks please|i wanna play pong
+time|не подскажешь который час|time now|сколько там времени уже
+date|напомни какое сегодня число|какой сейчас год|what date is it today
+weather|завтра будет тепло|какая температура на улице|do i need a jacket today
+dark_on|поставь чёрную тему|хочу ночной режим|make the theme dark
+dark_off|выключи ночной режим|хочу белые окна|go back to light theme
+shutdown|пора выключать компьютер|выруби систему|turn my pc off
+reboot|перезагрузи ноутбук|включи и выключи компьютер|restart runix
+lock|поставь экран на пароль|блокируй комп|lock this computer
+shot|сделай фото экрана|сними скриншот|capture my screen please
+sound_on|верни громкость|где звук|i cannot hear anything turn sound on
+sound_off|сделай потише|выключи этот звук|stop the sound
+bright_up|добавь света экрану|подними яркость|brightness up please
+bright_down|опусти яркость|сделай монитор темнее|too bright lower it
+memory|покажи сколько памяти свободно|сколько памяти в компьютере|how much memory do i have
+battery|сколько процентов заряда|сколько ещё проработает ноутбук|battery percent please
+wifi|проверь подключение к интернету|почему не грузится интернет|show my network
+about|какое железо в компьютере|версия системы какая|what os is this
+calc|сколько будет семь умножить на 8|125 + 375|what is 144 / 12|посчитай 18 процентов от 200
+joke|ещё один анекдот|насмеши меня|one more joke
+find|найди мою курсовую|где лежит музыка.mp3|find my essay|where is report.txt
+wallpaper|поставь красивые обои|смени картинку на фоне|change the desktop background
+theme|смени цвета окон|следующая тема|use another theme
+trash|очисти мусорную корзину|clean the trash bin
+backup|сделай бэкап документов|сохрани копию данных|do a full backup
+clear|очисти экран терминала|clean the terminal
+bye|пока руни до завтра|спокойной ночи|see you tomorrow
+unknown|вчера мы ездили к бабушке в деревню|кот опять разбил вазу|купил новые кроссовки и доволен|завтра контрольная по математике|наша команда проиграла матч|хлеб закончился сходи в магазин|соседи шумят всю ночь|я прочитал интересную книгу|мама готовит пельмени|на обед была гречка с котлетой|поезд опоздал на два часа|собака съела мои тапки|этот фильм оказался скучным|мы строим домик на дереве|у меня день рождения в мае|зубной врач сказал не есть сладкое|река замёрзла и мы катались|папа чинит машину в гараже|учительница поставила пятёрку|дедушка ловит щуку|в парке открыли карусель|сломался лифт в подъезде|хочу стать космонавтом|самый вкусный торт это медовик|велосипед стоит на балконе|помидоры уже покраснели|в аквариуме три рыбки|брат учится играть на барабане|зимой рано темнеет|лампочка перегорела в коридоре|we went to the beach yesterday|the soup is too salty|my sister plays the piano|he forgot his umbrella on the bus|the train leaves in ten minutes|this cake tastes wonderful|our team lost again|the garden needs water|she is reading a long novel|the baby is sleeping upstairs|they moved to another city|i have a math test on monday|dinner will be ready soon|the old bridge was closed|he runs five miles every morning|the museum opens at nine|cats do not like water|we painted the fence green|the coffee machine is broken|snow covered the whole village

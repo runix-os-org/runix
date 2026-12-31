@@ -37,9 +37,9 @@ static int find(void)
                 if ((cfg_read(b, d, f, 8) >> 16) != 0x0805) continue;
                 u32 bar = cfg_read(b, d, f, 0x10);
                 if (bar & 1) continue;
-                if ((bar & 6) == 4 && cfg_read(b, d, f, 0x14)) continue;   /* выше 4 ГБ */
                 cfg_write(b, d, f, 4, cfg_read(b, d, f, 4) | 6 | 0x400);      /* память, bus master, без INTx */
-                u32 base = bar & ~0xFu;
+                u32 base = (bar & 6) == 4 && cfg_read(b, d, f, 0x14) ? pci_bar_map(0x80000000u | b << 16 | d << 11 | f << 8, 0x10) : bar & ~0xFu;   /* (4.7) выше 4 ГБ — через окно */
+                if (!base) continue;
                 paging_map_4mb_nc(base);
                 R = (volatile u8 *)(unsigned long)base;
                 return 1;

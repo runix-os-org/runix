@@ -251,67 +251,70 @@ static const u8 sbox[256] = {
 
 static u8 xtime(u8 x) { return (x << 1) ^ ((x >> 7) * 0x1b); }
 
-void aes128_init(struct aes128 *a, const u8 key[16])
+/* (4.6) ключ 16 байт (AES-128, 10 раундов) или 32 (AES-256, 14 раундов) */
+static void aes_key(u8 *rk, const u8 *key, int kl)
 {
-    u8 *rk = a->rk;
-    memcpy(rk, key, 16);
+    memcpy(rk, key, kl);
     u8 rcon = 1;
-    for (int i = 16; i < 176; i += 4) {
+    for (int i = kl; i < (kl == 32 ? 240 : 176); i += 4) {
         u8 t[4] = { rk[i - 4], rk[i - 3], rk[i - 2], rk[i - 1] };
-        if (i % 16 == 0) {
+        if (i % kl == 0) {
             u8 x = t[0];
             t[0] = sbox[t[1]] ^ rcon; t[1] = sbox[t[2]]; t[2] = sbox[t[3]]; t[3] = sbox[x];
             rcon = xtime(rcon);
-        }
-        for (int k = 0; k < 4; k++) rk[i + k] = rk[i - 16 + k] ^ t[k];
+        } else if (kl == 32 && i % 32 == 16) for (int k = 0; k < 4; k++) t[k] = sbox[t[k]];
+        for (int k = 0; k < 4; k++) rk[i + k] = rk[i - kl + k] ^ t[k];
     }
 }
+void aes128_init(struct aes128 *a, const u8 key[16]) { aes_key(a->rk, key, 16); }
+void aes256_init(struct aes256 *a, const u8 key[32]) { aes_key(a->rk, key, 32); }
 
 /* (4.5) столбец — одним 32-битным числом (было побайтно, в несколько раз медленнее) */
-void aes128_encrypt(const struct aes128 *a, const u8 in[16], u8 out[16])
+static inline u32 x2w(u32 w) { return ((w & 0x7f7f7f7f) << 1) ^ ((w >> 7 & 0x01010101) * 0x1b); }
+static inline u32 mix(u32 w) { u32 x2 = x2w(w), x3 = x2 ^ w; return x2 ^ (x3 >> 8 | x3 << 24) ^ (w >> 16 | w << 16) ^ (w >> 24 | w << 8); }   /* MixColumns: сразу четыре байта */
+static void aes_enc(const u8 *rk, int nr, const u8 in[16], u8 out[16])
 {
     u32 s[4], t[4], k[4];
-    memcpy(s, in, 16); memcpy(k, a->rk, 16);
+    memcpy(s, in, 16); memcpy(k, rk, 16);
     for (int i = 0; i < 4; i++) s[i] ^= k[i];
-    for (int r = 1; r <= 10; r++) {
-        memcpy(k, a->rk + r * 16, 16);
+    for (int r = 1; r <= nr; r++) {
+        memcpy(k, rk + r * 16, 16);
         for (int c = 0; c < 4; c++) {                                       /* SubBytes + ShiftRows */
             u32 w = sbox[s[c] & 255] | (u32)sbox[s[(c + 1) & 3] >> 8 & 255] << 8 |
                     (u32)sbox[s[(c + 2) & 3] >> 16 & 255] << 16 | (u32)sbox[s[(c + 3) & 3] >> 24] << 24;
-            if (r != 10) {                                                  /* MixColumns: сразу четыре байта */
-                u32 x2 = ((w & 0x7f7f7f7f) << 1) ^ ((w >> 7 & 0x01010101) * 0x1b), x3 = x2 ^ w;
-                w = x2 ^ (x3 >> 8 | x3 << 24) ^ (w >> 16 | w << 16) ^ (w >> 24 | w << 8);
-            }
-            t[c] = w ^ k[c];                                                /* AddRoundKey */
+            t[c] = (r != nr ? mix(w) : w) ^ k[c];                           /* AddRoundKey */
         }
         memcpy(s, t, 16);
     }
     memcpy(out, s, 16);
 }
+void aes128_encrypt(const struct aes128 *a, const u8 in[16], u8 out[16]) { aes_enc(a->rk, 10, in, out); }
+void aes256_encrypt(const struct aes256 *a, const u8 in[16], u8 out[16]) { aes_enc(a->rk, 14, in, out); }
 
-/* (3.3) расшифровка AES — для Wi-Fi (разворачивание ключей). Обратную таблицу строим из прямой */
+/* (3.3) расшифровка. Обратную таблицу строим из прямой. (4.6) тоже по 4 байта сразу: обратный MixColumns —
+   это прямой, перед которым к столбцу прибавили 4 * (w + w, повёрнутый на два байта) */
 static u8 inv_sbox[256], inv_ready;
-static u8 gmul(u8 a, u8 b) { u8 p = 0; while (b) { if (b & 1) p ^= a; a = xtime(a); b >>= 1; } return p; }
-void aes128_decrypt(const struct aes128 *a, const u8 in[16], u8 out[16])
+static void aes_dec(const u8 *rk, int nr, const u8 in[16], u8 out[16])
 {
     if (!inv_ready) { for (int i = 0; i < 256; i++) inv_sbox[sbox[i]] = i; inv_ready = 1; }
-    u8 s[16], t[16];
-    for (int i = 0; i < 16; i++) s[i] = in[i] ^ a->rk[160 + i];
-    for (int r = 9; r >= 0; r--) {
-        for (int c = 0; c < 4; c++)                                         /* обратный ShiftRows + SubBytes */
-            for (int row = 0; row < 4; row++) t[((c + row) % 4) * 4 + row] = inv_sbox[s[c * 4 + row]];
-        for (int i = 0; i < 16; i++) s[i] = t[i] ^ a->rk[r * 16 + i];
-        if (r)
-            for (int c = 0; c < 4; c++) {                                   /* обратный MixColumns */
-                u8 *col = s + c * 4, a0 = col[0], a1 = col[1], a2 = col[2], a3 = col[3];
-                col[0] = gmul(a0, 14) ^ gmul(a1, 11) ^ gmul(a2, 13) ^ gmul(a3, 9);
-                col[1] = gmul(a0, 9) ^ gmul(a1, 14) ^ gmul(a2, 11) ^ gmul(a3, 13);
-                col[2] = gmul(a0, 13) ^ gmul(a1, 9) ^ gmul(a2, 14) ^ gmul(a3, 11);
-                col[3] = gmul(a0, 11) ^ gmul(a1, 13) ^ gmul(a2, 9) ^ gmul(a3, 14);
-            }
+    u32 s[4], t[4], k[4];
+    memcpy(s, in, 16); memcpy(k, rk + nr * 16, 16);
+    for (int i = 0; i < 4; i++) s[i] ^= k[i];
+    for (int r = nr - 1; r >= 0; r--) {
+        memcpy(k, rk + r * 16, 16);
+        for (int c = 0; c < 4; c++) {                                       /* обратный ShiftRows + SubBytes */
+            u32 w = inv_sbox[s[c] & 255] | (u32)inv_sbox[s[(c + 3) & 3] >> 8 & 255] << 8 |
+                    (u32)inv_sbox[s[(c + 2) & 3] >> 16 & 255] << 16 | (u32)inv_sbox[s[(c + 1) & 3] >> 24] << 24;
+            w ^= k[c];
+            if (r) { u32 y = x2w(x2w(w ^ (w >> 16 | w << 16))); w = mix(w ^ y); }
+            t[c] = w;
+        }
+        memcpy(s, t, 16);
     }
     memcpy(out, s, 16);
 }
+void aes128_decrypt(const struct aes128 *a, const u8 in[16], u8 out[16]) { aes_dec(a->rk, 10, in, out); }
+void aes256_decrypt(const struct aes256 *a, const u8 in[16], u8 out[16]) { aes_dec(a->rk, 14, in, out); }
 
 /* ---------------- GCM ---------------- */
 /* Умножение в поле GF(2^128) — основа "печати" GHASH */
@@ -416,9 +419,9 @@ void random_bytes(u8 *out, int len)
         sha256_init(&c);
         sha256_update(&c, pool, 32);
         sha256_update(&c, mix, sizeof(mix));
-        sha256_final(&c, pool);
-        u8 block[32];
-        sha256(pool, 32, block);
+        u8 block[32], np[32];                    /* (4.7) своя копия: две задачи сразу не получат одно и то же число */
+        sha256_final(&c, np); memcpy(pool, np, 32);
+        sha256(np, 32, block);
         int take = len < 32 ? len : 32;
         memcpy(out, block, take);
         out += take; len -= take;

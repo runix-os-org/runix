@@ -12,12 +12,13 @@
    собрать" этого хватает.
    ============================================================ */
 #include "runix.h"
+#include "box/box.h"
 
 int web_fetch_big(const char *u, u8 **data);
 
 #define ZIP_MAX  0xA00000                   /* zip — до 10 МБ (в памяти загрузок, 12 МБ) */
-#define OUT      ((u8 *)0x1600000)          /* распакованный файл — до 6 МБ (22..28 МБ) */
-#define OUT_MAX  0x600000
+#define OUT      ((u8 *)0x1600000)          /* распакованный файл — до 5.75 МБ (22..27.75 МБ; (4.7) дальше — память коробки) */
+#define OUT_MAX  0x5C0000
 
 static int strstr_c(const char *s, const char *w) { int l = strlen(w); for (; *s; s++) if (!memcmp(s, w, l)) return 1; return 0; }
 static char last_err[48];
@@ -63,7 +64,7 @@ static int unpack(const u8 *z, int zl, const char *dir, int *skipped)
     if (e < 0) return -1;
     u32 cnt = r16(z + e + 10), off = r32(z + e + 16), files = 0;
     *skipped = 0;
-    for (u32 i = 0; i < cnt && off + 46 <= (u32)zl; i++) {
+    for (u32 i = 0; i < cnt && zl >= 46 && off <= (u32)zl - 46; i++) {
         const u8 *c = z + off;
         if (r32(c) != 0x02014b50) break;
         u32 meth = r16(c + 10), csz = r32(c + 20), usz = r32(c + 24), fl = r16(c + 28), xl = r16(c + 30), cl = r16(c + 32), lo = r32(c + 42);
@@ -75,12 +76,12 @@ static int unpack(const u8 *z, int zl, const char *dir, int *skipped)
         while (*rel && *rel != '/') rel++;
         if (*rel == '/') rel++;
         if (!*rel || rel[strlen(rel) - 1] == '/') { if (*rel) mkdirs(dir, rel); continue; }   /* папка */
-        if (lo + 30 > (u32)zl) break;
+        if (lo > (u32)zl - 30) break;                        /* (4.7) суммы переполнялись */
         const u8 *l = z + lo, *d = l + 30 + r16(l + 26) + r16(l + 28);
-        if (d + csz > z + zl || usz > OUT_MAX) { (*skipped)++; continue; }
+        if (d > z + zl || csz > (u32)(z + zl - d) || csz > OUT_MAX || usz > OUT_MAX) { (*skipped)++; continue; }
         int n;
         if (meth == 0) { memcpy(OUT, d, csz); n = csz; }
-        else if (meth == 8) n = usz ? inflate(d, csz, OUT, OUT_MAX) : 0;
+        else if (meth == 8) n = usz ? box_inflate(d, csz, OUT, OUT_MAX) : 0;
         else { (*skipped)++; continue; }
         if (n < 0 || (u32)n != usz) { (*skipped)++; continue; }
         mkdirs(dir, rel);

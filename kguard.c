@@ -18,10 +18,10 @@
 
 static u32 kg_lba(int i) { return i < 300 ? 400 + i : i < 436 ? 264 + (i - 300) : i < 535 ? 1 + (i - 436) : 101 + (i - 535); }   /* как update.c */
 
-static int kg_info(u32 *len, u8 want[32])          /* подпись ядра верна? длина и хеш */
+static int kg_info(const char *sg, u32 *len, u8 want[32])   /* подпись ядра верна? длина и хеш */
 {
     static u8 f[600];
-    int n = fs_read_file(KG_SIG, f, sizeof(f));
+    int n = fs_read_file(sg, f, sizeof(f));
     int nl = 0;
     while (nl < n && f[nl] != '\n') nl++;
     if (n <= 0 || nl >= n || n - nl - 1 != 256 || memcmp(f, "runix-kernel ", 13)) return 0;
@@ -42,7 +42,7 @@ static int kg_info(u32 *len, u8 want[32])          /* подпись ядра в
 void kguard_boot(void)
 {
     u32 len; u8 want[32], got[32];
-    if (!kg_info(&len, want)) { kernel_check = 3; return; }
+    if (!kg_info(KG_SIG, &len, want)) { kernel_check = 3; return; }
     for (u32 i = 0; i < (len + 511) / 512; i++) if (!disk_read(kg_lba(i), KG_BUF + i * 512)) { kernel_check = 2; return; }
     sha256(KG_BUF, len, got);
     if (memcmp(got, want, 32)) { kernel_check = 2; klog("kernel: the kernel on the disk does not match its signature!"); return; }
@@ -59,19 +59,35 @@ void kguard_boot(void)
     kernel_unlock = 0;
 }
 
-/* вернуть ядро из запасной копии. 1 — получилось */
-int kguard_restore(void)
+/* (4.7) файл — ядро, и подпись sg к нему подходит? Да — оно в KG_BUF, ответ — длина */
+int kguard_good(const char *sg, const char *file)
 {
     u32 len, s; u8 want[32], got[32];
-    if (!kg_info(&len, want) || fs_stat(KG_BAK, &s) != 1 || s != len || fs_read_file(KG_BAK, KG_BUF, len) != (int)len) return 0;
+    if (!kg_info(sg, &len, want) || fs_stat(file, &s) != 1 || s != len || fs_read_file(file, KG_BUF, len) != (int)len) return 0;
     sha256(KG_BUF, len, got);
-    if (memcmp(got, want, 32)) return 0;            /* копия тоже испорчена */
+    return memcmp(got, want, 32) ? 0 : (int)len;
+}
+/* (4.7) ядро из секторов — в файл (update.c: прошлая версия) */
+int kguard_save(const char *file)
+{
+    u32 len; u8 want[32], got[32];
+    if (!kg_info(KG_SIG, &len, want) || fs_free_bytes() < len + 512 * 1024) return 0;
+    for (u32 i = 0; i < (len + 511) / 512; i++) if (!disk_read(kg_lba(i), KG_BUF + i * 512)) return 0;
+    sha256(KG_BUF, len, got);
+    return !memcmp(got, want, 32) && fs_write_file(file, KG_BUF, len);
+}
+/* вернуть ядро из запасной копии. 1 — получилось */
+int kguard_restore(void) { return kguard_put(KG_SIG, KG_BAK); }
+int kguard_put(const char *sg, const char *file)   /* ядро из файла — в его секторы, если подпись верна */
+{
+    u32 len = kguard_good(sg, file);
+    if (!len) return 0;
     memset(KG_BUF + len, 0, 512);
+    int was = kernel_unlock, ok = 1;
     kernel_unlock = 1;
-    int ok = 1;
     for (u32 i = 0; i < (len + 511) / 512 && ok; i++) ok = disk_write(kg_lba(i), KG_BUF + i * 512);
-    kernel_unlock = 0;
-    klog(ok ? "kernel: restored from the spare copy" : "kernel: disk error while restoring");
+    kernel_unlock = was;
+    klog(ok ? "kernel: written to the disk" : "kernel: disk error while restoring");
     return ok;
 }
 
@@ -139,7 +155,7 @@ static void cage_home(int t, char *o)
     const char *u = user_name();
     char nm[32];                                    /* (4.5) имя вида "..rux" или "...rux" давало папку "." или ".." — то есть весь дом */
     int l = 0;
-    for (const char *s = CAGE[t].name; *s && l < 28; s++) nm[l++] = *s == '/' || (u8)*s <= ' ' || (*s == '.' && !l) ? '_' : *s;
+    for (const char *s = CAGE[t].name; *s && l < 28; s++) nm[l++] = *s == '/' || (u8)*s <= ' ' || (*s == '.' && s == CAGE[t].name) ? '_' : *s;
     if (!l) nm[l++] = '_';
     nm[l] = 0;
     ksprintf_n(o, 160, "/home/%s/apps/%s", u[0] ? u : "admin", nm);
@@ -160,6 +176,7 @@ int cage_ok(int t, const char *path, int write)    /* 1 — можно */
     (void)write;
     char full[256], d[256], hd[160];
     if (!cage_norm(path, full, fs_cwd())) return 0;
+    if (c->rights & CR_ALL) return 1;                /* (4.6) встроенная без ограничений, у которой отобрали только интернет (rights.c) */
     if ((c->rights & CR_VAR) && (cage_under(full, "/var") || cage_under(full, "/mac/runix-records"))) {
         if (!cage_under(full, "/var/ruinst") && !cage_under(full, "/var/bt.dat") && !cage_under(full, "/var/log.txt")) return 1;
     }
@@ -167,7 +184,7 @@ int cage_ok(int t, const char *path, int write)    /* 1 — можно */
         static const char *sys[] = { "/sys", "/etc", "/bin", "/boot", "/var" };
         int bad = 0;
         for (int i = 0; i < 5; i++) if (cage_under(full, sys[i])) bad = 1;
-        if (!strncmp(full, "/home/", 6)) { const char *a = full + 6; while (*a && *a != '/') a++; if (cage_under(a, "/apps")) bad = 1; }
+        if (!strncmp(full, "/home/", 6)) { const char *a = full + 6; while (*a && *a != '/') a++; if (cage_under(a, "/apps") || cage_under(a, "/.mail")) bad = 1; }   /* (4.6) и пароль от почты */
         if (!bad) return 1;
     }
     cage_home(t, hd);
@@ -180,7 +197,12 @@ int cage_ok(int t, const char *path, int write)    /* 1 — можно */
         while (*a && (q ? *a != q : *a != ' ') && l < 199) w[l++] = *a++;
         if (q && *a) a++;
         w[l] = 0;
-        if (!l || w[0] == '-') continue;
+        if (w[0] == '-') {                          /* (4.6) --имя=/путь: этот путь человек тоже назвал сам */
+            char *e = w; while (*e && *e != '=') e++;
+            if (e[0] != '=' || e[1] != '/') continue;
+            l = strlen(e + 1); memmove(w, e + 1, l + 1);
+        }
+        if (!l) continue;
         if (!cage_norm(w, d, CAGE_CWD(t))) continue;   /* (4.5) от папки запуска (программа могла уйти в другую: "." стала бы ею) */
         if (cage_under(full, d)) return 1;
     }

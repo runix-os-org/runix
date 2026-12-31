@@ -364,14 +364,14 @@ void cmd_ipconf(char *arg)
         return;
     }
     if (!user_is_admin()) { wr_err("Only the administrator can change the network (or: sudo ipconf ...)."); return; }
-    if (!strcmp(w[0], "dhcp")) { fs_remove(NETF); kprintf("Automatic address (DHCP). Takes effect after a reboot (or: net restart).\n"); return; }
+    if (!strcmp(w[0], "dhcp")) { fs_remove(NETF); kprintf("Automatic address (DHCP). Takes effect after a reboot.\n"); return; }
     u32 ip, gw, dns = 0; int bits;
     if (!strcmp(w[0], "static") && ip_parse(w[1], &ip, &bits) && !strcmp(w[2], "gw") && ip_parse(w[3], &gw, 0) && (!w[4][0] || (!strcmp(w[4], "dns") && ip_parse(w[5], &dns, 0)))) {
         char a[20], m[20], g[20], d[20], b[120];
         ip_str4(ip, a); ip_str4(mask_of(bits < 0 ? 24 : bits), m); ip_str4(gw, g); ip_str4(dns ? dns : gw, d);
         ksprintf(b, "static %s %s %s %s\n", a, m, g, d);
         if (fs_write_file(NETF, b, strlen(b)) < 0) { wr_err("Can not write /etc/network.conf."); return; }
-        kprintf("Saved: %s mask %s gateway %s dns %s. Takes effect after a reboot (or: net restart).\n", a, m, g, d);
+        kprintf("Saved: %s mask %s gateway %s dns %s. Takes effect after a reboot.\n", a, m, g, d);
         return;
     }
     kprintf("Usage: ipconf                      - show\n"

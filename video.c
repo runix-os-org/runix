@@ -269,13 +269,24 @@ static int seg_of_ms(struct src *S, u32 ms)
     while (lo < hi) { int m = (lo + hi + 1) / 2; if (S->seg_ms[m] <= ms) lo = m; else hi = m - 1; }
     return lo;
 }
+/* (4.6) MSE: кадр i пришёл и ещё лежит в кольце */
+static int mse_have(int audio, int i)
+{
+    struct mp4_track *T = audio ? AT : &mp4.v;
+    int k = audio && split;
+    return i >= 0 && i < mse_top[audio] && T->size[i] && mse_len[k] - T->off[i] <= mse_cap[k];
+}
 /* кадр i дорожки: 1 — известен, 0 — фрагмент ещё не разобран (просим), -1 — дыра (пропустить) */
 static int known(int audio, int i)
 {
     struct mp4_track *T = audio ? AT : &mp4.v;
     struct src *S = audio ? ASRC : &SRC[0];
+    if (mse) {                                       /* (4.6) маленькая дыра — мимо; большая (перемотали) или уже затёртое — ждать страницу */
+        if (mse_have(audio, i)) return 1;
+        for (int k = i + 1; k < i + 16 && k < mse_top[audio]; k++) if (mse_have(audio, k)) return -1;
+        return 0;
+    }
     if (!hls || T->size[i]) return 1;
-    if (mse) return i < mse_top[audio] ? -1 : 0;     /* дыра — мимо; дальше пришедшего — ждать */
     int sg = seg_of_ms(S, audio ? a_ms(i) : v_ms(i));
     if (S->seg_done[sg]) return -1;
     if (audio) { need_ai = i; need_a = S->seg_off[sg]; } else { need_vi = i; need_v = S->seg_off[sg]; }
@@ -383,7 +394,7 @@ static int in_page, page_req;                             /* играет пря
 static char inl_key[200];
 static void restart(int from)                         /* декодер заново с ключевого кадра не позже from */
 {
-    while (from > 0 && !mp4.v.key[from] && (!hls || mp4.v.size[from - 1])) from--;
+    while (from > 0 && !mp4.v.key[from] && (mse ? mse_have(0, from - 1) : !hls || mp4.v.size[from - 1])) from--;
     need_v = mp4.v.off[from];
     dec = h264_open(MP4_DEC, MP4_DEC_SIZE);
     feed_cfg();
@@ -405,7 +416,9 @@ static int go_to(int f)
     int miss = 0;
     if (f < out_n - 1 || f > out_n + 90) {              /* назад или далеко вперёд: с ключевого кадра */
         if (known(0, f) == 0) return -1;              /* HLS: фрагмент ещё не разобран */
-        restart(f);
+        int kf = f;                                   /* (4.6) вперёд — только если ключевой кадр ближе, чем мы уже дошли (иначе начинали бы с него вечно) */
+        while (kf > 0 && !mp4.v.key[kf] && (mse ? mse_have(0, kf - 1) : !hls || mp4.v.size[kf - 1])) kf--;
+        if (f < out_n - 1 || kf > next_s) restart(f);
     }
     for (int budget = 8; budget > 0 && out_n <= f; ) {
         struct h264_frame *fr = h264_out(dec);
@@ -460,6 +473,7 @@ static void pos_save(void);
    Видео идёт по часам, звук — с того же места; пауза и перемотка запускают
    звук заново с нужного кадра. Окно закрыли (видео не рисуют) — звук замолкает. */
 static struct aac aac_st;
+static int now_ms(void);
 static volatile int snd_on, snd_from = -1;
 static void snd_task(void)
 {
@@ -482,7 +496,10 @@ static void snd_task(void)
                 if (fr >= AT->n) { have = 0; break; }   /* звук кончился */
                 int kn = known(1, fr);
                 if (kn < 0) { fr++; continue; }
-                if (kn == 0) { if (keep) { have = 1; pos = 0; } break; }
+                if (kn == 0) {
+                    if (mse && AT->timescale) { int c = (int)((u32)(now_ms() / 10) * (AT->timescale / 100) / 1024); if (c > fr) fr = c; }   /* (4.6) звука нет, а часы идут — не отставать */
+                    if (keep) { have = 1; pos = 0; } break;
+                }
                 need_a = AT->off[fr];
                 const u8 *ap = data_at(ASRC, AT->off[fr], AT->size[fr], ATMP, 16384);
                 if (!ap) { if (keep) { have = 1; pos = 0; } break; }   /* кусок ещё не скачан — подождать */
@@ -537,7 +554,13 @@ static void seek(int ms)
     else if (paused) pause_at = ms; else t0 = timer_ticks() - (u32)ms / (1000 / TIMER_HZ);
     if (!paused && !buffering) sound_at(ms);
     int f = (int)((u32)(ms / 10) * 10000 / (u32)us_per);
-    if (f < vn) { if (known(0, f) > 0) need_v = mp4.v.off[f]; }   /* сеть: сразу качать оттуда */
+    if (f >= vn) f = vn - 1;
+    if (mse && f >= 0 && known(0, f) == 0) {             /* (4.6) этого места ещё нет: ждём, пока плеер страницы его пришлёт */
+        if (!buffering) { buffering = 1; buf_at = ms; }
+        vcur = -1; out_n = 1 << 29;                    /* декодер — заново, с ключевого кадра */
+        need_v = mse_scan[0]; need_a = mse_scan[split ? 1 : 0];   /* старое можно затирать */
+        snd_from = AT->n;
+    } else if (f >= 0 && f < vn) { if (known(0, f) > 0) need_v = mp4.v.off[f]; }   /* сеть: сразу качать оттуда */
     desk_redraw();
 }
 static void toggle_pause(void)
@@ -1098,7 +1121,7 @@ static void mse_check(void)
     if (vn > mp4.v.cap) vn = mp4.v.cap;
     if (mse_want && !loaded && mse_top[0] > 0) {
         page_req = in_page;
-        if (start_play(0)) { err[0] = 0; ksprintf(name, "%s", "MediaSource"); }
+        if (start_play(0)) { err[0] = 0; ksprintf(name, "%s", "MediaSource"); klog("video: the page video starts"); }
         if (in_page && !page_req) inl_key[0] = 0;          /* большое — ушло в окно Видео */
         in_page = page_req; page_req = 0;
         desk_redraw();
@@ -1120,6 +1143,8 @@ int video_mse_append(int k, const u8 *d, u32 n)
     if (loaded) {                                         /* что ещё нужно декодеру — не затирать */
         u32 nd = k ? need_a : need_v;
         if (!k && !split && AT->kind && need_a < nd) nd = need_a;
+        u32 back = k ? 0x10000 : 0x80000;                 /* (4.6) и немного назад — для стрелки влево */
+        nd = nd > back ? nd - back : 0;
         if (nd < low) low = nd;
     }
     if (mse_len[k] + n - low > mse_cap[k]) return -2;
@@ -1156,6 +1181,8 @@ int video_mse_append(int k, const u8 *d, u32 n)
     mse_check();
     return 0;
 }
+static int seek_req = -1, rem_from, user_to = -1;
+static int mse_ms(int a, int i) { return a ? (int)a_ms(i) : (int)((u32)i * (u32)(us_per / 10) / 100); }
 /* окно и страница: op — что сделать или узнать */
 int video_js(int op, int arg)
 {
@@ -1166,13 +1193,27 @@ int video_js(int op, int arg)
     case 2: return loaded ? total_ms() : mse_dur;
     case 3: if (loaded && paused) toggle_pause(); return 0;
     case 4: if (loaded && !paused) toggle_pause(); return 0;
-    case 5: if (loaded) seek(arg); return 0;
+    case 5:
+        if (loaded && buffering && user_to >= 0 && (arg > user_to + 3000 || arg < user_to - 3000)) {   /* плеер страницы вернулся сам: сервер этого места не дал */
+            ksprintf(notice, "%s", T("The site did not send this part of the video")); notice_until = timer_ticks() + 5 * TIMER_HZ; user_to = -1;
+        }
+        if (loaded) seek(arg);
+        return 0;
+    case 15: { int r = seek_req; seek_req = -1; return r; }   /* (4.6) перемотали в окне видео: сказать плееру страницы (-1 — нет) */
+    case 16: rem_from = arg; return 0;                    /* SourceBuffer.remove(начало, конец), мс: сначала начало */
+    case 17: case 18: {
+        int a = op == 18;
+        struct mp4_track *T2 = a ? AT : &mp4.v;
+        if (!mse || !mse_ok[a && split]) return 0;
+        for (int i = 0; i < mse_top[a] && i < T2->cap; i++) { int m = mse_ms(a, i); if (m >= arg) break; if (m >= rem_from) T2->size[i] = 0; }
+        return 0;
+    }
     case 6: return fw ? fw : mp4.v.width;
     case 7: return fh ? fh : mp4.v.height;
     case 10:                                              /* MediaSource открыли (video.src = blob:) */
         stop_all();
         if (!himem_ok()) return 0;
-        mse = 1; hls = 1; net_mode = 0; us_per = 0;
+        mse = 1; hls = 1; net_mode = 0; us_per = 0; seek_req = -1;
         memset(&mp4, 0, sizeof(mp4)); memset(&mp4a, 0, sizeof(mp4a));
         mse_ok[0] = mse_ok[1] = 0; mse_top[0] = mse_top[1] = 0;
         mse_len[0] = mse_len[1] = mse_scan[0] = mse_scan[1] = 0;
@@ -1182,11 +1223,16 @@ int video_js(int op, int arg)
         if (mse) { mse_eos = 1; if (mse_ok[0]) mp4.v.n = mse_top[0]; if (AT->kind) AT->n = mse_top[1]; mse_check(); }
         return 0;
     case 12: if (mse) { mse_dur = arg > 0 ? arg : 0; mse_check(); } return 0;
-    case 13: case 14: {                                    /* что лежит в SourceBuffer arg: конец / начало, мс */
-        if (!mse || !us_per) return 0;
-        int top = mse_top[arg ? 1 : 0];
-        if (op == 13) return arg ? (int)a_ms(top) : (int)((u32)top * (u32)(us_per / 10) / 100);
-        return 0;
+    case 13: case 14: {                                    /* что лежит в SourceBuffer (arg & 1): конец / начало куска номер arg >> 1, мс; -1 — нет */
+        int a = arg & 1, no = arg >> 1, beg = -1, last = -1;
+        if (!mse || !us_per || !mse_ok[a && split]) return -1;
+        for (int i = 0; i < mse_top[a]; i++) {            /* (4.6) дыры до 15 кадров — не дыры */
+            if (!mse_have(a, i)) continue;
+            if (last < 0 || i - last > 15) { if (last >= 0 && no-- == 0) break; beg = i; }
+            last = i;
+        }
+        if (last < 0 || no > 0) return -1;
+        return mse_ms(a, op == 13 ? last + 1 : beg);
     }
     }
     return 0;
@@ -1214,7 +1260,10 @@ void video_draw(int x, int y, int w, int h)
     if (buffering) {
         int bf = (int)((u32)(buf_at / 10) * 10000 / (u32)us_per);
         if (bf >= vn) bf = vn - 1;
-        if (vcur >= bf) { buffering = 0; t0 = timer_ticks() - (u32)buf_at / (1000 / TIMER_HZ); if (!paused) sound_at(buf_at); }
+        int af = mse && AT->n && AT->timescale && aac_st.ok ? (int)((u32)(buf_at / 10) * (AT->timescale / 100) / 1024) : -1;   /* (4.6) и звук этого места тоже пришёл */
+        static u32 aw;                                    /* видео есть, звука нет: ждём его не больше 1,5 с */
+        if (vcur < bf) aw = timer_ticks();
+        if (vcur >= bf && (af < 0 || af >= AT->n || known(1, af) || timer_ticks() - aw > 150)) { buffering = 0; t0 = timer_ticks() - (u32)buf_at / (1000 / TIMER_HZ); if (!paused) sound_at(buf_at); }
     }
     /* картинка: вписать с сохранением пропорций */
     int aw = w, ah = h - BAR, dw = aw, dh = aw * fh / fw;
@@ -1226,8 +1275,10 @@ void video_draw(int x, int y, int w, int h)
         gfx_rrect(x + 8, y + 8, l + 12, 16, 4, rgb_color(20, 20, 30));
         gfx_text(x + 14, y + 12, notice, WHITE);
     }
+    static u32 bs;                                      /* (4.6) с какого времени ждём */
+    if (!buffering) bs = timer_ticks();
     if (buffering) {                                    /* сеть не успевает */
-        const char *t = net_err ? T("Network error, trying again...") : T("Loading...");
+        const char *t = net_err ? T("Network error, trying again...") : mse && timer_ticks() - bs > 10 * TIMER_HZ ? T("The site did not send this part of the video") : T("Loading...");
         int l = gfx_tw(t);
         gfx_rrect(x + (w - l) / 2 - 8, y + (h - BAR) / 2 - 10, l + 16, 20, 4, rgb_color(20, 20, 30));
         gfx_text(x + (w - l) / 2, y + (h - BAR) / 2 - 4, t, WHITE);
@@ -1259,6 +1310,7 @@ void video_draw(int x, int y, int w, int h)
     gfx_rect(x + w - 25, by + 16, 5, 1, WHITE); gfx_rect(x + w - 25, by + 13, 1, 4, WHITE);
     gfx_rect(x + w - 14, by + 16, 5, 1, WHITE); gfx_rect(x + w - 10, by + 13, 1, 4, WHITE);
 }
+static void useek(int ms) { seek(ms); if (mse) seek_req = user_to = now_ms(); }   /* (4.6) перемотал человек: плеер страницы должен докачать */
 void video_click(int x, int y)
 {
     if (!loaded) return;
@@ -1275,19 +1327,19 @@ void video_click(int x, int y)
     int sx = 38, sw = win_w - 38 - gfx_tw(s) - 88;
     if (sw > 20 && x >= sx - 4 && x <= sx + sw + 4) {
         int px = x - sx; if (px < 0) px = 0; if (px > sw) px = sw;
-        seek((int)((u32)(total_ms() / 10) * (u32)px / (u32)sw) * 10);
+        useek((int)((u32)(total_ms() / 10) * (u32)px / (u32)sw) * 10);
     }
 }
 int video_key(int k)
 {
     if (!loaded) return 0;
     if (k == ' ') { toggle_pause(); return 1; }
-    if (k == KEY_LEFT) { seek(now_ms() - 5000); return 1; }
-    if (k == KEY_RIGHT) { seek(now_ms() + 5000); return 1; }
-    if (k == KEY_HOME) { seek(0); notice_until = 0; return 1; }
-    if (k == KEY_PGUP) { seek(now_ms() - 60000); return 1; }     /* (4.4) минута назад / вперёд */
-    if (k == KEY_PGDN) { seek(now_ms() + 60000); return 1; }
-    if (k >= '0' && k <= '9') { seek(total_ms() / 10 * (k - '0')); return 1; }   /* 0..9 — к 0%..90% */
+    if (k == KEY_LEFT) { useek(now_ms() - 5000); return 1; }
+    if (k == KEY_RIGHT) { useek(now_ms() + 5000); return 1; }
+    if (k == KEY_HOME) { useek(0); notice_until = 0; return 1; }
+    if (k == KEY_PGUP) { useek(now_ms() - 60000); return 1; }     /* (4.4) минута назад / вперёд */
+    if (k == KEY_PGDN) { useek(now_ms() + 60000); return 1; }
+    if (k >= '0' && k <= '9') { useek(total_ms() / 10 * (k - '0')); return 1; }   /* 0..9 — к 0%..90% */
     if (k == 'f' || k == 'F') { desk_maximize_top(); desk_redraw(); return 1; }
     if (k == 'c' || k == 'C') { subs_on = !subs_on; desk_redraw(); return 1; }   /* подписи вкл/выкл */
     if ((k == 'p' || k == 'P') && loaded) { desk_pip(1); in_page = 0; inl_key[0] = 0; return 1; }   /* картинка в картинке (со страницы — тоже) */

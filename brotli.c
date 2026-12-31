@@ -45,14 +45,16 @@ static int bh_build(struct bh *h, const u8 *len, int n)
     for (int i = 0; i < 16; i++) h->count[i] = 0;
     int nz = 0, last = 0;
     for (int i = 0; i < n; i++) if (len[i]) { h->count[len[i]]++; nz++; last = i; }
-    h->single = -1;
+    h->single = 0;                                            /* (4.6) при ошибке код остаётся пустым, а не с мусором вместо таблицы */
     if (!nz) { bad = 1; return 0; }
     if (nz == 1) { h->single = last; return 1; }
     u16 off[16];
     off[1] = 0;
     for (int i = 1; i < 15; i++) off[i + 1] = off[i] + h->count[i];
+    for (int i = 1, left = 1; i < 16; i++) { left = left * 2 - h->count[i]; if (left < 0) { bad = 1; return 0; } }   /* (4.6) кодов больше, чем бывает */
     h->sym = wal(nz * 2);
     if (!h->sym) return 0;
+    h->single = -1;
     for (int i = 0; i < n; i++) if (len[i]) h->sym[off[len[i]]++] = i;
     return 1;
 }
@@ -76,6 +78,7 @@ static u8 lens[1024];
 static int read_code(struct bh *h, int n)
 {
     memset(lens, 0, n);
+    h->single = 0;
     int hskip = rb(2);
     if (hskip == 1) {                                         /* простой код: 1..4 символа */
         int nsym = rb(2) + 1, abits = 0;
@@ -269,6 +272,7 @@ int brotli_decode(const u8 *in, int inlen, u8 *out, int outmax, const u8 *dict, 
         u32 wsave = wused;
         struct blk bl, bi, bd;
         blk_read(&bl); blk_read(&bi); blk_read(&bd);
+        if (bad) return -1;
         int npost = rb(2), ndirect = rb(4) << npost;
         u8 *cmode = wal(bl.n);
         if (!cmode) return -1;
@@ -335,8 +339,10 @@ int brotli_decode(const u8 *in, int inlen, u8 *out, int outmax, const u8 *dict, 
             u32 maxd = pos < window ? pos : window;
             if ((u32)d > maxd) {                              /* слово из словаря */
                 if (!dict) return -1;
-                int n = dict_word(out + pos, dict, copy, d - maxd - 1);
-                if (n < 0 || pos + n > end + 64) return -1;
+                u8 word[96];                                 /* (4.6) сначала сюда: слово писалось за конец страницы */
+                int n = dict_word(word, dict, copy, d - maxd - 1);
+                if (n < 0 || pos + n > end) return -1;
+                memcpy(out + pos, word, n);
                 pos += n;
             } else {
                 if (dcode != 0) { dist[di & 3] = d; di++; }

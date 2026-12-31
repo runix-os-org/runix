@@ -19,11 +19,13 @@ static volatile u32 *reg;                       /* регистры (BAR0) */
 static u32 dstrd;                               /* шаг между звонками */
 static u32 sectors, nsid = 1;
 static int ready;
-static u8 asq[QN * 64] __attribute__((aligned(4096)));
-static u8 acq[QN * 16] __attribute__((aligned(4096)));
-static u8 iosq[QN * 64] __attribute__((aligned(4096)));
-static u8 iocq[QN * 16] __attribute__((aligned(4096)));
-static u8 buf[4096] __attribute__((aligned(4096)));
+static struct { u8 asq[4096], acq[4096], iosq[4096], iocq[4096], buf[4096]; } M __attribute__((aligned(4096)));   /* (4.7) одним куском — для virtio.c */
+#define asq  M.asq
+#define acq  M.acq
+#define iosq M.iosq
+#define iocq M.iocq
+#define buf  M.buf
+void *nvme_mem(int *n) { *n = sizeof(M); return &M; }
 struct q { u8 *sq, *cq; int qid, tail, head, phase; };
 static struct q adm = { asq, acq, 0, 0, 0, 1 }, io = { iosq, iocq, 1, 0, 0, 1 };
 
@@ -69,7 +71,7 @@ int nvme_init(void)
 {
     if (ready) return sectors > 0;
     u32 base = 0;
-    for (int bus = 0; bus < 8 && !base; bus++)
+    for (int bus = 0; bus < 256 && !base; bus++)
         for (int dev = 0; dev < 32 && !base; dev++)
             for (int fn = 0; fn < 8 && !base; fn++) {
                 u32 id = cfg_read(bus, dev, fn, 0);
@@ -77,8 +79,8 @@ int nvme_init(void)
                 if ((cfg_read(bus, dev, fn, 8) >> 8) == 0x010802) {
                     cfg_write(bus, dev, fn, 4, cfg_read(bus, dev, fn, 4) | 6 | 0x400);   /* память, bus master, (4.3) без прерываний INTx */
                     u32 bar = cfg_read(bus, dev, fn, 0x10);
-                    if ((bar & 6) == 4 && cfg_read(bus, dev, fn, 0x14)) return 0;   /* выше 4 ГБ — не умеем */
-                    base = bar & ~0xFu;
+                    base = (bar & 6) == 4 && cfg_read(bus, dev, fn, 0x14) ? pci_bar_map(0x80000000u | bus << 16 | dev << 11 | fn << 8, 0x10) : bar & ~0xFu;   /* (4.7) регистры выше 4 ГБ — через окно (paging_high) */
+                    if (!base) return 0;
                 }
             }
     if (!base) return 0;
@@ -113,21 +115,21 @@ u32 nvme_sectors(void) { return sectors; }
 
 static inline unsigned long irq_save(void) { unsigned long f; __asm__ volatile("pushf; pop %0; cli" : "=r"(f)); return f; }
 static inline void irq_restore(unsigned long f) { if (f & 0x200) __asm__ volatile("sti"); }
-static int rw(u32 op, u32 lba)
+static int rw(u32 op, u32 lba, int k)                          /* k секторов: до 8 (страница buf) */
 {
     u32 c[16] = { 0 };
     static u16 cid;
     c[0] = op | (u32)(++cid & 0x7FFF) << 16;
     c[1] = nsid;
     c[6] = (u32)(unsigned long)buf;
-    c[10] = lba; c[11] = 0; c[12] = 0;                         /* 1 сектор */
+    c[10] = lba; c[11] = 0; c[12] = k - 1;
     return cmd(&io, c);
 }
+int nvme_read_n(u32 lba, void *b, int k) { int ok = rw(0x02, lba, k); if (ok) memcpy(b, buf, k * 512); return ok; }   /* (4.7) прерывания выключены */
 int nvme_read(u32 lba, void *b)
 {
     unsigned long f = irq_save();
-    int ok = rw(0x02, lba);
-    if (ok) memcpy(b, buf, 512);
+    int ok = nvme_read_n(lba, b, 1);
     irq_restore(f);
     return ok;
 }
@@ -135,7 +137,7 @@ int nvme_write(u32 lba, const void *b, int flush)
 {
     unsigned long f = irq_save();
     memcpy(buf, b, 512);
-    int ok = rw(0x01, lba);
+    int ok = rw(0x01, lba, 1);
     if (ok && flush) { u32 c[16] = { 0 }; static u16 fcid = 0x8000; c[0] = 0x00 | (u32)(++fcid | 0x8000) << 16; c[1] = nsid; ok = cmd(&io, c); }   /* FLUSH (свои номера: старший бит) */
     irq_restore(f);
     return ok;

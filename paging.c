@@ -34,19 +34,28 @@ void paging_pat(void)                                          /* на кажд�
 }
 /* (4.5) SMEP: ядро никогда не выполнит код со страниц программ (если процессор умеет: CPUID 7, EBX бит 7).
    Вирус не сможет подсунуть ядру свой код в памяти программы. Второй процессор берёт тот же CR4 (smp.c). */
-static int smep_on;
+/* (4.7) SMAP: ядро не читает и не пишет память программ, пока само не разрешит (user_access): разрешено задаче, у которой
+   включён каталог программы (task_set_cr3), и ответу на её просьбу; прерываниям и драйверам — нет (isr_handler).
+   UMIP: программа не узнает командами sgdt/sidt, где лежат таблицы ядра. */
+static int smep_on;                             /* биты: 1 SMEP, 2 SMAP, 4 UMIP */
 int paging_smep(void) { return smep_on; }
+void user_access(int on)
+{
+    if (!(smep_on & 2)) return;                 /* старый процессор этих команд не знает */
+    if (on) __asm__ volatile(".byte 0x0F,0x01,0xCB" ::: "memory", "cc");    /* stac */
+    else    __asm__ volatile(".byte 0x0F,0x01,0xCA" ::: "memory", "cc");    /* clac */
+}
 static void smep(void)
 {
     u32 a, b, c, d;
     __asm__ volatile("cpuid" : "=a"(a), "=b"(b), "=c"(c), "=d"(d) : "a"(0));
     if (a < 7) return;
     __asm__ volatile("cpuid" : "=a"(a), "=b"(b), "=c"(c), "=d"(d) : "a"(7), "c"(0));
-    if (!(b & 1u << 7)) return;
+    smep_on = (b >> 7 & 1) | (b >> 20 & 1) << 1 | (c >> 2 & 1) << 2;
     unsigned long cr4;
     __asm__ volatile("mov %%cr4, %0" : "=r"(cr4));
-    __asm__ volatile("mov %0, %%cr4" : : "r"(cr4 | 1UL << 20));
-    smep_on = 1;
+    __asm__ volatile("mov %0, %%cr4" : : "r"(cr4 | (unsigned long)(b >> 7 & 1) << 20 | (b >> 20 & 1) << 21 | (c >> 2 & 1) << 11));
+    user_access(0);
 }
 #ifdef __x86_64__
 /* ============================================================
@@ -114,7 +123,7 @@ u32 paging_slot_dir(int task, u32 phys)
     task_pt_ready[task] = 1;
     return (u32)(unsigned long)t->pml4;
 }
-u32 paging_slot_dir_of(int task) { return (u32)(unsigned long)TASK_PT_OF(task)->pml4; }
+u32 paging_slot_dir_of(int task) { return task >= TASK_MAX ? task_more_table(task) : (u32)(unsigned long)TASK_PT_OF(task)->pml4; }
 void paging_slot_map(int task, u32 phys)                       /* память программы: phys или 0 — "на диске" */
 {
     struct task_pt *t = TASK_PT_OF(task);
@@ -152,30 +161,52 @@ static void map_bits(u32 phys, unsigned long bits)
 }
 void paging_map_wc(u32 phys) { if (!pat_on) paging_pat(); if (pat_on) map_bits(phys, 0x08); }   /* видеопамять */
 void paging_map_4mb_nc(u32 phys) { map_bits(phys, 0x18); }     /* без кэша: регистры устройств */
+/* (4.7) регистры устройства выше 4 ГБ (новые ноутбуки): показать их в окне на 4 МБ ниже 4 ГБ — там микросхема BIOS, она уже не нужна */
+static u32 high_hit(u32 lo, u32 hi, int *n)
+{
+    static struct { u32 lo, hi; } win[4]; static int used;
+    for (int i = 0; i < used; i++) if (win[i].lo == lo >> 22 && win[i].hi == hi) { *n = -1; return 0xFF000000u + i * 0x400000 + (lo & 0x3FFFFF); }
+    if (used == 4) return 0;
+    win[used].lo = lo >> 22; win[used].hi = hi; *n = used;
+    return 0xFF000000u + used++ * 0x400000 + (lo & 0x3FFFFF);
+}
+u32 paging_high(u32 lo, u32 hi)
+{
+    int n; u32 a = high_hit(lo, hi, &n);
+    if (!a || n < 0) return a;
+    for (int j = 0; j < 2; j++) pd0[(a >> 22) * 2 + j] = ((unsigned long)hi << 32 | (lo & 0xFFC00000u)) + j * 0x200000 | 0x9B | (nx_on ? 1UL << 63 : 0);   /* есть, запись, 2 МБ, без кэша */
+    flush();
+    return a;
+}
 /* (4.4) разрешить выполнять код в [a, a+len) — модуль /sys/ath.bin лежит среди буферов (10..12 МБ),
    а там NX. Большую страницу (2 МБ) делим на 4 КБ и снимаем NX только с этих страниц. */
-static unsigned long pt_x[512] __attribute__((aligned(4096)));
-static int pt_x_k = -1;
+static unsigned long pt_x[2][512] __attribute__((aligned(4096)));
+static int pt_x_k[2] = { -1, -1 };
 void paging_exec(unsigned long a, unsigned long len)
 {
     if (!nx_on || !len) return;
     const unsigned long NX = 1UL << 63;
     int k = a >> 21;
-    if (!(a & 0x1FFFFF) && len == 0x200000) {                       /* (4.5) большая страница целиком (модуль ath9) — без таблицы */
-        pd0[k] &= ~NX;
-        for (int s = 0; s < TASK_MAX; s++) if (task_pt_ready[s]) TASK_PT_OF(s)->pd0[k] = pd0[k];
+    if (!(a & 0x1FFFFF) && len >= 0x200000) {                       /* (4.5) большие страницы целиком (модули Wi-Fi) — без таблицы */
+        for (; len; k++, len -= len > 0x200000 ? 0x200000 : len) {   /* (4.7) модуль может занимать и две */
+            pd0[k] &= ~NX;
+            if (k < 512) for (int s = 0; s < TASK_MAX; s++) if (task_pt_ready[s]) TASK_PT_OF(s)->pd0[k] = pd0[k];
+        }
         flush();
         return;
     }
-    if (((a + len - 1) >> 21) != (unsigned long)k || (pt_x_k >= 0 && pt_x_k != k)) return;   /* одна большая страница */
-    if (pt_x_k < 0) {
+    int x = 0;                                                      /* (4.7) таблиц две: lan.bin и модуль Wi-Fi бывают вместе */
+    while (x < 2 && pt_x_k[x] >= 0 && pt_x_k[x] != k) x++;
+    if (((a + len - 1) >> 21) != (unsigned long)k || x == 2) { paging_exec(a & ~0x1FFFFFUL, ((a + len + 0x1FFFFF) & ~0x1FFFFFUL) - (a & ~0x1FFFFFUL)); return; }   /* таблиц не хватило — разрешить большие страницы целиком: иначе модуль уронит ядро */
+    unsigned long *pt = pt_x[x];
+    if (pt_x_k[x] < 0) {
         unsigned long e = pd0[k], base = (unsigned long)k << 21;
-        for (int i = 0; i < 512; i++) pt_x[i] = (base + (unsigned long)i * 4096) | (e & 0x1F) | NX;
-        pd0[k] = (unsigned long)pt_x | (e & 0x1F);              /* без PS и без NX: решают записи таблицы */
+        for (int i = 0; i < 512; i++) pt[i] = (base + (unsigned long)i * 4096) | (e & 0x1F) | (e & NX);
+        pd0[k] = (unsigned long)pt | (e & 0x1F);                /* без PS и без NX: решают записи таблицы */
         for (int s = 0; s < TASK_MAX; s++) if (task_pt_ready[s]) TASK_PT_OF(s)->pd0[k] = pd0[k];
-        pt_x_k = k;
+        pt_x_k[x] = k;
     }
-    for (unsigned long p = a & ~0xFFFUL; p < a + len; p += 4096) pt_x[(p >> 12) & 511] &= ~NX;
+    for (unsigned long p = a & ~0xFFFUL; p < a + len; p += 4096) pt[(p >> 12) & 511] &= ~NX;
     flush();
 }
 u32 paging_fault_address(void) { unsigned long a; __asm__ volatile("mov %%cr2, %0" : "=r"(a)); return (u32)a; }
@@ -211,7 +242,7 @@ void paging_init(void)
     if (top < 16) top = 16;
     if (top > 256) top = 256;                               /* до 1 ГБ (выше — видеопамять и устройства) */
     for (u32 i = 1; i < top; i++)                           /* 4 МБ .. вся память */
-        page_dir[i] = (i << 22) | PS | P | W | (i == 1 ? U : 0);
+        page_dir[i] = (i << 22) | PS | P | W;       /* (4.7) 4..8 МБ — тоже только ядру: у программ свои каталоги */
 
     u32 cr4, cr0;
     __asm__ volatile("mov %%cr4, %0" : "=r"(cr4));
@@ -264,6 +295,23 @@ static void map_big(u32 phys, u32 bits)
 }
 void paging_map_4mb(u32 phys)    { map_big(phys, 0); }
 void paging_map_4mb_nc(u32 phys) { map_big(phys, 0x18); }      /* без кэша (PWT + PCD) — для регистров устройств (AHCI) */
+/* (4.7) то же, что в 64 битах: регистры выше 4 ГБ. Большая страница умеет адреса до 1 ТБ (PSE-36), если процессор это знает */
+u32 paging_high(u32 lo, u32 hi)
+{
+    static struct { u32 lo, hi; } win[4]; static int used;
+    u32 a, b, c, d; int i;
+    __asm__ volatile("cpuid" : "=a"(a), "=b"(b), "=c"(c), "=d"(d) : "a"(1));
+    if (!(d >> 17 & 1) || hi > 0xFF) return 0;
+    for (i = 0; i < used && (win[i].lo != lo >> 22 || win[i].hi != hi); i++) ;
+    if (i == 4) return 0;
+    if (i == used) { win[i].lo = lo >> 22; win[i].hi = hi; used++; }
+    u32 v = 0xFF000000u + i * 0x400000;
+    map_big(v, 0);
+    page_dir[v >> 22] = (lo & 0xFFC00000u) | hi << 13 | PS | P | W | 0x18;
+    for (int s = 0; s < task_limit(); s++) TASK_DIR(s)[v >> 22] = page_dir[v >> 22];
+    __asm__ volatile("mov %%cr3, %0; mov %0, %%cr3" : "=r"(a) : : "memory");
+    return v + (lo & 0x3FFFFF);
+}
 void paging_map_wc(u32 phys)     { if (!pat_on) paging_pat(); map_big(phys, pat_on ? 0x08 : 0); }   /* видеопамять */
 
 u32 paging_fault_address(void)

@@ -185,7 +185,7 @@ int mp4_parse(struct mp4 *m, const unsigned char *buf, unsigned len, void *mem, 
 int mp4_find_moov(const unsigned char *buf, unsigned len, unsigned *off, unsigned *size)
 {
     unsigned o = 0;
-    while (o + 16 <= len) {
+    while (o < len && len - o >= 16) {              /* (4.6) o + 16 переполнялось: чтение мимо файла */
         unsigned sz = be32(buf + o), hdr = 8;
         if (sz == 1) { if (be32(buf + o + 8)) return 0; sz = be32(buf + o + 12); hdr = 16; }
         if (sz < hdr || o + sz < o) return 0;           /* o + sz переполнилось — иначе вечный цикл */

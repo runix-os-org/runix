@@ -19,20 +19,28 @@
 int ecdh_mul(int bytes, const u8 *k, const u8 *px, const u8 *py, u8 *ox, u8 *oy);
 int ecdsa_sign_p256(const u8 d[32], const u8 hash[32], u8 r[32], u8 s[32]);
 
-#define IN   ((u8 *)(BIG(10) + 0x20000))        /* запись от браузера (до 18 КБ) */
-#define OUT  ((u8 *)(BIG(10) + 0x25000))        /* наша запись */
-#define HS   ((u8 *)(BIG(10) + 0x2A000))        /* все сообщения рукопожатия (для Finished): до 16 КБ */
+u8 *httpd_mem(void);                             /* httpd.c: память этой задачи (4.7: гостей сразу несколько). Сертификат — один на всех */
+#define IN   ((u8 *)(httpd_mem() + 0x20000))        /* запись от браузера (до 18 КБ) */
+#define OUT  ((u8 *)(httpd_mem() + 0x25000))        /* наша запись */
+#define HS   ((u8 *)(httpd_mem() + 0x2A000))        /* все сообщения рукопожатия (для Finished): до 16 КБ */
 #define CERT ((u8 *)(BIG(10) + 0x2E000))        /* сертификат DER */
-#define PLAIN ((u8 *)(BIG(10) + 0x30000))
-#define MSG   ((u8 *)(BIG(10) + 0x3A000))       /* (4.3) наше сообщение рукопожатия: до 8 КБ (цепочка сертификатов) */       /* расшифрованные данные браузера */
+#define PLAIN ((u8 *)(httpd_mem() + 0x30000))
+#define MSG   ((u8 *)(httpd_mem() + 0x3A000))       /* (4.3) наше сообщение рукопожатия: до 8 КБ (цепочка сертификатов) */       /* расшифрованные данные браузера */
 
 static u8 key_d[32], pub_x[32], pub_y[32];
 static int cert_len, have_key;
-static int hs_len;
-static struct aes128 ckey, skey;
-static u8 civ[4], siv[4];
-static u32 cseq, sseq;
-static int enc_on, plain_at, plain_len;
+struct tlss { int hs_len_, enc_on_, plain_at_, plain_len_; u32 cseq_, sseq_; u8 civ_[4], siv_[4]; struct aes128 ckey_, skey_; };
+#define TS ((struct tlss *)(httpd_mem() + 0x3E000))
+#define hs_len (TS->hs_len_)
+#define ckey (TS->ckey_)
+#define skey (TS->skey_)
+#define civ (TS->civ_)
+#define siv (TS->siv_)
+#define cseq (TS->cseq_)
+#define sseq (TS->sseq_)
+#define enc_on (TS->enc_on_)
+#define plain_at (TS->plain_at_)
+#define plain_len (TS->plain_len_)
 
 /* ---------------- PRF TLS 1.2 (P_SHA256) ---------------- */
 static void prf(const u8 *secret, int slen, const char *label, const u8 *seed, int seedlen, u8 *out, int olen)
@@ -206,11 +214,16 @@ static int rec_read(int *len, u8 **data, int timeout)
 static void hs_add(const u8 *m, int len) { if (hs_len + len <= 0x4000) { memcpy(HS + hs_len, m, len); hs_len += len; } }
 static int hs_send(const u8 *m, int len) { hs_add(m, len); return rec_send(22, m, len); }
 
+/* (4.7) математика ключей (pubkey.c) — одна на всех, вместе с браузером: под замком только она, а не всё ожидание гостя */
+static int m_key(void) { if (have_key && !https_reload) return 1; tcp_lock_wait(); int r = load_key(); tcp_unlock(); return r; }
+static int m_mul(const u8 *k, const u8 *x, const u8 *y, u8 *ox, u8 *oy) { tcp_lock_wait(); int r = ecdh_mul(32, k, x, y, ox, oy); tcp_unlock(); return r; }
+static int m_sign(const u8 *h, u8 *r, u8 *s) { tcp_lock_wait(); int k = ecdsa_sign_p256(key_d, h, r, s); tcp_unlock(); return k; }
+static void m_x(u8 *o, const u8 *k, const u8 *p) { tcp_lock_wait(); if (p) x25519(o, k, p); else x25519_base(o, k); tcp_unlock(); }
 /* рукопожатие после tcp_accept; 1 — можно говорить */
 int tlss_accept(void)
 {
     enc_on = 0; cseq = sseq = 0; hs_len = 0; plain_at = plain_len = 0;
-    if (!load_key()) return 0;
+    if (!m_key()) return 0;
     int len; u8 *d;
     /* ClientHello (может прийти и несколькими записями — собираем в HS) */
     int need = -1;
@@ -276,8 +289,8 @@ int tlss_accept(void)
     u8 eph[32], epub[65];
     int group = x25519_ok ? 29 : 23, plen;
     random_bytes(eph, 32);
-    if (group == 29) { x25519_base(epub, eph); plen = 32; }
-    else { eph[0] &= 0x7F; eph[0] |= 1; epub[0] = 4; if (!ecdh_mul(32, eph, 0, 0, epub + 1, epub + 33)) return 0; plen = 65; }
+    if (group == 29) { m_x(epub, eph, 0); plen = 32; }
+    else { eph[0] &= 0x7F; eph[0] |= 1; epub[0] = 4; if (!m_mul(eph, 0, 0, epub + 1, epub + 33)) return 0; plen = 65; }
     k = 4;
     int params = k;
     m[k++] = 3; m[k++] = 0; m[k++] = group; m[k++] = plen;
@@ -285,7 +298,7 @@ int tlss_accept(void)
     {
         struct sha256 c; u8 h[32], r[32], s[32];
         sha256_init(&c); sha256_update(&c, crand, 32); sha256_update(&c, srand, 32); sha256_update(&c, m + params, k - params); sha256_final(&c, h);
-        if (!ecdsa_sign_p256(key_d, h, r, s)) return 0;
+        if (!m_sign(h, r, s)) return 0;
         m[k++] = 4; m[k++] = 3;
         u8 sd[80]; int sl = sig_der(sd, r, s);
         m[k++] = sl >> 8; m[k++] = sl; memcpy(m + k, sd, sl); k += sl;
@@ -301,8 +314,8 @@ int tlss_accept(void)
     if (ml > len) return 0;
     u8 pre[32];
     int pk_len = d[4];
-    if (group == 29) { if (pk_len != 32) return 0; x25519(pre, eph, d + 5); }
-    else { if (pk_len != 65 || d[5] != 4) return 0; if (!ecdh_mul(32, eph, d + 6, d + 38, pre, 0)) return 0; }
+    if (group == 29) { if (pk_len != 32) return 0; m_x(pre, eph, d + 5); }
+    else { if (pk_len != 65 || d[5] != 4) return 0; if (!m_mul(eph, d + 6, d + 38, pre, 0)) return 0; }
     hs_add(d, ml);
     /* ключи */
     u8 seed[64], master[48], kb[40];

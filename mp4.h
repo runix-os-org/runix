@@ -18,7 +18,7 @@ struct mp4_track {
     unsigned *off, *size, *dts; int *cts;  /* для каждого сэмпла */
     unsigned char *key;               /* ключевой кадр */
 };
-struct mp4 { struct mp4_track v, a; const char *err; };
+struct mp4 { struct mp4_track v, a; const char *err; void *mem; unsigned memsize; };   /* mem — где таблицы (mp4_frag_tables в ядре, box.c) */
 /* buf — весь moov (или весь файл); mem — память под таблицы */
 int mp4_parse(struct mp4 *m, const unsigned char *buf, unsigned len, void *mem, unsigned memsize);
 /* Фрагментированный MP4 (HLS, PeerTube): таблицы на cap кадров, пока пустые (размер 0) */

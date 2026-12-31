@@ -63,6 +63,7 @@ int rx_click(int *x, int *y)                    /* 0 — не было, 1 — л
 int rx_lang_ru(void) { return sys(46, 0, 0, 0) == 1; }
 void rx_user(char *buf16) { buf16[0] = 0; sys(23, (int)buf16, 0, 0); }
 int rx_charmap(int code) { return sys(47, code, 0, 0); }          /* наш код буквы (128..255) -> Юникод; 0x80000000|cp -> наш код */
+int rx_desk(int op, const char *s) { return sys(51, op, (int)s, 0); }
 int rx_chain(const char *run, const char *back) { return sys(49, (int)run, (int)back, 0); }
 int rx_rec(short *lr, int max) { return sys(50, (int)lr, max, 0); }   /* (4.4) микрофон; lr = 0 — стоп */
 int rx_mouse(int *dx, int *dy)
@@ -169,11 +170,19 @@ int mkdir(const char *p, ...) { return sys(S_MKDIR, (int)p, 0, 0); }
 
 /* ---------- память: первое подходящее место, соседние свободные — склеиваются ---------- */
 extern char _end[];                                         /* конец программы (progb.ld) */
-struct blk { size_t size; struct blk *next; int free; int pad; };
+struct blk { size_t size; struct blk *next; int free; int pad; } __attribute__((aligned(16)));     /* (4.7) кратно 16 и в 64 битах: SSE и исключения C++ ждут этого от malloc */
 static struct blk *heap;
 static char *heap_end;
 static void heap_init(void)
 {
+#ifdef RX_EXE                                               /* (4.6) загрузчик .exe: куча — между программой и загрузчиком */
+    extern char *rx_heap_lo, *rx_heap_hi;
+    heap = (struct blk *)rx_heap_lo;
+    heap->size = rx_heap_hi - rx_heap_lo - sizeof(struct blk);
+    heap->next = 0; heap->free = 1;
+    heap_end = rx_heap_hi;
+    return;
+#endif
     char *b = (char *)(((unsigned)_end + 15) & ~15u);
     char *top = (char *)sys(S_MEMTOP, 0, 0, 0) - 512 * 1024;   /* 512 КБ — стеку и аргументам */
     heap = (struct blk *)b;
@@ -201,6 +210,7 @@ static void split(struct blk *b, size_t n)                 /* лишнее по�
 static void *malloc_nl(size_t n)
 {
     if (!heap) heap_init();
+    if (n > 0x7FFFFFF0u) { errno = ENOMEM; return 0; }     /* (4.6) malloc(-1) округлялся до 0 */
     n = (n + 15) & ~15u;
     for (struct blk *b = heap; b; b = b->next) {
         if (!b->free || b->size < n) continue;
@@ -240,7 +250,7 @@ void rx_heap_lock(void); void rx_heap_unlock(void);
 void *malloc(size_t n) { rx_heap_lock(); void *p = malloc_nl(n); rx_heap_unlock(); return p; }
 void free(void *p) { rx_heap_lock(); free_nl(p); rx_heap_unlock(); }
 void *realloc(void *p, size_t n) { rx_heap_lock(); void *q = realloc_nl(p, n); rx_heap_unlock(); return q; }
-void *calloc(size_t n, size_t sz) { size_t t = n * sz; void *p = malloc(t); if (p) memset(p, 0, t); return p; }
+void *calloc(size_t n, size_t sz) { if (sz && n > (size_t)-1 / sz) return 0; size_t t = n * sz; void *p = malloc(t); if (p) memset(p, 0, t); return p; }
 
 /* ---------- строки ---------- */
 void *memcpy(void *d, const void *s, size_t n) { char *a = d; const char *b = s; while (n--) *a++ = *b++; return d; }
@@ -454,20 +464,72 @@ struct tm *gmtime(const time_t *t)
     return &tmv;
 }
 struct tm *localtime(const time_t *t) { return gmtime(t); }
-time_t mktime(struct tm *tm) { return (time_t)tm->tm_sec + tm->tm_min * 60 + tm->tm_hour * 3600 + (time_t)tm->tm_yday * 86400 + (time_t)(tm->tm_year - 70) * 31536000; }
-double difftime(time_t a, time_t b) { return (double)(a - b); }
-size_t strftime(char *s, size_t n, const char *fmt, const struct tm *tm)
+time_t mktime(struct tm *tm)                              /* (4.7) по году, месяцу и числу, как в стандарте; лишнее переносится */
 {
-    return snprintf(s, n, "%04d-%02d-%02d %02d:%02d:%02d", tm->tm_year + 1900, tm->tm_mon + 1, tm->tm_mday, tm->tm_hour, tm->tm_min, tm->tm_sec) < (int)n ? strlen(s) : 0;
-    (void)fmt;
+    long long y = tm->tm_year + 1900 + (tm->tm_mon >= 0 ? tm->tm_mon / 12 : -((11 - tm->tm_mon) / 12)); int m = (tm->tm_mon % 12 + 12) % 12 + 1;
+    if (m <= 2) y--;
+    long long era = (y >= 0 ? y : y - 399) / 400, yoe = y - era * 400, doy = (153 * (m + (m > 2 ? -3 : 9)) + 2) / 5 + tm->tm_mday - 1;
+    time_t t = (time_t)((era * 146097 + yoe * 365 + yoe / 4 - yoe / 100 + doy - 719468) * 86400 + tm->tm_hour * 3600ll + tm->tm_min * 60ll + tm->tm_sec);
+    if (t >= 0) *tm = *gmtime(&t);
+    return t;
 }
-char *asctime(const struct tm *tm) { static char b[32]; strftime(b, sizeof(b), "", tm); strcat(b, "\n"); return b; }
+double difftime(time_t a, time_t b) { return (double)(a - b); }
+size_t strftime(char *s, size_t n, const char *f, const struct tm *t)      /* (4.7) настоящий формат; раньше всегда был один и тот же */
+{
+    static const char *const D[] = { "Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday" };
+    static const char *const M[] = { "January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December" };
+    size_t k = 0; int h = t->tm_hour % 12 ? t->tm_hour % 12 : 12, wd = (unsigned)t->tm_wday % 7, mo = (unsigned)t->tm_mon % 12;
+    for (; *f; f++) {
+        char b[48]; b[0] = *f; b[1] = 0;
+        if (*f == '%' && f[1]) {
+            f++; if ((*f == 'E' || *f == 'O') && f[1]) f++;
+            switch (*f) {
+            case 'Y': snprintf(b, 48, "%d", t->tm_year + 1900); break;
+            case 'C': snprintf(b, 48, "%02d", (t->tm_year + 1900) / 100); break;
+            case 'y': snprintf(b, 48, "%02d", t->tm_year % 100); break;
+            case 'm': snprintf(b, 48, "%02d", t->tm_mon + 1); break;
+            case 'd': snprintf(b, 48, "%02d", t->tm_mday); break;
+            case 'e': snprintf(b, 48, "%2d", t->tm_mday); break;
+            case 'H': snprintf(b, 48, "%02d", t->tm_hour); break;
+            case 'I': snprintf(b, 48, "%02d", h); break;
+            case 'M': snprintf(b, 48, "%02d", t->tm_min); break;
+            case 'S': snprintf(b, 48, "%02d", t->tm_sec); break;
+            case 'j': snprintf(b, 48, "%03d", t->tm_yday + 1); break;
+            case 'w': snprintf(b, 48, "%d", wd); break;
+            case 'u': snprintf(b, 48, "%d", wd ? wd : 7); break;
+            case 'p': strcpy(b, t->tm_hour < 12 ? "AM" : "PM"); break;
+            case 'a': snprintf(b, 48, "%.3s", D[wd]); break;
+            case 'A': strcpy(b, D[wd]); break;
+            case 'b': case 'h': snprintf(b, 48, "%.3s", M[mo]); break;
+            case 'B': strcpy(b, M[mo]); break;
+            case 'F': snprintf(b, 48, "%d-%02d-%02d", t->tm_year + 1900, t->tm_mon + 1, t->tm_mday); break;
+            case 'D': case 'x': snprintf(b, 48, "%02d/%02d/%02d", t->tm_mon + 1, t->tm_mday, t->tm_year % 100); break;
+            case 'R': snprintf(b, 48, "%02d:%02d", t->tm_hour, t->tm_min); break;
+            case 'T': case 'X': snprintf(b, 48, "%02d:%02d:%02d", t->tm_hour, t->tm_min, t->tm_sec); break;
+            case 'r': snprintf(b, 48, "%02d:%02d:%02d %s", h, t->tm_min, t->tm_sec, t->tm_hour < 12 ? "AM" : "PM"); break;
+            case 'c': snprintf(b, 48, "%.3s %.3s %2d %02d:%02d:%02d %d", D[wd], M[mo], t->tm_mday, t->tm_hour, t->tm_min, t->tm_sec, t->tm_year + 1900); break;
+            case 's': { struct tm q = *t; snprintf(b, 48, "%lld", (long long)mktime(&q)); break; }
+            case 'z': strcpy(b, "+0000"); break;
+            case 'Z': strcpy(b, "UTC"); break;
+            case 'n': strcpy(b, "\n"); break;
+            case 't': strcpy(b, "\t"); break;
+            case '%': strcpy(b, "%"); break;
+            default: snprintf(b, 48, "%%%c", *f);
+            }
+        }
+        size_t l = strlen(b); if (k + l >= n) return 0;
+        memcpy(s + k, b, l); k += l;
+    }
+    if (n) s[k] = 0;
+    return k;
+}
+char *asctime(const struct tm *tm) { static char b[32]; strftime(b, sizeof(b), "%Y-%m-%d %H:%M:%S", tm); strcat(b, "\n"); return b; }
 char *ctime(const time_t *t) { return asctime(localtime(t)); }
 
 /* ---------- прочее ---------- */
 sighandler_t signal(int s, sighandler_t h) { (void)s; (void)h; return SIG_DFL; }
 int raise(int s) { if (s == SIGABRT) abort(); return 0; }
-static struct lconv lc = { "." };
+static struct lconv lc = { ".", "", "", "", "", "", "", "", "", "", 127, 127, 127, 127, 127, 127, 127, 127, 127, 127, 127, 127, 127, 127 };
 char *setlocale(int c, const char *l) { (void)c; (void)l; return "C"; }
 struct lconv *localeconv(void) { return &lc; }
 

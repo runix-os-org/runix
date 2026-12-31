@@ -1,0 +1,34 @@
+unknown|у меня болит голова|какая высота эвереста|мой телефон разбился|хочу есть|сколько будет стоить билет в сочи|почему вода мокрая|включи свет на кухне|закрой дверь|расскажи сказку на ночь|кто сильнее бэтмен или супермен|how old is the universe|i broke my leg|turn on the kitchen light|what should i eat for dinner|open the door for the dog|my teacher is angry
+greeting|привет дорогая руни|добрейший вечерочек|здравствуй красавица|хаюшки|hello runi how nice|hey there buddy
+thanks|спасибо выручила|я очень благодарен|респект|ты мне очень помогла|that was helpful thanks|i appreciate it
+who|что ты за программа|ты девочка или мальчик|сколько тебе лет|кто тебя написал|what kind of program are you|who is your author
+howareyou|как прошёл твой день|тебе не скучно|ну как ты|how is your day going|hows life
+help|подскажи что можно тебя попросить|я не понимаю как тобой пользоваться|какие есть команды|what things can i ask you|i do not know how to use you
+open|хочу проверить почту|открой пожалуйста мои файлы|врубай плеер|покажи календарик|мне нужен браузер срочно|i would like to check my mail|pull up the calculator|open up the file manager|show the clock
+game|хочу пострелять в танки|поставь тетрис|сыграем партию в шахматы|найди мне игру|let me play minesweeper|entertain me with a game|put on some solitaire
+time|сколько на часах сейчас|время покажи|напомни который час|what is the hour|could you tell me the time please
+date|какая сегодня дата|мы в каком месяце|какое нынче число|what is today|is today friday
+weather|что за окном|на улице мороз|завтра обещают дождь|замёрзну ли я без шапки|is it sunny today|what is it like outside
+dark_on|тёмная тема пожалуйста|хочу чтобы окна были тёмные|вечер включи ночной вид|put on the dark theme|can you make everything dark
+dark_off|сделай как днём светлую тему|надоела тёмная тема|верни белые окна|i prefer the light theme|get rid of dark mode
+shutdown|выключи пожалуйста ноутбук|я закончил выключай|туши комп|please power off my laptop|you can turn off the computer now
+reboot|комп завис перезагрузи|нужно перезапустить систему|ребутни комп|the pc is slow restart it|could you reboot
+lock|спрячь экран под пароль|заблокируй ноут|я пойду поем заблокируй экран|lock everything|secure my computer while i am away
+shot|сними что на экране|скрин экрана пожалуйста|щёлкни экран|screenshot this|i want a photo of the screen
+sound_on|почему не слышно включи звук|хочу звук|включи громкость|let me hear the sound|sound please
+sound_off|пусть будет тихо|выруби музыку и звук|хочу тишины|silence the computer|stop making noise
+bright_up|мне темно добавь яркость|экран еле видно|максимальная яркость|crank up the brightness|i need a brighter screen
+bright_down|глазам больно убавь яркость|экран слишком светится|минимальная яркость|less light from the screen|the display is blinding me
+memory|сколько мегабайт памяти свободно|что с оперативкой|how is my memory doing|ram left
+battery|хватит ли заряда на час|ноут скоро разрядится|батарейка сколько процентов|will my battery last|what percent is the battery
+wifi|интернет отвалился|мы подключены к сети|узнай мой ip адрес|did the internet go down|which wifi am i on
+about|что у меня за компьютер|какая это версия runix|сколько ядер у процессора|which system am i using|details about this machine
+calc|а сколько будет 25 + 17|8 * 7 =|раздели 144 на 12|сколько 90 минус 45|work out 13 * 13|50 divided by 5
+joke|отмочи что-нибудь|есть свежий анекдот|хочу хохотать|got any good jokes|say a funny thing
+find|где моя презентация|помоги отыскать письмо.txt|куда подевался мой доклад|поищи песню лето|where on earth is my homework|try to find budget.xlsx
+wallpaper|хочу другую картинку на рабочем столе|смени фоновую картинку|обои другие поставь|put up a different wallpaper|new desktop background please
+theme|хочу другой цвет окон|поменяй стиль системы|make the windows another color|give the system a new look
+trash|корзина забита очисти|удали навсегда всё из корзины|clean out the recycle bin|get rid of the trash files
+backup|забэкапь всё|сохрани мои данные на всякий случай|backup everything now|i want to back up my documents
+clear|сотри текст в терминале|очисти окно консоли|clean up the terminal|erase the console text
+bye|мне пора идти пока|всё ухожу|до завтра руни|talk to you later|good night runi

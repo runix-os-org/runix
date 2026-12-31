@@ -122,7 +122,7 @@ static int ui_text_ex(int x, int y, int font, int px, int c, const char *s, int 
     for (int i = 0; i < n; i++) {
         int ch = (u8)s[i];
         if (ch == '\t') { x64 += ui_adv64(font, px, ' ') * 4; continue; }
-        const struct ttf_gent *g = ttf_glyph(&ui_cache, &ui_font[font], font, px, 256, ch);
+        const struct ttf_gent *g = ttf_glyph(&ui_cache, &ui_font[font], font, px, 256, code_to_cp(ch));
         if (g && g->w) {
             const u8 *bm = ui_cache.pool + g->off;
             int gx = (x64 + 32) / 64 + g->left;

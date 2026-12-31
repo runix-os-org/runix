@@ -6,8 +6,10 @@
        allow all  all                 (последнее правило — для всех)
    Проверяются сверху вниз, первое подошедшее решает. Если у порта
    есть «allow», а адрес не подошёл ни к одному правилу — нельзя
-   (одной строки «allow 8100 192.168.1.0/24» хватает). Нет правил —
-   можно всем (как раньше). Команда firewall (shell.c).
+   (одной строки «allow 8100 192.168.1.0/24» хватает). Нет правил
+   для порта — (4.6) пускаем только из своей сети, а из интернета —
+   лишь на сайт (80 и 443: его для того и включают). Открыть всем,
+   как до 4.6: firewall allow all all. Команда firewall (shell.c).
    Проверка — в tcp.c, когда к нам звонят (SYN).
    ============================================================ */
 #include "runix.h"
@@ -16,7 +18,7 @@
 #define FW_N 16
 static struct { u16 port; u8 allow, any_port; u32 net, mask; } fw[FW_N];
 static int fw_n, fw_loaded;
-static u32 fw_drops;
+static u32 fw_drops, fw_ip; static u16 fw_port;   /* сколько не пустили; кого и куда — последний */
 static char fwb[1024];                          /* файл правил (одна на всё: у 64-битного ядра тесно) */
 
 static u32 ip_be(const char *s, int *ok)         /* "192.168.1.0" -> как в памяти (a.b.c.d) */
@@ -87,13 +89,18 @@ int fw_allow(u32 src, u16 port)
         if (!fw[i].allow) fw_drops++;
         return fw[i].allow;
     }
-    if (listed) { fw_drops++; return 0; }
-    return 1;
+    if (!listed) {
+        u8 mac[6]; u32 ip, gw, mask, dns; net_info(mac, &ip, &gw, &mask, &dns);
+        if (port == 80 || port == 443 || (src & mask) == (ip & mask)) return 1;
+        static u16 told[8]; static int nt; int k = 0; while (k < nt && told[k] != port) k++;      /* в журнал — один раз на порт */
+        if (k == nt && nt < 8) { told[nt++] = port; char a[20], m[110]; ip_to_str(src, a); ksprintf(m, "firewall: %s is not from your network - port %u is closed for it (firewall allow %u all)", a, port, port); klog(m); }
+    }
+    fw_drops++; fw_ip = src; fw_port = port;
+    return 0;
 }
 
 static void fw_show(void)
 {
-    if (!fw_n) kprintf("%s\n", Tt("No rules: everyone may connect to every port."));
     for (int i = 0; i < fw_n; i++) {
         char a[24], port[8];
         if (fw[i].any_port) ksprintf(port, "all"); else ksprintf(port, "%u", fw[i].port);
@@ -101,7 +108,8 @@ static void fw_show(void)
         if (!m) ksprintf(a, "all"); else { char ip[20]; ip_to_str(fw[i].net, ip); ksprintf(a, "%s/%d", ip, bits); }
         kprintf("  %d. %s %s %s\n", i + 1, fw[i].allow ? "allow" : "deny ", port, a);
     }
-    if (fw_drops) kprintf("%s %u\n", Tt("Connections refused:"), fw_drops);
+    if (!fw_n || !fw[fw_n - 1].any_port || fw[fw_n - 1].mask) kprintf("%s\n", Tt("Other ports: your own network only; from the internet - only a site (80, 443)"));
+    if (fw_drops) { kprintf("%s %u", Tt("Connections refused:"), fw_drops); if (fw_ip) { char a[20]; ip_to_str(fw_ip, a); kprintf(" (%s -> %u)", a, fw_port); } kprintf("\n"); }
 }
 void cmd_firewall(char *a)
 {

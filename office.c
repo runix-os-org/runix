@@ -13,6 +13,7 @@
    абзацы и табуляции.
    ============================================================ */
 #include "runix.h"
+#include "box/box.h"
 
 #define ZBUF ((u8 *)0x1200000)          /* рабочая память: файл zip (до 2 МБ) */
 #define XBUF ((u8 *)0x1400000)          /* распакованный XML (до 4 МБ) */
@@ -31,17 +32,17 @@ static int zip_get(const u8 *z, int zl, const char *name, u8 *out, int max)
     while (e >= 0 && rd32(z + e) != 0x06054b50) e--;        /* конец центрального каталога */
     if (e < 0) return -1;
     u32 cnt = rd16(z + e + 10), off = rd32(z + e + 16);
-    for (u32 i = 0; i < cnt && off + 46 <= (u32)zl; i++) {
+    for (u32 i = 0; i < cnt && zl >= 46 && off <= (u32)zl - 46; i++) {
         const u8 *c = z + off;
         if (rd32(c) != 0x02014b50) return -1;
         u32 meth = rd16(c + 10), csz = rd32(c + 20), usz = rd32(c + 24), fl = rd16(c + 28), xl = rd16(c + 30), cl = rd16(c + 32), lo = rd32(c + 42);
-        if ((int)fl == nl && !memcmp(c + 46, name, nl)) {
-            if (lo + 30 > (u32)zl) return -1;
+        if ((int)fl == nl && off + 46 + fl <= (u32)zl && !memcmp(c + 46, name, nl)) {
+            if (lo > (u32)zl - 30) return -1;                /* (4.6) суммы переполнялись, размер csz не проверялся */
             const u8 *l = z + lo;
             const u8 *d = l + 30 + rd16(l + 26) + rd16(l + 28);
-            if (d + csz > z + zl || (int)usz > max) return -1;
-            if (meth == 0) { memcpy(out, d, csz); return csz; }
-            if (meth == 8) { int n = inflate(d, csz, out, max); return n > 0 || usz == 0 ? n : -1; }
+            if (d > z + zl || csz > (u32)(z + zl - d) || usz > (u32)max) return -1;
+            if (meth == 0) { if (csz > (u32)max) return -1; memcpy(out, d, csz); return csz; }
+            if (meth == 8) { int n = box_inflate(d, csz, out, max); return n > 0 || usz == 0 ? n : -1; }
             return -1;
         }
         off += 46 + fl + xl + cl;
@@ -52,7 +53,7 @@ static int zip_get(const u8 *z, int zl, const char *name, u8 *out, int max)
 static int ends(const char *s, const char *e) { int a = strlen(s), b = strlen(e); if (a < b) return 0; for (int i = 0; i < b; i++) if ((s[a - b + i] | 32) != e[i]) return 0; return 1; }
 
 /* &amp; &lt; &gt; &quot; &apos; &#N; -> буквы (UTF-8) */
-static int put_utf8(char *o, u32 cp) { if (cp < 0x80) { o[0] = cp; return 1; } if (cp < 0x800) { o[0] = 0xC0 | cp >> 6; o[1] = 0x80 | (cp & 63); return 2; } o[0] = 0xE0 | cp >> 12; o[1] = 0x80 | (cp >> 6 & 63); o[2] = 0x80 | (cp & 63); return 3; }
+static int put_utf8(char *o, u32 cp) { if (cp < 0x80) { o[0] = cp; return 1; } if (cp < 0x800) { o[0] = 0xC0 | cp >> 6; o[1] = 0x80 | (cp & 63); return 2; } if (cp > 0xFFFF) { if (cp > 0x10FFFF) { *o = '?'; return 1; } o[0] = 0xF0 | cp >> 18; o[1] = 0x80 | (cp >> 12 & 63); o[2] = 0x80 | (cp >> 6 & 63); o[3] = 0x80 | (cp & 63); return 4; }   /* (4.7) смайлики */ o[0] = 0xE0 | cp >> 12; o[1] = 0x80 | (cp >> 6 & 63); o[2] = 0x80 | (cp & 63); return 3; }
 static int entity(const char *p, char *o, int *used)
 {
     static const char *nm[5] = { "amp;", "lt;", "gt;", "quot;", "apos;" };
@@ -148,7 +149,7 @@ static int rtf_text(const char *s, int sl, char *out, int max)
 #define RTF_TEXT(ch) do { if (line_start) { line_start = 0; head = fs >= 32; if (head) md_put("# ", 2); } md_state(head ? 0 : b, it); md_put(ch, 1); n = md_n; } while (0)
     for (int i = 0; i < sl && n < max - 4; ) {
         char c = s[i];
-        if (c == '{') { if (depth < 63) { sb[depth] = b; si[depth] = it; sfs[depth] = fs; } depth++; i++; if (skip_at < 0 && (!memcmp(s + i, "\\*", 2) || !memcmp(s + i, "\\fonttbl", 8) || !memcmp(s + i, "\\colortbl", 9) || !memcmp(s + i, "\\stylesheet", 11) || !memcmp(s + i, "\\info", 5) || !memcmp(s + i, "\\pict", 5))) skip_at = depth; continue; }
+        if (c == '{') { if (depth < 0) depth = 0; if (depth < 63) { sb[depth] = b; si[depth] = it; sfs[depth] = fs; } depth++; i++; if (skip_at < 0 && (!memcmp(s + i, "\\*", 2) || !memcmp(s + i, "\\fonttbl", 8) || !memcmp(s + i, "\\colortbl", 9) || !memcmp(s + i, "\\stylesheet", 11) || !memcmp(s + i, "\\info", 5) || !memcmp(s + i, "\\pict", 5))) skip_at = depth; continue; }
         if (c == '}') { if (depth == skip_at) skip_at = -1; depth--; if (depth >= 0 && depth < 63) { b = sb[depth]; it = si[depth]; fs = sfs[depth]; } i++; continue; }
         if (c == '\\') {
             i++;
@@ -423,4 +424,105 @@ int office_read_xlsx(const char *path, void (*set)(int r, int c, const char *v))
         p = end + 4;
     }
     return cells;
+}
+
+/* ============================================================
+   (4.7) Простой текст: на диске — UTF-8, как у всех, в Блокноте —
+   наши коды букв. И документы под паролем.
+   ============================================================ */
+/* Файл -> текст. Длина; -1 — нет файла; -2 — не прочли документ; -3 — это не текст;
+   -4 — больше 64 КБ.
+   Знаки, которых у нас нет, теряются: doc_lossy = 1 (тогда не сохраняем поверх сами) */
+int doc_lossy;
+static int raw_codes(const char *path) { return ends(path, ".c") || ends(path, ".h") || ends(path, ".bas") || ends(path, ".sh") || !memcmp(path, "/etc/", 5); }
+static int disk_utf8;                                   /* открытый файл был в UTF-8 */
+static int decode(char *in, int n, char *out, int max)
+{
+    in[n] = 0;
+    if (n > 2 && !memcmp(in, "\xEF\xBB\xBF", 3)) in += 3, n -= 3;
+    disk_utf8 = text_is_utf8(in, n);
+    if (!disk_utf8) { if (n > max) return -4; memcpy(out, in, n); return n; }
+    utf8_to_codes(in, out, max);
+    int l = strlen(out), k = 0;
+    if (l >= max - 1) return -4;                          /* обрезать нельзя: сохранили бы кусок */
+    for (int i = 0; i < l; i++) { char u[4]; int m = put_utf8(u, (u8)out[i] < 0x80 ? (u8)out[i] : code_to_cp((u8)out[i])); if (memcmp(in + k, u, m)) { doc_lossy = 1; break; } k += m; }
+    if (k != n) doc_lossy = 1;
+    return l;
+}
+int doc_read(const char *path, char *out, int max)
+{
+    doc_lossy = 0; disk_utf8 = 0;
+    int n = office_read_text(path, out, max);
+    if (n != -1) return n;
+    char *in = (char *)XBUF;
+    n = fs_read_file(path, in, XMAX - 1);
+    if (n < 0) return -1;
+    for (int i = 0; i < n && i < 4096; i++) if (!in[i]) return -3;      /* нулевой байт бывает только не в тексте */
+    return decode(in, n, out, max);
+}
+static int encode(const char *t, int len, char *o)
+{
+    int k = 0;
+    for (int i = 0; i < len; i++) k += put_utf8(o + k, (u8)t[i] < 0x80 ? (u8)t[i] : code_to_cp((u8)t[i]));
+    return k;
+}
+int doc_write(const char *path, const char *t, int len)
+{
+    int o = office_write_text(path, t, len);
+    if (o != -1) return o;
+    if (raw_codes(path) && !disk_utf8) return fs_write_file(path, t, len) ? 1 : 0;   /* программы и настройки — как были */
+    return fs_write_file(path, XBUF, encode(t, len, (char *)XBUF)) ? 1 : 0;
+}
+
+/* Документ под паролем: "RXDOCLK1", повторы 4, соль 16, число 12, печать 16, дальше
+   текст (UTF-8), закрытый AES-128-GCM. Ключ — из пароля (PBKDF2, pwhash.c).
+   Неверный пароль или испорченный файл — печать не сойдётся. */
+#define DL_HEAD 56
+static u8 dl_key[16], dl_top[28];
+int doc_locked(const char *path)
+{
+    char h[8];
+    return fs_read_at(path, 0, h, 8) == 8 && !memcmp(h, "RXDOCLK1", 8);
+}
+static void dl_make(const char *pass) { kdf(pass, strlen(pass), dl_top + 12, 16, (u32)dl_top[8] << 24 | dl_top[9] << 16 | dl_top[10] << 8 | dl_top[11], dl_key, 16); }
+/* pass — новый пароль; 0 — тем же ключом (сохранить ещё раз) */
+int doc_lock_write(const char *path, const char *t, int len, const char *pass)
+{
+    if (pass) {
+        u32 it = kdf_iter();
+        memcpy(dl_top, "RXDOCLK1", 8);
+        dl_top[8] = it >> 24; dl_top[9] = it >> 16; dl_top[10] = it >> 8; dl_top[11] = it;
+        random_bytes(dl_top + 12, 16);
+        dl_make(pass);
+    }
+    u8 *plain = XBUF, *f = XBUF + 0x100000;
+    int n = encode(t, len, (char *)plain);
+    memcpy(f, dl_top, 28);
+    random_bytes(f + 28, 12);
+    struct aes128 a;
+    aes128_init(&a, dl_key);
+    aes_gcm(&a, f + 28, f, 28, plain, f + DL_HEAD, n, f + 40, 1);
+    int ok = fs_write_file(path, f, n + DL_HEAD);
+    wipe(plain, n); wipe(&a, sizeof a);
+    return ok ? 1 : 0;
+}
+int doc_unlock(const char *path, const char *pass, char *out, int max)      /* длина; -1 — пароль не подошёл */
+{
+    u8 *f = XBUF + 0x100000, *plain = XBUF, top0[28], key0[16];
+    int n = fs_read_file(path, f, 0x100000);
+    if (n < DL_HEAD || memcmp(f, "RXDOCLK1", 8)) return -1;
+    if (((u32)f[8] << 24 | f[9] << 16 | f[10] << 8 | f[11]) > 5000000u) return -1;   /* чужой файл не заставит считать вечно */
+    memcpy(top0, dl_top, 28); memcpy(key0, dl_key, 16);
+    memcpy(dl_top, f, 28);
+    dl_make(pass);
+    struct aes128 a;
+    aes128_init(&a, dl_key);
+    int ok = aes_gcm(&a, f + 28, f, 28, f + DL_HEAD, plain, n - DL_HEAD, f + 40, 0);
+    wipe(&a, sizeof a);
+    if (!ok) { memcpy(dl_top, top0, 28); memcpy(dl_key, key0, 16); wipe(key0, 16); return -1; }   /* открытый сейчас документ остаётся со своим ключом */
+    wipe(key0, 16);
+    doc_lossy = 0;
+    int l = decode((char *)plain, n - DL_HEAD, out, max);
+    wipe(plain, n);
+    return l;
 }

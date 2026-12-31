@@ -108,8 +108,10 @@ void irq_install(int irq, irq_handler_t h)
 #define PANIC_MAGIC 0x43494E50u
 static u32 rec_sum(const char *s) { u32 h = 0x1234; while (*s) h = h * 31 + (u8)*s++; return h; }
 int panic_last;
+static int panic_auto;                          /* (4.7) сервер: клавишу нажать некому — перезагрузиться самому */
 void panic_saved_check(void)
 {
+    panic_auto = server_mode();                 /* узнать заранее: после паники диск трогать нельзя */
     if (PANIC_REC[0] != PANIC_MAGIC) return;
     PANIC_REC[0] = 0;
     char *t = (char *)(PANIC_REC + 2);
@@ -126,6 +128,7 @@ void panic_saved_check(void)
 static const char *stk_task;                         /* (4.5) чей стек переполнился (task.c) */
 static void kernel_panic(struct regs *r)
 {
+    if (in_panic && panic_auto) cpu_reset();     /* упало ещё раз, пока показываем первую ошибку: её отчёт уже сохранён */
     putch_hook = 0;         /* ошибка могла случиться в RuniDesk — */
     vga_text();             /* возвращаем текстовый экран */
     set_color(WHITE, RED);
@@ -153,9 +156,15 @@ static void kernel_panic(struct regs *r)
     kprintf("\n  *** KERNEL PANIC ***\n\n%s\n", t);
     kprintf("  The kernel stopped to protect your data.\n");
     kprintf("  After the restart Runix shows this report (/var/panic.txt).\n\n");
-    kprintf("  Press any key to reboot.");
+    kprintf(panic_auto ? "  The server restarts by itself in 10 seconds." : "  Press any key to reboot.");
     in_panic = 1;           /* (4.3) ждать настоящую клавишу и в фоновой задаче */
+    outb(0xA0, 0x20); outb(0x20, 0x20);   /* (4.7) упали внутри прерывания: без EOI не пойдут ни часы, ни клавиатура */
     irq_on();               /* чтобы клавиатура работала */
+    if (panic_auto) {
+        u32 t = timer_ticks();
+        while (!key_ready() && timer_ticks() - t < 10 * TIMER_HZ) halt();
+        cpu_reset();
+    }
     getkey();
     reboot();
 }
@@ -166,7 +175,12 @@ void stack_panic(void *regs, const char *task) { struct regs *r = regs; stk_task
    продолжать: обычно ту же (r), а по таймеру — может быть другую. */
 u32 isr_handler(struct regs *r)
 {
+    user_access(r->int_no == 0x80 || (r->int_no < 32 && ((r->cs & 3) == 3 || (r->eflags & 1u << 18))));   /* (4.7) SMAP: память программ — только для её просьб и ошибок */
+    if (box_on && (r->cs & 3) == 3 && box_trap(r)) return (u32)(unsigned long)r;   /* (4.6) разборщик файлов в коробке (box.c) */
     if (r->int_no < 32) {
+#ifdef __x86_64__
+        if (r->int_no == 14 && lx_on[task_current()] == 2 && x2q(122, 0, (char *)r, 0) == 1) return (u32)r;   /* (4.6) большая программа Linux: страницы — по мере обращения */
+#endif
         if (r->int_no == 14 && prog_swap_fault(r)) return (u32)r;   /* память программы — на диске: вернули, повторить */
 #ifdef __x86_64__
         if (r->int_no == 6 && linux_trap(r)) return (u32)r;          /* (4.5) просьба программы Linux (prog.c, linux.c) */

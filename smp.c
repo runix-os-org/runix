@@ -101,6 +101,7 @@ static void pick(unsigned long *f)
 }
 void ap_trap(unsigned long *f, int kind)
 {
+    user_access(0);
     struct uprog *p = up_cur >= 0 ? &cpu2p[up_cur] : 0;
     if (kind == 1) wr(LAPIC_EOI, 0);
     if (p && p->used) {
@@ -363,6 +364,7 @@ static void pick(u32 *f)
 /* Вход на втором процессоре: 0 — системный вызов, 1 — таймер, 2 — ошибка программы */
 void ap_trap(u32 *f, int kind)
 {
+    user_access(0);
     struct uprog *p = up_cur >= 0 ? &cpu2p[up_cur] : 0;
     if (kind == 1) wr(LAPIC_EOI, 0);
     if (p && p->used) {

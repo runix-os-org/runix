@@ -1,0 +1,14 @@
+[package]
+name = "rusttest"
+version = "0.1.0"
+edition = "2021"
+autobins = false
+[lib]
+crate-type = ["staticlib"]
+path = "src/main.rs"
+[dependencies]
+runix = { path = "../runix" }
+[profile.release]
+opt-level = "s"
+lto = true
+panic = "abort"

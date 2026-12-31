@@ -1,0 +1,22 @@
+# Runix для Raspberry Pi: одна карта для всех моделей.
+# Pi 1, Zero - kernel.img; Pi 2 - kernel7.img; Pi 3, Zero 2 W, 4, 400, 5, 500 - kernel8.img
+gpu_mem=64
+disable_overscan=1
+hdmi_force_hotplug=1
+framebuffer_depth=32
+framebuffer_ignore_alpha=1
+max_framebuffers=1
+enable_uart=1
+init_uart_clock=48000000
+[pi3]
+arm_64bit=1
+dtoverlay=disable-bt
+[pi4]
+arm_64bit=1
+dtoverlay=disable-bt
+[pi5]
+arm_64bit=1
+os_check=0
+kernel=kernel8.img
+pciex4_reset=0
+[all]

@@ -803,6 +803,24 @@ int aml_bat_m(int *pct, int *charging)
     busy = 0;
     return ok;
 }
+/* (4.7) здоровье батареи: ёмкость новой, полная ёмкость сейчас, сколько раз заряжали (0 — не сообщает) */
+int aml_bat_info_m(int *o)
+{
+    if (!aml_take()) return 0;
+    init();
+    int ok = 0;
+    if (has_bat > 0) {
+        top_reset();
+        int x = has(&bat_dev, "_BIX") != 0;
+        struct val v = call_s(&bat_dev, x ? "_BIX" : "_BIF", 0, 0);
+        if (!err && v.t == V_PKG && v.n > (x ? 8u : 2u)) {
+            u64 a = toint(pool[v.i + 1 + x]), b = toint(pool[v.i + 2 + x]), c = x ? toint(pool[v.i + 8]) : 0;
+            if (a && b && a < 0x7FFFFFFF && b < 0x7FFFFFFF) { o[0] = (int)a; o[1] = (int)b; o[2] = c < 100000 ? (int)c : 0; ok = 1; }
+        }
+    }
+    busy = 0;
+    return ok;
+}
 /* события EC (клавиши Fn...): звать часто (раз в 0.1 с). Ответ: +1 ярче, -1 темнее, 0 ничего */
 int aml_poll_m(void)
 {

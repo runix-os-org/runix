@@ -202,7 +202,6 @@ Solid	Суцільний
 Start	Старт
 Stop	Стоп
 The host has no Wi-Fi	На хості немає Wi-Fi
-The list is empty.	Список порожній.
 The wired network works.	Дротова мережа працює.
 This page can not be bookmarked	Цю сторінку не можна додати в закладки
 Too many tabs (6)	Забагато вкладок (6)
@@ -291,8 +290,6 @@ Connecting to	Підключення до
 Wrong name or password	Неправильне ім'я або пароль
 letters	листів
 Saved. C - check mail	Збережено. C - перевірити пошту
-POP3 server (e.g. pop.gmail.com)	Сервер POP3 (напр. pop.gmail.com)
-Port: 995 (TLS) or 110	Порт: 995 (TLS) або 110
 User name (e-mail)	Ім'я користувача (e-mail)
 Password (stored as plain text!)	Пароль (зберігається відкритим текстом!)
 Panel	Панель
@@ -407,8 +404,6 @@ Downloading	Завантажується
 The page will open when the download finishes	Сторінка відкриється, коли файл завантажиться
 Decoding MP3...	Розпакування MP3...
 Saved. Runix plays WAV and MP3 sounds	Збережено. Runix грає звуки WAV і MP3
-Open a .wav or .mp3 file from Files	Відкрийте файл .wav або .mp3 у Файлах
-Player - WAV and MP3	Програвач WAV і MP3
 Auto	Авто
 Scale	Масштаб
 Needs more memory (or video memory)	Потрібно більше пам'яті (або відеопам'яті)
@@ -418,7 +413,6 @@ Race	Перегони
 Race - avoid the cars!	Перегони - не врізайся!
 Mouse speed	Швидкість миші
 Wrong password. Try again.	Невірний пароль. Спробуйте ще раз
-Click sound	Звук клацань
 Sound card:	Звукова карта:
 PC speaker	Динамік ПК
 Internet:	Інтернет:
@@ -546,12 +540,9 @@ Summer time: the clock moves by itself in spring and autumn.	Літній час
 No summer time here.	Тут немає літнього часу.
 Enter - continue, Esc - choose again.	Enter - далі, Esc - вибрати знову.
 Interface language	Мова інтерфейсу
-Use this language for Runix? (Y/N)	Увімкнути цю мову в Runix? (Y/N)
-Step 5 of 8: Network	Крок 5 з 8: Мережа
-The wired network is not connected.	Дротова мережа не підключена.
 Step 6 of 8: Install or try?	Крок 6 з 8: Встановити чи спробувати?
 You can install Runix on the hard disk now, or just try it:	Можна встановити Runix на жорсткий диск зараз або просто спробувати:
-Runix keeps working from this floppy and nothing is written	Runix працюватиме з цієї дискети, на жорсткий диск
+Runix keeps working from memory and nothing is written	Runix працюватиме з пам'яті, на жорсткий диск
 to the hard disk. You can run install again at any time.	нічого не запишеться. Встановлення можна запустити будь-коли.
 Left/Right - choose, Enter - OK, Esc - cancel	Вліво/вправо - вибір, Enter - OK, Esc - скасувати
 Step 7 of 8: Disk partitioning	Крок 7 з 8: Розмітка диска
@@ -575,8 +566,17 @@ Runix is already running from the hard disk.	Runix уже працює з жор
 Your name and password are saved.	Ваше ім'я та пароль збережено.
 Your name and password are saved on this floppy.	Ваше ім'я та пароль збережено на цій дискеті.
 In the console: lang CODE (lang - the list)	У консолі: lang КОД (lang - список)
+It must be different from the first one.	Він має відрізнятися від першого.
+The disk already has other partitions (another system?). A erases them!	На диску вже є інші розділи (інша система?). A їх зітре!
+Make a backup of important files first (just in case)!	Спершу збережіть копію важливих файлів (про всяк випадок)!
+Saving the old start sector...	Зберігаю старий початковий сектор...
 Copying Runix and your files...	Копіювання Runix і ваших файлів...
+Writing the boot menu...	Записую меню завантаження...
+Disk error. Nothing was changed.	Помилка диска. Нічого не змінено.
+Error writing the boot menu!	Помилка запису меню завантаження!
 Press R to reboot now, Esc to go back.	R - перезавантажити зараз, Esc - назад.
+Read error. The start sector was not changed.	Помилка читання. Початковий сектор не змінено.
+Write error. The start sector was not changed.	Помилка запису. Початковий сектор не змінено.
 Moved to the trash	Переміщено в смітник
 Opening the video...	Відкриваю відео...
 No mouse: hold right Alt + arrows, Enter = click	Немає миші: тримай правий Alt + стрілки, Enter - клац
@@ -585,7 +585,165 @@ Code from the phone:	Код з телефону:
 Leave for the text console?	Вийти в текстову консоль?
 Step 2 of 8: Keyboard layouts	Крок 2 з 8: Розкладки клавіатури
 Keyboard layouts	Розкладки клавіатури
-Space - tick, Tab - test field	Пробіл - позначити, Tab - поле перевірки
+Arrows - language, Space - tick, letters - test	Стрілки - мова, пробіл - позначити, літери - перевірка
 Keyboard: Ctrl+Space switches layouts	Клавіатура: Ctrl+Пробіл перемикає розкладки
 Keyboard test:	Перевірка клавіатури:
 Add a layout...	Додати розкладку...
+Disk space	Місце на диску
+Disk space - what takes it up	Місце на диску - що його займає
+Bytes	Байти
+Bytes - look at a file and change it	Байти - подивитися і змінити файл
+Program rights	Права програм
+Program rights - internet and files	Права програм - інтернет і файли
+Look at the bytes	Подивитися байти
+What takes up space	Що займає місце
+Counting files:	Рахую файли:
+Up	Вгору
+KB	КБ
+MB	МБ
+disk	диск
+In this folder	У цій теці
+free on the disk	вільно на диску
+(stopped: Esc)	(зупинено: Esc)
+Too many changes: save first (Ctrl+S)	Забагато правок: спершу збережіть (Ctrl+S)
+Open file (path)	Відкрити файл (шлях)
+The file is bigger than 15 MB: can only look	Файл більший за 15 МБ: можна лише дивитися
+The file has changed on the disk: open it again	Файл на диску змінився: відкрийте знову
+Save the changes?	Зберегти правки?
+Do not save	Не зберігати
+Go to byte (100 or 0x64)	До байта номер (100 або 0x64)
+This is not a number	Це не число
+Find: text or bytes like 0x4D5A	Знайти: текст або байти як 0x4D5A
+Found. N - next	Знайдено. N - далі
+Not found below	Далі такого немає
+Go to	Перейти
+Open a file: here, or the right button in Files	Відкрийте файл: тут або правою кнопкою у Файлах
+Byte	Байт
+of	з
+Changed bytes	Змінено байтів
+Ctrl+S - save, Ctrl+Z - undo	Ctrl+S - зберегти, Ctrl+Z - скасувати
+Type 0-9 a-f to change; Tab - letters; G - go to; S - find	0-9 a-f - змінювати; Tab - літери; G - перейти; S - знайти
+Only the administrator can change this	Змінювати це може лише адміністратор
+Saved: works from the next start of the program	Збережено: подіє з наступного запуску
+Forgotten: Runix will ask again	Забуто: Runix запитає знову
+yes	так
+no	ні
+Program	Програма
+Internet	Інтернет
+My files	Мої файли
+unknown author	чужий автор
+changed	змінено
+Click a switch. Del - forget (Runix will ask again)	Клацніть вимикач. Del - забути (запитає знову)
+Files opened in the box	У коробці файлів
+harmful stopped	шкідливих
+Revoked certificates	Відкликані сертифікати
+The list of revoked certificates is not loaded yet	Список відкликаних сертифікатів ще не завантажено
+Attacks from inside the box stopped	Зупинено спроб вирватися з коробки
+Downloading...	Завантажую...
+The list is fresh	Список свіжий
+Could not download the list	Не вдалося завантажити список
+%d letters, new: %d	Листів: %d, нових: %d
+Could not get the letter	Не вдалося отримати лист
+This letter is broken or harmful: it was stopped	Лист зіпсований або шкідливий: зупинено
+Mail server (e.g. imap.gmail.com)	Поштовий сервер (напр. imap.gmail.com)
+Port: 993 - IMAP (as on the phone), 995 - POP3	Порт: 993 - IMAP (як у телефоні), 995 - POP3
+Open a .wav, .mp3 or .flac file from Files	Відкрийте файл .wav, .mp3 або .flac у Файлах
+Player - WAV, MP3, FLAC	Програвач WAV, MP3, FLAC
+Decoding FLAC...	Розпакування FLAC...
+the file is broken or harmful: stopped	файл зіпсований або шкідливий: зупинено
+not a FLAC file	це не FLAC
+this kind of FLAC is not supported	такий вид FLAC не підтримується
+broken FLAC	зіпсований FLAC
+User name (empty = cancel):	Ім'я (порожньо - скасувати):
+Repeat password:	Пароль ще раз:
+Second password (Enter = skip):	Другий пароль (Enter - пропустити):
+Repeat second password:	Другий пароль ще раз:
+Codes from the phone (Google Authenticator) as well? (y/n)	Ще й коди з телефону (Google Authenticator)? (y/n)
+Yes: at the first login Runix shows the key for the app.	Так: при першому вході Runix покаже ключ для програми.
+Copying Runix to the flash drive...	Копіюю Runix на флешку...
+Done! Runix is on the flash drive.	Готово! Runix на флешці.
+Error writing to the flash drive.	Помилка запису на флешку.
+Formatting the Data partition (FAT16)...	Готую розділ Data (FAT16)...
+On a computer: open the boot menu (often F12, F11 or Esc	На комп'ютері: відкрийте меню завантаження (F12, F11 чи Esc
+right after switching on) and choose the USB drive.	одразу після ввімкнення) і виберіть флешку.
+Please type a number of megabytes.	Введіть число мегабайтів.
+Runix runs from memory: changes are lost when you switch off.	Runix працює з пам'яті: після вимкнення зміни зникнуть.
+WARNING: everything on the flash drive will be erased!	УВАГА: усе на флешці зітреться!
+The picture is too big.	Картинка завелика.
+This is not a picture.	Це не картинка.
+Activities	Огляд
+Does it look good? No answer: back in 15 s	Усе добре видно? Інакше повернеться за 15 с
+The BIOS gives only this screen size	BIOS дає лише цей розмір екрана
+Display off: auto (15 min on battery)	Вимкнення екрана: авто (15 хв від батареї)
+Installed. Press Open, or use the icon on the desktop.	Встановлено. Натисніть "Відкрити" або значок на столі.
+To open it, type: %s	Щоб відкрити, наберіть: %s
+The list is empty. Click here to load it.	Список порожній. Клацніть тут, щоб завантажити.
+Asking the repository...	Завантажую список програм...
+No answer from the repository (network?).	Магазин не відповідає (немає мережі?).
+The time is exact: checked with the internet.	Час точний: звірено з інтернетом.
+Runix will set the exact time by itself when it is online.	Точний час Runix поставить сам, коли буде інтернет.
+Step 5 of 8: Wi-Fi	Крок 5 з 8: Wi-Fi
+Looking for Wi-Fi networks...	Шукаю мережі Wi-Fi...
+The internet by cable already works.	Інтернет через кабель уже працює.
+Wi-Fi works. Runix will remember this network.	Wi-Fi працює. Runix запам'ятає цю мережу.
+Choose your network or continue without Wi-Fi.	Виберіть свою мережу або продовжуйте без Wi-Fi.
+Continue	Далі
+Continue without Wi-Fi	Далі без Wi-Fi
+not supported	не підходить
+with a password	з паролем
+A virtual machine takes the internet from the computer itself.	Віртуальна машина бере інтернет у самого комп'ютера.
+The Wi-Fi card did not start. Press U to try again.	Карта Wi-Fi не ввімкнулася. Натисніть U, щоб повторити.
+Press the Wi-Fi button on the laptop, then U.	Натисніть кнопку Wi-Fi на ноутбуці, потім U.
+Up/Down - choose   Enter - OK   U - update the list   Esc - cancel	Вгору/вниз - вибрати   Enter - ОК   U - оновити   Esc - скасувати
+Runix can not join this network: it needs WPA2.	До цієї мережі не під'єднатися: потрібен WPA2.
+Type the password and press Enter. Empty - back to the list.	Напишіть пароль і натисніть Enter. Порожньо - назад до списку.
+Ctrl+Space changes the keyboard language.	Ctrl+Пробіл змінює мову клавіатури.
+This can take up to half a minute.	Це може тривати до пів хвилини.
+Wi-Fi is busy, try again	Wi-Fi зайнятий, спробуйте ще раз
+Password of the document	Пароль документа
+Wrong password, try again	Неправильний пароль, ще раз
+This file is not a text	Цей файл - не текст
+Some signs can not be shown	Не всі знаки можна показати
+Remove the password?	Прибрати пароль?
+The password is removed	Пароль прибрано
+New password (do not forget it!)	Новий пароль (не забудьте його!)
+The same password again	Той самий пароль ще раз
+The passwords are different	Паролі не збіглися
+Closed with a password	Закрито паролем
+Password	Пароль
+Password for the document	Пароль на документ
+System update	Оновлення
+A new version of Runix is out	Вийшла нова версія Runix
+The system is updated	Систему оновлено
+Runix runs from a flash drive. Install it on the disk first.	Runix працює з флешки. Спочатку встановіть його на диск.
+Updates come from runix-os.org, no flash drive needed.	Оновлення приходять з runix-os.org, флешка не потрібна.
+You have the newest version.	У вас найновіша версія.
+New version	Нова версія
+Downloading the update...	Завантажую оновлення...
+Downloaded. It will be installed when the computer restarts.	Завантажено. Встановиться під час перезавантаження.
+Restart now	Перезавантажити зараз
+or later	або пізніше
+Check for updates	Перевірити оновлення
+Go back to	Повернути
+Click again:	Ще раз:
+Looking for a new version...	Шукаю нову версію...
+No answer from runix-os.org. Check the internet.	Сайт runix-os.org не відповідає. Перевірте інтернет.
+This update is not signed by the author of Runix. Not installing it.	Оновлення не підписане автором Runix. Не встановлюю.
+Only an administrator can update Runix.	Оновлювати Runix може лише адміністратор.
+Not enough free space on the disk.	На диску мало вільного місця.
+Stopped. The next time it will go on from the same place.	Зупинено. Наступного разу продовжу з цього місця.
+The internet is gone. The old system is fine, press the button again later.	Інтернет зник. Система ціла, натисніть кнопку пізніше.
+A file was changed on the way. The old system is fine.	Файл зіпсувався дорогою. Система ціла.
+Going back to the previous version...	Повертаю попередню версію...
+Installing the update...	Встановлюю оновлення...
+stop	зупинити
+Press Enter to try again.	Натисніть Enter, щоб спробувати ще раз.
+Making the Data disk from the unused space: %d MB (folder /data)...	Роблю диск Data з вільного місця: %d МБ (папка /data)...
+E: Disk error.	Помилка диска.
+Formatting the Data partition...	Підготовка розділу Data...
+Data partition, MB (0 - none)	Розділ Data, МБ (0 - не потрібен)
+E: Can not reach the repository. Check the internet and try again.	Помилка: Магазин не відповідає. Перевірте інтернет і спробуйте ще раз.
+Recorded, but the microphone is silent	Записано, але мікрофон мовчить
+No microphone found	Мікрофон не знайдено
+New Year	Новий рік
+4.6-NV	4.6 НВ

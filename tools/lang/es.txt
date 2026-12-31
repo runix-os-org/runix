@@ -201,7 +201,6 @@ Solid	Liso
 Start	Iniciar
 Stop	Parar
 The host has no Wi-Fi	El anfitrión no tiene Wi-Fi
-The list is empty.	La lista está vacía.
 The wired network works.	La red cableada funciona.
 This page can not be bookmarked	Esta página no se puede marcar
 Too many tabs (6)	Demasiadas pestañas (6)
@@ -290,8 +289,8 @@ Connecting to	Conectando con
 Wrong name or password	Nombre o contraseña incorrectos
 letters	cartas
 Saved. C - check mail	Guardado. C - revisar correo
-POP3 server (e.g. pop.gmail.com)	Servidor POP3 (p. ej. pop.gmail.com)
-Port: 995 (TLS) or 110	Puerto: 995 (TLS) o 110
+Mail server (e.g. imap.gmail.com)	Servidor de correo (p. ej. imap.gmail.com)
+Port: 993 - IMAP (as on the phone), 995 - POP3	Puerto: 993 - IMAP (como en el móvil), 995 - POP3
 User name (e-mail)	Usuario (e-mail)
 Password (stored as plain text!)	Contraseña (¡se guarda en texto plano!)
 Panel	Panel
@@ -406,8 +405,8 @@ Downloading	Descargando
 The page will open when the download finishes	La página se abrirá al terminar la descarga
 Decoding MP3...	Decodificando MP3...
 Saved. Runix plays WAV and MP3 sounds	Guardado. Runix reproduce WAV y MP3
-Open a .wav or .mp3 file from Files	Abra un archivo .wav o .mp3 en Archivos
-Player - WAV and MP3	Reproductor WAV y MP3
+Open a .wav, .mp3 or .flac file from Files	Abra un archivo .wav, .mp3 o .flac en Archivos
+Player - WAV, MP3, FLAC	Reproductor WAV, MP3, FLAC
 Auto	Auto
 Scale	Escala
 Needs more memory (or video memory)	Necesita más memoria (o memoria de vídeo)
@@ -417,7 +416,6 @@ Race	Carreras
 Race - avoid the cars!	Carreras - no choques!
 Mouse speed	Vel. del ratón
 Wrong password. Try again.	Contraseña incorrecta.
-Click sound	Sonido clic
 Sound card:	Tarjeta audio:
 PC speaker	Altavoz PC
 Internet:	Internet:
@@ -545,12 +543,9 @@ Summer time: the clock moves by itself in spring and autumn.	Horario de verano: 
 No summer time here.	Aquí no hay horario de verano.
 Enter - continue, Esc - choose again.	Enter - siguiente, Esc - elegir de nuevo.
 Interface language	Idioma de la interfaz
-Use this language for Runix? (Y/N)	¿Usar este idioma en Runix? (Y/N)
-Step 5 of 8: Network	Paso 5 de 8: Red
-The wired network is not connected.	La red por cable no está conectada.
 Step 6 of 8: Install or try?	Paso 6 de 8: ¿Instalar o probar?
 You can install Runix on the hard disk now, or just try it:	Puede instalar Runix en el disco duro ahora o solo probarlo:
-Runix keeps working from this floppy and nothing is written	Runix sigue funcionando desde este disquete y no se escribe
+Runix keeps working from memory and nothing is written	Runix sigue funcionando desde la memoria y no se escribe
 to the hard disk. You can run install again at any time.	nada en el disco duro. Puede instalar más tarde cuando quiera.
 Left/Right - choose, Enter - OK, Esc - cancel	Izquierda/Derecha - elegir, Enter - OK, Esc - cancelar
 Step 7 of 8: Disk partitioning	Paso 7 de 8: Particiones del disco
@@ -580,7 +575,83 @@ Code from the phone:	Código del teléfono:
 Leave for the text console?	¿Ir a la consola de texto?
 Step 2 of 8: Keyboard layouts	Paso 2 de 8: Distribuciones de teclado
 Keyboard layouts	Distribuciones de teclado
-Space - tick, Tab - test field	Espacio - marcar, Tab - campo de prueba
+Arrows - language, Space - tick, letters - test	Flechas - idioma, Espacio - marcar, letras - prueba
 Keyboard: Ctrl+Space switches layouts	Teclado: Ctrl+Espacio cambia la distribución
 Keyboard test:	Prueba del teclado:
 Add a layout...	Añadir distribución...
+The picture is too big.	La imagen es demasiado grande.
+This is not a picture.	Esto no es una imagen.
+Activities	Actividades
+Does it look good? No answer: back in 15 s	¿Se ve bien? Si no, vuelve en 15 s
+The BIOS gives only this screen size	La BIOS solo ofrece este tamaño
+Display off: auto (15 min on battery)	Apagar pantalla: auto (15 min con batería)
+Installed. Press Open, or use the icon on the desktop.	Instalado. Pulse "Abrir" o el icono del escritorio.
+To open it, type: %s	Para abrirlo, escriba: %s
+The list is empty. Click here to load it.	La lista está vacía. Haga clic aquí para cargarla.
+Asking the repository...	Cargando la lista...
+No answer from the repository (network?).	Sin respuesta (¿sin red?).
+The time is exact: checked with the internet.	La hora es exacta (de internet).
+Runix will set the exact time by itself when it is online.	Runix pondrá la hora exacta cuando haya internet.
+Step 5 of 8: Wi-Fi	Paso 5 de 8: Wi-Fi
+Looking for Wi-Fi networks...	Buscando redes Wi-Fi...
+The internet by cable already works.	Internet por cable ya funciona.
+Wi-Fi works. Runix will remember this network.	Wi-Fi funciona. Runix recordará esta red.
+Choose your network or continue without Wi-Fi.	Elija su red o continúe sin Wi-Fi.
+Continue	Continuar
+Continue without Wi-Fi	Continuar sin Wi-Fi
+not supported	no sirve
+with a password	con contraseña
+A virtual machine takes the internet from the computer itself.	La máquina virtual usa el internet del ordenador.
+The Wi-Fi card did not start. Press U to try again.	La tarjeta Wi-Fi no arrancó. U - reintentar.
+Press the Wi-Fi button on the laptop, then U.	Pulse el botón Wi-Fi del portátil y luego U.
+Up/Down - choose   Enter - OK   U - update the list   Esc - cancel	Arriba/abajo - elegir   Enter - OK   U - actualizar   Esc - cancelar
+Runix can not join this network: it needs WPA2.	No se puede usar esta red: hace falta WPA2.
+Type the password and press Enter. Empty - back to the list.	Escriba la contraseña y Enter. Vacío - volver a la lista.
+Ctrl+Space changes the keyboard language.	Ctrl+Espacio cambia el idioma del teclado.
+This can take up to half a minute.	Puede tardar medio minuto.
+Wi-Fi is busy, try again	Wi-Fi ocupado, inténtelo de nuevo
+Password of the document	Contraseña del documento
+Wrong password, try again	Contraseña incorrecta, otra vez
+This file is not a text	Este archivo no es texto
+Some signs can not be shown	Faltan algunos signos
+Remove the password?	¿Quitar la contraseña?
+The password is removed	Contraseña quitada
+New password (do not forget it!)	Nueva contraseña (¡no la olvide!)
+The same password again	La misma contraseña otra vez
+The passwords are different	Las contraseñas no coinciden
+Closed with a password	Protegido con contraseña
+Password	Clave
+Password for the document	Contraseña del documento
+System update	Actualizar
+A new version of Runix is out	Hay una nueva versión de Runix
+The system is updated	El sistema está actualizado
+Runix runs from a flash drive. Install it on the disk first.	Runix funciona desde una memoria USB. Primero instálelo en el disco.
+Updates come from runix-os.org, no flash drive needed.	Las actualizaciones llegan de runix-os.org, sin memoria USB.
+You have the newest version.	Tiene la versión más nueva.
+New version	Nueva versión
+Downloading the update...	Descargando la actualización...
+Downloaded. It will be installed when the computer restarts.	Descargado. Se instalará al reiniciar.
+Restart now	Reiniciar ahora
+or later	o más tarde
+Check for updates	Buscar actualizaciones
+Go back to	Volver a
+Click again:	Otra vez:
+Looking for a new version...	Buscando una versión nueva...
+No answer from runix-os.org. Check the internet.	runix-os.org no responde. Compruebe internet.
+This update is not signed by the author of Runix. Not installing it.	La actualización no está firmada por el autor de Runix.
+Only an administrator can update Runix.	Solo un administrador puede actualizar Runix.
+Not enough free space on the disk.	No hay espacio suficiente en el disco.
+Stopped. The next time it will go on from the same place.	Detenido. La próxima vez seguirá desde aquí.
+The internet is gone. The old system is fine, press the button again later.	Se perdió internet. El sistema está bien, pruebe más tarde.
+A file was changed on the way. The old system is fine.	Un archivo se dañó en el camino. El sistema está bien.
+Going back to the previous version...	Volviendo a la versión anterior...
+Installing the update...	Instalando la actualización...
+stop	parar
+Press Enter to try again.	Pulse Enter para reintentar.
+Making the Data disk from the unused space: %d MB (folder /data)...	Creando el disco Data con el espacio libre: %d MB (carpeta /data)...
+E: Disk error.	Error del disco.
+Formatting the Data partition...	Formateando la partición Data...
+Data partition, MB (0 - none)	Partición Data, MB (0 - ninguna)
+E: Can not reach the repository. Check the internet and try again.	Error: la tienda no responde. Compruebe Internet e inténtelo de nuevo.
+Recorded, but the microphone is silent	Grabado, pero el micrófono no da sonido
+No microphone found	No se encontró micrófono

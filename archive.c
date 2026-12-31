@@ -220,6 +220,7 @@ struct zent { u32 crc, csz, usz, off; u16 meth, nl; char name[112]; };
 #define ZENT   ((struct zent *)0x5700000)       /* 32 КБ: 240 записей */
 #define ZENT_MAX 240
 u32 zip_crc32(const u8 *p, int n);
+int box_inflate(const u8 *in, int n, u8 *out, int max);   /* (4.7) распаковка — вне ядра (box.c) */
 int deflate_to(const u8 *in, int n, u8 *out, int max);
 void video_release(void);
 static int zn, zlen, zskip;
@@ -229,6 +230,7 @@ static u32 r16(const u8 *p) { return p[0] | p[1] << 8; }
 static u32 r32(const u8 *p) { return p[0] | p[1] << 8 | p[2] << 16 | (u32)p[3] << 24; }
 static void w16(u8 *p, u32 v) { p[0] = v; p[1] = v >> 8; }
 static void w32(u8 *p, u32 v) { p[0] = v; p[1] = v >> 8; p[2] = v >> 16; p[3] = v >> 24; }
+int web_bg_busy(void);
 static int zip_mem(void)
 {
     if (!himem_ok()) { pak_err = "zip needs 96 MB of memory"; return 0; }
@@ -282,7 +284,7 @@ int zip_extract(const char *archive, const char *dest, int list_only, int verbos
         if (meth == 0) { if (usz && fs_read_at(archive, at, ZF, usz) != (int)usz) { pak_err = "the archive is broken"; return -1; } }
         else {
             if (csz && fs_read_at(archive, at, ZC, csz) != (int)csz) { pak_err = "the archive is broken"; return -1; }
-            if (usz && inflate(ZC, csz, ZF, usz) != (int)usz) { pak_err = "the archive is broken"; return -1; }
+            if (usz && box_inflate(ZC, csz, ZF, usz) != (int)usz) { pak_err = "the archive is broken"; return -1; }
         }
         if (zip_crc32(ZF, usz) != crc) { pak_err = "the archive is broken (CRC)"; return -1; }
         if (!fs_write_file(out, ZF, usz)) { pak_err = fs_error(); return -1; }

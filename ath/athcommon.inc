@@ -115,9 +115,7 @@ int pci_find_capability(struct pci_device *p, int cap)
 }
 void *pci_ioremap(struct pci_device *p, unsigned long a, size_t len)
 {
-    (void)p; (void)len;
-    paging_map_4mb_nc(a);
-    paging_map_4mb_nc(a + 0x400000);
+    (void)p; (void)len;                              /* уже показано процессору: pci_bar_map (find_card) */
     return (void *)a;
 }
 

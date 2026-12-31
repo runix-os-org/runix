@@ -242,6 +242,20 @@ static int valid_utf8(const unsigned char *p)
     return 1;
 }
 
+int text_is_utf8(const char *s, int n)                 /* (4.7) весь текст — правильный UTF-8, и не одна латиница */
+{
+    int many = 0;
+    for (int i = 0; i < n; i++) {
+        u8 c = s[i];
+        if (c < 0x80) continue;
+        int k = c >= 0xC2 && c < 0xE0 ? 1 : c >= 0xE0 && c < 0xF0 ? 2 : c >= 0xF0 && c < 0xF5 ? 3 : 0;
+        if (!k) return 0;
+        while (k--) { if (++i >= n) return many; if (((u8)s[i] & 0xC0) != 0x80) return 0; }
+        many = 1;
+    }
+    return many;
+}
+
 void runix_to_utf8(const char *in, char *out, int max)   /* (3.3) общая: и users.c */
 {
     const unsigned char *p = (const unsigned char *)in;

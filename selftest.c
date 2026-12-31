@@ -53,7 +53,7 @@ static void run_checks(void)
     static u8 sec[512];
     if (ata_init()) {
         int r = ata_read(0, sec);
-        ksprintf(s, "%s, sector 0 %s", ata_is_ahci() == 2 ? "NVMe" : ata_is_ahci() ? "SATA (AHCI)" : "IDE", r ? "read" : "NOT read");
+        ksprintf(s, "%s, sector 0 %s", disk_kind(), r ? "read" : "NOT read");
         line(r, "Disk", s);
     } else line(-1, "Disk", "no hard disk found");
     /* USB */

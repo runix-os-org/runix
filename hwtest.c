@@ -175,5 +175,5 @@ void cmd_hwtest(char *arg)
     }
     const u8 *d = acpi_dsdt();
     if (d) save("DSDT.BIN", d, (int)*(const u32 *)(d + 4));
-    kprintf("%s\n", Tt("Done. Bring the flash drive to the Mac and show the files to Claude."));
+    kprintf("%s\n", Tt("Done. The report is saved on the flash drive."));
 }

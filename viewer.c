@@ -37,11 +37,12 @@ static char name[FS_PATH_MAX];
 static const char *err = "No picture. Open one from Files.";
 static u8 *file = (u8 *)BIG(12);
 
-/* Похоже на картинку, которую умеет image_decode: PNG, JPEG, GIF, WebP или SVG */
+/* Похоже на картинку, которую умеет image_decode: PNG, JPEG, GIF, BMP, WebP или SVG */
 int picture_sniff(const u8 *f, int n)
 {
     if (n >= 4 && f[1] == 'P' && f[2] == 'N' && f[3] == 'G') return 1;
     if (n >= 2 && f[0] == 0xFF && f[1] == 0xD8) return 1;
+    if (n >= 54 && f[0] == 'B' && f[1] == 'M' && !memcmp(f + 6, "\0\0\0\0", 4)) return 1;   /* (4.7) */
     if (n >= 4 && !memcmp(f, "GIF8", 4)) return 1;
     if (n >= 12 && !memcmp(f, "RIFF", 4) && !memcmp(f + 8, "WEBP", 4)) return 1;
     int i = 0;
@@ -58,29 +59,6 @@ static u16 nearest(int r, int g, int b)
 }
 
 static int rd16(int o) { return file[o] | file[o + 1] << 8; }
-static int rd32(int o) { return file[o] | file[o + 1] << 8 | file[o + 2] << 16 | file[o + 3] << 24; }
-
-static int load_bmp(int n)
-{
-    if (n < 54) { err = "The file is too short."; return 0; }
-    int off = rd32(10), w = rd32(18), h = rd32(22), bpp = rd16(28), comp = rd32(30);
-    int flip = h > 0;                               /* обычно строки идут снизу вверх */
-    if (h < 0) h = -h;
-    if (comp != 0 || (bpp != 24 && bpp != 32 && bpp != 8)) { err = "This kind of BMP is not supported."; return 0; }
-    if (w < 1 || h < 1 || w > MAX_W || h > MAX_H) { err = "The picture is too big (256x192 max)."; return 0; }
-    int row = (w * bpp / 8 + 3) & ~3;               /* строки выровнены по 4 байта */
-    if (off + row * h > n) { err = "The file is cut off (256 KB max)."; return 0; }
-    for (int y = 0; y < h; y++) {
-        const u8 *p = file + off + (flip ? h - 1 - y : y) * row;
-        for (int x = 0; x < w; x++) {
-            if (bpp == 8) { const u8 *c = file + 54 + p[x] * 4; img[y * w + x] = rgb_dither(c[2], c[1], c[0], x, y); }
-            else { const u8 *c = p + x * (bpp / 8); img[y * w + x] = rgb_dither(c[2], c[1], c[0], x, y); }
-        }
-    }
-    iw = w; ih = h;
-    return 1;
-}
-
 static int load_pic(int n)
 {
     if (n == 80 * 50) {
@@ -271,6 +249,7 @@ int picture_thumb(const char *path, u16 *dst, int tw, int th, int *w, int *h)
     return picture_decode(file, n, dst, tw, th, w, h, &e);
 }
 
+int web_bg_busy(void);                               /* web.c: память занята загрузкой */
 /* Прочитать картинку из файла в img. 1 — получилось */
 static int load_any(const char *path)
 {
@@ -281,8 +260,18 @@ static int load_any(const char *path)
     if (pl > 4 && (!strcmp(path + pl - 4, ".avi") || !strcmp(path + pl - 4, ".AVI") || !strcmp(path + pl - 4, ".mp4") ||
                    !strcmp(path + pl - 4, ".MP4") || !strcmp(path + pl - 4, ".m4v") || !strcmp(path + pl - 4, ".mov"))) return video_load(path);
     int n = fs_read_file(path, file, FILE_MAX);
-    if (n < 0) { err = "Can not read the file (256 KB max)."; return 0; }
-    if (n >= 2 && file[0] == 'B' && file[1] == 'M') return load_bmp(n);
+    if (n < 0) {                                    /* (4.7) большая картинка: через память обоев, как AVI (раньше — только до 256 КБ) */
+        u32 sz;
+        if (!fs_stat(path, &sz) || sz <= FILE_MAX) { err = "Can not read the file."; return 0; }
+        if (!himem_ok() || sz > VID_MAX || web_bg_busy() || desk_has_window(APP_VIDEO)) { err = "The picture is too big."; return 0; }
+        n = fs_read_file(path, VID_MEM, VID_MAX);
+        if (n < 0) { err = "Can not read the file."; return 0; }
+        if (!picture_sniff(VID_MEM, n)) { err = "This is not a picture."; return 0; }
+        anim_n = 0;
+        if (!memcmp(VID_MEM, "GIF8", 4) && image_gif_frames(VID_MEM, n, anim_frame, &err) > 1) { memcpy(img, anim_fr[0], iw * ih * 2); anim_t0 = timer_ticks(); return 1; }
+        anim_n = 0;
+        return picture_decode(VID_MEM, n, img, MAX_W, MAX_H, &iw, &ih, &err);
+    }
     if (picture_sniff(file, n)) {
         if (!memcmp(file, "GIF8", 4) && image_gif_frames(file, n, anim_frame, &err) > 1) {   /* анимация */
             memcpy(img, anim_fr[0], iw * ih * 2);

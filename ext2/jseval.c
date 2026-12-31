@@ -153,7 +153,7 @@ jv js_fn_prop(struct jobj *f, struct jstr *k, int *found)
             *found = 1;
             return jobjv(p);
         }
-        if (k == A_name) { *found = 1; return fn && fn->s ? jstrv(fn->s) : (f->x.f.cls && f->x.f.cls->s ? jstrv(f->x.f.cls->s) : jstrv(js_atom_c(""))); }
+        if (k == A_name) { *found = 1; struct node *cl = f->x.f.cls; return cl ? jstrv(cl->s ? cl->s : js_atom_c("")) : jstrv(fn && fn->s ? fn->s : js_atom_c("")); }   /* (4.7) у класса с constructor имя было "constructor" */
         if (k == A_length) { *found = 1; return jnum(fn ? fn->op : 0); }
     } else if (f->cls == C_NATIVE) {
         if (k == A_name) { *found = 1; return jstrv(js_str_c(f->x.nat.name ? f->x.nat.name : "")); }
@@ -235,6 +235,7 @@ static jv call_fn(struct jobj *f, jv self, jv *args, int argc, int ctor)
     if (depth < 8192) js_cs_line[depth] = js_cur_line;    /* откуда позвали */
 #endif
     struct jenv *e = env_new(f->x.f.env, 8);
+    e->isfn = 1;
     if (!fn) {                                           /* класс без constructor */
         struct jobj *parent = f->x.f.cls && f->x.f.cls->a ? f->proto : 0;
         if (parent && js_callable(jobjv(parent))) {
@@ -302,6 +303,7 @@ jv js_call(jv fv, jv self, jv *args, int n)
     case C_FUNC: return call_fn(f, self, args, n, 0);
     case C_NATIVE: { int s = js_new_call; js_new_call = 0; stack_check(); depth++; jv r = f->x.nat.fn(self, args, n, f->x.nat.data); depth--; js_new_call = s; return r; }
     case C_BOUND: {
+        JS_SP_CHECK();
         int tot = f->x.bnd.n + n;
         jv *all = tot ? (jv *)((struct gch *)js_alloc(sizeof(struct gch) + tot * sizeof(jv), G_RAW) + 1) : 0;
         for (int i = 0; i < f->x.bnd.n; i++) all[i] = f->x.bnd.args[i];
@@ -314,6 +316,7 @@ jv js_call(jv fv, jv self, jv *args, int n)
 
 jv js_construct(jv fv, jv *args, int n)
 {
+    JS_SP_CHECK();
     if (fv.t != JO) js_throw_err("TypeError", "the value is not a constructor");
     struct jobj *f = fv.u.o;
     if (f->cls == C_BOUND) {                             /* (4.0) new от bind: с заранее привязанными аргументами */
@@ -338,7 +341,7 @@ jv js_construct(jv fv, jv *args, int n)
     while (base->cls == C_FUNC && base->x.f.cls && base->x.f.cls->a && base->proto) base = base->proto;
     if (base != f && base->cls == C_NATIVE) {
         jv b = js_construct(jobjv(base), args, n);
-        if (b.t == JO) { b.u.o->proto = o->proto; o = b.u.o; }
+        if (b.t == JO) { js_set_proto(b.u.o, o->proto); o = b.u.o; }
     }
     jv r = call_fn(f, jobjv(o), args, n, 1);
     return r.t == JO ? r : jobjv(o);
@@ -370,6 +373,7 @@ jv js_iter_list(jv v, int *n)
         struct jobj *a = js_arr_new(cnt);
         for (int i = 0, off = 0; off < s->len; i++) {
             int l = (u8)s->d[off] < 0x80 ? 1 : (u8)s->d[off] < 0xE0 ? 2 : (u8)s->d[off] < 0xF0 ? 3 : 4;
+            if (off + l > s->len) l = s->len - off;       /* оборванная буква в конце */
             a->a[a->alen++] = jstrv(js_str_new(s->d + off, l));
             off += l;
         }
@@ -407,6 +411,21 @@ jv js_iter_list(jv v, int *n)
 }
 
 /* ключи для for-in и Object.keys */
+static void sort_index_keys(jv *a, int n)                /* сортировка кучей: ключей бывают тысячи, часто уже по порядку */
+{
+    int ok = 1;
+    for (int i = 1; i < n && ok; i++) ok = js_index_of(a[i - 1].u.s) < js_index_of(a[i].u.s);
+    if (ok) return;
+    for (int s = n / 2 - 1, e = n; e > 1; ) {
+        if (s < 0) { jv t = a[0]; a[0] = a[--e]; a[e] = t; }
+        int i = s < 0 ? 0 : s; s = s < 0 ? -1 : s - 1;
+        for (int c; (c = 2 * i + 1) < e; i = c) {
+            if (c + 1 < e && js_index_of(a[c].u.s) < js_index_of(a[c + 1].u.s)) c++;
+            if (js_index_of(a[i].u.s) >= js_index_of(a[c].u.s)) break;
+            jv t = a[i]; a[i] = a[c]; a[c] = t;
+        }
+    }
+}
 jv js_keys(jv v, int own)
 {
     struct jobj *r = js_arr_new(0);
@@ -415,9 +434,22 @@ jv js_keys(jv v, int own)
     int lvl = 0;
     for (struct jobj *o = v.u.o; o && lvl < 50; o = o->proto, lvl++) {
         if (o->cls == C_ARR || o->cls == C_ARGS) for (int i = 0; i < o->alen; i++) { if (!js_is_hole(o->a[i])) js_arr_push(r, jstrv(js_tostr(jnum(i)))); }
+        int nums = 0, at = r->alen;                       /* (4.7) ключи-числа идут первыми и по возрастанию */
+        for (int i = 0; i < o->np; i++) {
+            char c = o->p[i].k->d[0];
+            if (c < '0' || c > '9' || (o->p[i].fl & P_HIDE)) continue;
+            int x = js_index_of(o->p[i].k), dup = 0;
+            if (x < 0) continue;
+            if (lvl) for (int j = 0; j < at; j++) if (r->a[j].u.s == o->p[i].k) { dup = 1; break; }
+            if (dup) { nums++; continue; }
+            js_arr_push(r, jstrv(o->p[i].k));
+            nums++;
+        }
+        if (r->alen - at > 1) sort_index_keys(r->a + at, r->alen - at);
         for (int i = 0; i < o->np; i++) {
             if (o->p[i].fl & P_HIDE) continue;
             if (o->p[i].k->d[0] == '%') continue;
+            if (nums && o->p[i].k->d[0] >= '0' && o->p[i].k->d[0] <= '9' && js_index_of(o->p[i].k) >= 0) continue;
             int dup = 0;
             if (lvl) for (int j = 0; j < r->alen; j++) if (r->a[j].u.s == o->p[i].k) { dup = 1; break; }
             if (!dup) js_arr_push(r, jstrv(o->p[i].k));
@@ -628,8 +660,8 @@ __attribute__((noinline)) static jv eval_obj(struct node *n, struct jenv *e)
             continue;
         }
         jv v = (p->flags & F_METHOD) ? make_fn(p->b, e, o) : eval(p->b, e);
-        if (!(p->flags & F_METHOD) && p->b && p->b->type == N_FUNC && !p->b->s) infer_name(v, k);
-        if (k == js_atom_c("__proto__") && !(p->flags & F_COMP)) { if (v.t == JO) o->proto = v.u.o; else if (v.t == JNULL) o->proto = 0; continue; }
+        if (!(p->flags & F_METHOD) && p->b && (p->b->type == N_FUNC || p->b->type == N_CLASS) && !p->b->s) infer_name(v, k);
+        if (k == js_atom_c("__proto__") && !(p->flags & F_COMP)) { if (v.t == JO) js_set_proto(o, v.u.o); else if (v.t == JNULL) o->proto = 0; continue; }
         js_def(o, k, v, 0);
     }
     return jobjv(o);
@@ -739,29 +771,37 @@ __attribute__((noinline)) static jv eval_update(struct node *n, struct jenv *e)
 
 __attribute__((noinline)) static jv eval_ttag(struct node *n, struct jenv *e)
 {
-        jv tag = eval(n->a, e);
+        jv self = js_undef, tag;                          /* (4.7) obj.tag`...`: this — obj */
+        if (n->a->type == N_MEMBER && n->a->a->type != N_SUPER) { self = eval(n->a->a, e); tag = js_get(self, n->a->s); }
+        else tag = eval(n->a, e);
         struct jobj *strs = js_arr_new(0), *raw = js_arr_new(0);
         jv vals[32]; int nv = 1;
         int i = 0;
         for (struct node *p = n->b->a; p; p = p->next, i++) {
-            if (i % 2 == 0) { js_arr_push(strs, jstrv(p->s)); js_arr_push(raw, jstrv(p->s)); }
+            if (i % 2 == 0) { js_arr_push(strs, jstrv(p->s)); js_arr_push(raw, jstrv(p->a ? p->a->s : p->s)); }
             else if (nv < 32) vals[nv++] = eval(p, e);
         }
         js_def(strs, A_raw, jobjv(raw), P_HIDE);
         vals[0] = jobjv(strs);
         jv *args = (jv *)((struct gch *)js_alloc(sizeof(struct gch) + nv * sizeof(jv), G_RAW) + 1);
         memcpy(args, vals, nv * sizeof(jv));
-        return js_call(tag, js_undef, args, nv);
+        return js_call(tag, self, args, nv);
     }
 
 static jv eval(struct node *n, struct jenv *e)
 {
+    JS_SP_CHECK();                                       /* (4.6) 1+1+1+... сто тысяч раз: рекурсия без вызовов функций */
     switch (n->type) {
     case N_NUM: return jnum(n->n);
     case N_STR: return jstrv(n->s);
     case N_TPL: return eval_tpl(n, e);
     case N_ID: return get_var(e, n->s);
-    case N_THIS: return this_val(e);
+    case N_THIS: {
+        jv t = this_val(e);
+        if (!n->op) return t;                             /* (4.7) new.target: класс нового объекта */
+        if (t.t != JO || t.u.o == js_global) return js_undef;
+        jv c = js_get(t, A_constructor); return js_callable(c) ? c : js_undef;
+    }
     case N_TRUE: return js_true;
     case N_FALSE: return js_false;
     case N_NULL: return js_null;
@@ -830,7 +870,7 @@ static jv eval(struct node *n, struct jenv *e)
         if (t->type == N_INDEX) {
             jv o = eval(t->a, e), k = eval(t->b, e);
             if (o.t == JO) {
-                if (o.u.o->cls == C_ARR && k.t == JN) { int i = (int)k.u.n; if (i >= 0 && i < o.u.o->alen) o.u.o->a[i] = js_undef; return js_true; }
+                if (o.u.o->cls == C_ARR && k.t == JN) { int i = (int)k.u.n; if (i == k.u.n && i >= 0 && i < o.u.o->alen) o.u.o->a[i] = js_hole; return js_true; }   /* (4.7) остаётся дыра, а не undefined */
                 return jbool(js_del(o.u.o, js_key(k)));
             }
         }
@@ -865,7 +905,7 @@ static jv eval(struct node *n, struct jenv *e)
         {
             jv v = eval(n->b, e);
             if (n->a->type == N_ID) {                    /* безымянной функции — имя переменной */
-                if (n->b->type == N_FUNC && !n->b->s) infer_name(v, n->a->s);
+                if ((n->b->type == N_FUNC || n->b->type == N_CLASS) && !n->b->s) infer_name(v, n->a->s);
                 set_var(e, n->a->s, v);
             } else bind(n->a, v, e, 0);
             return v;
@@ -879,6 +919,21 @@ static jv eval(struct node *n, struct jenv *e)
 }
 
 /* ================= инструкции ================= */
+/* (4.7) function внутри блока видна и после него: if (x) { function f() {} } f();
+   Только если такого имени снаружи нет — в строгом коде блоки не мешают друг другу. */
+#define FL_LEAK 64
+static void leak_block_fn(struct jstr *k, struct jenv *e)
+{
+    int i = env_find(e, k);
+    if (i < 0 || !e->up) return;
+    u8 *fl; jv *o = lookup(e->up, k, &fl);
+    if (o) { if (*fl & FL_LEAK) *o = e->val[i]; return; }
+    if (js_own(js_global, k)) return;
+    struct jenv *f = e->up;
+    while (f->up && !f->isfn) f = f->up;
+    if (!f->isfn) js_def(js_global, k, e->val[i], 0);
+    else env_def(f, k, e->val[i], FL_LEAK);
+}
 static int block_needs_env(struct node *list)
 {
     for (struct node *s = list; s; s = s->next)
@@ -1009,6 +1064,7 @@ fin:
 
 static int exec(struct node *n, struct jenv *e)
 {
+    JS_SP_CHECK();
     js_cur_line = n->line;
     switch (n->type) {
     case N_EXPR: eval(n->a, e); return CF_NORM;
@@ -1016,11 +1072,11 @@ static int exec(struct node *n, struct jenv *e)
         for (struct node *d = n->a; d; d = d->next) {
             if (!n->flags && !d->b) continue;            /* var x; — уже поднято */
             jv v = d->b ? eval(d->b, e) : js_undef;
-            if (d->b && d->b->type == N_FUNC && !d->b->s && d->a->type == N_ID) infer_name(v, d->a->s);   /* (4.4) имя для .name — не в узел: иначе внутри функции имя указывало бы на неё саму */
+            if (d->b && (d->b->type == N_FUNC || d->b->type == N_CLASS) && !d->b->s && d->a->type == N_ID) infer_name(v, d->a->s);   /* (4.4) имя для .name — не в узел: иначе внутри функции имя указывало бы на неё саму */
             bind(d->a, v, e, n->flags == F_CONST ? 2 : n->flags == F_LET ? 1 : 3);
         }
         return CF_NORM;
-    case N_FUNC: return CF_NORM;                         /* объявление: уже поднято */
+    case N_FUNC: if (e != script_env && (n->flags & F_DECL) && n->s) leak_block_fn(n->s, e); return CF_NORM;   /* объявление: уже поднято */
     case N_EMPTY: return CF_NORM;
     case N_BLOCK: {
         struct jenv *be = e;

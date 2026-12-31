@@ -142,7 +142,7 @@ int png_save(const char *path, const u16 *pix, int w, int h)
         *r++ = 0;                               /* фильтр строки: "нет" */
         const u16 *row = pix + y * w;
         for (int x = 0; x < w; x++) {
-            u32 c = gfx_rgb(row[x]);
+            u32 c = gfx_rgb(row[x] | (pix == screen.p && screen.e ? (u32)screen.e[row + x - pix] << 16 : 0));
             *r++ = c >> 16; *r++ = c >> 8; *r++ = c;
         }
     }

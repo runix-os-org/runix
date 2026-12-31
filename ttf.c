@@ -21,6 +21,8 @@ static u32 be32(const u8 *p) { return (u32)p[0] << 24 | p[1] << 16 | p[2] << 8 |
 /* таблица шрифта по имени: head, cmap, hhea, hmtx, loca, glyf, maxp — запомнить */
 int ttf_take(struct ttf_face *f, u32 tag, const u8 *p, u32 len)
 {
+    /* (4.6) короткая таблица — не таблица: дальше читаем поля по постоянным местам */
+    if ((tag == 0x68656164 && len < 54) || (tag == 0x68686561 && len < 36) || (tag == 0x6D617870 && len < 6) || (tag == 0x636D6170 && len < 4)) return 0;
     if (tag == 0x68656164) f->head = p;
     else if (tag == 0x636D6170) { f->cmap = p; f->cmap_len = len; }
     else if (tag == 0x68686561) f->hhea = p;
@@ -48,7 +50,7 @@ int ttf_finish(struct ttf_face *f)
         const u8 *r = f->cmap + 4 + i * 8;
         int plat = be16(r), enc = be16(r + 2);
         u32 off = be32(r + 4);
-        if (off + 8 > f->cmap_len) continue;
+        if (off > f->cmap_len || f->cmap_len - off < 16) continue;   /* (4.6) без переполнения */
         int fmt = be16(f->cmap + off), sc = 0;
         if (fmt == 12 && (plat == 3 || plat == 0)) sc = 3;
         else if (fmt == 4 && plat == 3 && (enc == 1 || enc == 0)) sc = 2;
@@ -70,7 +72,7 @@ int ttf_parse(struct ttf_face *f, const u8 *d, int n)
     for (int t = 0; t < nt; t++) {
         const u8 *e = d + 12 + t * 16;
         u32 off = be32(e + 8), len = be32(e + 12);
-        if (off + len > (u32)n) continue;
+        if (off > (u32)n || len > (u32)n - off) continue;   /* (4.6) сумма переполнялась: таблица "шрифта" где угодно в памяти */
         ttf_take(f, be32(e), d + off, len);
     }
     return ttf_finish(f);
@@ -85,7 +87,7 @@ int ttf_gid(const struct ttf_face *f, u32 cp)
         if (cp > 0xFFFF) return 0;
         int segs = be16(s + 6) / 2;
         const u8 *ends = s + 14, *starts = ends + segs * 2 + 2, *deltas = starts + segs * 2, *ranges = deltas + segs * 2;
-        if (ranges + segs * 2 > end) return 0;
+        if (end - s < 16 + segs * 8) return 0;
         for (int i = 0; i < segs; i++) {
             u32 e = be16(ends + i * 2);
             if (cp > e) continue;
@@ -94,14 +96,14 @@ int ttf_gid(const struct ttf_face *f, u32 cp)
             u32 ro = be16(ranges + i * 2), delta = be16(deltas + i * 2);
             if (!ro) return (cp + delta) & 0xFFFF;
             const u8 *g = ranges + i * 2 + ro + (cp - st) * 2;
-            if (g + 2 > end) return 0;
+            if (g + 2 > end || g < s) return 0;
             u32 gi = be16(g);
             return gi ? (gi + delta) & 0xFFFF : 0;
         }
         return 0;
     }
     u32 ng = be32(s + 12);
-    if (s + 16 + ng * 12 > end) return 0;
+    if (end - s < 16 || ng > (u32)(end - s - 16) / 12) return 0;
     int lo = 0, hi = (int)ng - 1;
     while (lo <= hi) {
         int mid = (lo + hi) / 2;
@@ -139,15 +141,15 @@ struct gedge { int x0, y0, x1, y1; };
 static struct gpt *gpts;                    /* рабочая память: GMAXP точек, потом GMAXE отрезков */
 static struct gedge *ged;
 static u16 gend[GMAXC];
-static int gnp, gnc, gne;
+static int gnp, gnc, gne, gparts;       /* gparts — сколько частей у составной буквы (4.6: шрифт-бомба завешивал систему) */
 
 static void glyph_load(const struct ttf_face *f, int gid, int depth, int dx, int dy, int sx, int sy)
 {
-    if (depth > 4 || gid < 0 || gid >= f->nglyphs) return;
+    if (depth > 4 || gid < 0 || gid >= f->nglyphs || ++gparts > 64) return;
     u32 o0, o1;
     if (f->locfmt == 0) { if ((u32)gid * 2 + 4 > f->loca_len) return; o0 = be16(f->loca + gid * 2) * 2; o1 = be16(f->loca + gid * 2 + 2) * 2; }
     else { if ((u32)gid * 4 + 8 > f->loca_len) return; o0 = be32(f->loca + gid * 4); o1 = be32(f->loca + gid * 4 + 4); }
-    if (o1 <= o0 || o1 > f->glyf_len) return;
+    if (o1 <= o0 || o1 > f->glyf_len || o1 - o0 < 10) return;
     const u8 *g = f->glyf + o0, *end = f->glyf + o1;
     int nc = bs16(g);
     if (nc >= 0) {
@@ -191,6 +193,7 @@ static void glyph_load(const struct ttf_face *f, int gid, int depth, int dx, int
             fl = be16(p);
             int cg = be16(p + 2);
             p += 4;
+            if (end - p < ((fl & 1) ? 4 : 2) + ((fl & 8) ? 2 : (fl & 0x40) ? 4 : (fl & 0x80) ? 8 : 0)) return;
             int a1, a2;
             if (fl & 1) { a1 = bs16(p); a2 = bs16(p + 2); p += 4; } else { a1 = (signed char)p[0]; a2 = (signed char)p[1]; p += 2; }
             int csx = 16384, csy = 16384;
@@ -252,7 +255,7 @@ const struct ttf_gent *ttf_glyph(struct ttf_cache *c, const struct ttf_face *f, 
         if (e->px) continue;
         gpts = (struct gpt *)c->work;
         ged = (struct gedge *)(c->work + 0x8000);
-        gnp = gnc = gne = 0;
+        gnp = gnc = gne = gparts = 0;
         glyph_load(f, ttf_gid(f, code), 0, 0, 0, 16384, 16384);
         int S = ttf_scale(f, px);
         int mnx = 1 << 30, mny = 1 << 30, mxx = -(1 << 30), mxy = -(1 << 30);

@@ -27,7 +27,7 @@ SECTIONS
     . = ALIGN(4096);
     __bss_start = .;
     .bss : {
-        *(.bss*)
+        *(SORT_BY_ALIGNMENT(.bss*))   /* (4.7) сначала то, что лежит по страницам: без пустых промежутков */
         *(COMMON)
     }
     __bss_end = .;

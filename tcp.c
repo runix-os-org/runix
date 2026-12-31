@@ -72,7 +72,8 @@ static int side_task = -1, side_on;
 static volatile int busy;               /* замок: общие вещи (шифрование TLS, загрузки по HTTP) — по очереди */
 static int busy_task = -1;
 /* звонок на порт, чья служба сейчас занята другим гостем, — запомнить (до 20 с), ответить, когда освободится */
-#define PEND_N 16
+#define PEND_N 64                       /* (4.7) было 16 */
+#define PEND_T (20 * TIMER_HZ)
 static struct { u32 ip, seq, t; u16 sport, dport; } pend[PEND_N];
 static void tcbs_init(void)
 {
@@ -215,9 +216,38 @@ static void tick1(struct tcb *T)
     T->kick = 0;
     tcp_resend(T);
 }
+#ifdef __x86_64__
+/* (4.6) соединения больших программ Linux: их много, и ни одно не ждёт (ext2/lxbig.c).
+   Память даёт программа: по 64 КБ буферов на каждое */
+#define XT_MAX 48
+struct xtcb { struct tcb t; u8 used, closing, tries; u32 gen; };
+static struct xtcb xt[XT_MAX];
+static u8 *xt_mem;
+u32 tcp_x_mem(u8 *mem) { xt_mem = 0; for (int i = 0; i < XT_MAX; i++) { if (xt[i].used && xt[i].t.state == OPEN && !xt[i].t.reset) tcp_send(&xt[i].t, RST | ACK); memset(&xt[i], 0, sizeof(xt[i])); } xt_mem = mem; return XT_MAX * SLOT_SIZE; }
+static void xt_tick(struct xtcb *x)
+{
+    struct tcb *T = &x->t;
+    if (!x->used) return;
+    if (T->state == SYN_SENT && !T->reset && timer_ticks() - T->rt_t > TIMER_HZ) {
+        if (++x->tries > 6) { T->reset = 2; T->peer_closed = 1; x->gen++; }
+        else { T->rt_t = timer_ticks(); tcp_xmit(T, SYN, T->snd_nxt - 1, 0, 0); }
+        return;
+    }
+    int r = T->reset;
+    tick1(T);
+    if (r != T->reset) x->gen++;
+    if (x->closing && (!T->tx_len || T->state != OPEN || T->reset)) {
+        if (T->state == OPEN && !T->reset) tcp_send(T, FIN | ACK);
+        T->state = CLOSED; x->used = 0;
+    }
+}
+#endif
 void tcp_tick(void)
 {
     if (!tcbs_ready) return;
+#ifdef __x86_64__
+    if (xt_mem) for (int i = 0; i < XT_MAX; i++) xt_tick(&xt[i]);
+#endif
     for (int i = 0; i < TASK_MAX; i++) tick1(&tcbs[i]);
     if (tside) tick1(tside);
     tick1(&taux);
@@ -249,12 +279,14 @@ static void send_rst(u32 src, struct tcp_hdr *h, int dlen, u8 flags)   /* "зд�
 static void pend_add(u32 ip, u16 sport, u16 dport, u32 seq)
 {
     u32 now = timer_ticks();
-    int k = 0;
-    for (int i = 0; i < PEND_N; i++) {
-        if (pend[i].ip == ip && pend[i].sport == sport && pend[i].dport == dport) { k = i; break; }
-        if (pend[i].t < pend[k].t) k = i;
+    int k = -1;
+    for (int i = 0; i < PEND_N; i++) {              /* (4.7) очередь честная: повторный звонок места не теряет, новый старого не вытесняет */
+        int old = !pend[i].t || now - pend[i].t > PEND_T;
+        if (!old && pend[i].ip == ip && pend[i].sport == sport && pend[i].dport == dport) { pend[i].seq = seq; return; }
+        if (old) k = i;
     }
-    pend[k].ip = ip; pend[k].sport = sport; pend[k].dport = dport; pend[k].seq = seq; pend[k].t = now | 1;
+    if (k < 0) return;                              /* мест нет: гость сам позвонит ещё раз */
+    pend[k].ip = ip; pend[k].sport = sport; pend[k].dport = dport; pend[k].seq = seq; pend[k].t = now ? now : 1;
 }
 static void accept_syn(struct tcb *T, u32 src, u16 sport, u16 dport, u32 seq)
 {
@@ -281,6 +313,12 @@ void tcp_input(u32 src, u8 *seg, int len)
     struct tcb *T = 0;
     if (tside && tside->state != CLOSED && tside->state != LISTEN && dp == tside->local_port && src == tside->remote_ip && sp == tside->remote_port) T = tside;
     if (!T && taux.state != CLOSED && taux.state != LISTEN && dp == taux.local_port && src == taux.remote_ip && sp == taux.remote_port) T = &taux;
+#ifdef __x86_64__
+    if (xt_mem) for (int i = 0; !T && i < XT_MAX; i++) {
+        struct tcb *c = &xt[i].t;
+        if (xt[i].used && c->state != CLOSED && c->local_port == dp && c->remote_ip == src && c->remote_port == sp) { T = c; xt[i].gen++; }
+    }
+#endif
     for (int i = 0; !T && i < TASK_MAX; i++) {
         struct tcb *c = &tcbs[i];
         if (c->state != CLOSED && c->state != LISTEN && c->local_port == dp && c->remote_ip == src && c->remote_port == sp) T = c;
@@ -412,6 +450,77 @@ int tcp_connect(u32 ip, u16 port)
     return 1;
 }
 
+#ifdef __x86_64__
+int tcp_x_open(u32 ip, u16 port)                /* начать соединение; номер или -1 */
+{
+    tcbs_init();
+    irq_off();
+    int i = 0;
+    while (i < XT_MAX && xt[i].used) i++;
+    if (i == XT_MAX || !xt_mem) { irq_on(); return -1; }
+    memset(&xt[i], 0, sizeof(xt[i]));
+    xt[i].used = 1;
+    irq_on();
+    struct tcb *T = &xt[i].t;
+    for (int k = 0, bad = 1; bad && k < 50; k++) {
+        T->local_port = 20000 + rnd32() % 20000; bad = 0;
+        for (int j = 0; j < XT_MAX; j++) if (j != i && xt[j].used && xt[j].t.local_port == T->local_port) bad = 1;
+    }
+    T->rx = xt_mem + i * SLOT_SIZE; T->rx_size = RX_SIZE; T->tx = T->rx + RX_SIZE; T->tx_size = TX_SIZE;
+    T->remote_ip = ip; T->remote_port = port; T->snd_nxt = rnd32();
+    tcb_fresh(T);
+    T->state = SYN_SENT;
+    tcp_send(T, SYN);
+    return i;
+}
+/* 0 — соединяется, 1 — открыто, -1 — отказ, -2 — не дождались, -3 — оборвано */
+int tcp_x_state(int i) { struct tcb *T = &xt[i].t; return T->reset ? (T->state == SYN_SENT ? (T->reset == 2 ? -2 : -1) : -3) : T->state == SYN_SENT ? 0 : 1; }
+int tcp_x_avail(int i) { return xt[i].t.rx_in - xt[i].t.rx_out; }
+int tcp_x_eof(int i) { return xt[i].t.peer_closed; }
+u32 tcp_x_gen(int i) { return xt[i].gen; }
+u16 tcp_x_port(int i) { return xt[i].t.local_port; }
+int tcp_x_room(int i) { struct tcb *T = &xt[i].t; u32 lim = T->peer_win < T->tx_size ? T->peer_win : T->tx_size; if (T->state != OPEN || T->reset) return 0; if (!T->peer_win && !T->tx_len && timer_ticks() - T->rt_t > TIMER_HZ / 2) return 1; return lim > T->tx_len ? lim - T->tx_len : 0; }
+int tcp_x_read(int i, u8 *buf, int max, int peek)
+{
+    struct tcb *T = &xt[i].t;
+    int have = T->rx_in - T->rx_out, n = have < max ? have : max, low = rx_free(T) < RX_SIZE / 2;
+    if (n <= 0) return 0;
+    u32 a = T->rx_out % T->rx_size, k = T->rx_size - a;
+    if (k > (u32)n) k = n;
+    memcpy(buf, T->rx + a, k); memcpy(buf + k, T->rx, n - k);
+    if (peek) return n;
+    irq_off();
+    T->rx_out += n;
+    if (T->rx_out >= T->rx_size) { T->rx_out -= T->rx_size; T->rx_in -= T->rx_size; }
+    irq_on();
+    if (low && T->state == OPEN && !T->peer_closed) tcp_send(T, ACK);   /* "место освободилось" */
+    return n;
+}
+int tcp_x_write(int i, const u8 *d, int len)    /* сколько взяли */
+{
+    struct tcb *T = &xt[i].t;
+    int done = 0;
+    while (done < len) {
+        int n = tcp_x_room(i);
+        if (n > len - done) n = len - done;
+        if (n > MSS) n = MSS;
+        if (n <= 0) break;
+        irq_off();
+        u32 at = T->tx_off + T->tx_len;
+        for (int k = 0; k < n; k++) T->tx[(at + k) % T->tx_size] = d[done + k];
+        if (!T->tx_len) T->rt_t = T->ok_t = timer_ticks();
+        T->tx_len += n;
+        u32 seq = T->snd_nxt;
+        T->snd_nxt += n;
+        irq_on();
+        tcp_xmit(T, PSH | ACK, seq, d + done, n);
+        done += n;
+    }
+    return done;
+}
+void tcp_x_close(int i) { xt[i].closing = 1; if (xt[i].t.state == SYN_SENT) { xt[i].t.state = CLOSED; xt[i].used = 0; } net_poll(); }
+#endif
+
 static void wait_net(u32 t0)                    /* подождать пакет: первый тик — не засыпая (ответ обычно приходит сразу) */
 {
     net_poll();
@@ -514,22 +623,30 @@ int tcp_accept(u16 port, int timeout_ms)
     }
     u16 alt = T->alt;
     T->lport = port; T->lalt = alt;
-    if (T->state == OPEN && T->fresh && !T->reset && (T->local_port == port || (alt && T->local_port == alt))) { T->fresh = 0; return 1; }   /* (4.5) дозвонился между двумя вызовами: раньше такого гостя сбрасывали */
-    if (!(T->state == LISTEN && T->local_port == port) && !(T->state == SYN_RCVD && (T->local_port == port || (alt && T->local_port == alt)))) {
-        if (T->state == OPEN && !T->reset) tcp_send(T, RST | ACK);
+    int st = T->state;                           /* (4.7) одна проверка на всё: пока решаем, другая задача может принять пакет, и гость "дозвонится" — его нельзя сбросить */
+    if (st == OPEN && T->fresh && !T->reset && (T->local_port == port || (alt && T->local_port == alt))) { T->fresh = 0; return 1; }   /* (4.5) дозвонился между двумя вызовами: раньше такого гостя сбрасывали */
+    if (!(st == LISTEN && T->local_port == port) && !(st == SYN_RCVD && (T->local_port == port || (alt && T->local_port == alt)))) {
+        if (st == OPEN && !T->reset) tcp_send(T, RST | ACK);
         T->local_port = port;
         rx_pick(T); tcb_fresh(T);
         T->remote_ip = 0;
         T->state = LISTEN;
     }
     if (T->state == LISTEN) {                    /* кто-то звонил, пока мы были заняты другим гостем */
-        u32 now = timer_ticks();
-        for (int i = 0; i < PEND_N; i++) {
-            if (!pend[i].t || now - pend[i].t > 20 * TIMER_HZ || (pend[i].dport != port && (!alt || pend[i].dport != alt))) continue;
-            pend[i].t = 0;
-            if (!fw_allow(pend[i].ip, pend[i].dport)) continue;
-            accept_syn(T, pend[i].ip, pend[i].sport, pend[i].dport, pend[i].seq);
-            break;
+        u32 now = timer_ticks(), best = 0;
+        int k = -1;
+        for (int i = 0; i < PEND_N; i++) {         /* (4.7) первым — кто ждёт дольше всех (раньше — кто в начале списка, и остальные не дожидались) */
+            u32 w = now - pend[i].t;
+            if (!pend[i].t || w > PEND_T || w < best || (pend[i].dport != port && (!alt || pend[i].dport != alt))) continue;
+            best = w; k = i;
+        }
+        irq_off();                               /* (4.7) занять себя: вдруг в эту секунду звонит ещё кто-то */
+        int mine = k >= 0 && pend[k].t && T->state == LISTEN;   /* и гостя: задач httpd несколько, его мог взять сосед */
+        if (mine) { T->state = CLOSED; pend[k].t = 0; }
+        irq_on();
+        if (mine) {
+            if (fw_allow(pend[k].ip, pend[k].dport)) accept_syn(T, pend[k].ip, pend[k].sport, pend[k].dport, pend[k].seq);
+            else T->state = LISTEN;
         }
     }
     u32 end = timer_ticks() + timeout_ms / (1000 / TIMER_HZ) + 1;
@@ -594,6 +711,7 @@ void tcp_close(void)
    HTTP и HTTPS. Ответ — длина файла, или -1 (нет связи),
    -2 (ошибка шифрования, см. tls_error), -404 (нет файла)...
    ------------------------------------------------------------ */
+char *http_loc_full; int http_loc_max;   /* (4.6) сюда — тот же адрес целиком (у GitHub он длиной 900 букв) */
 char http_location[160];                /* куда перенаправил сервер (ответ 301/302) */
 static int use_tls;
 
@@ -701,7 +819,7 @@ static int fetch_locked(u32 ip, u16 port, const char *host, const char *path, u8
     const int resp_size = big ? max + 4096 : FILE_MAX + 2048;
     int trunc = flags & HTTP_TRUNC;
     int want_tls = (flags & HTTP_TLS) != 0;
-    int reuse = ka_open && ka_T == TC() && ka_T->state == OPEN && !ka_T->reset && ka_T->remote_ip == ip && ka_ip == ip && ka_port == port && ka_tls == want_tls && !strcmp(ka_host, host) && !http_post;
+    int reuse = ka_open && ka_T == TC() && ka_T->state == OPEN && !ka_T->reset && ka_T->remote_ip == ip && ka_ip == ip && ka_port == port && ka_tls == want_tls && !strcmp(ka_host, host) && (!http_post || http_post_len >= 0);   /* (4.6) и POST из скриптов: плеер YouTube качает видео ими */
     int tries = 0;
 again:
     use_tls = want_tls;
@@ -720,9 +838,9 @@ again:
     if (http_post)                                  /* форма: POST, данные — после заголовков */
     {   /* (4.4) Content-Type: "" — без него (двоичное тело из fetch, как в браузерах) */
         const char *pt = http_post_type ? http_post_type : "application/x-www-form-urlencoded";
-        ksprintf(req, "POST %s HTTP/1.0\r\nHost: %s\r\nUser-Agent: Runix/" RUNIX_VERSION "\r\nAccept: text/html, text/plain, */*\r\n%s"
-                 "%s%s%sContent-Length: %d\r\n%.1500sConnection: close\r\n\r\n", path, host, ck,
-                 pt[0] ? "Content-Type: " : "", pt, pt[0] ? "\r\n" : "", http_post_len >= 0 ? http_post_len : (int)strlen(http_post), http_post_hdrs ? http_post_hdrs : "");
+        ksprintf(req, "POST %s HTTP/1.%d\r\nHost: %s\r\nUser-Agent: Runix/" RUNIX_VERSION "\r\nAccept: text/html, text/plain, */*\r\n%s"
+                 "%s%s%sContent-Length: %d\r\n%.1500sConnection: %s\r\n\r\n", path, http_post_len >= 0, host, ck,
+                 pt[0] ? "Content-Type: " : "", pt, pt[0] ? "\r\n" : "", http_post_len >= 0 ? http_post_len : (int)strlen(http_post), http_post_hdrs ? http_post_hdrs : "", http_post_len >= 0 ? "keep-alive" : "close");
     }
     else {
         /* (4.4) встроенный плеер YouTube требует адрес сайта-«хозяина» (без него — ошибка 153).
@@ -811,6 +929,11 @@ again:
                 while (resp[j] == ' ') j++;
                 while (j < len && resp[j] != '\r' && resp[j] != '\n' && n < 159) http_location[n++] = resp[j++];
                 http_location[n] = 0;
+                if (http_loc_full) {
+                    int m = 0; j = i + 10; while (resp[j] == ' ') j++;
+                    while (j < len && resp[j] != '\r' && resp[j] != '\n' && m < http_loc_max - 1) http_loc_full[m++] = resp[j++];
+                    http_loc_full[m] = 0;
+                }
                 break;
             }
             if (resp[i] == '\r' && resp[i + 2] == '\r') break;     /* заголовки кончились */

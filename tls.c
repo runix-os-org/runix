@@ -340,15 +340,15 @@ void cmd_tlscheck(char *arg)
 #define hs ((u8 *)(KBUF + 0x3DC000))              /* собираем сообщения рукопожатия (в KBUF, 40 КБ) */
 
 static int tls_connect1(const char *host);
-/* Подключиться; если сайт не принял x25519 (отказ 40) — заново с P-256 и P-384.
+/* Подключиться; если сайт не принял x25519 (отказ 40, у некоторых — 0) — заново с P-256 и P-384.
    reconnect — снова открыть TCP (сервер после отказа закрывает соединение) */
 static int tls_connect_retry0(const char *host, int (*reconnect)(void))
 {
     wide = 0;
     for (int i = 0; i < 8; i++) if (!strcmp(wide_host[i], host)) wide = 1;
-    tls_alert = 0;
+    tls_alert = -1;
     int ok = tls_connect1(host);
-    if (!ok && tls_alert == 40 && !wide && reconnect && reconnect()) {
+    if (!ok && (tls_alert == 40 || !tls_alert) && !wide && reconnect && reconnect()) {
         wide = 1;
         ok = tls_connect1(host);
         if (ok) { static int next; ksprintf(wide_host[next], "%s", strlen(host) < 63 ? host : ""); next = (next + 1) % 8; }

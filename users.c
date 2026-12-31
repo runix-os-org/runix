@@ -121,14 +121,24 @@ static void drop_legacy_main(void)
 static char hk_name[16], hk_pass[32];
 static void hk_unlock(const char *name, const char *pass)
 {
-    if (logged_in) { home_unlock(name, pass); return; }
+    if (logged_in && (pw_net || !strcmp(name, user_name()))) { home_unlock(name, pass); return; }   /* su: папку другого ещё не видно — откроет become() */
     ksprintf(hk_name, "%s", name); ksprintf(hk_pass, "%s", pass);
+}
+static int pw2_ok(struct user *u, const char *pass)     /* второй пароль; старую запись тоже заменить */
+{
+    int ok = pw_verify(pass, u->strong2);
+    if (ok && pw_old(u->strong2)) { pw_make(pass, u->strong2); save_shadow2(); }
+    return ok;
 }
 /* верный ли пароль. Старый отпечаток подошёл — сразу заменить на новый */
 static int pw_ok(struct user *u, const char *pass)
 {
     if (!u->has_pass) return 1;
-    if (u->strong[0]) { int ok = pw_verify(pass, u->strong); if (ok) hk_unlock(u->name, pass); return ok; }   /* (4.1) зашифрованная папка — открыть ключ */
+    if (u->strong[0]) {                     /* (4.1) зашифрованная папка — открыть ключ */
+        int ok = pw_verify(pass, u->strong);
+        if (ok) { hk_unlock(u->name, pass); if (pw_old(u->strong)) { pw_make(pass, u->strong); save_shadow(); } }   /* (4.6) запись 3.0–4.5 — заменить на PBKDF2 */
+        return ok;
+    }
     if (hash_str(pass) != u->hash) return 0;
     hk_unlock(u->name, pass);
     pw_make(pass, u->strong);
@@ -284,9 +294,10 @@ static void become(struct user *u)
     perm_load();                                        /* (4.3) права chmod и группы */
     if (fs_setting_get(SET_TOTP_ASK) == 1 && me.admin && !totp_on(me.name)) { fs_setting_set(SET_TOTP_ASK, 0); totp_setup(me.name[0] ? me.name : "admin"); }   /* (4.3) выбрали при установке */
     trash_autoclean();                              /* (4.3) корзина: старше 30 дней — насовсем */
-    if (hk_name[0] && !strcmp(hk_name, u->name)) home_unlock(hk_name, hk_pass);   /* (4.1) теперь папку видно — открыть её ключ */
-    memset(hk_name, 0, sizeof(hk_name)); memset(hk_pass, 0, sizeof(hk_pass));
-    if (!me.name[0] || !fs_ready()) return;
+    char hp[32]; memcpy(hp, hk_pass, 32); hp[31] = 0;
+    if (!hk_name[0] || strcmp(hk_name, u->name)) hp[0] = 0;
+    wipe(hk_name, sizeof(hk_name)); wipe(hk_pass, sizeof(hk_pass));
+    if (!me.name[0] || !fs_ready()) { home_unlock("", ""); wipe(hp, 32); return; }
     char home[40];
     ksprintf(home, "/home/%s", me.name);
     u32 sz;
@@ -300,6 +311,8 @@ static void become(struct user *u)
         if (fs_mkdir(home)) fs_set_owner(home, me.uid);
         fs_set_user(user_uid(), user_is_admin());
     }
+    if (hp[0] || !u->has_pass) home_unlock(me.name, hp);   /* (4.1) теперь папку видно — открыть её ключ; (4.6) и ключ браузера */
+    wipe(hp, 32);
     fs_chdir(home);
 }
 
@@ -357,7 +370,7 @@ static int check_password(struct user *u)
     set_color(LIGHTGRAY, BLACK);
     kprintf("%s", Tt("Second password: "));
     shell_read_line(pass, 30, 1);
-    if (login_try(pw_verify(pass, u->strong2), 1)) return 1;
+    if (login_try(pw2_ok(u, pass), 1)) return 1;
     set_color(LIGHTRED, BLACK);
     kprintf("%s\n", Tt("Wrong second password."));
     sfx_lose();
@@ -366,11 +379,12 @@ static int check_password(struct user *u)
 
 /* Вход в систему (при запуске и по команде logout) */
 int login_cleared;                               /* (3.5) вход очистил экран (Runix Server покажет состояние ещё раз) */
+int login_skip;                                  /* (4.7) пароль только что придумали в установщике — не спрашивать */
 void login(void)
 {
     load();
     if (user_n == 1) {                          /* один пользователь — как раньше */
-        if (users[0].has_pass) {
+        if (users[0].has_pass && !login_skip) {
             set_color(LIGHTGREEN, BLACK);
             kprintf("Runix login\n");
             set_color(LIGHTGRAY, BLACK);
@@ -516,7 +530,7 @@ static void login_field(int x, int y, int w, const char *s, int active)
 void login_graphics(void)
 {
     load();
-    vga_graphics(fs_setting_get(SET_THEME) % 14);
+    vga_graphics(fs_setting_get(SET_THEME) % THEMES);
     sysfont_load();                             /* сглаженный шрифт Runix — уже на экране входа */
     int sel = 0, n = 0, wrong = 0, stage = 1;           /* stage 2 — второй пароль (3.3), 3 — код с телефона (4.5: раньше его спрашивал только текстовый вход) */
     const char *pwhy = "";                              /* wrong == 2: почему родители не пускают */
@@ -555,7 +569,7 @@ void login_graphics(void)
         } else gfx_text(x + 84, y + 106, stage == 3 ? "" : stage == 2 ? T("Now the second password, press Enter") : u->has_pass ? T("Type the password, press Enter") : T("No password: just press Enter"), DARKGRAY);
         gfx_button(x + 84, y + 126, 80, 16, T("Log in"), GREEN);
         char s[40];
-        ksprintf(s, "Runix %s \"%s\"", RUNIX_VERSION, T(RUNIX_ELEMENT));
+        ksprintf(s, "Runix %s \"%s\"", T(RUNIX_VERSION), T(RUNIX_ELEMENT));
         gfx_text(x + 6, y + bh - 12, s, DARKGRAY);
         struct datetime t;
         rtc_read(&t);
@@ -571,7 +585,7 @@ void login_graphics(void)
             pass[n] = 0;
             struct user *su = &users[sel];
             int okp = 0, two = su->has_pass && su->strong2[0], code = su->has_pass && totp_on(su->name);
-            if (stage == 1 ? login_try(pw_ok(su, pass), !two && !code) : stage == 3 ? login_try(totp_check(su->name, pass), !two) : login_try(pw_verify(pass, su->strong2), 1)) {
+            if (stage == 1 ? login_try(pw_ok(su, pass), !two && !code) : stage == 3 ? login_try(totp_check(su->name, pass), !two) : login_try(pw2_ok(su, pass), 1)) {
                 int next = stage == 1 && code ? 3 : stage != 2 && two ? 2 : 0;
                 if (!next) okp = 1;
                 else { stage = next; n = 0; wrong = 0; }
@@ -652,7 +666,7 @@ static int ask_pass(struct user *u)
     u->has_pass = 1;
     u->hash = 0;                        /* старый 16-битный отпечаток больше не пишем */
     pw_make(a, u->strong);
-    ksprintf(new_pass, "%s", a);                        /* (4.1) для homelock: новый пароль для ключа папки */
+    ksprintf(new_pass, "%s", a); wipe(a, sizeof a); wipe(b, sizeof b);                        /* (4.1) для homelock: новый пароль для ключа папки */
     return 1;
 }
 
@@ -737,7 +751,7 @@ int users_passwd(void)
     }
     if (!ask_pass(u)) return 1;
     if (save()) { set_color(LIGHTGREEN, BLACK); kprintf("Password saved.\n"); home_rewrap(u->name, u->has_pass ? new_pass : ""); }
-    memset(new_pass, 0, sizeof(new_pass));
+    wipe(new_pass, sizeof(new_pass));
     shell_set_color(0);
     return 1;
 }
@@ -850,7 +864,9 @@ int user_is_admin_name(const char *name)
 }
 int users_check_admin(const char *name, const char *pass) { return check_user(name, pass, 1); }
 int users_check_any(const char *name, const char *pass) { return check_user(name, pass, 0); }   /* (4.3) почтовый сервер: любой пользователь */
-static int check_user(const char *name, const char *pass, int need_admin)
+static int check_user1(const char *name, const char *pass, int need_admin);
+static int check_user(const char *name, const char *pass, int need_admin) { pw_net = 1; int ok = check_user1(name, pass, need_admin); pw_net = 0; return ok; }
+static int check_user1(const char *name, const char *pass, int need_admin)
 {
     load();
     struct user *u = find_user(name);
@@ -866,7 +882,7 @@ static int check_user(const char *name, const char *pass, int need_admin)
     if (l >= (int)sizeof a) return 0;
     for (int i = 1; i < l; i++) if (pass[i] == ' ') {
         memcpy(a, pass, i); a[i] = 0;
-        if (pw_ok(u, a) && pw_verify(pass + i + 1, u->strong2)) return 1;
+        if (pw_ok(u, a) && pw2_ok(u, pass + i + 1)) return 1;
     }
     return 0;
 }
@@ -892,7 +908,7 @@ int user_has_second(void)
 int user_check_second(const char *pass)
 {
     load();
-    for (int i = 0; i < user_n; i++) if (users[i].uid == user_uid()) return !users[i].strong2[0] || (!login_wait() && login_try(pw_verify(pass, users[i].strong2), 1));
+    for (int i = 0; i < user_n; i++) if (users[i].uid == user_uid()) return !users[i].strong2[0] || (!login_wait() && login_try(pw2_ok(&users[i], pass), 1));
     return 0;
 }
 /* задать (pass) или убрать (0) второй пароль пользователя uid */
@@ -960,7 +976,7 @@ int users_set_main_password(const char *pass)
     drop_legacy_main();
     return 1;
 }
-int users_check_main(const char *pass) { load(); return !login_wait() && login_try(pw_ok(&users[0], pass), 1); }
+int users_check_main(const char *pass) { load(); int ok = !login_wait() && login_try(pw_ok(&users[0], pass), 1); wipe(hk_pass, sizeof(hk_pass)); hk_name[0] = 0; return ok; }
 
 /* guest on | guest off — гостевой вход без пароля */
 void cmd_guest(char *arg)

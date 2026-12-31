@@ -58,7 +58,8 @@ static int wait_clear(volatile u32 *r, u32 bits)
     return 0;
 }
 
-/* одна команда ATA (READ/WRITE DMA EXT, IDENTIFY) на один сектор через bounce */
+/* одна команда ATA (READ/WRITE DMA EXT, IDENTIFY) на один сектор через bounce; (4.7) чтение — и на 16 сразу, через disk_buf */
+static int many = 1;
 static int command(u8 cmd, u32 lba, int write)
 {
     if (!wait_clear(&port[P_TFD], 0x88)) return 0;   /* BSY, DRQ */
@@ -76,8 +77,8 @@ static int command(u8 cmd, u32 lba, int write)
     f[4] = lba; f[5] = lba >> 8; f[6] = lba >> 16;
     f[7] = 0x40;                                     /* LBA */
     f[8] = lba >> 24; f[9] = 0; f[10] = 0;
-    f[12] = 1; f[13] = 0;                            /* 1 сектор */
-    u32 dba = (u32)bounce, dbc = 511;
+    f[12] = many; f[13] = 0;                         /* сколько секторов */
+    u32 dba = many > 1 ? (u32)(unsigned long)disk_buf : (u32)bounce, dbc = many * 512 - 1;
     memcpy(ctab + 0x80, &dba, 4);                    /* PRDT[0]: адрес */
     memcpy(ctab + 0x80 + 12, &dbc, 4);               /* сколько байт - 1 */
     port[P_IS] = 0xFFFFFFFF;
@@ -164,6 +165,14 @@ int ahci_read(u32 lba, void *buf)
     return ok;
 }
 
+int ahci_read_n(u32 lba, void *buf, int k)               /* k — до 16; прерывания выключены */
+{
+    if (!disk_buf) return 0;                         /* модуль ещё не загружен */
+    many = k; int ok = command(0x25, lba, 0); many = 1;
+    if (ok) memcpy(buf, disk_buf, k * 512);
+    return ok;
+}
+
 int ahci_write(u32 lba, const void *buf, int flush)
 {
     unsigned long f = irq_save();
@@ -171,6 +180,14 @@ int ahci_write(u32 lba, const void *buf, int flush)
     int ok = command(0x35, lba, 1);                  /* WRITE DMA EXT */
     if (ok && flush) ok = command(0xEA, 0, 0);       /* FLUSH CACHE EXT */
     irq_restore(f);
+    return ok;
+}
+
+int ahci_write_n(u32 lba, const void *buf, int k)        /* (4.7) k — до 16 одной командой; прерывания выключены */
+{
+    if (!disk_buf) return 0;
+    memcpy(disk_buf, buf, k * 512);
+    many = k; int ok = command(0x35, lba, 1); many = 1;
     return ok;
 }
 

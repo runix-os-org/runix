@@ -319,7 +319,6 @@ static int v_trained(void) { int k = 0; for (int c = 0; c < NCMD; c++) if (V_TPL
 static int v_listen(vfeat *outf, int *why)
 {
     *why = 0;
-    sound_fx(880, 80);
     sleep_ms(120);
     if (!wav_listen_start()) { *why = 1; return 0; }
     u32 end = timer_ticks() + TIMER_HZ * 5 / 2;
@@ -330,7 +329,6 @@ static int v_listen(vfeat *outf, int *why)
     }
     int n;
     const u8 *pcm = wav_listen_stop(&n);
-    sound_fx(660, 50);
     int f = voice_features(pcm, n, outf);
     if (!f) *why = 2;
     return f;

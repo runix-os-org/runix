@@ -22,8 +22,8 @@ void js_mem_plan(u32 mem_mb)
            (4.3) только первый 1 ГБ (выше — окно больших программ): куча до 2/3 — до ~550 МБ
            (было до 256), за ней карта начал объектов (1/64 кучи), потом дерево. Большая куча —
            редкие сборки мусора: тяжёлые сайты быстрее в разы */
-        u32 top = mem_mb > 1024 ? 1024 : mem_mb;
-        u32 a9 = mem_mb >= 320 ? 4 : 0;                     /* (4.5) 160..164 МБ — драйвер Wi-Fi ath9k (ATH9_BASE) */
+        u32 top = (mem_mb > 1024 ? 1024 : mem_mb) & ~3u;                /* (4.7) ровно до памяти USB и камеры (CAM_MEM) */
+        u32 a9 = mem_mb >= 500 ? 4 + DEEP_MB + wifi_mb() : mem_mb >= 320 ? 4 : 0;                     /* (4.5) 160..164 МБ — драйвер Wi-Fi ath9k (ATH9_BASE) */
         u32 tot = top - 160 - a9 - (mem_mb >= 320 ? 36 : 32), heap = tot * 2 / 3, bits, ast;
         if (heap > 768) heap = 768;
         bits = (heap + 63) / 64;
@@ -43,6 +43,7 @@ void js_mem_plan(u32 mem_mb)
 #endif
 static u8 *ast_p, *ast_end;
 static u8 *hp, *hend;                    /* куча: занято до hp */
+void js_ux_clear(void);
 #define HB ((u8 *)JS_HEAP_BASE)
 #define BITS ((u8 *)JS_BITS_BASE)
 #define NCLS 33                          /* списки свободных: 8..256 байт по 8, и большой */
@@ -73,6 +74,7 @@ void js_mem_reset(void)
     memset(BITS, 0, JS_HEAP_SIZE / 64);
     memset(freel, 0, sizeof freel);
     memset(atoms, 0, (unsigned long)atoms_n * sizeof(void *));
+    js_ux_clear();
     js_dda = 0; natoms = 0; nroots = 0; since_gc = 0; js_heap_used = 0; gc_limit = 0x300000;
     js_oom = js_undef;
 }
@@ -80,7 +82,7 @@ void js_mem_reset(void)
 void *js_ast_alloc(int n)
 {
     n = (n + 7) & ~7;
-    if (ast_p + n > ast_end) {
+    if (n < 0 || n > ast_end - ast_p) {
 #ifdef JS_HOST
         { extern int printf(const char *, ...); { extern unsigned long js_dbg_re_bytes, js_dbg_re_n, js_dbg_nodes, js_dbg_perm_n, js_dbg_perm_b; printf("== ast full: want %d, used %ld, left %ld; nodes %lu (%lu KB), regex %lu (%lu KB), perm str %lu (%lu KB)\n", n, (long)(ast_p - (u8 *)JS_AST_BASE), (long)(ast_end - ast_p), js_dbg_nodes, js_dbg_nodes * sizeof(struct node) / 1024, js_dbg_re_n, js_dbg_re_bytes / 1024, js_dbg_perm_n, js_dbg_perm_b / 1024); } }
         { extern char *getenv(const char *); if (getenv("JST_ASTTRAP")) __builtin_trap(); }
@@ -92,7 +94,7 @@ void *js_ast_alloc(int n)
     return r;
 }
 
-void js_root_add(jv *v) { if (nroots < MAXROOTS) roots[nroots++] = v; }
+void js_root_add(jv *v) { for (int i = 0; i < nroots; i++) if (roots[i] == v) return; if (nroots < MAXROOTS) roots[nroots++] = v; }
 
 static int cls_of(u32 sz) { return sz <= 256 ? (int)(sz >> 3) - 1 : NCLS - 1; }
 
@@ -143,6 +145,7 @@ static void oom(void)
 static struct gch *find_obj(unsigned long w);
 void *js_alloc(int n, int kind)
 {
+    if (n < 0 || n > 0x40000000) js_throw_err("RangeError", "out of memory for JavaScript");   /* (4.6) размер переполнился */
     u32 sz = ((u32)n + 7) & ~7u;
     if (sz < 16) sz = 16;
     if (since_gc > gc_limit && !gc_busy) js_gc();
@@ -151,7 +154,7 @@ void *js_alloc(int n, int kind)
 #endif
     struct gch *g = take_free(sz);
     if (!g) {
-        if (hp + sz > hend) {
+        if (sz > (unsigned long)(hend - hp)) {
 #ifdef JS_HOST
             printf("== oom? sz %u since_gc %u used %u top %lu\n", sz, since_gc, js_heap_used, (unsigned long)(hp - HB));
             { static int once; if (!once++) { unsigned long kb[8] = {0}, cl[20] = {0}, alen_tot = 0, np_tot = 0; int big = 0;
@@ -169,7 +172,7 @@ void *js_alloc(int n, int kind)
             if (since_gc < JS_HEAP_SIZE / 16) oom();   /* сборка только что была и не помогла */
             if (!gc_busy) js_gc();
             g = take_free(sz);
-            if (!g && hp + sz > hend) oom();
+            if (!g && sz > (unsigned long)(hend - hp)) oom();
         }
         if (!g) { g = (struct gch *)hp; hp += sz; }
     }
@@ -296,6 +299,7 @@ void js_gc(void)
     if (gc_busy || !js_ok) return;
     gc_busy = 1;
     msp = 0; moverflow = 0;
+    js_ux_clear();
     js_mark_roots();
     for (int i = 0; i < nroots; i++) mark_v(*roots[i]);
     for (struct jcatch *c = js_trap; c; c = c->up) mark_v(c->val);
@@ -519,9 +523,29 @@ int js_str_cmp(struct jstr *a, struct jstr *b)
 
 /* буквы UTF-8: считаем как в JavaScript (буквы до U+FFFF — по одной) */
 static int ulen_at(u8 c) { return c < 0x80 ? 1 : c < 0xE0 ? 2 : c < 0xF0 ? 3 : 4; }
+/* (4.6) закладки для длинных строк с не-ASCII буквами: "какой байт у буквы номер k" — без счёта с начала строки.
+   Раньше s[i] в цикле по такой строке был квадратичным: проверка в плеере YouTube тратила на это 80% времени */
+#define UX_N 512
+static struct uidx { struct jstr *s; int len, step, total, n; struct { int u, b; } e[UX_N]; } ux[6];
+static int ux_next;
+void js_ux_clear(void) { for (int i = 0; i < 6; i++) ux[i].s = 0; }     /* после сборки мусора на том же месте может быть другая строка */
+static struct uidx *ux_of(struct jstr *s)
+{
+    for (int i = 0; i < 6; i++) if (ux[i].s == s && ux[i].len == s->len) return &ux[i];
+    struct uidx *x = &ux[ux_next]; ux_next = (ux_next + 1) % 6;
+    x->step = s->len / UX_N + 1; x->n = 0;
+    int u = 0, b = 0;
+    while (b < s->len) {
+        if (u >= x->n * x->step && x->n < UX_N) { x->e[x->n].u = u; x->e[x->n++].b = b; }
+        int l = ulen_at(s->d[b]); u += l == 4 ? 2 : 1; b += l;
+    }
+    x->total = u; x->len = s->len; x->s = s;
+    return x;
+}
 int js_ulen(struct jstr *s)
 {
     if (s->ascii) return s->len;
+    if (s->len > 128) return ux_of(s)->total;
     int n = 0;
     for (int i = 0; i < s->len; i += ulen_at(s->d[i])) n += ulen_at(s->d[i]) == 4 ? 2 : 1;
     return n;
@@ -530,8 +554,26 @@ int js_uoff(struct jstr *s, int k)
 {
     if (s->ascii) return k < 0 ? 0 : k > s->len ? s->len : k;
     int i = 0;
+    if (s->len > 128 && k > 0) {
+        struct uidx *x = ux_of(s); if (k >= x->total) return s->len;
+        int j = k / x->step; if (j >= x->n) j = x->n - 1;
+        while (j > 0 && x->e[j].u > k) j--;
+        i = x->e[j].b; k -= x->e[j].u;
+    }
     while (k > 0 && i < s->len) { int l = ulen_at(s->d[i]); k -= l == 4 ? 2 : 1; i += l; }
     return i > s->len ? s->len : i;
+}
+int js_b2u(struct jstr *s, int b)                    /* номер байта -> номер буквы */
+{
+    if (s->ascii) return b;
+    int n = 0, i = 0;
+    if (s->len > 128 && b > 0) {
+        struct uidx *x = ux_of(s); int lo = 0, hi = x->n - 1;
+        while (lo < hi) { int m = (lo + hi + 1) / 2; if (x->e[m].b <= b) lo = m; else hi = m - 1; }
+        n = x->e[lo].u; i = x->e[lo].b;
+    }
+    while (i < b) { int l = ulen_at(s->d[i]); n += l == 4 ? 2 : 1; i += l; }
+    return n;
 }
 int js_uchar(struct jstr *s, int k)
 {
@@ -559,8 +601,14 @@ struct jobj *js_obj_new(struct jobj *proto, int cls)
     o->proto = proto; o->cls = cls;
     return o;
 }
+void js_set_proto(struct jobj *o, struct jobj *p)       /* (4.6) предок по кругу вешал бы поиск свойств навсегда */
+{
+    for (struct jobj *q = p; q; q = q->proto) if (q == o) js_throw_err("TypeError", "Cyclic __proto__ value");
+    o->proto = p;
+}
 struct jobj *js_arr_new(int n)
 {
+    if (n > 4000000) js_throw_err("RangeError", "array is too long");   /* (4.6) new Array(268435457): размер переполнялся, писали мимо кучи */
     struct jobj *a = js_obj_new(P_Array, C_ARR);
     if (n > 0) {
         a->a = (jv *)((struct gch *)js_alloc(sizeof(struct gch) + n * sizeof(jv), G_RAW) + 1);
@@ -583,6 +631,7 @@ void js_arr_set_len(struct jobj *a, int n)
     if (n < 0) n = 0;
     arr_grow(a, n);
     for (int i = a->alen; i < n; i++) a->a[i] = js_hole;
+    for (int i = n; i < a->alen; i++) a->a[i] = js_undef;   /* (4.6) за концом массива — чисто: кто читает по старой длине, не найдёт уже убранный объект */
     a->alen = n;
 }
 void js_arr_push(struct jobj *a, jv v) { arr_grow(a, a->alen + 1); a->a[a->alen++] = v; }
@@ -800,7 +849,7 @@ void js_set(jv ov, struct jstr *k, jv v)
     }
     if (o->cls == C_EL && js_el_set(o, k, v)) return;
     if (o->cls == C_TA) { int i = js_index_of(k); if (i >= 0) { js_ta_set(o, i, v); return; } }
-    if (k == A_proto) { if (v.t == JO) o->proto = v.u.o; else if (v.t == JNULL) o->proto = 0; return; }
+    if (k == A_proto) { if (v.t == JO) js_set_proto(o, v.u.o); else if (v.t == JNULL) o->proto = 0; return; }
     struct jprop *p = js_own(o, k);
     if (p) {
         if (p->fl & P_GET) { struct jobj *st = js_acc_setter(p); if (st) js_call(jobjv(st), ov, &v, 1); return; }
@@ -867,7 +916,14 @@ jv js_toprim(jv v, int hint)                              /* hint: 0 число,
     if (v.t != JO) return v;
     struct jobj *o = v.u.o;
     if (o->cls == C_BOX) return o->x.box;
-    if (o->cls == C_DATE && hint != 0) hint = 1;
+    if (o->cls == C_DATE && hint == 2) hint = 1;
+    jv tp = js_get_c(v, "%prim");                         /* (4.7) [Symbol.toPrimitive] */
+    if (js_callable(tp)) {
+        jv h = jstrv(js_atom_c(hint == 1 ? "string" : hint == 2 ? "default" : "number")), r = js_call(tp, v, &h, 1);
+        if (r.t != JO) return r;
+        js_throw_err("TypeError", "Cannot convert object to primitive value");
+    }
+    if (hint == 2) hint = 0;                              /* (4.7) сложение: сначала valueOf, как у чисел */
     const char *order[2] = { hint ? "toString" : "valueOf", hint ? "valueOf" : "toString" };
     for (int i = 0; i < 2; i++) {
         jv f = js_get_c(v, order[i]);
@@ -1018,6 +1074,16 @@ f64 js_log(f64 x)
     ld r; __asm__ ("fldln2; fxch; fyl2x" : "=t"(r) : "0"((ld)x));
     return (f64)r;
 }
+f64 js_logb(f64 x, int base)                             /* (4.7) log2 и log10 сразу: log10(1000) было 2.9999999999999996 */
+{
+    if (js_isnan(x) || x < 0) return JS_NAN;
+    if (x == 0) return -JS_INF;
+    if (x == JS_INF) return x;
+    ld r;
+    if (base == 2) __asm__ ("fld1; fxch; fyl2x" : "=t"(r) : "0"((ld)x));
+    else __asm__ ("fldlg2; fxch; fyl2x" : "=t"(r) : "0"((ld)x));
+    return (f64)r;
+}
 static ld exp2l_(ld x)                                    /* 2^x */
 {
     ld i, f, r;
@@ -1087,6 +1153,7 @@ static int digits_of(f64 x, int prec, char *dig, int *exp10)   /* x > 0: prec з
     *exp10 = e;
     return prec;
 }
+int js_digits(f64 v, int prec, char *dig, int *e) { return digits_of(v, prec, dig, e); }   /* (4.7) для toPrecision и toExponential */
 int js_snprintf_num(char *out, f64 n)
 {
     char *o = out;
@@ -1094,10 +1161,9 @@ int js_snprintf_num(char *out, f64 n)
     if (n == 0) { out[0] = '0'; out[1] = 0; return 1; }
     if (n < 0) { *o++ = '-'; n = -n; }
     if (n == JS_INF) { memcpy(o, "Infinity", 9); return o - out + 8; }
-    if (n < 1e21 && n == js_floor(n)) {                   /* целое */
+    if (n < 9007199254740992.0 && n == js_floor(n)) {     /* целое; (4.7) больше 2^53 — общим путём: здесь 1e20 печаталось задом наперёд */
         char b[24]; int k = 0;
-        if (n < 1.8e19) { unsigned long long u = (unsigned long long)n; do { b[k++] = '0' + u % 10; u /= 10; } while (u); }
-        else { char d[20]; int e; digits_of(n, 17, d, &e); for (int i = e; i >= 0; i--) b[k++] = e - i < 17 ? d[e - i] : '0'; }
+        unsigned long long u = (unsigned long long)n; do { b[k++] = '0' + u % 10; u /= 10; } while (u);
         while (k) *o++ = b[--k];
         *o = 0; return o - out;
     }

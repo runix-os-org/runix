@@ -23,13 +23,6 @@ _Static_assert(IOB_MEM + IOB_N * IOB_SZ <= 0x5000000, "буферы залезл
 
 /* ---- "радио" для wlan.c ---- */
 extern struct pci_driver ath5k_pci_driver;
-struct wradio {                                      /* как в wlan.c */
-    const char *name;
-    u8 mac[6];
-    int (*tx)(const u8 *f, int len);
-    int (*rx)(u8 *f, int max, int *rssi);
-    void (*channel)(int ch);
-};
 static struct pci_device pdev;
 static struct net80211_device *dev;
 static int up;
@@ -96,7 +89,7 @@ extern struct pci_device_id ath5k_nics[];
 extern int ath5k_nics_n;
 static int find_card(void)
 {
-    for (int b = 0; b < 16; b++)
+    for (int b = 0; b < 256; b++)
         for (int d = 0; d < 32; d++)
             for (int f = 0; f < 8; f++) {
                 pdev.bus = b; pdev.devfn = d << 3 | f;
@@ -105,9 +98,8 @@ static int find_card(void)
                 for (int k = 0; k < ath5k_nics_n; k++)
                     if ((v & 0xFFFF) == ath5k_nics[k].vendor && (v >> 16) == ath5k_nics[k].device) {
                         pdev.vendor = v & 0xFFFF; pdev.device = v >> 16;
-                        u32 bar = ath_pci_rd(&pdev, 0x10);
-                        if ((bar & 6) == 4 && ath_pci_rd(&pdev, 0x14)) { ath_dbg("ath5k: registers above 4 GB"); return 0; }
-                        pdev.membase = bar & ~0xFul;
+                        pdev.membase = pci_bar_map(0x80000000u | b << 16 | pdev.devfn << 8, 0x10);   /* (4.7) и выше 4 ГБ */
+                        if (!pdev.membase) { ath_dbg("ath5k: cannot reach the registers"); return 0; }
                         pdev.id = &ath5k_nics[k];
                         ath_dbg("ath5k: found %s", ath5k_nics[k].name);
                         return 1;
@@ -123,6 +115,7 @@ static int find_card(void)
 /* op 0: включить, в buf — адрес struct wradio * (0 — нет карты). op 1: что с картой (на экран) */
 int aml_bat_m(int *pct, int *charging);     /* aml.c: ACPI */
 int aml_poll_m(void);
+int aml_bat_info_m(int *o);
 void aml_cmd_m(char *arg);
 int aml_lid_m(void);
 int aml_wifi_m(char *msg);
@@ -148,6 +141,7 @@ int ath_api(int op, int n, char *buf)
     aml_stack((unsigned long)__builtin_frame_address(0) - (op & DEEP ? 0x1D800 : 6144));   /* (4.5) остаток — прерываниям и последнему шагу */
     op &= 0xFF;
     if (op == 2) return aml_bat_m((int *)buf, (int *)buf + 1);   /* (4.4) батарея через ACPI */
+    if (op == 6) return aml_bat_info_m((int *)buf);
     if (op == 3) { *(int *)buf = aml_poll_m(); return 0; }       /* события EC (Fn + яркость) */
     if (op == 4) { aml_cmd_m(buf); return 0; }
     if (op == 9) { radio_on(); return 1; }              /* (4.5) включить радио кнопкой ноутбука — для ath9k */

@@ -235,11 +235,29 @@ static int sign_matches(const char *file, const u8 *data, int n)
     return 0;
 }
 
+/* (4.7) Live CD: на диске в памяти нет места даже для списков — держим их рядом с Руни (runi.c RUNI_RAM), до выключения */
+#define RAM_LIST(k) ((char *)0x3A00000 + RUNI_RAM_MAX + (k) * TEXT_MAX)
+static int ram_list[2];                                 /* длина: 0 — доступные, 1 — установленные */
+static int list_write(int k, int n)
+{
+    ram_list[k] = 0;
+    if (fs_write_file(k ? INSTALLED : AVAILABLE, text, n)) return 1;
+    if (!ramdisk_active() || n > TEXT_MAX) return 0;
+    memcpy(RAM_LIST(k), text, n);
+    ram_list[k] = n;
+    return 1;
+}
+static int list_read(int k)
+{
+    if (!ram_list[k]) return fs_read_file(k ? INSTALLED : AVAILABLE, text, TEXT_MAX);
+    memcpy(text, RAM_LIST(k), ram_list[k]);
+    return ram_list[k];
+}
 static void load_lists(void)
 {
-    int len = fs_read_file(AVAILABLE, text, TEXT_MAX);
+    int len = list_read(0);
     n_avail = len > 0 ? parse(text, len, avail) : 0;
-    len = fs_read_file(INSTALLED, text, TEXT_MAX);
+    len = list_read(1);
     n_inst = len > 0 ? parse(text, len, inst) : 0;
 }
 
@@ -250,7 +268,7 @@ static int save_installed(void)
         ksprintf(text + n, "%s|%s\n", inst[i].name, inst[i].version);
         n += strlen(text + n);
     }
-    return fs_write_file(INSTALLED, text, n);
+    return list_write(1, n);
 }
 
 static struct pkg *find(struct pkg *list, int n, const char *name)
@@ -269,8 +287,7 @@ static int need_network(void)
 static void repo_error(int code)
 {
     shell_set_color(LIGHTRED);
-    if (code == -1) kprintf("E: Can not reach the repository at 10.0.2.2:%d.\n"
-                            "   On the Mac run: ~/Runix/c/repo.sh\n", REPO_PORT);
+    if (code == -1) kprintf("%s\n", Tt("E: Can not reach the repository. Check the internet and try again."));
     else kprintf("E: The repository answered with error %d.\n", -code);
     shell_set_color(0);
 }
@@ -283,9 +300,9 @@ static void update(void)
     char *one = (char *)0xC00000 + 0xE00000;            /* 32 КБ (было 8 — почти кончилось): список пакетов (большая рабочая память; модулю тесно) */
     int n = 0, got = 0;
     for (int s = 0; s < n_src; s++) {
-        kprintf("Get:%d %s/index.txt\n", s, srcs[s]);
+        if (s) kprintf("Get:%d %s/index.txt\n", s, srcs[s]);       /* 0 — сборка на Mac рядом (виртуальная машина): нет её — молчим */
         int m = src_get(s, "index.txt", (u8 *)one, 0x7FFF);
-        if (m < 0) { if (s == 0) repo_error(m); else say_color(LIGHTRED, "E: This source does not answer.\n"); continue; }
+        if (m < 0) { if (s) say_color(LIGHTRED, "E: This source does not answer.\n"); continue; }
         {                                               /* (3.3) список подписан? */
             sums_src = -1;
             int st = load_sums(s);
@@ -314,11 +331,11 @@ static void update(void)
             i = e + 1;
         }
     }
-    if (!got) return;
+    if (!got) { repo_error(-1); return; }
     u32 sz;
     if (!fs_stat("/var", &sz)) fs_mkdir("/var");
     if (!fs_stat("/var/ruinst", &sz)) fs_mkdir("/var/ruinst");
-    if (!fs_write_file(AVAILABLE, text, n)) { say_color(LIGHTRED, "E: Can not save the list.\n"); return; }
+    if (!list_write(0, n)) { say_color(LIGHTRED, "E: Can not save the list.\n"); return; }
     kprintf("Reading package lists... Done\n");
     load_lists();
     int upgradable = 0;
@@ -335,6 +352,11 @@ static int need_list(void)
 {
     load_lists();
     if (n_avail) return 1;
+    if ((net_up() || net_init()) && user_is_admin()) {   /* (4.7) списка ещё нет — скачать самим, а не просить об этом */
+        update();
+        load_lists();
+        if (n_avail) return 1;
+    }
     say_color(LIGHTRED, "E: No package list. Run: ruinst update\n");
     return 0;
 }
@@ -375,12 +397,36 @@ static void show(const char *name)
             p->name, p->version, i ? i->version : "no", p->desc, p->name);
 }
 
-/* Большие браузеры (Firefox, Chrome...) написаны для Linux, Windows и
+/* Большие браузеры (Firefox, Opera...) написаны для Linux, Windows и
    macOS: им нужны сотни мегабайт и тысячи функций чужой системы.
    Runix — своя система, поэтому вместо них — наш браузер. */
+static void data_step(int pc) { kprintf(pc ? "\b\b\b%2d%%" : "%2d%%", pc); }
 static int big_browser(const char *name, int ask)
 {
-    static const char *names[] = { "firefox", "chrome", "chromium", "google-chrome", "opera", "edge", "safari", "brave", "yandex", "vivaldi", 0 };
+    int bv = !strcmp(name, "brave") || !strcmp(name, "brave-browser");
+    if (bv || !strcmp(name, "chrome") || !strcmp(name, "google-chrome")) {      /* (4.6) Chrome в Runix работает — если компьютер потянет */
+        if (!ask) return 0;
+        if (chrome_fit()) {
+            if (!user_is_admin()) { say_color(LIGHTRED, Tt("E: Only the administrator can install programs.")); kprintf("\n"); return 1; }
+            if (!need_network()) return 1;
+            int dm = data_make(0, 0);                 /* (4.7) раздела Data нет, а на диске пропадает место — сделать */
+            if (dm) {
+                kprintf(Tt("Making the Data disk from the unused space: %d MB (folder /data)..."), dm); kprintf("\n");
+                if (!data_make(1, data_step)) { kprintf("\n"); say_color(LIGHTRED, Tt("E: Disk error.")); kprintf("\n"); return 1; }
+                kprintf("\b\b\b100%%\n");
+            }
+            x2(125, bv, 0, 0);
+            return 1;
+        }
+        say_color(YELLOW, "N: ");
+#ifdef __x86_64__
+        kprintf(Tt("This browser needs %u MB of memory, this computer has %u MB. Runix Web (type web) works here."), CHROME_MB, (1024 + BOOT_MEM_KB) / 1024);
+#else
+        kprintf(Tt("This browser needs the 64-bit Runix. Runix Web (type web) works here."));
+#endif
+        kprintf("\n"); return 1;
+    }
+    static const char *names[] = { "firefox", "chromium", "opera", "edge", "safari", "yandex", "vivaldi", 0 };
     for (int i = 0; names[i]; i++) {
         if (strcmp(name, names[i])) continue;
         say_color(YELLOW, "N: ");
@@ -419,21 +465,35 @@ static int install_file(struct pkg *p, int s)
     if (!strcmp(p->file, "runi.net")) {                 /* (с 3.3) Руни: нейросеть -> /sys/runi.net */
         if (!user_is_admin()) { say_color(LIGHTRED, Tt("E: Only the administrator can install Runi.")); kprintf("\n"); return 0; }
         u8 *buf = BIGDL;
-        int n = src_range(s, p->file, 0, buf, 0x40000);
+        const char *fn = "runi4.net";                   /* (4.7) 5760 нейронов; runi.net (40) — для Runix до 4.7 и старых источников */
+        int n = 0;
+        for (;;) {                                      /* кусками: сеть больше 256 КБ */
+            int k = src_range(s, fn, n, buf + n, 0x40000), total = http_total;
+            if (k <= 0) { if (k < 0 || !n) n = k; break; }
+            n += k;
+            if (k < 0x40000 || n + 0x40000 > RUNI_RAM_MAX || (total && n >= total)) break;
+        }
+        if (n <= 12 || memcmp(buf, "RXZ1", 4)) n = src_range(s, fn = p->file, 0, buf, 0x40000);
         if (n <= 12 || memcmp(buf, "RXZ1", 4)) { kprintf("\n"); repo_error(n > 0 ? -1 : n ? n : -1); return 0; }
-        if (!sign_matches(p->file, buf, n)) return 0;
+        if (!sign_matches(fn, buf, n)) return 0;
         const char *was = runi_path(), *dst = 0;
         u32 sz, old = 0;
         if (was) fs_stat(was, &old);
-        if (n + 4096 <= (int)(fs_free_bytes() + (was && was == runi_places[0] ? old : 0))) dst = runi_places[0];
+        if ((u32)n + 4096 <= fs_free_bytes() + (was && was == runi_places[0] ? old : 0)) dst = runi_places[0];
         for (int i = 1; !dst && runi_places[i]; i++) {   /* системный диск тесен (дискета) — на другой диск */
             char top[8]; memcpy(top, runi_places[i], 5); top[top[4] == '/' ? 4 : 5] = 0;
             if (fs_stat(top, &sz) == 2) dst = runi_places[i];
         }
-        if (!dst) return room_for(p->name, "/sys", n > (int)old ? n - old : 0);   /* больше некуда: честно сказать, сколько нужно */
+        if (!dst && runi_ram_put(buf, n)) {              /* (4.7) Live CD */
+            kprintf(Tt("Get: %s -> memory (%d KB). This is a Live system: Runi works until you turn the computer off."), fn, (n + 1023) / 1024);
+            kprintf("\n");
+            return 1;
+        }
+        if (!dst) { room_for(p->name, "/sys", n > (int)old ? n - old : 0); return 0; }   /* больше некуда: честно сказать, сколько нужно */
+        runi_ram_put(0, 0);
         if (was && was != dst) fs_remove(was);
         if (!fs_write_file(dst, buf, n)) { fs_remove(dst); say_color(LIGHTRED, Tt("E: Can not write the file (the disk is full?).")); kprintf("\n"); return 0; }
-        kprintf("Get: %s -> %s (%d KB)\n", p->file, dst, (n + 1023) / 1024);
+        kprintf("Get: %s -> %s (%d KB)\n", fn, dst, (n + 1023) / 1024);
         return 1;
     }
     if (!strcmp(p->file, "dict.rxz")) {                /* (4.1) словарь переводчика -> /sys/dict.rxz (или /data, /usb, /mac) */
@@ -456,7 +516,7 @@ static int install_file(struct pkg *p, int s)
         if (fs_stat("/sys/dict.rxz", &old) != 1) old = 0;
         if (off + 4096 <= fs_free_bytes() + old) dst = "/sys/dict.rxz";
         for (int i = 0; !dst && where[i]; i++) { char top[8]; memcpy(top, where[i], 5); top[top[4] == '/' ? 4 : 5] = 0; if (fs_stat(top, &sz) == 2) dst = where[i]; }
-        if (!dst) return room_for(p->name, "/sys", off - old);
+        if (!dst) { room_for(p->name, "/sys", off > old ? off - old : 0); return 0; }
         if (!fs_write_file(dst, buf, off)) { fs_remove(dst); say_color(LIGHTRED, Tt("E: Can not write the file (the disk is full?).")); kprintf("\n"); return 0; }
         kprintf("Get: %s -> %s (%d KB)\n", p->file, dst, (off + 1023) / 1024);
         return 1;
@@ -535,6 +595,20 @@ static int install_needs(struct pkg *p, int depth)
     kprintf("%s needs %s: installing it too.\n", p->name, nm);
     return install_one(nm);
 }
+/* (4.7) пакет можно открыть: программа или Руни (словари, переводы и другие файлы данных — нет) */
+static int can_open(struct pkg *p) { return !p->file[0] || !strcmp(p->file, "runi.net"); }
+static void lnk_path(char *o, const char *name) { ksprintf(o, "%s/%s.lnk", desk_dir, !strcmp(name, "runi") ? "Runi" : name); }
+static void shortcut(const char *name)              /* поставили в Магазине — значок на стол */
+{
+    char p[FS_PATH_MAX + 40], w[FS_PATH_MAX + 8], path[FS_PATH_MAX];
+    u32 sz;
+    lnk_path(p, name);
+    if (!desk_dir[0] || fs_stat(p, &sz) == 1) return;
+    if (!strcmp(name, "runi")) { desk_make_shortcut("app Runi", "Runi"); return; }
+    if (!find_program(name, path)) return;
+    ksprintf(w, "file %s", path);
+    desk_make_shortcut(w, name);
+}
 static int install_one(const char *name)
 {
     if (big_browser(name, 0)) return 0;
@@ -587,7 +661,7 @@ static int install_one(const char *name)
     if (i) { *i = *p; save_installed(); }
     kprintf("Setting up %s (%s) ... ", p->name, p->version);
     say_color(LIGHTGREEN, "Done\n");
-    sound_fx(880, 60);
+    if (can_open(p) && !putch_capture) kprintf(Tt("To open it, type: %s"), p->name), kprintf("\n");
     return 1;
 }
 
@@ -606,6 +680,7 @@ static void install(char *names)
         if (names[0]) {
             struct pkg *i = find(inst, n_inst, names);
             struct pkg *a = find(avail, n_avail, names);
+            if (i && !strcmp(names, "runi") && !runi_installed()) i = 0;   /* (4.7) была в памяти Live-флешки и пропала после выключения */
             if (i && a && strcmp(i->version, a->version) == 0)
                 kprintf("%s is already the newest version (%s).\n", names, i->version);
             else install_one(names);
@@ -617,6 +692,19 @@ static void install(char *names)
 
 static void remove(char *names)
 {
+    int bv = !strcmp(names, "brave");
+    if (bv || !strcmp(names, "chrome")) {                 /* (4.6) */
+        char p[FS_PATH_MAX];
+        if (!user_is_admin()) { say_color(LIGHTRED, Tt("E: Only the administrator can install programs.")); kprintf("\n"); return; }
+        if (lx_busy()) { say_color(LIGHTRED, "E: The browser is running. Close it first.\n"); return; }
+        static const char *const marks[2][3] = { { "/data/chrome", "/usb/chrome", 0 }, { "/data/brave", "/usb/brave", 0 } }, *const in[] = { "chrome", "brave", "lib", "locales", "root", 0 };
+        const char *const *mark = marks[bv];
+        u32 z; const char *dir = 0;                 /* и недоставленный (или недостёртый) тоже */
+        for (int i = 0; mark[i] && !dir; i++) for (int k = 0; in[k]; k++) { ksprintf(p, "%s/%s", mark[i], in[k]); if (fs_stat(p, &z)) { dir = mark[i]; break; } }
+        if (!dir) { kprintf("Package %s is not installed.\n", names); return; }
+        if (fs_rm_tree(dir)) { if (!browser_path(0)) fs_setting_set(SET_CHROME, 1); kprintf("Removing %s - ok\n", names); } else { say_color(LIGHTRED, fs_error()); kprintf("\n"); }
+        return;
+    }
     load_lists();
     while (*names) {
         char *end = names;
@@ -626,13 +714,23 @@ static void remove(char *names)
         if (names[0]) {
             int k = -1;
             for (int i = 0; i < n_inst; i++) if (strcmp(inst[i].name, names) == 0) k = i;
-            if (k < 0) kprintf("Package %s is not installed.\n", names);
+            if (k < 0 && !strcmp(names, "runi") && runi_installed()) {   /* (4.7) Live CD: список не записался (места нет), а Руни есть */
+                const char *rp;
+                char path0[FS_PATH_MAX + 40];
+                runi_ram_put(0, 0);
+                for (int t = 0; t < 4 && (rp = runi_path()); t++) fs_remove(rp);
+                lnk_path(path0, "runi"); if (desk_dir[0]) { fs_remove(path0); bg_dirty = 1; desk_redraw(); }
+                kprintf("Removing runi ... Done\n");
+            } else if (k < 0) kprintf("Package %s is not installed.\n", names);
             else {
-                char path[FS_PATH_MAX];
+                char path[FS_PATH_MAX], lp[FS_PATH_MAX + 40];
+                u32 lsz;
+                lnk_path(lp, names);
+                if (desk_dir[0] && fs_stat(lp, &lsz) == 1) { fs_remove(lp); bg_dirty = 1; desk_redraw(); }
                 struct pkg *av = find(avail, n_avail, names);
                 char ldst[32];
                 if (av && av->file[0] && lang_pkg(av, ldst)) { fs_remove(ldst); lang_reload(); desk_redraw(); }
-                else if (av && !strcmp(av->file, "runi.net")) { const char *rp; while ((rp = runi_path())) fs_remove(rp); }   /* (3.3) Руни — где бы ни лежала */
+                else if (av && !strcmp(av->file, "runi.net")) { const char *rp; runi_ram_put(0, 0); while ((rp = runi_path())) fs_remove(rp); }   /* (3.3) Руни — где бы ни лежала */
                 else if (av && av->file[0]) {                     /* пакет-файл данных: где он лежит */
                     static const char *dirs[] = { "/data", "/usb", "/mac", 0 };
                     for (int d = 0; dirs[d]; d++) { ksprintf(path, "%s/%s", dirs[d], av->file); u32 sz; if (fs_stat(path, &sz) == 1) { fs_remove(path); break; } }
@@ -733,7 +831,7 @@ void cmd_ruinst(char *arg)
    ============================================================ */
 #define STORE_ROWS 12
 static int st_sel, st_top, st_loaded;
-static char st_msg[64] = "Press Refresh to get the list.";
+static char st_msg[100] = "Press Refresh to get the list.";
 static char st_line[64];
 static int st_len;
 
@@ -766,11 +864,20 @@ static int has_sub(const char *s, const char *f) { for (; *s; s++) { int k = 0; 
 static void st_filter(void)
 {
     st_nview = 0;
+    /* (4.7) по порядку: имя совпало целиком, имя начинается так, слово есть в имени, слово есть в описании */
+    for (int pass = 0; pass < 4; pass++)
     for (int k = 0; k < n_avail; k++) {
         struct pkg *p = &avail[k];
         if (st_tab == 1 && !find(inst, n_inst, p->name)) continue;
         if (st_tab == 2 && !is_update(p)) continue;
-        if (st_find[0] && !has_sub(p->name, st_find) && !has_sub(p->desc, st_find)) continue;
+        int l = strlen(st_find), n = strlen(p->name), rank = 0;
+        if (l) {
+            char head[24];
+            ksprintf(head, "%s", p->name);
+            if (l < n) head[l] = 0;
+            rank = l <= n && has_sub(head, st_find) ? l != n : has_sub(p->name, st_find) ? 2 : has_sub(p->desc, st_find) ? 3 : 4;
+        }
+        if (rank != pass) continue;
         st_view[st_nview++] = k;
     }
     if (st_sel >= st_nview) st_sel = st_nview ? st_nview - 1 : 0;
@@ -828,7 +935,7 @@ void store_draw(int x, int y, int w, int h)
         memcpy(d, p->desc, dl); d[dl] = 0;
         gfx_text(x + 228, ry + 1, d, DARKGRAY);
     }
-    if (!st_nview) gfx_text(x + 10, ly + 6, st_find[0] ? T("Nothing found") : T("The list is empty."), DARKGRAY);
+    if (!st_nview) gfx_text(x + 10, ly + 6, st_find[0] ? T("Nothing found") : T("The list is empty. Click here to load it."), DARKGRAY);
     int by = ly + 4 + rows * 10;
     if (st_nview) {
         struct pkg *p = &avail[st_view[st_sel]], *i = find(inst, n_inst, p->name);
@@ -836,12 +943,13 @@ void store_draw(int x, int y, int w, int h)
         int dl = (w - 8) / 8; if (dl > 63) dl = 63;
         memcpy(d, p->desc, dl); d[dl] = 0;
         gfx_text(x + 4, by, d, BLACK);
-        if (!i || strcmp(i->version, p->version)) sbutton(x + 4, by + 13, 70, i ? T("Update") : T("Install"), GREEN);
-        if (i) { sbutton(x + 80, by + 13, 60, T("Remove"), RED); if (!p->file[0]) sbutton(x + 146, by + 13, 44, T("Run"), BLUE); }
+        int fresh = i && !strcmp(i->version, p->version);
+        if (!fresh) sbutton(x + 4, by + 13, 70, i ? T("Update") : T("Install"), GREEN);
+        if (i) { sbutton(x + 80, by + 13, 60, T("Remove"), RED); if (can_open(p)) sbutton(x + (fresh ? 4 : 146), by + 13, 70, T("Open"), BLUE); }   /* (4.7) поставили — на месте "Установить" кнопка "Открыть" */
     }
     (void)h;
     gfx_text(x + 4, by + 30, st_msg, DARKGRAY);
-    gfx_text(x + 4, by + 41, T("Type to search. Tab - next list. Enter - install, Del - remove."), DARKGRAY);
+    gfx_text(x + 4, by + 41, T("Type to search. Enter - install or open, Del - remove."), DARKGRAY);
 }
 
 static void st_run(const char *nm)
@@ -858,30 +966,37 @@ static void st_upgrade_all(void)
     if (net_up() || net_init()) upgrade(); else kprintf("No network.\n");
     st_end();
 }
+static void st_install_selected(void);
+static void st_refresh(void)
+{
+    ksprintf(st_msg, "%s", T("Asking the repository..."));
+    desk_redraw(); desk_flush();
+    st_begin(); update(); st_end();
+    st_sys = update_check(st_sysver);                       /* есть Runix новее? */
+    if (!n_avail) ksprintf(st_msg, "%s", T("No answer from the repository (network?)."));
+    desk_redraw();
+}
 void store_click(int x, int y)
 {
     int w = st_w;
-    if (y >= 3 && y < 16 && x >= 4 && x < 68) {             /* Refresh */
-        ksprintf(st_msg, "Asking the repository...");
-        desk_redraw(); desk_flush();
-        st_begin(); update(); st_end();
-        st_sys = update_check(st_sysver);                   /* есть Runix новее? */
-        if (!n_avail) ksprintf(st_msg, "No answer from the repository (network?).");
-        return;
-    }
+    if ((y >= 3 && y < 16 && x >= 4 && x < 68) || (!n_avail && y >= 20)) { st_refresh(); return; }   /* список пуст — щелчок по нему тоже загружает */
     if (y >= 3 && y < 16 && x >= 72 && x < 192 && st_updates()) { st_upgrade_all(); return; }
     for (int i = 0; i < 3; i++)
         if (y >= 3 && y < 16 && x >= w - 3 * 76 - 4 + i * 76 && x < w - 3 * 76 - 4 + i * 76 + 74) { st_tab = i; st_sel = st_top = 0; desk_redraw(); return; }
     int ly = 20;
     if (st_sys) {
-        if (y >= ly && y < ly + 13) { ksprintf(st_msg, "Updating Runix..."); desk_redraw(); desk_flush(); st_begin(); cmd_update("yes"); st_end(); return; }
+        if (y >= ly && y < ly + 13) { settings_update_tab(); return; }
         ly += 15;
     }
     if (st_find[0]) ly += 11;
     int rows = STORE_ROWS - (st_sys ? 2 : 0) - (st_find[0] ? 1 : 0);
     if (y >= ly && y < ly + rows * 10) {
         int r = st_top + (y - ly - 1) / 10;
-        if (r < st_nview) st_sel = r;
+        if (r < st_nview) {
+            struct pkg *p = &avail[st_view[r]];
+            if (r == st_sel && find(inst, n_inst, p->name) && can_open(p)) { st_run(p->name); return; }   /* второй щелчок — открыть */
+            st_sel = r;
+        }
         desk_redraw();
         return;
     }
@@ -891,13 +1006,10 @@ void store_click(int x, int y)
     char nm[24];
     memcpy(nm, p->name, 24);
     if (x >= 4 && x < 74 && (!i || strcmp(i->version, p->version))) {
-        ksprintf(st_msg, "Downloading %s...", nm);
-        desk_redraw(); desk_flush();
-        st_begin();
-        if (net_up() || net_init()) install_one(nm); else kprintf("No network.\n");
-        st_end();
-    } else if (i && x >= 80 && x < 140) { st_begin(); remove(nm); st_end(); }
-    else if (i && x >= 146 && x < 190 && !p->file[0]) st_run(nm);
+        st_install_selected();
+    } else if (i && x >= 4 && x < 74 && can_open(p)) st_run(nm);
+    else if (i && x >= 80 && x < 140) { st_begin(); remove(nm); st_end(); }
+    else if (i && x >= 146 && x < 216 && can_open(p)) st_run(nm);
 }
 
 static void st_install_selected(void)
@@ -909,17 +1021,27 @@ static void st_install_selected(void)
     ksprintf(st_msg, "Downloading %s...", nm);
     desk_redraw(); desk_flush();
     st_begin();
-    if (net_up() || net_init()) install_one(nm); else kprintf("No network.\n");
+    int ok = 0, open = can_open(p);
+    if (net_up() || net_init()) ok = install_one(nm); else kprintf("No network.\n");
     st_end();
+    if (ok && open) { shortcut(nm); ksprintf(st_msg, "%s", T("Installed. Press Open, or use the icon on the desktop.")); desk_redraw(); }
 }
 
 int store_key(int k)
 {
+    if (!n_avail && (k == '\n' || (k > ' ' && k < 127))) {  /* (4.7) списка ещё нет — сначала загрузить его */
+        st_refresh();
+        if (k == '\n' || !n_avail) return 1;
+    }
     st_filter();
     int rows = STORE_ROWS - (st_sys ? 2 : 0) - (st_find[0] ? 1 : 0);
     if (st_nview && k == KEY_DOWN) { if (st_sel < st_nview - 1) st_sel++; if (st_sel >= st_top + rows) st_top = st_sel - rows + 1; desk_redraw(); return 1; }
     if (st_nview && k == KEY_UP) { if (st_sel > 0) st_sel--; if (st_sel < st_top) st_top = st_sel; desk_redraw(); return 1; }
-    if (st_nview && k == '\n') { st_install_selected(); return 1; }
+    if (st_nview && k == '\n') {
+        struct pkg *p = &avail[st_view[st_sel]], *i = find(inst, n_inst, p->name);
+        if (i && !strcmp(i->version, p->version) && can_open(p)) st_run(p->name); else st_install_selected();
+        return 1;
+    }
     if (st_nview && k == KEY_DELETE) { char nm[24]; memcpy(nm, avail[st_view[st_sel]].name, 24); st_begin(); remove(nm); st_end(); return 1; }
     if (k == KEY_PGDN && st_top + rows < st_nview) { st_top += rows; st_sel = st_top; desk_redraw(); return 1; }
     if (k == KEY_PGUP) { st_top = st_top > rows ? st_top - rows : 0; st_sel = st_top; desk_redraw(); return 1; }

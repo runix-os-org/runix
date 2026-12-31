@@ -1283,7 +1283,7 @@ static void css_prop(const char *name, int nl, char *v, int imp)
                 if (!minpx) minpx = 200;
             } else { int x; if (num100b(&p, end, &x)) cols = x / 100; }
         } else {
-            for (int i = 0; i < n; i++) if (css_len(tk[i], tl[i], &(struct decl){0}) || kw(tk[i], tl[i], "auto") || (tk[i][tl[i] - 1] == 'r' && tk[i][tl[i] - 2] == 'f') || starts_ci(tk[i], "minmax(")) cols++;
+            for (int i = 0; i < n; i++) if (css_len(tk[i], tl[i], &(struct decl){0}) || kw(tk[i], tl[i], "auto") || (tl[i] >= 2 && tk[i][tl[i] - 1] == 'r' && tk[i][tl[i] - 2] == 'f') || starts_ci(tk[i], "minmax(")) cols++;
         }
         if (cols) put_decl(P_GRIDCOLS, K_VAL, cols, minpx, 0, imp);
     }

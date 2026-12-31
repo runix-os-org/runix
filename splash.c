@@ -22,7 +22,7 @@ static void draw(const char *what)
     int s = H >= 600 ? 128 : 96;
     logo_draw((W - s) / 2, H / 2 - s - 30, s);
     char t[32];
-    ksprintf(t, "Runix %s", RUNIX_VERSION);
+    ksprintf(t, "Runix %s", T(RUNIX_VERSION));
     gfx_text16((W - gfx_tw(t)) / 2, H / 2 - 18, t, WHITE);
     int bw = 240, bx = (W - bw) / 2, by = H / 2 + 14;  /* полоса загрузки */
     gfx_rect(bx - 2, by - 2, bw + 4, 12, rgb_color(40, 60, 110));
@@ -46,7 +46,7 @@ static void draw(const char *what)
 
 void splash_start(void)
 {
-    vga_graphics(fs_setting_get(SET_THEME) % 14);
+    vga_graphics(fs_setting_get(SET_THEME) % THEMES);
     sysfont_load();                                     /* надписи — сглаженным шрифтом Runix */
     on = 1;
     step = 0;

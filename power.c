@@ -11,14 +11,20 @@ static void mark_clean(void)
     if (fs_ready() && fs_setting_get(SET_DIRTY)) fs_setting_set(SET_DIRTY, 0);
 }
 
+/* (4.7) Сброс сразу, без диска: после паники файловая система может быть занята упавшей задачей */
+void cpu_reset(void)
+{
+    irq_off();
+    for (int i = 0; i < 100000 && (inb(0x64) & 2); i++) ;     /* ждём, пока контроллер готов */
+    outb(0x64, 0xFE);
+    for (;;) halt();
+}
+
 /* Перезагрузка без снятия отметки: при запуске покажется меню */
 void reboot_menu_keep(void)
 {
     if (fs_ready()) fs_setting_set(SET_DIRTY, 1);
-    irq_off();
-    for (int i = 0; i < 100000 && (inb(0x64) & 2); i++) ;
-    outb(0x64, 0xFE);
-    for (;;) halt();
+    cpu_reset();
 }
 
 static void save_live(void)          /* Runix на флешке: изменения — на флешку */
@@ -34,10 +40,7 @@ void reboot(void)
     desk_session_save();            /* открытые окна — до следующего раза */
     mark_clean();
     save_live();
-    irq_off();
-    for (int i = 0; i < 100000 && (inb(0x64) & 2); i++) ;     /* ждём, пока контроллер готов */
-    outb(0x64, 0xFE);
-    for (;;) halt();
+    cpu_reset();
 }
 
 /* Выключение. По-честному нужно читать таблицы ACPI;

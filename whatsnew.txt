@@ -1,0 +1,10 @@
+ru Новый год: отсчёт, салют в полночь и болтовня с Руни (Магазин)
+ru Руни: 5760 нейронов и около 300 новых тем
+ru Программы на C++ и Rust, язык ShowAll
+ru Диск надёжнее переживает отключение света
+ru Стиль Gnome, игры на весь экран, контакты, карточки, подкасты
+en New Year: countdown, midnight fireworks and a chat with Runi (Store)
+en Runi: 5760 neurons and about 300 new topics
+en Programs in C++ and Rust, the ShowAll language
+en The disk survives power cuts better
+en Gnome style, full-screen games, contacts, cards, podcasts

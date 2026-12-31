@@ -38,7 +38,6 @@ static int pbus, pdev, pcie, link, speed100, full;
 static u32 misc_ctrl, grc_mode, mac_mode, rx_ptr, rx_prod, tx_prod;
 static u8 mac[6];
 static u32 nrx, ntx, nerr;
-char bcm_diag[128];                 /* для команды net: что с картой */
 
 static void ud(int n) { for (int i = 0; i < n; i++) inb(0x80); }   /* ~1 мкс */
 static u32 cfgr(int r) { outl(0xCF8, 0x80000000u | pbus << 16 | pdev << 11 | (r & 0xFC)); return inl(0xCFC); }

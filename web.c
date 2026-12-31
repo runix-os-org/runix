@@ -1121,7 +1121,7 @@ static int is_video_url(const char *u)              /* .mp4 / .m4v / .mov (до 
 static int is_download(const char *u)
 {
     static const char *ext[] = { ".zip", ".pak", ".bmp", ".pic", ".png", ".jpg", ".jpeg", ".gif", ".webp", ".mus", ".bas",
-                                 ".bin", ".pdf", ".gz", ".tar", ".exe", ".iso", ".img", ".mp3", ".dat", ".7z", ".rar", ".dmg", ".deb",
+                                 ".bin", ".pdf", ".gz", ".tar", ".exe", ".iso", ".img", ".mp3", ".flac", ".dat", ".7z", ".rar", ".dmg", ".deb",
                                  ".rpm", ".msi", ".apk", ".avi", ".wav", ".ogg", ".mp4", ".webm", ".xz", ".bz2", 0 };
     int l = strlen(u);
     for (int i = 0; ext[i]; i++) {
@@ -1403,6 +1403,7 @@ static int nfwd, gzoom;                         /* gzoom — крупные бу
 static int fetch_into(const char *u, u8 *where)
 {
     if (ad_blocked(u)) return -404;                 /* (4.3) реклама */
+    if (starts_ci(u, "file:") && !starts_ci(url, "file:")) return -1;   /* (4.6) сайт просит файл с диска Runix */
     char su[WURL], sh[64], sp[WURL];
     int sport = port, ssec = secure, scert = tls_cert_ok;
     memcpy(su, url, WURL); memcpy(sh, host, 64); memcpy(sp, path, WURL);
@@ -1703,6 +1704,7 @@ int tube_youtube(const char *u);                  /* (4.3) tube.c: youtube.com �
 static int im_stop;                                 /* (4.4) докачка картинок ничего не дала — ждать, пока страница поменяется */
 static void gload(const char *u, int remember)
 {
+    if (lx_busy()) { notify("Close Chrome or Brave first: it uses the memory of the browser"); return; }   /* (4.6) или идёт его установка */
     im_stop = 0;
     yt_starting = 0; yt_cc_ok = 0; yt_q_done = 0; yt_next_done = 0; yt_cap[0] = 0;
     if (memcmp(u, "https://www.youtube.com/embed/", 30)) yt_autostart = 0;
@@ -1727,13 +1729,15 @@ static void gload(const char *u, int remember)
     gtop = 0;
     desk_redraw();                                  /* показать страницу сразу (ещё без шрифтов и картинок) */
     desk_flush();
+    int yt_fast = yt_autostart && yt_embed_page();  /* (4.6) ролик из приложения YouTube: шрифты и картинки страницы под видео не видны */
+    if (yt_fast) im_stop = 1;
     if (page_n && fonts_pending) {
         fonts_pending = 0;
-        if (fonts_load()) { render_page(); desk_redraw(); desk_flush(); }
+        if (!yt_fast && fonts_load()) { render_page(); desk_redraw(); desk_flush(); }
     }
-    int got = (page_n || !memcmp(url, "about:", 6)) && img_seen ? fetch_images(0) : 0;   /* картинки — по одной, с показом каждой */
+    int got = !yt_fast && (page_n || !memcmp(url, "about:", 6)) && img_seen ? fetch_images(0) : 0;   /* картинки — по одной, с показом каждой */
     (void)got;
-    fetch_favicon();
+    if (!yt_fast) fetch_favicon();
     u32 t2 = timer_ticks();
     {
         static char lm[160];
@@ -1789,11 +1793,11 @@ void web_mem_lend(int on)
     web_mem_lent = 0;
     font_reset();                                  /* шрифты и буквы — заново */
     for (int k = 0; k < MAX_IMGS; k++) { imgs[k].pix = 0; imgs[k].w = imgs[k].h = 0; imgs[k].nfr = 0; }
-    web_reload = 1;                                /* страницу — заново, когда браузер понадобится */
+    web_reload = url[0] && memcmp(url, "about:", 6);   /* страницу — заново, когда браузер понадобится (4.6: если она была) */
 }
 static int web_take_back(void)                     /* браузеру нужна его память */
 {
-    if (prog_big_busy()) return 0;                 /* её держит большая программа (Doom...) — подождать */
+    if (prog_big_busy() || lx_busy()) return 0;    /* её держит большая программа (Doom, Chrome...) — подождать */
     if (web_mem_lent) video_give_back();
     if (web_reload && url[0] && memcmp(url, "about:", 6)) { web_reload = 0; static char u[200]; ksprintf(u, "%.199s", url); gload(u, 0); return 1; }
     web_reload = 0;
@@ -1805,6 +1809,11 @@ void webw_draw(int x, int y, int w, int h)
 {
     if (web_mem_lent || web_reload) {
         gfx_rect(x, y, w, h, WHITE);
+        if (lx_busy()) {
+            gfx_text(x + 10, y + 12, T("The memory of the browser is used by Chrome or Brave."), BLACK);
+            gfx_text(x + 10, y + 26, T("Close it (or wait until it is installed)."), DARKGRAY);
+            return;
+        }
         gfx_text(x + 10, y + 12, T(prog_big_active ? "The memory of the browser is used by a program (Doom...)." : "The memory of the browser is used by a video."), BLACK);
         gfx_text(x + 10, y + 26, T("Press any key or click here to get the page back."), DARKGRAY);
         return;
@@ -2292,7 +2301,7 @@ void web_tick(void)
     if (picture_sniff(b, bg_len) || (bg_len > 2 && b[0] == 'B' && b[1] == 'M')) viewer_open(out);
     else if (bg_len > 12 && !memcmp(b, "RIFF", 4) && !memcmp(b + 8, "WAVE", 4)) { if (wav_open(out)) wav_play(); desk_open(APP_PLAYER); }
     else if (rd_ends(out, ".avi")) viewer_open(out);
-    else if (rd_ends(out, ".mp3")) { if (wav_open(out)) wav_play(); desk_open(APP_PLAYER); }
+    else if ((rd_ends(out, ".mp3") || rd_ends(out, ".flac"))) { if (wav_open(out)) wav_play(); desk_open(APP_PLAYER); }
     desk_redraw();
 }
 /* Скачать файл u в папку Downloads, не трогая открытую страницу */
@@ -2337,7 +2346,7 @@ static void gdownload(const char *u)
             if (picture_sniff(b, n) || (n > 2 && b[0] == 'B' && b[1] == 'M')) { if (gdl_wall) desk_wallpaper_from(out); else viewer_open(out); }
             else if (n > 12 && !memcmp(b, "RIFF", 4) && !memcmp(b + 8, "WAVE", 4)) { if (wav_open(out)) wav_play(); desk_open(APP_PLAYER); }   /* звук — сразу играть */
             else if (rd_ends(out, ".avi")) viewer_open(out);                                     /* видео MJPEG — в Просмотрщик */
-            else if (rd_ends(out, ".mp3")) { if (wav_open(out)) wav_play(); desk_open(APP_PLAYER); }   /* MP3 — тоже играть */
+            else if ((rd_ends(out, ".mp3") || rd_ends(out, ".flac"))) { if (wav_open(out)) wav_play(); desk_open(APP_PLAYER); }   /* MP3 — тоже играть */
             else if (rd_ends(out, ".ogg") || rd_ends(out, ".mp4") || rd_ends(out, ".webm")) notify("Saved. Runix plays WAV and MP3 sounds");
         }
         else { ksprintf(msg, "Can not save: %s", fs_error()); notify(msg); }
@@ -2695,7 +2704,6 @@ static void gfind_next(void)
     }
     ghit_l = -1;
     ksprintf(gstatus, "Not found: %s", gfind);
-    sound_fx(200, 100);
 }
 
 int webw_key(int k)

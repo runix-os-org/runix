@@ -80,13 +80,16 @@ long linux_load(const char *path, const char *args)
     if (h.phnum > 16 || h.phentsize != sizeof(struct phdr) || h.phoff > 0x7FFFFFFF || fs_read_at(path, h.phoff, ph, h.phnum * sizeof(struct phdr)) != (int)(h.phnum * sizeof(struct phdr))) return -1;
     unsigned long base = h.type == 3 ? LX_LO : 0, lo = ~0UL, hi = 0, phdr_at = 0;   /* 3 — static-pie: кладём с 4 МБ */
     for (int i = 0; i < h.phnum; i++) {
-        if (ph[i].type == 3) { kprintf("This Linux program needs libraries (it is dynamic).\nOnly programs built as one file (static) work in Runix.\n"); return -1; }
+        if (ph[i].type == 3) return -2;             /* (4.6) с библиотеками — ext2/lxbig.c */
         if (ph[i].type != 1) continue;
         if (ph[i].vaddr > LX_HI || ph[i].memsz > LX_HI - LX_LO || ph[i].filesz > ph[i].memsz || ph[i].off > 0x7FFFFFFF) { kprintf("This Linux program is damaged or too big.\n"); return -1; }   /* (4.5) иначе сумма "переворачивается" и файл ложится поверх ядра */
         unsigned long a = base + ph[i].vaddr;
         if (a < lo) lo = a;
         if (a + ph[i].memsz > hi) hi = a + ph[i].memsz;
         if (h.phoff >= ph[i].off && h.phoff < ph[i].off + ph[i].filesz) phdr_at = a + h.phoff - ph[i].off;
+    }
+    if (h.type == 3 && hi > lo) {                    /* (4.7) всем, кому можно, — ext2/lxbig.c: там программа может запускать другие; здесь — если памяти мало или слой занят */
+        u32 z; if (hi > LX_STK - 0x10000 || (!lx_big && !prog_big_busy() && !web_mem_lent_get() && BOOT_MEM_KB >= 500 * 1024 && fs_stat("/sys/ext2.bin", &z) == 1)) return -2;
     }
     if (lo < LX_LO || hi > LX_STK - 0x10000 || lo >= hi) { kprintf("This Linux program needs more memory than Runix gives a program (4 MB).\n"); return -1; }
     for (int i = 0; i < h.phnum; i++) {

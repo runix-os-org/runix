@@ -93,12 +93,12 @@ static const u8 soft16[16][3] = {
     {0,0,0}, {10,24,62}, {8,38,20}, {0,36,42}, {52,13,16}, {38,15,48}, {40,25,10}, {56,57,60},
     {18,20,26}, {28,41,63}, {20,55,29}, {24,57,62}, {62,25,27}, {62,33,55}, {63,54,16}, {63,63,63}
 };
-static const u8 themes[13][6] = {      /* начало и конец фона R,G,B (10 — своя, её здесь нет) */
+static const u8 themes[16][6] = {      /* начало и конец фона R,G,B (10 — своя, её здесь нет) */
     { 5,  6, 24,  30, 16, 50 },       /* Runix 3.0: тёмно-синий -> фиолетовый (с 3.0) */
     { 2, 18,  8,  18, 50, 24 },       /* зелёная */
     {18,  4, 30,  48, 24, 58 },       /* фиолетовая */
     {40,  8, 20,  63, 46, 10 },       /* закат */
-    { 0, 30, 30,   0, 34, 34 },       /* Windows 95: бирюзовая */
+    { 0, 32, 32,   0, 32, 32 },       /* Windows 95: бирюзовая, ровная */
     { 0, 10, 28,   8, 46, 56 },       /* океан */
     {44, 16, 36,  63, 44, 54 },       /* конфета */
     { 6,  6,  8,  28, 28, 32 },       /* графит */
@@ -107,6 +107,9 @@ static const u8 themes[13][6] = {      /* начало и конец фона R,
     {22, 30, 24,  44, 50, 42 },       /* (4.4) шалфей: серо-зелёная */
     {44, 36, 26,  60, 54, 44 },       /* (4.4) песок */
     {14, 18, 24,  34, 40, 48 },       /* (4.4) сланец: серо-синяя */
+    { 6, 30, 58,  36, 58, 46 },       /* (4.7) Frutiger Aero: небо -> трава */
+    {16,  4, 18,  52, 20, 12 },       /* (4.7) Gnome: баклажан -> оранжевый */
+    {16,  4, 18,  52, 20, 12 },       /* (4.7) Gnome с панелью Runix */
 };
 
 /* Палитра: 512 цветов.
@@ -122,12 +125,12 @@ static const u8 themes[13][6] = {      /* начало и конец фона R,
 void vga_palette(int theme)
 {
     u8 my[6];
-    int tn = theme % 14;
+    int tn = theme % THEMES;
     const u8 *th = themes[tn > 10 ? tn - 1 : tn % 10];
     if (tn == 10) { for (int k = 0; k < 6; k++) my[k] = fs_setting_get(SET_MYTHEME + 6 + k) & 63; th = my; }   /* (4.1) своя тема */
     for (int i = 0; i < 2048; i++) {
         int r = 0, g = 0, b = 0;
-        if (i < 16) { const u8 *e = tn == 4 || tn == 8 ? ega16[i] : soft16[i]; r = e[0]; g = e[1]; b = e[2]; }
+        if (i < 16) { const u8 *e = tn == 4 || tn == 8 ? ega16[i] : soft16[i]; r = e[0]; g = e[1]; b = e[2]; if (tn == 4 && (i == 7 || i == 8)) r = g = b = i == 7 ? 48 : 32; }   /* серые — как в Windows 95 */
         else if (i < 32) { r = g = b = (i - 16) * 4; }      /* оттенки серого */
         else if (i == COLOR_ORANGE) { r = 63; g = 38; b = 8; }
         else if (i >= 96 && i < 128) {                      /* 32 цвета для Paint: радуга */
@@ -230,6 +233,13 @@ void vga_vesa_start(void)                               /* до paging_init: п�
     fbcon_set((u32 *)(unsigned long)vesa_fb, vesa_w, vesa_h);
 }
 int vga_hires(void) { return hires; }
+void vga_vesa_size(int w, int h)                        /* (4.7) экран ноутбука стал другим */
+{
+    if (!graphics) fbcon_hold();
+    vesa_w = w; vesa_h = h;
+    vga_vesa_map();
+    if (graphics) vga_set_res(0); else fbcon_set((u32 *)(unsigned long)vesa_fb, w, h);
+}
 
 /* Размеры большого экрана (номер — в настройке SET_RES; RES_AUTO — "Авто": как окно VirtualBox) */
 static const u16 res_w[RES_N] = { 640, 800, 1024, 1280, 1280, 1280, 1366, 1440, 1600, 1680, 1920, 1920 };
@@ -391,10 +401,11 @@ int vga_cur_h(void) { return cur_h; }
    "экран выключен"; картинка в видеопамяти остаётся.
    В режиме 640x480 такого бита нет — закрашиваем экран чёрным
    (стол потом сам всё нарисует заново). */
+static void panel(int on) { gma_panel(on); kbd_op(KBD_PANEL, IG_PANEL, on); }
 void vga_display(int on)
 {
-    if (hires) { if (!on) gfx_blank(); gma_panel(on); return; }   /* (4.1) ноутбук с Intel GMA: панель — совсем выкл. */
-    if (vga_vesa) { gma_panel(on); return; }
+    if (hires) { if (!on) gfx_blank(); panel(on); return; }   /* (4.1) ноутбук с Intel GMA: панель — совсем выкл. */
+    if (vga_vesa) { panel(on); return; }
     outb(0x3C4, 1);
     u8 v = inb(0x3C5);
     outb(0x3C5, on ? (v & ~0x20) : (v | 0x20));

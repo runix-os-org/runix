@@ -28,9 +28,11 @@ if [ "$(uname)" = Linux ]; then
     wrap i386-elf-ld ld -m elf_i386
     wrap i386-elf-objcopy objcopy
     wrap i386-elf-nm nm
+    wrap i386-elf-ar ar
     wrap x86_64-elf-ld ld -m elf_x86_64
     wrap x86_64-elf-objcopy objcopy
     wrap x86_64-elf-nm nm
+    wrap x86_64-elf-ar ar
 fi
 for t in nasm python3 openssl clang i386-elf-gcc i386-elf-ld x86_64-elf-ld; do
     command -v $t >/dev/null || { echo "Нет программы / missing tool: $t  (см. README)"; exit 1; }

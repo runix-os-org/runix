@@ -34,4 +34,6 @@ jobs:
           retention-days: 14
       - name: Log
         if: failure()
-        run: tail -100 out/*.log
+        run: |
+          tail -100 out/*.log
+          tail -40 out/*.log | cut -c1-300 | sed 's/%/%25/g' | awk 'BEGIN{printf "::error title=log::"} {printf "%s%%0A",$0} END{print ""}'

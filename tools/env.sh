@@ -24,12 +24,14 @@ if [ "$(uname)" = Linux ]; then
     printf '#!/bin/sh\ncase "$1" in -f%%z) shift;; -f) shift 2;; *) exec /usr/bin/stat "$@";; esac\nfor f; do echo $(($(wc -c < "$f"))); done\n' > build/bin/stat
     printf '#!/bin/sh\nif [ "$1" = -i ] && [ -z "$2" ]; then shift 2; exec /bin/sed -i "$@"; fi\nexec /bin/sed "$@"\n' > build/bin/sed
     chmod +x build/bin/stat build/bin/sed
+    lg() { [ -f "$1" ] && echo "$1"; }        # новые gcc сами зовут мелочи из libgcc (__ctzdi2): берём только то, чего не хватило
+    wrap_ld() { command -v $1 >/dev/null || { mkdir -p build/bin; printf '#!/bin/sh\nexec ld -m %s "$@" %s\n' "$2" "$3" > build/bin/$1; chmod +x build/bin/$1; }; }
     wrap i386-elf-gcc gcc -m32 -fno-pie -fcf-protection=none -fno-asynchronous-unwind-tables
-    wrap i386-elf-ld ld -m elf_i386
+    wrap_ld i386-elf-ld elf_i386 "$(lg "$(gcc -m32 -print-libgcc-file-name)")"
     wrap i386-elf-objcopy objcopy
     wrap i386-elf-nm nm
     wrap i386-elf-ar ar
-    wrap x86_64-elf-ld ld -m elf_x86_64
+    wrap_ld x86_64-elf-ld elf_x86_64 "$(lg "$(gcc -print-libgcc-file-name)")"
     wrap x86_64-elf-objcopy objcopy
     wrap x86_64-elf-nm nm
     wrap x86_64-elf-ar ar
